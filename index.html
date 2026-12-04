@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>魔弾の射撃訓練場</title>
+<title>スペルバレット</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -31,8 +31,9 @@ kbd{font:700 13px/1 "Zen Kaku Gothic New",sans-serif;background:var(--panel2);bo
 #net{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}#net h3{margin:0 0 8px;font-size:15px}.nrow{display:flex;gap:8px;flex-wrap:wrap}#ncode{font:inherit;font-size:16px;width:9em;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-transform:uppercase}#nstat{white-space:pre-line;font-size:13px;color:var(--mute);margin:8px 0 0}#nok{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(63,209,138,.15);border:2px solid #3fd18a;font-weight:900;font-size:17px;color:#bff5d6;white-space:pre-line}
 #netui{position:fixed;left:12px;top:12px;z-index:11;font-size:15px;background:rgba(10,8,24,.6);padding:4px 10px;border-radius:8px;font-weight:800;color:#9affff;text-shadow:0 1px 2px #000;pointer-events:none}#netdbg{position:fixed;right:12px;bottom:12px;z-index:40;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}#netdbg[hidden],#netui[hidden]{display:none}
 #stillring{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;transform:rotate(-90deg);opacity:0;transition:opacity .12s;pointer-events:none}#stillring.on{opacity:.55}#stillring circle{fill:none;stroke-width:3.5}#stillring .bg{stroke:rgba(0,0,0,.3)}#stillring .fg{stroke:#e7b941;stroke-linecap:round}#stillring.full .fg{stroke:#ffe38a;filter:drop-shadow(0 0 3px #ffd166)}
-#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid rgba(127,243,255,.85);border-radius:50%}
-#cross::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:var(--mana);border-radius:50%}
+#cross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;color:#7ff3ff;pointer-events:none}
+#cross svg{width:100%;height:100%;overflow:visible}
+.chprev{display:inline-flex;width:44px;height:44px;background:#3a3f5c;border-radius:8px;color:#7ff3ff;align-items:center;justify-content:center}.chprev svg{width:40px;height:40px;overflow:visible}
 #castbar{position:absolute;left:50%;top:50%;width:70px;height:5px;margin:30px 0 0 -35px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden;opacity:0;transition:opacity .1s}
 #castbar i{display:block;height:100%;width:0;background:var(--gold)}
 #castbar.on{opacity:1}
@@ -80,6 +81,17 @@ kbd{font:700 13px/1 "Zen Kaku Gothic New",sans-serif;background:var(--panel2);bo
 #ghud .gp b{color:#ff6b7d;letter-spacing:1px}
 #ghud .gp.me{color:var(--gold)} #ghud .gp.out{opacity:.45}
 #gpick,#gbreak{pointer-events:auto}
+.gcard.back{background:repeating-linear-gradient(45deg,#2b2160 0 10px,#33287a 10px 20px)!important;border-color:#6d5bd0!important;cursor:default}
+.gcard.back>*{visibility:hidden}
+.gcard.back::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;color:#c9b8ff;opacity:.8}
+.gcard.flip{animation:gflip .33s ease-in-out}
+@keyframes gflip{0%{transform:scaleX(1)}50%{transform:scaleX(0.02)}100%{transform:scaleX(1)}}
+.gcard.glowE{box-shadow:0 0 18px 4px rgba(199,125,255,.7)}
+.gcard.glowL{box-shadow:0 0 30px 10px rgba(255,190,70,.9);animation:glowL 1.2s ease-in-out infinite alternate}
+@keyframes glowL{from{box-shadow:0 0 18px 6px rgba(255,190,70,.6)}to{box-shadow:0 0 42px 16px rgba(255,220,120,1)}}
+#flashL{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,230,150,.85),rgba(255,180,60,0) 70%);opacity:0;pointer-events:none}
+#flashL.go{animation:flashL .9s ease-out}
+@keyframes flashL{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 #gpick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:min(1400px,96vw);background:rgba(18,14,36,.85);border:1px solid var(--line);border-radius:12px;padding:10px}
 #gpick .gh,#gbreak .gh{width:100%;text-align:center;font-weight:900;color:var(--gold);font-size:20px;margin-bottom:6px}
 .gcard{cursor:pointer;width:250px;min-height:300px;font-size:15px;text-align:left;padding:12px 14px!important;background:var(--panel2);border:2px solid;border-radius:10px;padding:8px;color:inherit;position:relative}
@@ -136,6 +148,16 @@ kbd{font:700 13px/1 "Zen Kaku Gothic New",sans-serif;background:var(--panel2);bo
 .card .ic{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:rgba(0,0,0,.28);flex:none}.card .t{justify-content:flex-start}.card .nm{flex:1}
 .chip{display:inline-flex;align-items:center;gap:4px}.eqi{display:inline-grid}
 .card .rar{font-size:11px;font-weight:700;margin-left:auto;margin-right:4px;white-space:nowrap}
+.fam{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;background:rgba(255,255,255,.02)}
+.fam>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px 12px;font-weight:800;font-size:14px}
+.fam>summary::-webkit-details-marker{display:none}
+.fam>summary::before{content:"▶";font-size:10px;color:var(--mute);transition:transform .15s}.fam[open]>summary::before{transform:rotate(90deg)}
+.fam>summary em{font-style:normal;font-size:12px;color:#15122a;background:var(--gold);border-radius:10px;padding:0 7px}
+.fam>summary .fl{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11.5px;font-weight:600;margin-left:auto;justify-content:flex-end;max-width:70%}.fam>summary .fl i{font-style:normal;opacity:.85}
+.fam[open]>summary .fl{display:none}.fam>.grid{padding:0 10px 10px}
+details.set{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 12px}
+details.set>summary{cursor:pointer;list-style:none;padding:9px 0;font-weight:800;font-size:15px}details.set>summary::-webkit-details-marker{display:none}
+details.set>summary::before{content:"▶ ";font-size:10px;color:var(--mute)}details.set[open]>summary::before{content:"▼ "}details.set[open]{padding-bottom:10px}
 .fam h3{font-size:14px;margin:14px 0 8px;color:var(--ink);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:4px}.fam:first-child h3{margin-top:0}.fam h3 em{font-style:normal;font-size:12px;color:#15122a;background:var(--gold);border-radius:10px;padding:0 7px}
 .card .na{font-size:11px;color:#ffb3c0}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
@@ -173,7 +195,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
   <div id="tl"><b>Tab</b> 設定とカード　<b id="hkey">H</b> ダメージ表示 <span id="hstate">ON</span><div id="chips"></div></div>
   <div id="dps"><b class="mono" id="dpsv">0</b><span>DPS（直近3秒）　合計 <span id="tot" class="mono">0</span></span></div>
   <div id="note"></div>
-  <div id="zvig"></div><div id="gcount" hidden></div><div id="lockwarn" hidden>⚠ 誘導弾に狙われている</div><canvas id="mmap" hidden></canvas><div id="zwarn" hidden></div><div id="tut" hidden></div>
+  <div id="zvig"></div><div id="flashL"></div><div id="gcount" hidden></div><div id="lockwarn" hidden>⚠ 誘導弾に狙われている</div><canvas id="mmap" hidden></canvas><div id="zwarn" hidden></div><div id="tut" hidden></div>
   <div id="ghud" hidden></div><div id="gpick" hidden></div><div id="gbreak" hidden></div>
   <div id="hp"><div id="hpn" class="mono">100<small> / 100</small></div><div id="hpbar"><div id="hpfill"></div></div></div>
   <div id="roll"><div id="ammo" class="mono"></div><div id="rlabel" style="font-size:13px;color:var(--mute)">ロール（右クリック）</div><div class="pips" id="pips"></div></div>
@@ -181,7 +203,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>魔弾の<span>射撃訓練場</span></h1>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
       <kbd>W A S D</kbd><span>移動</span>
@@ -241,15 +263,18 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
         <div class="row"><label for="o-agg">連続ヒットを合計して表示</label><button class="sw" id="o-agg" aria-pressed="false"></button></div>
         <div class="row"><label for="o-dps">DPS を表示</label><button class="sw" id="o-dps" aria-pressed="true"></button></div>
         <div class="row"><label for="o-hb">ボットの体力バー</label><button class="sw" id="o-hb" aria-pressed="true"></button></div>
-        <h3>マウス感度</h3>
+        <details class="set"><summary>マウス感度</summary>
         <div class="row"><input type="range" id="sens" min="0.05" max="5" step="0.01" value="1" style="flex:1"><input type="number" id="sensn" class="gin" min="0.05" max="5" step="0.01" value="1"></div>
         <div class="btns"><button class="btn" data-sd="-0.1">−0.1</button><button class="btn" data-sd="-0.01">−0.01</button><button class="btn" data-sd="0.01">+0.01</button><button class="btn" data-sd="0.1">+0.1</button></div>
-        <div id="sndpg"></div>
-        <h3>キー設定</h3>
+        </details>
+        <details class="set"><summary>クロスヘア</summary><div id="chpg"></div></details>
+        <details class="set"><summary>音</summary><div id="sndpg"></div></details>
+        <details class="set"><summary>キー設定</summary>
         <p class="sub">ボタンを押してから、割り当てたいキーかマウスボタンを押してください（Esc で取り消し）。Tab は設定画面用に固定です。</p>
         <div id="keys"></div>
         <div class="btns" style="margin-top:6px"><button class="btn" id="kreset">初期設定に戻す</button></div>
-        <h3>自分の体力テスト</h3>
+        </details>
+        <details class="set"><summary>自分の体力テスト</summary>
         <div class="btns">
           <button class="btn" id="t-hit">25 ダメージを受ける</button>
           <button class="btn" id="t-boom">爆発 25 を受ける</button>
@@ -257,6 +282,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
           <button class="btn" id="t-blind">目つぶし（2秒）を受ける</button>
           <button class="btn" id="t-flash">閃光（1.5秒）を受ける</button>
         </div>
+        </details>
         <div class="foot"><button class="big" id="close" style="width:auto">訓練に戻る（Tab）</button></div>
       </section>
     </aside>
@@ -409,9 +435,12 @@ const RARITY = {C:['コモン','#a59fc8'], R:['レア','#5fb8ff'], E:['エピッ
 // カード画面のまとまり（系統ごと）。ここにない カードは「その他」
 const FAMILY = {
   bullet:[['高速弾',['fast1','fast2','fast3','accel','accel2','accel3','snipe']],['分裂弾・散弾',['split1','split2','split3','split3w','shotgun']],['大口径',['big1','big2','big3']],['追尾弾',['homing1','homing2','homing3']],
-          ['光線',['laser','laserq','laserjudge','laserjudge2','laserjudge3','channel']],['連射・魔力',['rapidmagic','rapidmagic2','rapidmagic3','rapidmagic4','quick','single','last','qreload1','qreload2']],['誘導弾・ブーメラン',['guide1','guide2','boomerang','boomerang2','boomerdist']],['反射誘導弾',['refl1','refl2','refl3']],['爆発弾',['boom1','boom2','boom3']],['属性弾',['poison','rot','weaken','blind','ice','ice2','burn1','burn2','antiheal','heavyhit','zap1','zap2','zap3']],['バースト弾',['burst1','burst2']],['味方撃ち',['ally1','ally2','managive']],['捨て身・血',['reckless','blood1','blood2','blood3']],['貫き・跳弾',['pierceall','bounce1','bounce2']],['威力・特殊な弾',['armorpierce','hold','heavy','conc1','conc2','charge','drill','drill2','gravity','knock']]],
-  body:[['体力',['titan','tank','juggernaut','tough','light','desp','undying','phoenix','vital']],['空中',['hover','wings','skyguard','airarmor','landshock','jumpup','doublejump']],['回復',['drain','drain2','exec','healboost']],['防御',['iron','guard','guard2','guard3','guardarea','absorb','stillguard','harden','statusres','zoneguard','slowfield','reloadguard','strikeguard']]],
-  roll:[['ロールの動き',['longroll','double','invul','keep','blink','leap','grapple','jet','quickroll','tackle2']],['壁走り',['wallrunner','wallinvis']],['ロールした時の効果',['echo','invis','miasma','weakmiasma','cursemiasma','heavymiasma','blindroll','flash','scan','watcheye','imbue','autoshot','rollcast','tackle','counter','decoy','cleanse','healroll','healroll2','reloadroll','emptyroll','forceroll','devilpact','issen','sense']]],
+          ['光線',['laser','laserq','laserjudge','laserjudge2','laserjudge3','channel']],['連射・魔力',['rapidmagic','rapidmagic2','rapidmagic3','rapidmagic4','quick','single','last','qreload1','qreload2']],['誘導弾・ブーメラン',['guide1','guide2','boomerang','boomerang2','boomerdist']],['反射誘導弾',['refl1','refl2','refl3']],['爆発弾',['boom1','boom2','boom3']],['属性弾',['poison','rot','weaken','blind','ice','ice2','burn1','burn2','antiheal','heavyhit']],['電気弾',['zap1','zap2','zap3']],['バースト弾',['burst1','burst2']],['味方撃ち',['ally1','ally2','managive']],['捨て身・血',['reckless','blood1','blood2','blood3']],['貫き・跳弾',['pierceall','bounce1','bounce2']],['威力・特殊な弾',['armorpierce','hold','heavy','conc1','conc2','charge','drill','drill2','gravity','knock']]],
+  body:[['体力の量',['titan','tank','juggernaut','tough','light','vital']],['ピンチ・復活',['desp','undying','phoenix']],['空中',['hover','wings','skyguard','airarmor','landshock','jumpup','doublejump']],['回復',['drain','drain2','exec','healboost']],
+    ['魔法陣の盾（詠唱中に守る）',['guard','guard2','guard3','guardarea']],['いつも効く軽減',['iron','absorb','statusres']],['条件つきの軽減',['stillguard','harden','zoneguard','reloadguard','strikeguard','slowfield']]],
+  roll:[['ロールの強化',['longroll','double','invul','keep','quickroll','devilpact']],['ロールの動きが変わる',['blink','leap','grapple','jet','tackle2']],['壁走り',['wallrunner','wallinvis']],
+    ['瘴気・妨害',['miasma','weakmiasma','cursemiasma','heavymiasma','blindroll','flash']],['回復・補充',['healroll','healroll2','cleanse','reloadroll','emptyroll','forceroll']],
+    ['索敵',['scan','watcheye','sense']],['透明化・分身',['invis','decoy']],['ロール後の攻撃',['issen','autoshot','rollcast','tackle','counter','imbue','echo']]],
   special:[['情報',['ghost','allyintel','laplace','devileye','after','after2','revenge']],['魔力・詠唱',['cycle','nocast','stillcast','levitate','multicast']],['威力',['amp','execute','stealth','backstab']],['逆転',['adversity','laststand']],['レジェンド',['phantom','revive']]]
 };
 const CATS = [['bullet','弾強化','#7ff3ff'],['body','体力強化','#6ff0a0'],['roll','ロール強化','#e7b941'],['special','特殊効果','#c79bff']];
@@ -999,7 +1028,7 @@ function volley(dmg, aimDir){
     const pos = cam.position.clone().addScaledVector(d, 0.4);
     const sp0 = S.speed * (P.spdMul || 1);
     shots.push({m, pos, vel:d.multiplyScalar(sp0 * (S.accel > 0 ? ACC[S.accel].s : 1)), accel:S.accel, sp0, dmg, hold:S.holdShot, imbue:P.imbueShot, life:S.lifeLimit > 0 ? S.lifeLimit : SHOT_SAFETY_LIFE, r0:S.size, age:0, amp, pierce:S.pierce, drill:S.drill, mul:1, ign:new Set(), hit:new Set(), r:S.size, boomR:S.boomR, boomPct:S.boomPct, homing:S.homing, guide:S.guide, refl:S.reflect, bloodB:S.bloodBurst > 0, zap:S.zap, zt:0, stuck:false, rTarget:null, boomer:S.boomDist > 0 ? 1 : S.boomerang > 0 ? BOOMER_OUT : 0, bdist:S.boomDist > 0, bounces:S.bounce > 0 ? 1 : 0, btier:S.bounce, back:false, grav:S.grav, y0:pos.y, trav:0, knockR:S.knockR, knockF:S.knockF});
-    m.position.copy(pos); { const sh = shots[shots.length - 1]; netShotOut(sh.pos, sh.vel, sh.r); }
+    m.position.copy(pos); { const sh = shots[shots.length - 1]; netShotOut(sh); }
   }
   flash = 1;
 }
@@ -1108,7 +1137,7 @@ function updateChannelBeam(t){
   if (Math.random() < 0.15) spark(endP);
 }
 const AMPC = [new THREE.Color('#7ff3ff'), new THREE.Color('#ffd166'), new THREE.Color('#ff3d6e')];
-function killShot(s){ if (s.aura) scene.remove(s.aura); if (s.mat0) s.m.material = s.mat0; if (s.amp) s.m.material.dispose(); scene.remove(s.m); shots.splice(shots.indexOf(s), 1); }
+function killShot(s){ if (s.nid && NET.on) (NET.outDead = NET.outDead || []).push(s.nid); if (s.aura) scene.remove(s.aura); if (s.mat0) s.m.material = s.mat0; if (s.amp) s.m.material.dispose(); scene.remove(s.m); shots.splice(shots.indexOf(s), 1); }
 const rollCastReady = () => S.rollCast > 0 && now() < P.rollCastUntil;
 function castNow(){ return (S.stillZero > 0 && P.stillT >= STILL_TIME) || rollCastReady() ? 0 : S.cast; }
 function startReload(){ if (P.reloading || P.ammo >= S.mag) return; P.reloading = true; P.rT = 0; P.halfShot = false; sfx('rstart'); }
@@ -1121,10 +1150,11 @@ function nearestFoe(p, visibleOnly){ // 一番近い敵（壁越しでない敵�
 function aimAtFoe(s){ // 一番近い敵へ向ける。いなければ false
   const e = nearestFoe(s.pos, true); if (!e) return false; // 壁越しの敵には飛ばない（見える敵がいなければ普通に跳ね返る）
   const sp = s.vel.length() || S.speed; s.vel.copy(e.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(s.pos).normalize().multiplyScalar(sp));
-  if (s.refl === 3 || s.mode3) s.rTarget = e; s.hit = new Set(); return true;
+  if (e.netId) netLockOut(e.netId); /* 反射誘導弾が飛んでいく相手にも警告 */ if (s.refl === 3 || s.mode3) s.rTarget = e; s.hit = new Set(); return true;
 }
 function reflectShot(s, b){
   const mode = s.refl; s.refl = 0; s.life = SHOT_SAFETY_LIFE; s.mode3 = mode === 3;
+  { const f = nearestFoe(s.pos, true); if (f && f.netId) netLockOut(f.netId); } // 壁に止まった瞬間から、狙われる相手に警告
   s.stuck = true; s.spd = s.vel.length(); s.vin = s.vel.clone(); s.vel.set(0, 0, 0); s.mat0 = s.m.material; s.wall = b; // 止まっている間は動かない（壁に めり込まないように）
   if (mode === 2) { if (P.ammo <= 0) s.launchAt = Math.max(now() + REFL_PAUSE, P.volleyAt || 0); return; } // Ⅱ：撃ち切るまで待つ（撃ち切った後に止まった弾は一斉射撃に合わせる）
   s.launchAt = now() + REFL_PAUSE; // Ⅰ・Ⅲ：0.35秒光ってから跳ね返る
@@ -1171,7 +1201,7 @@ function updateShots(dt){
       }
     }
     if (s.accel) { const A = ACC[s.accel]; if (s.age < A.t + 0.05 && !s.back && !s.stuck) { const k = Math.min(1, s.age / A.t); s.vel.setLength(s.sp0 * (A.s + (A.e - A.s) * k * k * k)); } } // 加速弾：最初はゆっくり、後半で一気に加速する（3乗のカーブ）
-    if (s.rTarget) { if (!alive(s.rTarget)) s.rTarget = null; else { const dir = s.vel.clone().normalize(), sp = s.vel.length(), to = s.rTarget.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(s.pos).normalize(); s.vel.copy(dir.lerp(to, Math.min(1, REFL_HOME * 2.5 * dt)).normalize().multiplyScalar(sp)); } } // 反射誘導弾Ⅲの終端誘導
+    if (s.rTarget) { if (!alive(s.rTarget)) s.rTarget = null; else { if (s.rTarget.netId) netLockOut(s.rTarget.netId); const dir = s.vel.clone().normalize(), sp = s.vel.length(), to = s.rTarget.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(s.pos).normalize(); s.vel.copy(dir.lerp(to, Math.min(1, REFL_HOME * 2.5 * dt)).normalize().multiplyScalar(sp)); } } // 反射誘導弾Ⅲの終端誘導
     if (s.boomer > 0 && !s.back) { if (s.bdist) { if (s.trav >= BOOMER_DIST) turnBack(s); } else { s.boomer -= dt; if (s.boomer <= 0) turnBack(s); } } // 時間か距離で折り返す
     if (s.back) { // 帰り：自分の胸元へまっすぐ向かう。届いたら消える
       const me = new THREE.Vector3(P.pos[0], P.pos[1] + 1.2, P.pos[2]), to = me.sub(s.pos);
@@ -1735,17 +1765,22 @@ function gSees(id, r){ // この相手が見える・当たるか
 function gSide(){ const m = gMyMatch(); return !m ? null : m.a === NET.id ? 'A' : 'B'; }
 
 /* ---------- ホスト側 ---------- */
-function gPool(){ return CARDS.filter(c => !c.na && !/味方/.test(c.fx || '')); }
-function gOffer(streak){
+// 1対1では意味がないので、対人モードのカード選択に出さないカード（味方がいないと働かないもの・倒すと発動するもの）
+const G_EXCLUDE = ['managive','ally1','ally2','revive','allyintel','revenge','adversity','laststand','exec'];
+function gPool(){ return CARDS.filter(c => !G_EXCLUDE.includes(c.id)); }
+const G_SET = {titan:'bighp', tank:'bighp', juggernaut:'bighp'}; // 名前に番号がないけれど同じ系統のもの（タイタン・タンク・ジャガーノート）
+const gStem = id => G_SET[id] || id.replace(/\d+w?$/, ''); // 同じ系統（Ⅰ・Ⅱ・Ⅲ）のカードは同じ「幹」になる：boom1/boom2/boom3 → boom
+function gOffer(streak){ // 1回の選択に、同じ系統のカード（例：爆発弾Ⅰ とⅢ）は並ばない
   const w = G_RARW[Math.min(4, streak)], pool = gPool(), out = [];
+  const ok = (x, skip) => !out.some((id, i) => i !== skip && (id === x.id || gStem(id) === gStem(x.id)));
   for (let k = 0; k < 5; k++) {
     let roll = Math.random() * 100, ri = 0; while (ri < 3 && roll >= w[ri]) { roll -= w[ri]; ri++; }
-    let c = pool.filter(x => (x.r || 'C') === G_RAR[ri] && !out.includes(x.id));
-    if (!c.length) c = pool.filter(x => !out.includes(x.id));
+    let c = pool.filter(x => (x.r || 'C') === G_RAR[ri] && ok(x));
+    if (!c.length) c = pool.filter(x => ok(x));
     out.push(c[Math.floor(Math.random() * c.length)].id);
   }
   if (streak >= 3 && !out.some(id => (CARDS.find(c => c.id === id).r || 'C') !== 'C')) { // 3連敗以上はレア以上を1枚保証
-    const c = pool.filter(x => x.r === 'R' && !out.includes(x.id)); if (c.length) out[0] = c[Math.floor(Math.random() * c.length)].id;
+    const c = pool.filter(x => x.r === 'R' && ok(x, 0)); if (c.length) out[0] = c[Math.floor(Math.random() * c.length)].id;
   }
   return out;
 }
@@ -1782,7 +1817,13 @@ function gPair(){
   for (const m of best) { GAME.players[m.a].last = m.b; GAME.players[m.b].last = m.a; }
   GAME.matches = best; GAME.sitout = sit;
 }
+function gEndIfOne(){ // 残りが1人以下なら、その人の優勝で終わり
+  const alive = Object.keys(GAME.players).filter(id => GAME.players[id].lives > 0);
+  if (alive.length > 1) return false;
+  GAME.phase = 'end'; GAME.winner = alive[0] || null; GAME.matches = []; gAutoPick(); gBroadcast(); return true;
+}
 function gBreak(){
+  if (gEndIfOne()) return;
   const pool = GAME.settings.pool.filter(i => i >= 0 && i < ARENAS.length); if (!pool.length) pool.push(0);
   GAME.round++; GAME.map = pool[Math.floor(Math.random() * pool.length)];
   gPair(); GAME.skips = []; GAME.phase = 'break'; GAME.endsAt = now() + GAME.settings.breakTime; gBroadcast();
@@ -1819,8 +1860,8 @@ function gHostLeft(id){ // 抜けた人は脱落
   const p = GAME.players[id]; if (!GAME.on || !p) return;
   p.lives = 0; p.offer = null;
   const m = GAME.matches.find(x => !x.done && (x.a === id || x.b === id));
-  if (m && GAME.phase === 'fight') { if (!m.dead.includes(id)) m.dead.push(id); gResolve(m); }
-  else if (GAME.phase === 'break') gBreakRepair(); else gBroadcast();
+  if (m && GAME.phase === 'fight') { m.dead = [id]; m.left = id; gResolve(m); } // 戦っている最中に抜けたら、相手の不戦勝
+  else if (GAME.phase === 'break') gBreakRepair(); else if (!gEndIfOne()) gBroadcast();
 }
 function gBreakRepair(){ GAME.round--; gBreak(); }
 function gHostTick(){
@@ -1862,16 +1903,20 @@ function gApply(g, fromHost){
   }
   const was = gSeen.on, prevPhase = gSeen.phase, prevRound = gSeen.round;
   gSeen.on = GAME.on; gSeen.phase = GAME.phase; gSeen.round = GAME.round;
-  if (GAME.on && !was) { gSaved = {cards:[...order]}; gApplyCards.last = null; note('対人モード開始！ カードを1枚選んでください'); }
+  if (GAME.on && !was) { gSaved = {cards:[...order]}; gApplyCards.last = null; note(gMe() ? '対人モード開始！ カードを1枚選んでください' : '対戦中なので、終わるまで観戦します'); }
   if (!GAME.on && was) { // ロビーに戻る：元のカードに戻す（みんな射撃訓練場へ）
     P.spec = false; if (arena >= 0) loadArena(-1); active.clear(); order.length = 0; if (gSaved) for (const id of gSaved.cards) { active.set(id, (active.get(id) || 0) + 1); order.push(id); }
     recalc(); P.hp = S.maxHp; toSpawn(); gSaved = null; gZoneMesh.visible = false;
+  }
+  if (GAME.on && !gMe()) { // 対戦の途中で入ってきた人：参加させず、終わるまでずっと観戦
+    if (GAME.map >= 0 && arena !== GAME.map && GAME.phase !== 'pick') loadArena(GAME.map);
+    if (!P.spec) gSpec(true);
   }
   if (GAME.on) {
     gApplyCards();
     if (GAME.phase === 'break' && (prevPhase !== 'break' || prevRound !== GAME.round)) { gRoundReset(); const o = gOpp(); note(o ? `ラウンド${GAME.round}：次の相手は ${gName(o)}` : `ラウンド${GAME.round}：今回はお休み（観戦）`); }
     if (GAME.phase === 'fight' && prevPhase !== 'fight') { if (gMyMatch()) { P.spec = false; P.hp = S.maxHp; P.ammo = S.mag; P.reloading = false; P.downUntil = 0; toSpawn(); note(''); } gZoneT = 0; }
-    if (GAME.phase === 'fight') { const m = gMyMatch(); if (m && m.done && !P.spec) { gSpec(); note(m.dead.includes(NET.id) ? (m.dead.length > 1 ? '相打ち… ライフ−1' : '負け… ライフ−1') : '勝ち！ 観戦します'); } }
+    if (GAME.phase === 'fight') { const m = gMyMatch(); if (m && m.done && !P.spec) { gSpec(); note(m.dead.includes(NET.id) ? (m.dead.length > 1 ? '相打ち… ライフ−1' : '負け… ライフ−1') : m.left ? '相手が抜けたので不戦勝！' : '勝ち！ 観戦します'); } }
     if (GAME.phase === 'end' && prevPhase !== 'end') { gSpec(true); note(GAME.winner ? (GAME.winner === NET.id ? '優勝！' : gName(GAME.winner) + ' の優勝') : '引き分け'); }
   }
   gUi();
@@ -2014,7 +2059,8 @@ function gUi(){
     if (pk.dataset.k !== key) { // 毎回作り直すとクリックが取りこぼされるので、中身が変わった時だけ
       pk.dataset.k = key; pk.hidden = false;
       pk.innerHTML = `<div class="gh">カードを1枚選ぶ（クリック／1〜5キー）— 選ぶまで操作は止まります</div>` + me.offer.map((id, i) => { const c = CARDS.find(x => x.id === id), rr = RARITY[c.r || 'C'], col = (CATS.find(k => k[0] === c.c) || [0,0,'#a59fc8'])[2]; return `<button class="gcard" data-pick="${id}" style="border-color:${rr[1]}"><span class="gk">${i + 1}</span><div class="gi"><span style="color:${col}">${cardIcon(c.id, 40)}</span><b style="color:${rr[1]}">${rr[0]}</b></div><div class="gn">${c.n}</div><div class="gf">${c.fx || ''}<ul>${modLines(c, (active.get(id) || 0) + 1)}</ul></div></button>`; }).join('');
-      pk.querySelectorAll('[data-pick]').forEach(b => b.onclick = e => { e.stopPropagation(); gPick(b.dataset.pick); });
+      pk.querySelectorAll('[data-pick]').forEach(b => { b.classList.add('back'); b.onclick = e => { e.stopPropagation(); if (!b.classList.contains('back')) gPick(b.dataset.pick); }; });
+      gReveal(pk, key);
     }
     pk.hidden = false;
   } else { pk.hidden = true; pk.dataset.k = ''; }
@@ -2024,7 +2070,7 @@ function gUi(){
     if (GAME.phase === 'end') br.innerHTML = `<div class="gh">${GAME.winner ? (GAME.winner === NET.id ? '優勝！' : gName(GAME.winner) + ' の優勝') : '引き分け'}</div>${NET.host ? '<button class="big" id="globby">ロビーに戻る</button>' : '<p class="sub">部屋主がロビーに戻すのを待っています</p>'}`;
     else {
       const o = gOpp(), ok = GAME.skips.includes(NET.id);
-      br.innerHTML = o ? `<div class="gh">次の相手：${gName(o)}（${ARENAS[GAME.map] ? ARENAS[GAME.map].name : ''}）</div><div class="gcs">${(GAME.players[o].cards || []).map(gCardLine).join('') || '<span class="sub">カードなし</span>'}</div>
+      br.innerHTML = !me ? `<div class="gh">観戦中</div><p class="sub">対戦の途中で入ったので、この対戦が終わるまで観戦です。次の対戦から参加できます。</p>` : o ? `<div class="gh">次の相手：${gName(o)}（${ARENAS[GAME.map] ? ARENAS[GAME.map].name : ''}）</div><div class="gcs">${(GAME.players[o].cards || []).map(gCardLine).join('') || '<span class="sub">カードなし</span>'}</div>
         <button class="big" id="gskip"${ok ? ' disabled' : ''}>${ok ? '準備OK（相手待ち）' : '準備OK（Enter）'}</button>`
         : `<div class="gh">今回はお休みです（観戦）</div><button class="big" id="gskip"${ok ? ' disabled' : ''}>${ok ? '準備OK' : '準備OK（Enter）'}</button>`;
     }
@@ -2036,10 +2082,21 @@ function gUi(){
 setInterval(() => { if (GAME.on) gUi(); }, 250);
 function gPick(id){ const me = gMe(); if (!me || !me.offer || !me.offer.includes(id)) return; gSendUp({t:'gp', c:id}); me.offer = null; gUi(); }
 function gSkip(){ if (GAME.phase !== 'break' || GAME.skips.includes(NET.id)) return; gSendUp({t:'gk'}); if (!NET.host) { GAME.skips.push(NET.id); gUi(); } }
+function gReveal(pk, key){ // カードを裏向きで並べて、左から1枚ずつめくる。レア度で音と光り方が変わる
+  const bs = [...pk.querySelectorAll('[data-pick]')];
+  bs.forEach((b, i) => setTimeout(() => {
+    if (pk.dataset.k !== key || !b.isConnected) return;
+    const c = CARDS.find(x => x.id === b.dataset.pick), r = (c && c.r) || 'C';
+    b.classList.add('flip'); setTimeout(() => b.classList.remove('back'), 160); setTimeout(() => b.classList.remove('flip'), 330);
+    sfx('card' + r, 1, true);
+    if (r === 'E' || r === 'L') b.classList.add('glow' + r);
+    if (r === 'L') { const f = $('#flashL'); if (f) { f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); } }
+  }, 350 + i * 420));
+}
 function gKey(code){ // 数字キーでカード選択、Enter で準備OK
   if (!GAME.on) return false;
   const me = gMe(), d = /^Digit([1-5])$/.exec(code);
-  if (d && me && me.offer) { gPick(me.offer[+d[1] - 1]); return true; }
+  if (d && me && me.offer) { const b = document.querySelectorAll('#gpick [data-pick]')[+d[1] - 1]; if (b && !b.classList.contains('back')) gPick(me.offer[+d[1] - 1]); return true; } // まだめくれていないカードは選べない
   if ((code === 'Enter' || code === 'NumpadEnter') && GAME.phase === 'break') { gSkip(); return true; }
   return false;
 }
@@ -2066,7 +2123,7 @@ function renderGameMenu(){
 }
 
 /* ---------- 効果音（発射音・爆発音・透明化の音）：WebAudio で作る。種類と音量は設定で変えられる ---------- */
-const SND = {shot:'magic', boom:'boom', vShot:60, vBoom:70, vInvis:70, vCast:50, vLock:60, vLaser:65, vRoll:60, vReload:60};
+const SND = {shot:'magic', boom:'boom', vShot:60, vBoom:70, vInvis:70, vCast:50, vLock:60, vLaser:65, vRoll:60, vReload:60, vCard:75};
 try { Object.assign(SND, JSON.parse(localStorage.getItem('mdsnd') || '{}')); } catch (e) {}
 const SND_SHOT = [['magic','魔法弾（ポン）'],['pew','ピュン'],['whoosh','シュッ'],['heavy','ズン（重め）'],['off','なし']];
 const SND_BOOM = [['boom','ドーン'],['pop','ボフッ'],['crack','バチッ'],['deep','ズドン（低め）'],['off','なし']];
@@ -2120,6 +2177,12 @@ function sfx(kind, k, force){ // k：距離などによる音量の倍率（0〜
     sndNoise('highpass', 5000, 1500, 0.14, v * 0.8, t); sndOsc('sine', 150 * heavy, 45, 0.25, v * 0.8, t);
   } else if (ROLL_SND[kind]) { // ロールとロールの効果
     const v = SND.vRoll / 100 * k * 0.4; if (v <= 0.001) return; ROLL_SND[kind](v, t);
+  } else if (kind.startsWith('card')) { // カードをめくる音：コモン=パサッ、レア=ピロン、エピック=ドーン、レジェンド=ドーン＋キラキラ
+    const v = SND.vCard / 100 * k * 0.6; if (v <= 0.001) return; const r = kind.slice(4);
+    sndNoise('bandpass', 2600, 1200, 0.08, v * 0.7, t, 1.5); // めくる紙の音
+    if (r === 'R') { sndOsc('sine', 1320, 1330, 0.14, v * 0.6, t + 0.05); sndOsc('sine', 1980, 1990, 0.22, v * 0.6, t + 0.15); }
+    if (r === 'E' || r === 'L') { sndNoise('lowpass', 900, 70, 0.8, v * 1.3, t + 0.03); sndOsc('sine', 120, 38, 0.7, v * 1.2, t + 0.03); sndOsc('triangle', 520, 780, 0.5, v * 0.25, t + 0.1); }
+    if (r === 'L') { [1046, 1318, 1568, 2093, 2637].forEach((f, i) => sndOsc('sine', f, f * 1.01, 0.45, v * 0.45, t + 0.25 + i * 0.07)); sndNoise('highpass', 7000, 4000, 0.9, v * 0.35, t + 0.25); }
   } else if (kind === 'rstart') { // 補充を始めた：ページをめくるパラララ
     const v = SND.vReload / 100 * k * 0.9; if (v <= 0.001) return; // 呪文書の音は大きめ
     for (let i = 0; i < 5; i++) sndNoise('bandpass', 3000 - i * 250, 1500, 0.07, v * (1.2 - i * 0.15), t + i * 0.055, 1.6);
@@ -2142,13 +2205,14 @@ function renderSound(){
   const el = $('#sndpg'); if (!el) return;
   const sel = (k, list) => `<select class="gin" style="width:auto" data-snd="${k}">${list.map(([v, n]) => `<option value="${v}"${SND[k] === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
   const vol = (k) => `<input type="range" min="0" max="100" step="1" value="${SND[k]}" data-sndv="${k}" style="flex:1"><span class="mono" style="width:3em;text-align:right">${SND[k]}</span>`;
-  el.innerHTML = `<h3>音</h3>
+  el.innerHTML = `
     <div class="row"><label>発射音</label>${sel('shot', SND_SHOT)}<button class="btn" data-sndt="shot">試す</button></div><div class="row">${vol('vShot')}</div>
     <div class="row"><label>爆発音</label>${sel('boom', SND_BOOM)}<button class="btn" data-sndt="boom">試す</button></div><div class="row">${vol('vBoom')}</div>
     <div class="row"><label>詠唱・魔法陣をためる音</label></div><div class="row">${vol('vCast')}</div>
     <div class="row"><label>光線の音（魔法陣・光線・照射）</label><button class="btn" data-sndt="laser">試す</button></div><div class="row">${vol('vLaser')}</div>
     <div class="row"><label>ロールと、ロールの効果の音（瘴気・目つぶし・スキャンなど）</label><button class="btn" data-sndt="roll">試す</button></div><div class="row">${vol('vRoll')}</div>
     <div class="row"><label>魔力の補充の音（始め・終わり）</label><button class="btn" data-sndt="rstart">始め</button><button class="btn" data-sndt="rdone">終わり</button></div><div class="row">${vol('vReload')}</div>
+    <div class="row"><label>カードをめくる音</label><button class="btn" data-sndt="cardC">コ</button><button class="btn" data-sndt="cardR">レ</button><button class="btn" data-sndt="cardE">エ</button><button class="btn" data-sndt="cardL">レジェ</button></div><div class="row">${vol('vCard')}</div>
     <div class="row"><label>誘導弾に狙われた時の警告音</label><button class="btn" data-sndt="lock">試す</button></div><div class="row">${vol('vLock')}</div>
     <div class="row"><label>透明化の音（誰かが透明になると全員に聞こえる）</label><button class="btn" data-sndt="invis">試す</button></div><div class="row">${vol('vInvis')}</div>`;
   el.querySelectorAll('[data-snd]').forEach(s => s.onchange = () => { SND[s.dataset.snd] = s.value; sndSave(); audioOn(); sfx(s.dataset.snd, 1, true); });
@@ -2205,6 +2269,38 @@ function gCountdown(){
   else el.hidden = true;
 }
 
+/* ---------- クロスヘア（種類・色・大きさ・太さを選べる） ---------- */
+const CH = {style:'ring', color:'#7ff3ff', size:1, w:2};
+try { Object.assign(CH, JSON.parse(localStorage.getItem('mdch') || '{}')); } catch (e) {}
+const CH_STYLES = [['ring','円＋点（今まで）'],['cross','十字'],['dot','ドット'],['crossdot','十字＋ドット'],['circlecross','円＋十字'],['tcross','T字'],['bracket','かっこ'],['diamond','ひし形']];
+const CH_COLORS = [['#7ff3ff','水色'],['#ffffff','白'],['#6dff8a','緑'],['#ffe45c','黄'],['#ff5a6e','赤'],['#ff7ae6','ピンク']];
+function chSvg(style, sz, w){ // 中心が 0,0 の SVG。黒いふちを下に敷いて、どんな背景でも見やすくする
+  const k = sz, L = (x1, y1, x2, y2) => `<line x1="${x1 * k}" y1="${y1 * k}" x2="${x2 * k}" y2="${y2 * k}"/>`, C = r => `<circle cx="0" cy="0" r="${r * k}" fill="none"/>`, D = r => `<circle cx="0" cy="0" r="${r * Math.max(0.8, k)}" fill="currentColor" stroke="none"/>`;
+  const crossL = (g, l) => L(0, -g - l, 0, -g) + L(0, g, 0, g + l) + L(-g - l, 0, -g, 0) + L(g, 0, g + l, 0);
+  let body = '', dot = '';
+  if (style === 'ring') { body = C(9); dot = D(2); }
+  else if (style === 'cross') body = crossL(4, 8);
+  else if (style === 'dot') dot = D(2.6);
+  else if (style === 'crossdot') { body = crossL(5, 7); dot = D(1.8); }
+  else if (style === 'circlecross') { body = C(10) + crossL(5, 10); }
+  else if (style === 'tcross') { body = L(0, 4, 0, 12) + L(-12, 0, -4, 0) + L(4, 0, 12, 0); dot = D(1.6); }
+  else if (style === 'bracket') { body = `<path d="M${-6 * k} ${-10 * k} L${-11 * k} ${-10 * k} L${-11 * k} ${10 * k} L${-6 * k} ${10 * k} M${6 * k} ${-10 * k} L${11 * k} ${-10 * k} L${11 * k} ${10 * k} L${6 * k} ${10 * k}" fill="none"/>`; dot = D(1.8); }
+  else if (style === 'diamond') { body = `<path d="M0 ${-9 * k} L${9 * k} 0 L0 ${9 * k} L${-9 * k} 0 Z" fill="none"/>`; dot = D(1.6); }
+  return `<svg viewBox="-22 -22 44 44"><g stroke="rgba(0,0,0,.55)" stroke-width="${w + 2}" stroke-linecap="round" fill="rgba(0,0,0,.55)">${body}${dot.replace('currentColor', 'rgba(0,0,0,.55)').replace('stroke="none"', `stroke="rgba(0,0,0,.55)" stroke-width="2"`)}</g><g stroke="currentColor" stroke-width="${w}" stroke-linecap="round">${body}${dot}</g></svg>`;
+}
+function applyCross(){ const el = $('#cross'); if (el) el.innerHTML = chSvg(CH.style, CH.size, CH.w); try { localStorage.setItem('mdch', JSON.stringify(CH)); } catch (e) {} }
+function renderCrossMenu(){
+  const el = $('#chpg'); if (!el) return;
+  el.innerHTML = `
+    <div class="btns">${CH_STYLES.map(([v, n]) => `<button class="btn${CH.style === v ? ' on' : ''}" data-chs="${v}" title="${n}" style="display:flex;align-items:center;gap:6px"><span class="chprev" style="color:${CH.color}">${chSvg(v, 1, 2)}</span>${n}</button>`).join('')}</div>
+    <div class="row"><label>色</label><div class="btns">${CH_COLORS.map(([c, n]) => `<button class="btn${CH.color === c ? ' on' : ''}" data-chc="${c}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};margin-right:4px;vertical-align:-1px"></span>${n}</button>`).join('')}</div></div>
+    <div class="row"><label>大きさ</label><input type="range" min="0.5" max="2" step="0.05" value="${CH.size}" data-chz="size" style="flex:1"><span class="mono">×${(+CH.size).toFixed(2)}</span></div>
+    <div class="row"><label>線の太さ</label><input type="range" min="1" max="4" step="0.5" value="${CH.w}" data-chz="w" style="flex:1"><span class="mono">${CH.w}</span></div>`;
+  el.querySelectorAll('[data-chs]').forEach(b => b.onclick = () => { CH.style = b.dataset.chs; applyCross(); renderCrossMenu(); });
+  el.querySelectorAll('[data-chc]').forEach(b => b.onclick = () => { CH.color = b.dataset.chc; applyCross(); renderCrossMenu(); });
+  el.querySelectorAll('[data-chz]').forEach(i => i.oninput = () => { CH[i.dataset.chz] = +i.value; i.nextElementSibling.textContent = i.dataset.chz === 'size' ? '×' + (+i.value).toFixed(2) : i.value; applyCross(); });
+}
+applyCross();
 /* ---------- 設定の書（Tab） ---------- */
 function renderMaps(){
   const el = $('#maps'); if (!el) return;
@@ -2214,7 +2310,7 @@ function renderMaps(){
 let tab = 'bullet', zone = '';
 function toggleMenu(){
   menuOpen = !menuOpen; $('#menu').hidden = !menuOpen; held.clear(); capturing = null; P.channeling = false; P.holding = false; P.castT = 0; P.grapple = null;
-  if (menuOpen) { $('#paused').hidden = true; if (locked()) document.exitPointerLock(); zone = ''; renderMenu(); renderKeys(); renderMaps(); renderGameMenu(); renderSound(); }
+  if (menuOpen) { $('#paused').hidden = true; if (locked()) document.exitPointerLock(); zone = ''; renderMenu(); renderKeys(); renderMaps(); renderGameMenu(); renderSound(); renderCrossMenu(); }
   else { if (!gPicking) lock(); setTimeout(() => { if (!locked() && !menuOpen && !gPicking) $('#paused').hidden = false; }, 300); }
 }
 $('#close').onclick = toggleMenu;
@@ -2420,8 +2516,8 @@ function pvDraw(){
 function pvBar(c, x, y, f, col){ const k = PV_SC; c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(x * k - 16, y * k - 0.75 * k - 6, 32, 4); c.fillStyle = col; c.fillRect(x * k - 16, y * k - 0.75 * k - 6, 32 * Math.max(0, Math.min(1, f)), 4); }
 
 /* ---------- オンライン対戦（試作）：PeerJS（WebRTC）でホストが中継する ---------- */
-const NET = {on:false, host:false, peer:null, conns:[], hostConn:null, id:'', code:'', remotes:new Map(), rshots:[], sendT:0, status:'', log:[]};
-const NET_PREFIX = 'madan-fps-', NET_RATE = 1 / 20;
+const NET = {rsMap:new Map(), on:false, host:false, peer:null, conns:[], hostConn:null, id:'', code:'', remotes:new Map(), rshots:[], sendT:0, status:'', log:[]};
+const NET_PREFIX = 'madan-fps-', NET_RATE = 1 / 40; // 1秒に40回送る
 const NET_COLORS = ['#ff7a5c', '#5cb8ff', '#b06bff', '#5cff9a', '#ffd84d', '#ff5cc8', '#9affff', '#ffa94d'];
 function netLog(t){ NET.log.push(t); if (NET.log.length > 6) NET.log.shift(); netUi(); console.log('[net]', t); }
 function netUi(){
@@ -2491,6 +2587,8 @@ function netRecv(m, c){
   if (m.id === NET.id) return;
   if (m.t === 's') netState(m);
   else if (m.t === 'b') netShots(m);
+  else if (m.t === 'u') netShotUpd(m);
+  else if (m.t === 'bx') netShotGone(m);
   else if (m.t === 'h' && m.to === NET.id) netGotHit(m);
   else if (m.t === 'lk' && m.to === NET.id && (!GAME.on || m.id === gOpp())) netGotLock();
   else if (m.t === 'bye') netDrop(m.id);
@@ -2507,12 +2605,15 @@ function netRemote(id){
 function netState(m){
   if (!Array.isArray(m.p) || m.p.length !== 3 || m.p.some(v => typeof v !== 'number' || !isFinite(v))) return;
   const r = netRemote(m.id); r.seen = now();
+  { const t = now(); // 受け取った位置の変化から速さを出しておき、次が届くまでの間は先読みして動かす
+    if (r.tgt && r.tgtT && t - r.tgtT > 0.004) { const k = 1 / (t - r.tgtT); let v = [(m.p[0] - r.tgt[0]) * k, (m.p[1] - r.tgt[1]) * k, (m.p[2] - r.tgt[2]) * k]; const sp = Math.hypot(...v); if (sp > 25) v = [0, 0, 0]; r.nv = r.nv ? r.nv.map((o, i) => o * 0.4 + v[i] * 0.6) : v; }
+    r.tgtT = t; }
   r.tgt = m.p; r.yaw = +m.y || 0; r.faceV.set(-Math.sin(r.yaw), 0, -Math.cos(r.yaw));
   const mx = Math.max(1, +m.mx || 100); r.hp = Math.max(0, Math.min(1, (+m.hp || 0) / mx)) * BOT_HP; r.rhp = +m.hp || 0; r.rmax = mx;
   if (m.iv && !r.rinvis && !m.sp) sfx('invis'); // 誰かが透明になったら、敵でも味方でも音が鳴る
   r.dead = m.d ? 1e12 : 0; r.rinvis = !!m.iv; r.rspec = !!m.sp;
-  const nm = typeof m.n === 'string' ? m.n.replace(/[<>&"]/g, '').trim().slice(0, 12) || 'プレイヤー' : 'プレイヤー';
-  if (r.name !== nm) { const first = !r.name; r.name = nm; setNameTag(r, nm); netUi(); if (first) { note(nm + ' が部屋に入りました'); netLog(nm + ' が入りました'); } }
+  const nm = typeof m.n === 'string' ? m.n.replace(/[<>&"]/g, '').trim().slice(0, 12) || 'プレイヤー' : r.name; // 名前が入っていない回は前の名前のまま
+  if (nm && r.name !== nm) { const first = !r.name; r.name = nm; setNameTag(r, nm); netUi(); if (first) { note(nm + ' が部屋に入りました'); netLog(nm + ' が入りました'); } }
 }
 function setNameTag(r, name){ // 頭の上の名前（壁の向こうでは隠れる）
   if (r.tag) { r.g.remove(r.tag); r.tag.material.map.dispose(); r.tag.material.dispose(); }
@@ -2525,26 +2626,49 @@ function setNameTag(r, name){ // 頭の上の名前（壁の向こうでは隠�
 }
 function netUpdateRemote(r, dt){ // updateEnemies から呼ばれる：受け取った位置へなめらかに寄せる
   if (now() - r.seen > 5) { netDrop(r.netId); return; }
-  if (r.tgt) { const k = Math.min(1, dt * 15); r.pos.x += (r.tgt[0] - r.pos.x) * k; r.pos.y += (r.tgt[1] - r.pos.y) * k; r.pos.z += (r.tgt[2] - r.pos.z) * k; }
+  if (r.tgt) {
+    const age = Math.min(0.1, now() - (r.tgtT || now())), v = r.nv || [0, 0, 0]; // 最後に届いてからの時間だけ先に進める（最大0.1秒）
+    const px = r.tgt[0] + v[0] * age, py = r.tgt[1] + v[1] * age, pz = r.tgt[2] + v[2] * age;
+    if (Math.hypot(px - r.pos.x, py - r.pos.y, pz - r.pos.z) > 4) r.pos.set(px, py, pz); // 復帰・瞬間移動などは一気に
+    else { const k = Math.min(1, dt * 30); r.pos.x += (px - r.pos.x) * k; r.pos.y += (py - r.pos.y) * k; r.pos.z += (pz - r.pos.z) * k; }
+  }
   r.on = gSees(r.netId, r); /* 対人モード：今の相手（観戦中は戦っている人）だけ見えて当たる */ r.g.position.copy(r.pos); r.g.rotation.y = r.yaw + Math.PI / 2; r.g.visible = r.on && !r.dead && !r.rinvis;
 }
 function netDrop(id){ if (NET.host && GAME.on) gHostLeft(id); const r = NET.remotes.get(id); if (!r) return; r.on = false; r.g.visible = false; r.hb.style.display = 'none'; scene.remove(r.g); enemies.splice(enemies.indexOf(r), 1); NET.remotes.delete(id); netLog('相手がいなくなりました：' + id.slice(-4)); netUi(); }
-function netShotOut(pos, vel, r){ if (NET.on) (NET.outShots = NET.outShots || []).push([pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, r].map(v => Math.round(v * 100) / 100)); }
+function netShotOut(sh){ if (!NET.on) return; sh.nid = NET.sid = (NET.sid || 0) + 1; (NET.outShots = NET.outShots || []).push([sh.pos.x, sh.pos.y, sh.pos.z, sh.vel.x, sh.vel.y, sh.vel.z, sh.r].map(v => Math.round(v * 100) / 100).concat(sh.nid)); }
+const netCurving = s => s.homing > 0 || s.guide > 0 || s.boomer || s.refl || s.btier > 0 || s.accel > 0 || s.grav || s.stuck; // 途中で向きや速さが変わる弾
+function netShotUpdates(){ // 曲がる弾は飛んでいる途中の位置と速さも送る／消えた弾も知らせる
+  const up = []; for (const s of shots) if (s.nid && netCurving(s) && up.length < 60) up.push([s.nid, s.pos.x, s.pos.y, s.pos.z, s.vel.x, s.vel.y, s.vel.z].map((v, i) => i ? Math.round(v * 100) / 100 : v));
+  if (up.length) netSend({t:'u', l:up});
+  if (NET.outDead && NET.outDead.length) { netSend({t:'bx', l:NET.outDead.splice(0, 80)}); NET.outDead.length = 0; }
+}
+function netShotUpd(m){
+  if (!Array.isArray(m.l)) return;
+  for (const u of m.l.slice(0, 80)) {
+    if (!Array.isArray(u) || u.length !== 7 || u.some(v => typeof v !== 'number' || !isFinite(v))) continue;
+    const s = NET.rsMap.get(m.id + ':' + u[0]); if (!s) continue;
+    s.m.position.set(u[1], u[2], u[3]); s.v.set(u[4], u[5], u[6]); s.life = Math.max(s.life, 1); s.curve = true;
+  }
+}
+function netShotGone(m){ if (!Array.isArray(m.l)) return; for (const n of m.l.slice(0, 120)) { const s = NET.rsMap.get(m.id + ':' + n); if (s) netRsKill(s); } }
+function netRsKill(s){ scene.remove(s.m); const i = NET.rshots.indexOf(s); if (i >= 0) NET.rshots.splice(i, 1); if (s.key) NET.rsMap.delete(s.key); }
 function netShots(m){
   if (!Array.isArray(m.l)) return;
   if (GAME.on && !gSees(m.id, NET.remotes.get(m.id))) return;
   { const s0 = m.l[0]; if (Array.isArray(s0) && s0.length === 7) sfx('shot', sndDist({x:s0[0], y:s0[1], z:s0[2]}) * 0.8); }
   for (const s of m.l.slice(0, 40)) {
-    if (!Array.isArray(s) || s.length !== 7 || s.some(v => typeof v !== 'number' || !isFinite(v))) continue;
+    if (!Array.isArray(s) || (s.length !== 7 && s.length !== 8) || s.some(v => typeof v !== 'number' || !isFinite(v))) continue;
     const mesh = new THREE.Mesh(orbGeo, eShotM); mesh.scale.setScalar(Math.min(0.5, Math.max(0.06, s[6]))); mesh.position.set(s[0], s[1], s[2]); scene.add(mesh);
-    NET.rshots.push({m:mesh, v:new THREE.Vector3(s[3], s[4], s[5]), life:3});
+    const rs = {m:mesh, v:new THREE.Vector3(s[3], s[4], s[5]), life:3};
+    if (s.length === 8) { rs.key = m.id + ':' + s[7]; NET.rsMap.set(rs.key, rs); }
+    NET.rshots.push(rs);
   }
 }
 function netUpdateShots(dt){ // 相手の魔弾は見た目だけ（当たったかどうかは撃った人が判定して知らせてくる）
   for (const s of NET.rshots.slice()) {
     s.life -= dt; s.m.position.addScaledVector(s.v, dt);
     const p = s.m.position;
-    if (s.life <= 0 || bodyHit(p.x, p.y - 0.05, p.z, 0.05, 0.1)) { scene.remove(s.m); NET.rshots.splice(NET.rshots.indexOf(s), 1); }
+    if (s.life <= 0 || (!s.curve && bodyHit(p.x, p.y - 0.05, p.z, 0.05, 0.1))) netRsKill(s); // 曲がる弾は撃った人の知らせで消す
   }
 }
 const netLockT = {};
@@ -2565,8 +2689,12 @@ function netTick(dt){
   netUpdateShots(dt); netFlushShots();
 }
 function netFlushShots(){ if (NET.outShots && NET.outShots.length) { netSend({t:'b', l:NET.outShots.splice(0, 40)}); NET.outShots.length = 0; } }
-setInterval(() => { if (!NET.on) return; netFlushShots(); // タブが裏に回って描画が止まっても、位置は送り続ける
-  netSend({t:'s', p:P.pos.map(v => Math.round(v * 100) / 100), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, n:myName()});
+let netNameSent = '', netNameT = 0;
+function netNameField(){ // 名前は変わった時と、途中で入ってきた人のために2秒に1回だけ送る（毎回は送らない）
+  const n = myName(), t = now(); if (n !== netNameSent || t > netNameT) { netNameSent = n; netNameT = t + 2; return {n}; } return {};
+}
+setInterval(() => { if (!NET.on) return; netFlushShots(); netShotUpdates(); // タブが裏に回って描画が止まっても、位置は送り続ける
+  netSend({t:'s', p:P.pos.map(v => Math.round(v * 100) / 100), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, ...netNameField()});
 }, NET_RATE * 1000);
 // テスト用：一番近い相手の方を向く・1発撃つ（マウスを使わずに確認するため）
 function netAim(){ const r = [...NET.remotes.values()].find(x => !x.dead); if (!r) { note('相手がいません'); return; } const eye = new THREE.Vector3(P.pos[0], P.pos[1] + P.eye, P.pos[2]), to = r.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(eye); P.yaw = Math.atan2(-to.x, -to.z); P.pitch = Math.atan2(to.y, Math.hypot(to.x, to.z)); cam.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); note('相手の方を向きました'); }
@@ -2586,13 +2714,16 @@ function renderMenu(){
   $('#cards').innerHTML = [...fams, ...(rest.length ? [['その他', rest]] : [])].map(([name, ids]) => {
     const cs = ids.map(id => CARDS.find(c => c.id === id)).filter(Boolean); if (!cs.length) return '';
     const cnt = cs.reduce((a,c) => a + (active.get(c.id) || 0), 0);
-    return `<section class="fam"><h3>${name}${cnt ? `<em>${cnt}枚</em>` : ''}</h3><div class="grid">${cs.map(cardHtml).join('')}</div></section>`;
+    const key = tab + ':' + name, open = famOpen.has(key);
+    return `<details class="fam" data-fam="${key}"${open ? ' open' : ''}><summary><span class="fn">${name}</span>${cnt ? `<em>${cnt}枚</em>` : ''}<span class="fl">${cs.map(c => `<i style="color:${RARITY[c.r || 'C'][1]}">${c.n}</i>`).join('')}</span></summary><div class="grid">${cs.map(cardHtml).join('')}</div></details>`;
   }).join('');
   $('#ccount').textContent = `装備中のカード 合計 ${copies()} 枚（同じカードは${MAX_COPIES}枚まで）`;
   $('#equip').innerHTML = order.length ? order.map((id,i) => { const c = CARDS.find(x => x.id === id); return `<button class="eq" data-i="${i}" style="--cc:${CATS.find(x => x[0] === c.c)[2]}" title="クリックで外す"><span class="mono">${i + 1}</span><span class="eqi" style="color:${CATS.find(x => x[0] === c.c)[2]}">${cardIcon(c.id, 16)}</span>${c.n}</button>`; }).join('') : '<span class="sub" style="margin:0">まだカードを装備していません</span>';
   renderStats();
   renderZone();
 }
+const famOpen = new Set(); // 開いている系統（作り直しても開いたまま）
+$('#cards').addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.fam) { if (d.open) famOpen.add(d.dataset.fam); else famOpen.delete(d.dataset.fam); } }, true);
 $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; renderMenu(); } };
 function addCard(id){ if (GAME.on) { note('対人モード中はカードを変更できません'); return; } if ((active.get(id) || 0) >= MAX_COPIES) { note('同じカードは' + MAX_COPIES + '枚まで'); return; } active.set(id, (active.get(id) || 0) + 1); order.push(id); recalc(); renderMenu(); }
 function removeAt(i){ if (GAME.on) { note('対人モード中はカードを変更できません'); return; } const id = order[i]; if (id == null) return; order.splice(i, 1); const n = active.get(id) - 1; n > 0 ? active.set(id, n) : active.delete(id); recalc(); renderMenu(); }
@@ -2691,7 +2822,7 @@ function note(t){ const n = $('#note'); n.textContent = t; n.style.opacity = 1; 
 
 /* ---------- 毎フレームの更新 ---------- */
 let last = now();
-window.mapDbg = {P, loadArena, setDoor, keys:held, get arena(){ return arena; }, get ramps(){ return ramps; }, get doors(){ return doors; }}; /* テスト用 */
+window.mapDbg = {P, loadArena, setDoor, get net(){ return NET; }, keys:held, get arena(){ return arena; }, get ramps(){ return ramps; }, get doors(){ return doors; }}; /* テスト用 */
 window.netDbg = (lift) => { if (lift) { P.pos[1] += lift; P.vel[1] = 0; P.ground = false; } return {y:+P.pos[1].toFixed(2), ground:P.ground, hidden:document.hidden, remotes:[...NET.remotes.values()].map(r => +r.pos.y.toFixed(2))}; }; /* テスト用 */
 function simStep(dt, t){ /* 動きと当たり判定だけ（描画なし） */
   if (started && !menuOpen) updatePlayer(dt, t);
@@ -3007,7 +3138,7 @@ function updateHud(t){
     if (!castDone) { bar.style.background = 'var(--gold)'; bar.style.width = Math.min(1, P.castT / castNow()) * 100 + '%'; }
     else if (S.chargeMax > 0) { const c = Math.min(1, P.castT / CHARGE_TIME); bar.style.background = c >= 1 ? '#ff4fd8' : '#c79bff'; bar.style.width = c * 100 + '%'; }
     else { bar.style.background = 'var(--good)'; bar.style.width = '100%'; } }
-  $('#cross').style.borderColor = P.flying ? 'var(--gold)' : '';
+  $('#cross').style.color = P.flying ? 'var(--gold)' : CH.color;
   { const r = (P.flashUntil || 0) - now(); $('#flashov').style.opacity = r > 0 ? Math.min(1, r / 0.5) : 0; }
   $('#invis').classList.toggle('on', invisible());
   { const ui = $('#invui'), sp = ui.firstChild, bar = ui.querySelector('b'), tt = now();
