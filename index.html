@@ -28,7 +28,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--mana);outline-o
 kbd{font:700 13px/1 "Zen Kaku Gothic New",sans-serif;background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:5px 8px;white-space:nowrap;justify-self:start}
 .big{background:var(--gold);color:#1d1606;border:0;border-radius:10px;padding:14px 22px;font-weight:900;font-size:17px;width:100%;min-height:48px}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
-#net{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}#net h3{margin:0 0 8px;font-size:15px}.nrow{display:flex;gap:8px;flex-wrap:wrap}#ncode{font:inherit;font-size:16px;width:9em;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-transform:uppercase}#nstat{white-space:pre-line;font-size:13px;color:var(--mute);margin:8px 0 0}#netui{position:fixed;left:12px;top:12px;z-index:11;font-size:13px;font-weight:800;color:#9affff;text-shadow:0 1px 2px #000;pointer-events:none}#netdbg{position:fixed;right:12px;bottom:12px;z-index:40;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}#netdbg[hidden],#netui[hidden]{display:none}
+#net{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}#net h3{margin:0 0 8px;font-size:15px}.nrow{display:flex;gap:8px;flex-wrap:wrap}#ncode{font:inherit;font-size:16px;width:9em;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-transform:uppercase}#nstat{white-space:pre-line;font-size:13px;color:var(--mute);margin:8px 0 0}#nok{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(63,209,138,.15);border:2px solid #3fd18a;font-weight:900;font-size:17px;color:#bff5d6;white-space:pre-line}
+#netui{position:fixed;left:12px;top:12px;z-index:11;font-size:15px;background:rgba(10,8,24,.6);padding:4px 10px;border-radius:8px;font-weight:800;color:#9affff;text-shadow:0 1px 2px #000;pointer-events:none}#netdbg{position:fixed;right:12px;bottom:12px;z-index:40;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}#netdbg[hidden],#netui[hidden]{display:none}
 #stillring{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;transform:rotate(-90deg);opacity:0;transition:opacity .12s;pointer-events:none}#stillring.on{opacity:.55}#stillring circle{fill:none;stroke-width:3.5}#stillring .bg{stroke:rgba(0,0,0,.3)}#stillring .fg{stroke:#e7b941;stroke-linecap:round}#stillring.full .fg{stroke:#ffe38a;filter:drop-shadow(0 0 3px #ffd166)}
 #cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid rgba(127,243,255,.85);border-radius:50%}
 #cross::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:var(--mana);border-radius:50%}
@@ -61,6 +62,9 @@ kbd{font:700 13px/1 "Zen Kaku Gothic New",sans-serif;background:var(--panel2);bo
 #dps b{font-size:26px;font-weight:900;display:block;line-height:1.1}
 #dps span{font-size:12px;color:var(--mute)}
 [hidden]{display:none!important} /* display を指定した要素でも hidden なら必ず消す */
+#lockwarn{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-weight:900;font-size:20px;color:#ffd37a;background:rgba(90,30,10,.75);border:2px solid #ff9a4a;border-radius:10px;padding:4px 14px;pointer-events:none}
+#gcount{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:120px;font-weight:900;color:#fff;text-shadow:0 4px 18px #000,0 0 30px #b46bff;pointer-events:none}
+#gcount.go{font-size:72px;color:var(--gold)}
 #zvig{position:absolute;inset:0;box-shadow:inset 0 0 220px rgba(170,60,255,.75);opacity:0;transition:opacity .3s;pointer-events:none}
 #mmap{position:absolute;right:18px;top:78px;border:2px solid #8b7bd8;border-radius:8px;background:rgba(10,8,24,.7);image-rendering:pixelated}
 #zwarn{position:absolute;left:50%;top:60%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(60,20,90,.82);border:2px solid #d7a8ff;border-radius:12px;padding:8px 16px;font-weight:900;font-size:20px;color:#f3e4ff;text-shadow:0 1px 3px #000}
@@ -76,12 +80,12 @@ kbd{font:700 13px/1 "Zen Kaku Gothic New",sans-serif;background:var(--panel2);bo
 #ghud .gp b{color:#ff6b7d;letter-spacing:1px}
 #ghud .gp.me{color:var(--gold)} #ghud .gp.out{opacity:.45}
 #gpick,#gbreak{pointer-events:auto}
-#gpick{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:980px;background:rgba(18,14,36,.85);border:1px solid var(--line);border-radius:12px;padding:10px}
-#gpick .gh,#gbreak .gh{width:100%;text-align:center;font-weight:900;color:var(--gold);font-size:16px;margin-bottom:4px}
-.gcard{cursor:pointer;width:180px;text-align:left;background:var(--panel2);border:2px solid;border-radius:10px;padding:8px;color:inherit;position:relative}
-.gcard .gk{position:absolute;right:8px;top:6px;font-weight:900;opacity:.7}
-.gcard .gi{display:flex;align-items:center;gap:6px}.gcard:hover{filter:brightness(1.25)}
-.gcard .gn{font-weight:900;margin:2px 0}.gcard .gf{font-size:11.5px;opacity:.9;line-height:1.35;max-height:11em;overflow:hidden}.gcard ul{margin:4px 0 0;padding-left:14px}.gcard li.g{color:#7ee2a8}.gcard li.b{color:#ff9aa8}.gcard li.n{opacity:.6}
+#gpick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:min(1400px,96vw);background:rgba(18,14,36,.85);border:1px solid var(--line);border-radius:12px;padding:10px}
+#gpick .gh,#gbreak .gh{width:100%;text-align:center;font-weight:900;color:var(--gold);font-size:20px;margin-bottom:6px}
+.gcard{cursor:pointer;width:250px;min-height:300px;font-size:15px;text-align:left;padding:12px 14px!important;background:var(--panel2);border:2px solid;border-radius:10px;padding:8px;color:inherit;position:relative}
+.gcard .gk{position:absolute;right:12px;top:8px;font-weight:900;font-size:22px;opacity:.7}
+.gcard .gi{display:flex;align-items:center;gap:8px}.gcard .gi b{font-size:16px}.gcard:hover{filter:brightness(1.25)}
+.gcard .gn{font-weight:900;font-size:22px;margin:6px 0}.gcard .gf{font-size:14px;opacity:.92;line-height:1.5;max-height:none}.gcard ul{margin:4px 0 0;padding-left:14px}.gcard li.g{color:#7ee2a8}.gcard li.b{color:#ff9aa8}.gcard li.n{opacity:.6}
 #gbreak{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:rgba(18,14,36,.88);border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-width:360px;max-width:720px;text-align:center}
 #gbreak .big{margin-top:10px}
 .gcs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
@@ -169,7 +173,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
   <div id="tl"><b>Tab</b> 設定とカード　<b id="hkey">H</b> ダメージ表示 <span id="hstate">ON</span><div id="chips"></div></div>
   <div id="dps"><b class="mono" id="dpsv">0</b><span>DPS（直近3秒）　合計 <span id="tot" class="mono">0</span></span></div>
   <div id="note"></div>
-  <div id="zvig"></div><canvas id="mmap" hidden></canvas><div id="zwarn" hidden></div><div id="tut" hidden></div>
+  <div id="zvig"></div><div id="gcount" hidden></div><div id="lockwarn" hidden>⚠ 誘導弾に狙われている</div><canvas id="mmap" hidden></canvas><div id="zwarn" hidden></div><div id="tut" hidden></div>
   <div id="ghud" hidden></div><div id="gpick" hidden></div><div id="gbreak" hidden></div>
   <div id="hp"><div id="hpn" class="mono">100<small> / 100</small></div><div id="hpbar"><div id="hpfill"></div></div></div>
   <div id="roll"><div id="ammo" class="mono"></div><div id="rlabel" style="font-size:13px;color:var(--mute)">ロール（右クリック）</div><div class="pips" id="pips"></div></div>
@@ -194,8 +198,9 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
     <button class="big" id="go">クリックで開始</button>
     <button class="btn" id="tutgo" style="width:100%;margin-top:8px">チュートリアル（対人モードの流れ・縮むエリア）</button>
     <div id="net"><h3>オンライン対戦（試作）</h3>
+      <div class="nrow" style="margin-bottom:8px"><label for="nname" style="align-self:center;font-weight:800">名前</label><input id="nname" placeholder="名前を入れてください" maxlength="12" autocomplete="off" style="font:inherit;font-size:16px;width:12em;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)"></div>
       <div class="nrow"><button class="btn" id="nhost">部屋を作る</button><input id="ncode" placeholder="部屋のコード" maxlength="6" autocomplete="off"><button class="btn" id="njoin">部屋に入る</button></div>
-      <p id="nstat">部屋を作るか、友達から聞いたコードで部屋に入ってから「クリックで開始」を押します。</p></div>
+      <div id="nok" hidden></div><p id="nstat">部屋を作るか、友達から聞いたコードで部屋に入ってから「クリックで開始」を押します。</p></div>
   </div>
 </div>
 
@@ -239,6 +244,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
         <h3>マウス感度</h3>
         <div class="row"><input type="range" id="sens" min="0.05" max="5" step="0.01" value="1" style="flex:1"><input type="number" id="sensn" class="gin" min="0.05" max="5" step="0.01" value="1"></div>
         <div class="btns"><button class="btn" data-sd="-0.1">−0.1</button><button class="btn" data-sd="-0.01">−0.01</button><button class="btn" data-sd="0.01">+0.01</button><button class="btn" data-sd="0.1">+0.1</button></div>
+        <div id="sndpg"></div>
         <h3>キー設定</h3>
         <p class="sub">ボタンを押してから、割り当てたいキーかマウスボタンを押してください（Esc で取り消し）。Tab は設定画面用に固定です。</p>
         <div id="keys"></div>
@@ -773,7 +779,23 @@ function human(color){
   const g = new THREE.Group(), c = new THREE.Color(color);
   const ms = [new THREE.MeshLambertMaterial({color:c}), new THREE.MeshLambertMaterial({color:c.clone().multiplyScalar(.62)}), new THREE.MeshBasicMaterial({color:'#15122a'})];
   PARTS.forEach((p,i) => { const m = new THREE.Mesh(PGEO[i], ms[p[6]]); m.position.set(p[3], p[4], p[5]); g.add(m); });
+  g.add(heldBook()); // 敵も呪文書を開いて持っている
   g.userData.mats = ms; return g;
+}
+const HB = {cover:new THREE.MeshLambertMaterial({color:'#3b2f7a'}), page:new THREE.MeshLambertMaterial({color:'#f3ecd6'}), gold:new THREE.MeshLambertMaterial({color:'#e7b941', emissive:'#2a1d00'}), rune:new THREE.MeshBasicMaterial({color:'#7ff3ff', transparent:true, opacity:0.8, side:THREE.DoubleSide}),
+  cg:new THREE.BoxGeometry(0.2, 0.018, 0.27), pg:new THREE.BoxGeometry(0.18, 0.024, 0.25), tg:new THREE.BoxGeometry(0.03, 0.02, 0.27), rg:new THREE.RingGeometry(0.05, 0.07, 6)};
+function heldBook(){ // 人型が胸の前で持つ、開いた呪文書（体の前は +x 方向）
+  const b = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const half = new THREE.Group(); half.rotation.z = s * 0.22;
+    const c = new THREE.Mesh(HB.cg, HB.cover); c.position.x = s * 0.1; half.add(c);
+    const pg = new THREE.Mesh(HB.pg, HB.page); pg.position.set(s * 0.095, 0.02, 0); half.add(pg);
+    const t = new THREE.Mesh(HB.tg, HB.gold); t.position.set(s * 0.19, 0.002, 0); half.add(t);
+    b.add(half);
+  }
+  const r = new THREE.Mesh(HB.rg, HB.rune); r.rotation.x = -Math.PI / 2; r.position.y = 0.05; b.add(r);
+  b.rotation.z = 0.55; b.position.set(0.36, 1.12, 0.16); // 少し手前に傾けて、右手のあたりで持つ
+  return b;
 }
 function wire(color, xray){
   const g = new THREE.Group(), mat = new THREE.LineBasicMaterial({color, depthTest:!xray, transparent:true});
@@ -939,6 +961,7 @@ const shots = [];
 const orbMatZ = new THREE.MeshBasicMaterial({color:'#f2ff5a'}), orbMatB = new THREE.MeshBasicMaterial({color:'#ff2fd6'}), orbMatP = new THREE.MeshBasicMaterial({color:'#86ff6a'}), orbMatI = new THREE.MeshBasicMaterial({color:'#e2f6ff'});
 const orbMat = new THREE.MeshBasicMaterial({color:'#7ff3ff'}), orbMat2 = new THREE.MeshBasicMaterial({color:'#ffb35c'});
 function fire(aimDir, mul){
+  sfx(S.laser > 0 ? 'circle' : 'shot'); // 光線魔法は魔法陣が出る音（光線が出る瞬間は別の音）
   let dmg = baseDmg() * (mul || 1);
   if (P.ammo === 1) dmg *= S.lastMul;
   if (now() < P.counterUntil) { dmg *= S.counter; P.counterUntil = 0; }
@@ -991,6 +1014,7 @@ function placeCircle(pos, dir, dmg, imbue){
   circles.push({g, m, pos, dir:dir.clone(), dmg, t:0, imbue});
 }
 function fireBeam(c){
+  sfx('laser', sndDist(c.pos), true);
   const o = [c.pos.x, c.pos.y, c.pos.z], d = [c.dir.x, c.dir.y, c.dir.z], r = S.size * (S.laserSnipe >= 3 ? 1.5 : active.has('big3') ? 1 : active.has('big2') ? 0.75 : active.has('big1') ? 0.6 : LASER_HIT); // 光線の当たり判定は魔弾より細い（大口径を持つほど元の太さに近づく）
   let drill = S.drill, mul = 1, end = LASER_RANGE; const ign = new Set();
   for (let it = 0; it < 24; it++) { // 壁（ガラスは貫通魔法で抜ける）
@@ -1087,7 +1111,7 @@ const AMPC = [new THREE.Color('#7ff3ff'), new THREE.Color('#ffd166'), new THREE.
 function killShot(s){ if (s.aura) scene.remove(s.aura); if (s.mat0) s.m.material = s.mat0; if (s.amp) s.m.material.dispose(); scene.remove(s.m); shots.splice(shots.indexOf(s), 1); }
 const rollCastReady = () => S.rollCast > 0 && now() < P.rollCastUntil;
 function castNow(){ return (S.stillZero > 0 && P.stillT >= STILL_TIME) || rollCastReady() ? 0 : S.cast; }
-function startReload(){ if (P.reloading || P.ammo >= S.mag) return; P.reloading = true; P.rT = 0; P.halfShot = false; }
+function startReload(){ if (P.reloading || P.ammo >= S.mag) return; P.reloading = true; P.rT = 0; P.halfShot = false; sfx('rstart'); }
 const aimPt = new THREE.Vector3();
 function nearestFoe(p, visibleOnly){ // 一番近い敵（壁越しでない敵を優先）
   let best = null, bd = Infinity, bestV = null, bvd = Infinity;
@@ -1159,9 +1183,10 @@ function updateShots(dt){
       if (want.lengthSq() > 0.25) { want.normalize(); const ang = dir.angleTo(want); if (ang > 1e-4) s.vel.copy(dir.lerp(want, Math.min(1, s.guide * dt / ang)).normalize().multiplyScalar(sp)); }
     }
     if (s.homing > 0 && !s.back) {
-      let best = null, bd = 0.85;
+      let best = null, bd = 0.85, bestE = null;
       const dir = s.vel.clone().normalize();
-      for (const e of enemies) { if (!alive(e) || s.hit.has(e)) continue; const to = e.pos.clone().add(new THREE.Vector3(0,1.2,0)).sub(s.pos); const dist = to.length(); if (dist > 40) continue; const dot = to.normalize().dot(dir); if (dot > bd) { bd = dot; best = to; } }
+      for (const e of enemies) { if (!alive(e) || s.hit.has(e)) continue; const to = e.pos.clone().add(new THREE.Vector3(0,1.2,0)).sub(s.pos); const dist = to.length(); if (dist > 40) continue; const dot = to.normalize().dot(dir); if (dot > bd) { bd = dot; best = to; bestE = e; } }
+      if (bestE && bestE.netId) netLockOut(bestE.netId); // 相手に「誘導弾に狙われている」と知らせる
       if (best) { const sp = s.vel.length(), f = Math.min(1, HOMING_REF_SPEED / sp); s.vel.copy(dir.lerp(best, Math.min(1, s.homing * 2.5 * f * dt)).normalize().multiplyScalar(sp)); }
     }
     if (s.grav) s.vel.y -= s.grav * dt;
@@ -1211,6 +1236,7 @@ const fx = [];
 const debGeo = new THREE.TetrahedronGeometry(0.12, 0);
 function refundAmmo(){ if (S.refund > 0 && P.ammo < S.mag) { P.ammo++; flash = Math.max(flash, 0.5); } }
 function explode(at, r, dmg, skip, fromShot){
+  sfx('boom', sndDist(at));
   const m = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({color:'#ffffff'})); m.position.copy(at); scene.add(m);
   const parts = [];
   for (let i = 0; i < 8; i++) { const p = new THREE.Mesh(debGeo, new THREE.MeshBasicMaterial({color:'#ffb35c'})); p.position.copy(at); scene.add(p); parts.push({m:p, v:new THREE.Vector3(Math.random()-.5, Math.random()*.8+.3, Math.random()-.5).multiplyScalar(7)}); }
@@ -1396,7 +1422,7 @@ function roll(forced){
     let t = Infinity; for (const b of boxes) t = Math.min(t, segBox(o, d, GRAPPLE_RANGE, b.mn, b.mx, 0));
     let te = Infinity, eh = null; for (const e of enemies) { if (!alive(e)) continue; const [mn,mx] = enemyBox(e); const tt = segBox(o, d, Math.min(t, GRAPPLE_RANGE), mn, mx, 0.1); if (tt < te) { te = tt; eh = e; } }
     if (eh) { // 敵を引き寄せる
-      P.charges--; rollStartFx(); flash = 1;
+      P.charges--; rollStartFx(); flash = 1; sfx('grapple');
       const fl = new THREE.Vector3(f.x, 0, f.z).normalize(), to = new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]).addScaledVector(fl, 1.8);
       if (bodyHit(to.x, to.y, to.z, .32, 1.88)) to.set(P.pos[0], P.pos[1], P.pos[2]).addScaledVector(fl, 1.0);
       eh.pull = {from:eh.pos.clone(), to, t:0}; eh.free = true; eh.kv = [0,0,0]; eh.stunUntil = now() + 0.25 + GRAPPLE_STUN; note('引き寄せ！');
@@ -1405,12 +1431,13 @@ function roll(forced){
     if (S.titan > 0) { note('タイタンは飛べない'); return; }
     if (t > GRAPPLE_RANGE) { note('届かない'); ropeMiss = {t:0, to:cam.position.clone().addScaledVector(f, GRAPPLE_RANGE)}; return; }
     P.charges--; P.grapple = {pt:cam.position.clone().addScaledVector(f, t - 0.05), t:0};
-    rollStartFx(); flash = 1; return;
+    rollStartFx(); flash = 1; sfx('grapple'); return;
   }
   if (P.rolling || (P.charges <= 0 && !forced) || P.downUntil) return;
   const d = S.tackle2 > 0 ? [-Math.sin(P.yaw), -Math.cos(P.yaw)] : (wishDir() || [-Math.sin(P.yaw), -Math.cos(P.yaw)]); // タックルは向いている方向にしか進めない
   if (!forced) P.charges--;
   P.forcedRoll = !!forced; rollStartFx(); P.forcedRoll = false;
+  sfx(S.leap > 0 && !(S.titan > 0) ? 'leap' : S.blink > 0 ? 'blink' : S.tackle2 > 0 ? 'tackle' : 'roll');
   if (S.leap > 0 && !(S.titan > 0)) { P.vel[1] = LEAP_V; P.ground = false; endRoll(); flash = 1; return; }
   if (S.blink > 0) {
     const dist = BLINK_DIST * S.rollDur / BASE.rollDur; // ロールの距離のカードに合わせて伸び縮みする
@@ -1498,6 +1525,13 @@ function cleanseSelf(){ // 自分の状態異常をすべて消す（対戦で�
   if (had) note('浄化');
 }
 function rollArea(at, atRollStart, isEcho){ // ロールで周りに付ける効果（瘴気・目つぶし・エリアスキャン・気配察知・範囲回復）
+  { const kd = sndDist(at); // 効果ごとの音（分身の残響など離れた場所なら小さく）
+    if (S.healArea > 0 && !atRollStart && !isEcho) sfx('heal', kd);
+    if (S.watchEye > 0 && !atRollStart && !isEcho) sfx('eye', kd);
+    if (S.scan > 0) sfx('scan', kd);
+    if (S.sense > 0) sfx('sense', kd);
+    if (S.miasma > 0 || S.weakMiasma > 0 || S.curseMiasma > 0 || S.heavyMiasma > 0) sfx('miasma', kd);
+    if (S.blindRoll > 0) sfx('blind', kd); }
   if (S.healArea > 0 && !atRollStart && !isEcho) placeHealZone(at, S.healArea);
   if (S.watchEye > 0 && !atRollStart && !isEcho) placeEye(at.clone().add(new THREE.Vector3(0, 0.4, 0))); // 魔力転写：着弾点に目を置く // 範囲回復はロールの終わりに出す
   if (S.scan > 0) {
@@ -1517,7 +1551,9 @@ function rollArea(at, atRollStart, isEcho){ // ロールで周りに付ける効
   }
 }
 function rollStartFx(isEcho){
-  if (S.issen > 0) P.issenUntil = now() + ISSEN_TIME; // 一閃：ロール後の1発が速くなる
+  if (S.issen > 0) { P.issenUntil = now() + ISSEN_TIME; sfx('issen'); } // 一閃：ロール後の1発が速くなる
+  if (S.rollGuard > 0) sfx('guard'); if (S.cleanse > 0) sfx('cleanse'); if (S.decoy > 0) sfx('decoy'); if (S.rollHeal > 0 && !isEcho) sfx('heal');
+  if (S.reloadRoll > 0 || (S.emptyRoll > 0 && P.ammo <= 0)) sfx('reload');
   if (S.rollGuard > 0) P.rollGuardUntil = now() + ROLL_GUARD_TIME; // 無敵延長：ロール後の耐性
   if (S.cleanse > 0) cleanseSelf();
   if (S.echo > 0 && !isEcho) P.echoAt = now() + ECHO_DELAY;
@@ -1599,14 +1635,16 @@ function keyName(c){
 }
 const held = new Set();
 let gPicking = false; // 対人モードでカードを選んでいる間は操作を止める
-const isHeld = a => !gPicking && held.has(BIND[a]);
+const isHeld = a => !gPicking && !(typeof GAME !== 'undefined' && gFrozen()) && held.has(BIND[a]);
 let sens = 1, started = false, menuOpen = false, capturing = null;
 const opt = {num:true, agg:false, dps:true, hb:true};
 const canvas = R.domElement;
 function lock(){ try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 const locked = () => document.pointerLockElement === canvas;
-$('#nhost').onclick = () => netHostStart();
-$('#njoin').onclick = () => netJoin($('#ncode').value);
+try { $('#nname').value = localStorage.getItem('mdname') || ''; } catch (e) {}
+$('#nname').oninput = () => { try { localStorage.setItem('mdname', $('#nname').value); } catch (e) {} netUi(); };
+$('#nhost').onclick = () => { if (!$('#nname').value.trim()) { $('#nname').focus(); NET.status = '先に名前を入れてください'; netUi(); return; } netHostStart(); };
+$('#njoin').onclick = () => { if (!$('#nname').value.trim()) { $('#nname').focus(); NET.status = '先に名前を入れてください'; netUi(); return; } netJoin($('#ncode').value); };
 $('#naim').onclick = () => netAim();
 $('#nshot').onclick = () => netTestShot();
 $('#tutgo').onclick = () => { if (!window.THREE) return; tutStart(); lock(); };
@@ -1666,7 +1704,7 @@ $('#kreset').onclick = () => { ACTIONS.forEach(a => BIND[a[0]] = a[2]); capturin
 
 /* ================= 対人モード（ライフ制・負けるたびにカードで強化） =================
    ホスト（部屋主）が進行を決めて全員に配る。各自は自分の死亡・カード選択・準備OKだけをホストへ送る */
-const G_DEF = {lives:5, pickTime:15, breakTime:10, maxCards:6, zoneStart:20, zoneEnd:55, pool:ARENAS.map((_, i) => i)};
+const G_DEF = {lives:5, pickTime:15, breakTime:7, maxCards:6, zoneStart:20, zoneEnd:55, pool:ARENAS.map((_, i) => i)};
 const G_RARW = [[61,28,10,1],[61,28,10,1],[57,30,11.5,1.5],[53,32,13,2],[49,34,14.5,2.5]]; // 連敗数ごとの C/R/E/L の確率（%）
 const G_RAR = ['C','R','E','L'];
 const GAME = {on:false, phase:'lobby', settings:{...G_DEF}, players:{}, matches:[], sitout:[], round:0, map:0, winner:null, skips:[], endsAt:0, fightAt:0, rev:0};
@@ -1676,20 +1714,22 @@ const gZoneMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 60, 64, 1, tru
 gZoneMesh.visible = false; scene.add(gZoneMesh);
 
 const gMe = () => GAME.players[NET.id];
-const gName = id => id === NET.id ? 'あなた' : 'P-' + String(id).slice(-4);
+const gName = id => id === NET.id ? myName() + '（あなた）' : ((NET.remotes.get(id) || {}).name || (GAME.players[id] || {}).name || 'P-' + String(id).slice(-4));
 function gMyMatch(){ return GAME.matches.find(m => (m.a === NET.id || m.b === NET.id)); }
 function gOpp(){ const m = gMyMatch(); return m ? (m.a === NET.id ? m.b : m.a) : null; }
-function gFighting(){ // 今まさに戦っている（まだ決着していない試合の中にいる）
+function gInMatch(){ // 戦闘の段階で、まだ決着していない自分の試合がある（カウントダウン中も含む）
   if (!GAME.on || GAME.phase !== 'fight' || P.spec) return false;
   const m = gMyMatch(); return !!m && !m.done;
 }
+const gFighting = () => gInMatch() && now() >= GAME.fightAt; // カウントダウンが終わって戦っている
+const gFrozen = () => GAME.on && GAME.phase === 'fight' && now() < GAME.fightAt && gInMatch(); // カウントダウン中は動けない
 const gCanBeHurt = () => !GAME.on || gFighting();
 const gCanFire = () => !GAME.on || gFighting();
 function gSees(id, r){ // この相手が見える・当たるか
   if (!GAME.on) return true;
   if (r && r.rspec) return false; // 観戦中の人は透明で、狙えない
   if (GAME.phase !== 'fight') return GAME.phase === 'break' ? id === gOpp() : true;
-  if (gFighting()) return id === gOpp();
+  if (gInMatch()) return id === gOpp();
   const m = GAME.matches.find(x => !x.done && (x.a === id || x.b === id)); return !!m; // 観戦中は、戦っている人だけ見える
 }
 function gSide(){ const m = gMyMatch(); return !m ? null : m.a === NET.id ? 'A' : 'B'; }
@@ -1721,7 +1761,7 @@ function gStart(){
   if (ids.length < 2) { note('2人以上で開始できます'); return; }
   if (!GAME.settings.pool.length) { note('抽選するマップを1つ以上選んでください'); return; }
   GAME.on = true; GAME.round = 0; GAME.winner = null; GAME.matches = []; GAME.sitout = []; GAME.players = {};
-  for (const id of ids) GAME.players[id] = {lives:GAME.settings.lives, cards:[], streak:0, last:null, sits:0, offer:gOffer(0)};
+  for (const id of ids) GAME.players[id] = {name:id === NET.id ? myName() : ((NET.remotes.get(id) || {}).name || ''), lives:GAME.settings.lives, cards:[], streak:0, last:null, sits:0, offer:gOffer(0)};
   GAME.phase = 'pick'; GAME.endsAt = now() + GAME.settings.pickTime; gBroadcast();
 }
 function gAutoPick(){ for (const p of Object.values(GAME.players)) if (p.offer) { p.cards.push(p.offer[Math.floor(Math.random() * p.offer.length)]); p.offer = null; } }
@@ -1747,7 +1787,8 @@ function gBreak(){
   GAME.round++; GAME.map = pool[Math.floor(Math.random() * pool.length)];
   gPair(); GAME.skips = []; GAME.phase = 'break'; GAME.endsAt = now() + GAME.settings.breakTime; gBroadcast();
 }
-function gFight(){ gAutoPick(); GAME.phase = 'fight'; GAME.fightAt = now(); GAME.endsAt = 0; gBroadcast(); }
+const G_COUNT = 2; // 準備ができてから動けるまでの秒数（2 → 1 → スタート）
+function gFight(){ gAutoPick(); GAME.phase = 'fight'; GAME.fightAt = now() + G_COUNT; GAME.endsAt = 0; gBroadcast(); }
 function gResolve(m){
   m.done = true;
   for (const id of [m.a, m.b]) {
@@ -1822,14 +1863,14 @@ function gApply(g, fromHost){
   const was = gSeen.on, prevPhase = gSeen.phase, prevRound = gSeen.round;
   gSeen.on = GAME.on; gSeen.phase = GAME.phase; gSeen.round = GAME.round;
   if (GAME.on && !was) { gSaved = {cards:[...order]}; gApplyCards.last = null; note('対人モード開始！ カードを1枚選んでください'); }
-  if (!GAME.on && was) { // ロビーに戻る：元のカードに戻す
-    P.spec = false; active.clear(); order.length = 0; if (gSaved) for (const id of gSaved.cards) { active.set(id, (active.get(id) || 0) + 1); order.push(id); }
+  if (!GAME.on && was) { // ロビーに戻る：元のカードに戻す（みんな射撃訓練場へ）
+    P.spec = false; if (arena >= 0) loadArena(-1); active.clear(); order.length = 0; if (gSaved) for (const id of gSaved.cards) { active.set(id, (active.get(id) || 0) + 1); order.push(id); }
     recalc(); P.hp = S.maxHp; toSpawn(); gSaved = null; gZoneMesh.visible = false;
   }
   if (GAME.on) {
     gApplyCards();
     if (GAME.phase === 'break' && (prevPhase !== 'break' || prevRound !== GAME.round)) { gRoundReset(); const o = gOpp(); note(o ? `ラウンド${GAME.round}：次の相手は ${gName(o)}` : `ラウンド${GAME.round}：今回はお休み（観戦）`); }
-    if (GAME.phase === 'fight' && prevPhase !== 'fight') { if (gMyMatch()) { P.spec = false; P.hp = S.maxHp; P.ammo = S.mag; P.reloading = false; P.downUntil = 0; toSpawn(); note('戦闘開始！'); } gZoneT = 0; }
+    if (GAME.phase === 'fight' && prevPhase !== 'fight') { if (gMyMatch()) { P.spec = false; P.hp = S.maxHp; P.ammo = S.mag; P.reloading = false; P.downUntil = 0; toSpawn(); note(''); } gZoneT = 0; }
     if (GAME.phase === 'fight') { const m = gMyMatch(); if (m && m.done && !P.spec) { gSpec(); note(m.dead.includes(NET.id) ? (m.dead.length > 1 ? '相打ち… ライフ−1' : '負け… ライフ−1') : '勝ち！ 観戦します'); } }
     if (GAME.phase === 'end' && prevPhase !== 'end') { gSpec(true); note(GAME.winner ? (GAME.winner === NET.id ? '優勝！' : gName(GAME.winner) + ' の優勝') : '引き分け'); }
   }
@@ -1889,6 +1930,7 @@ function gZone(dt){ // 縮むエリア：外にいると最大体力の割合で
 }
 function drawMinimap(z, R){ // 右上の小さな地図：エリアの円・中央・自分・見えている相手
   const cv = $('#mmap'); if (!cv) return;
+  cv.hidden = true; return; // ミニマップは使わない（ご要望で非表示）
   if (!z) { cv.hidden = true; return; }
   cv.hidden = false;
   const A = ARENAS[arena], k = 4, W = A.size[0] * k, H = A.size[2] * k;
@@ -1912,7 +1954,7 @@ function drawMinimap(z, R){ // 右上の小さな地図：エリアの円・中�
 /* ---------- チュートリアル（対人モードの流れとエリアの縮み方） ---------- */
 const TUT_STEPS = [
   {t:'対人モードの流れ', b:'ライフ制のバトルです（初期ライフ5）。<br>①最初にカードを5枚から1枚選ぶ → ②休憩で次の相手とそのカードを確認 → ③1対1で戦う。<br>負けるとライフ−1と、カードを1枚もらえます（連敗するほどレアが出やすい）。ライフが0で脱落、最後の1人が優勝。'},
-  {t:'縮むエリア', b:'これから実際にエリアを動かします（本番より速め：5秒後に縮み始め、30秒で閉じる）。<br>・<b style="color:#d7a8ff">紫の壁と床の輪</b>がエリアの境目。外にいると毎秒 最大体力の5%ダメージ<br>・右上の地図で、円と自分（黄色の三角）の位置が分かります<br>・外に出ると画面のふちが紫になり、⬆ の矢印が中央の方向を指します<br>・中央の<b>銀色の床</b>が最後まで残る場所', zone:true},
+  {t:'縮むエリア', b:'これから実際にエリアを動かします（本番より速め：5秒後に縮み始め、30秒で閉じる）。<br>・<b style="color:#d7a8ff">紫の壁と床の輪</b>がエリアの境目。外にいると毎秒 最大体力の5%ダメージ<br>・外に出ると画面のふちが紫になり、⬆ の矢印が中央の方向を指します<br>・中央の<b>銀色の床</b>が最後まで残る場所', zone:true},
   {t:'エリアが閉じたら', b:'エリアが閉じると、どこにいても毎秒15%、そこから1秒ごとに+5%ずつダメージが増えます。<br>それまでに決着をつけるのが大事です。回復カードで少し粘ることはできます。'},
   {t:'観戦', b:'試合が終わると（勝っても負けても）観戦になります。透明で、壁も抜けて飛べます。<br>いま観戦の飛び方を試せます：<b>WASD</b>で移動、<b>Space</b>で上昇、<b>Shift</b>で下降。<br>観戦中の人は相手から見えず、誘導・ホーミングの的にもなりません。', spec:true},
   {t:'準備完了', b:'本番はオンラインで部屋を作り、Tab の設定画面の「対人モード」から部屋主が開始します。<br>ライフ・時間・抽選するマップは部屋主が決められます。'}
@@ -1971,7 +2013,7 @@ function gUi(){
     const key = me.offer.join(',') + '|' + (active.size);
     if (pk.dataset.k !== key) { // 毎回作り直すとクリックが取りこぼされるので、中身が変わった時だけ
       pk.dataset.k = key; pk.hidden = false;
-      pk.innerHTML = `<div class="gh">カードを1枚選ぶ（クリック／1〜5キー）— 選ぶまで操作は止まります</div>` + me.offer.map((id, i) => { const c = CARDS.find(x => x.id === id), rr = RARITY[c.r || 'C'], col = (CATS.find(k => k[0] === c.c) || [0,0,'#a59fc8'])[2]; return `<button class="gcard" data-pick="${id}" style="border-color:${rr[1]}"><span class="gk">${i + 1}</span><div class="gi"><span style="color:${col}">${cardIcon(c.id, 28)}</span><b style="color:${rr[1]}">${rr[0]}</b></div><div class="gn">${c.n}</div><div class="gf">${c.fx || ''}<ul>${modLines(c, (active.get(id) || 0) + 1)}</ul></div></button>`; }).join('');
+      pk.innerHTML = `<div class="gh">カードを1枚選ぶ（クリック／1〜5キー）— 選ぶまで操作は止まります</div>` + me.offer.map((id, i) => { const c = CARDS.find(x => x.id === id), rr = RARITY[c.r || 'C'], col = (CATS.find(k => k[0] === c.c) || [0,0,'#a59fc8'])[2]; return `<button class="gcard" data-pick="${id}" style="border-color:${rr[1]}"><span class="gk">${i + 1}</span><div class="gi"><span style="color:${col}">${cardIcon(c.id, 40)}</span><b style="color:${rr[1]}">${rr[0]}</b></div><div class="gn">${c.n}</div><div class="gf">${c.fx || ''}<ul>${modLines(c, (active.get(id) || 0) + 1)}</ul></div></button>`; }).join('');
       pk.querySelectorAll('[data-pick]').forEach(b => b.onclick = e => { e.stopPropagation(); gPick(b.dataset.pick); });
     }
     pk.hidden = false;
@@ -2023,6 +2065,146 @@ function renderGameMenu(){
   const ab = $('#gabort'); if (ab) ab.onclick = () => gToLobby();
 }
 
+/* ---------- 効果音（発射音・爆発音・透明化の音）：WebAudio で作る。種類と音量は設定で変えられる ---------- */
+const SND = {shot:'magic', boom:'boom', vShot:60, vBoom:70, vInvis:70, vCast:50, vLock:60, vLaser:65, vRoll:60, vReload:60};
+try { Object.assign(SND, JSON.parse(localStorage.getItem('mdsnd') || '{}')); } catch (e) {}
+const SND_SHOT = [['magic','魔法弾（ポン）'],['pew','ピュン'],['whoosh','シュッ'],['heavy','ズン（重め）'],['off','なし']];
+const SND_BOOM = [['boom','ドーン'],['pop','ボフッ'],['crack','バチッ'],['deep','ズドン（低め）'],['off','なし']];
+let actx = null, noiseBuf = null, sndLast = {};
+const ROLL_SND = { // ロールとロール効果の音（それぞれ違う音）
+  roll:(v, t) => sndNoise('bandpass', 1100, 280, 0.24, v * 1.3, t, 1.2),                                   // ロール：ザッ
+  leap:(v, t) => { sndOsc('sine', 180, 760, 0.22, v, t); sndOsc('triangle', 360, 1200, 0.15, v * 0.4, t); }, // 跳躍：ボヨン
+  blink:(v, t) => { sndOsc('sine', 2200, 300, 0.12, v * 0.8, t); sndNoise('highpass', 6000, 2500, 0.1, v * 0.6, t); sndOsc('sine', 300, 2200, 0.12, v * 0.6, t + 0.1); }, // 瞬間移動：シュンッ
+  grapple:(v, t) => { sndOsc('sawtooth', 380, 1300, 0.25, v * 0.35, t); sndNoise('highpass', 3000, 6000, 0.25, v * 0.5, t); }, // グラップル：ヒュルルッ
+  tackle:(v, t) => { sndNoise('lowpass', 700, 90, 0.32, v * 1.4, t); sndOsc('sine', 95, 45, 0.3, v, t); },  // タックル：ドッ
+  miasma:(v, t) => { sndOsc('sine', 150, 70, 0.55, v * 0.7, t); sndNoise('bandpass', 520, 180, 0.6, v * 0.9, t, 2); }, // 瘴気：ボワァ
+  blind:(v, t) => { sndNoise('lowpass', 2200, 180, 0.45, v * 1.1, t); sndOsc('square', 240, 90, 0.18, v * 0.25, t); }, // 目つぶし：ボフッ
+  scan:(v, t) => { sndOsc('sine', 1250, 1200, 0.5, v * 0.6, t); sndOsc('sine', 1250, 1200, 0.4, v * 0.25, t + 0.28); }, // エリアスキャン：ピーン（反響）
+  sense:(v, t) => { sndOsc('sine', 70, 45, 0.14, v * 1.2, t); sndOsc('sine', 70, 45, 0.14, v, t + 0.2); }, // 気配察知：ドクン、ドクン
+  heal:(v, t) => { [660, 880, 1320].forEach((f, i) => sndOsc('sine', f, f * 1.01, 0.28, v * 0.6, t + i * 0.07)); }, // 回復：ポロロン
+  eye:(v, t) => { sndOsc('triangle', 950, 600, 0.16, v * 0.6, t); sndOsc('sine', 320, 300, 0.25, v * 0.4, t + 0.05); }, // 監視の目：ヒュイン
+  decoy:(v, t) => { sndOsc('square', 520, 260, 0.14, v * 0.3, t); sndOsc('square', 420, 210, 0.14, v * 0.3, t + 0.09); }, // 分身：ポポッ
+  reload:(v, t) => { sndOsc('square', 2100, 2000, 0.03, v * 0.4, t); sndOsc('square', 1500, 1400, 0.04, v * 0.4, t + 0.06); sndOsc('sine', 900, 1800, 0.15, v * 0.4, t + 0.1); }, // 補充：カチャッ・キュイン
+  guard:(v, t) => { sndOsc('triangle', 480, 520, 0.35, v * 0.5, t); sndOsc('sine', 960, 1040, 0.35, v * 0.3, t); }, // 無敵延長：フォン
+  cleanse:(v, t) => { sndNoise('highpass', 4000, 9000, 0.3, v * 0.5, t); sndOsc('sine', 1000, 2200, 0.22, v * 0.4, t); }, // 浄化：シャーン
+  issen:(v, t) => { sndOsc('sawtooth', 3200, 900, 0.08, v * 0.35, t); sndOsc('sine', 2600, 2500, 0.25, v * 0.35, t + 0.02); }, // 一閃：シャキン
+};
+function audioOn(){ // 最初のクリックで音を使えるようにする（ブラウザの決まり）
+  try { if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); const n = actx.sampleRate; noiseBuf = actx.createBuffer(1, n, n); const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+}
+addEventListener('mousedown', audioOn); addEventListener('keydown', audioOn);
+function sndOsc(type, f0, f1, dur, vol, t){ const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02); }
+function sndNoise(ftype, f0, f1, dur, vol, t, q){ const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = noiseBuf; f.type = ftype; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(actx.destination); s.start(t); s.stop(t + dur + 0.02); }
+function sfx(kind, k, force){ // k：距離などによる音量の倍率（0〜1）
+  if (!actx || actx.state !== 'running') return;
+  const t = actx.currentTime; k = k == null ? 1 : Math.max(0, Math.min(1, k));
+  if (!force && sndLast[kind] && t - sndLast[kind] < (kind === 'shot' ? 0.035 : kind === 'lock' ? 0.35 : 0.06)) return; sndLast[kind] = t; // 連射で音が重なりすぎないように
+  if (kind === 'shot') {
+    const v = SND.vShot / 100 * k * 0.5; if (v <= 0.001 || SND.shot === 'off') return;
+    if (SND.shot === 'magic') { sndOsc('sine', 950, 320, 0.13, v, t); sndOsc('triangle', 1900, 700, 0.06, v * 0.35, t); }
+    else if (SND.shot === 'pew') sndOsc('square', 1500, 180, 0.11, v * 0.45, t);
+    else if (SND.shot === 'whoosh') sndNoise('bandpass', 2600, 700, 0.16, v * 1.4, t, 1.5);
+    else if (SND.shot === 'heavy') { sndOsc('triangle', 240, 70, 0.2, v, t); sndNoise('lowpass', 1800, 300, 0.12, v * 0.8, t); }
+  } else if (kind === 'boom') {
+    const v = SND.vBoom / 100 * k * 0.8; if (v <= 0.001 || SND.boom === 'off') return;
+    if (SND.boom === 'boom') { sndNoise('lowpass', 1200, 90, 0.7, v, t); sndOsc('sine', 110, 38, 0.5, v * 0.9, t); }
+    else if (SND.boom === 'pop') sndNoise('bandpass', 900, 250, 0.22, v * 1.3, t, 0.8);
+    else if (SND.boom === 'crack') { sndNoise('highpass', 3000, 900, 0.3, v * 0.9, t); sndOsc('square', 300, 60, 0.12, v * 0.3, t); }
+    else if (SND.boom === 'deep') { sndNoise('lowpass', 500, 50, 0.9, v * 1.2, t); sndOsc('sine', 70, 28, 0.8, v, t); }
+  } else if (kind === 'circle') { // 魔法陣が開く：シュイン
+    const v = SND.vLaser / 100 * k * 0.25; if (v <= 0.001) return;
+    sndOsc('sine', 600, 1500, 0.18, v, t); sndOsc('triangle', 1200, 2400, 0.12, v * 0.5, t + 0.03);
+  } else if (kind === 'laser') { // 光線が出る：ビシュン（断罪の光線Ⅲは低く重い）
+    const v = SND.vLaser / 100 * k * 0.5; if (v <= 0.001) return; const heavy = S.laserSnipe >= 3 ? 0.55 : S.laserSnipe >= 2 ? 0.75 : 1;
+    sndOsc('sawtooth', 2600 * heavy, 260 * heavy, 0.28, v * 0.55, t); sndOsc('square', 1300 * heavy, 140 * heavy, 0.22, v * 0.25, t);
+    sndNoise('highpass', 5000, 1500, 0.14, v * 0.8, t); sndOsc('sine', 150 * heavy, 45, 0.25, v * 0.8, t);
+  } else if (ROLL_SND[kind]) { // ロールとロールの効果
+    const v = SND.vRoll / 100 * k * 0.4; if (v <= 0.001) return; ROLL_SND[kind](v, t);
+  } else if (kind === 'rstart') { // 補充を始めた：ページをめくるパラララ
+    const v = SND.vReload / 100 * k * 0.9; if (v <= 0.001) return; // 呪文書の音は大きめ
+    for (let i = 0; i < 5; i++) sndNoise('bandpass', 3000 - i * 250, 1500, 0.07, v * (1.2 - i * 0.15), t + i * 0.055, 1.6);
+    sndOsc('sine', 300, 520, 0.28, v * 0.4, t);
+  } else if (kind === 'rdone') { // 補充が終わった：カチッ・キュイーン
+    const v = SND.vReload / 100 * k * 0.55; if (v <= 0.001) return;
+    sndOsc('square', 2200, 2100, 0.03, v * 0.5, t); sndOsc('sine', 880, 1760, 0.18, v * 0.6, t + 0.04); sndOsc('sine', 1320, 2640, 0.15, v * 0.35, t + 0.08);
+  } else if (kind === 'lock') { // 誘導弾に狙われている：ピピッ
+    const v = SND.vLock / 100 * k * 0.22; if (v <= 0.001) return;
+    sndOsc('square', 1650, 1600, 0.06, v, t); sndOsc('square', 1650, 1600, 0.06, v, t + 0.1);
+  } else if (kind === 'invis') { // 誰かが透明になった：シャララン
+    const v = SND.vInvis / 100 * k * 0.35; if (v <= 0.001) return;
+    for (let i = 0; i < 4; i++) sndOsc('sine', 700 + i * 260, 1900 + i * 300, 0.45 - i * 0.05, v * (1 - i * 0.2), t + i * 0.06);
+    sndNoise('highpass', 6000, 3000, 0.4, v * 0.4, t);
+  }
+}
+const sndDist = p => { const d = Math.hypot(p.x - P.pos[0], p.y - P.pos[1], p.z - P.pos[2]); return Math.max(0.15, 1 - d / 45); }; // 遠いほど小さく
+function sndSave(){ try { localStorage.setItem('mdsnd', JSON.stringify(SND)); } catch (e) {} }
+function renderSound(){
+  const el = $('#sndpg'); if (!el) return;
+  const sel = (k, list) => `<select class="gin" style="width:auto" data-snd="${k}">${list.map(([v, n]) => `<option value="${v}"${SND[k] === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  const vol = (k) => `<input type="range" min="0" max="100" step="1" value="${SND[k]}" data-sndv="${k}" style="flex:1"><span class="mono" style="width:3em;text-align:right">${SND[k]}</span>`;
+  el.innerHTML = `<h3>音</h3>
+    <div class="row"><label>発射音</label>${sel('shot', SND_SHOT)}<button class="btn" data-sndt="shot">試す</button></div><div class="row">${vol('vShot')}</div>
+    <div class="row"><label>爆発音</label>${sel('boom', SND_BOOM)}<button class="btn" data-sndt="boom">試す</button></div><div class="row">${vol('vBoom')}</div>
+    <div class="row"><label>詠唱・魔法陣をためる音</label></div><div class="row">${vol('vCast')}</div>
+    <div class="row"><label>光線の音（魔法陣・光線・照射）</label><button class="btn" data-sndt="laser">試す</button></div><div class="row">${vol('vLaser')}</div>
+    <div class="row"><label>ロールと、ロールの効果の音（瘴気・目つぶし・スキャンなど）</label><button class="btn" data-sndt="roll">試す</button></div><div class="row">${vol('vRoll')}</div>
+    <div class="row"><label>魔力の補充の音（始め・終わり）</label><button class="btn" data-sndt="rstart">始め</button><button class="btn" data-sndt="rdone">終わり</button></div><div class="row">${vol('vReload')}</div>
+    <div class="row"><label>誘導弾に狙われた時の警告音</label><button class="btn" data-sndt="lock">試す</button></div><div class="row">${vol('vLock')}</div>
+    <div class="row"><label>透明化の音（誰かが透明になると全員に聞こえる）</label><button class="btn" data-sndt="invis">試す</button></div><div class="row">${vol('vInvis')}</div>`;
+  el.querySelectorAll('[data-snd]').forEach(s => s.onchange = () => { SND[s.dataset.snd] = s.value; sndSave(); audioOn(); sfx(s.dataset.snd, 1, true); });
+  el.querySelectorAll('[data-sndv]').forEach(s => s.oninput = () => { SND[s.dataset.sndv] = +s.value; s.nextElementSibling.textContent = s.value; sndSave(); });
+  el.querySelectorAll('[data-sndt]').forEach(b => b.onclick = () => { audioOn(); sfx(b.dataset.sndt, 1, true); });
+}
+let sndInvisWas = false, castNode = null;
+function sndTick(){ const iv = invisible(); if (iv && !sndInvisWas) sfx('invis'); sndInvisWas = iv; sndCast(); sndChannel(); }
+let chanNode = null;
+function sndChannel(){ // 照射魔法：出している間ずっと「ビーーッ」と唸る、ちょっと変わった音
+  if (!actx || actx.state !== 'running') return;
+  const on = P.channeling && SND.vLaser > 0 && !P.spec, t = actx.currentTime;
+  if (on && !chanNode) {
+    const a = actx.createOscillator(), b = actx.createOscillator(), hi = actx.createOscillator(), f = actx.createBiquadFilter(), lfo = actx.createOscillator(), lg = actx.createGain(), vib = actx.createOscillator(), vg = actx.createGain(), g = actx.createGain(), hg = actx.createGain();
+    a.type = 'sawtooth'; a.frequency.value = 165; b.type = 'square'; b.frequency.value = 248; hi.type = 'sine'; hi.frequency.value = 1320;
+    f.type = 'lowpass'; f.frequency.value = 1300; f.Q.value = 6; lfo.frequency.value = 14; lg.gain.value = 700; lfo.connect(lg).connect(f.frequency); // ワウワウと震える
+    vib.frequency.value = 7; vg.gain.value = 40; vib.connect(vg).connect(hi.frequency);
+    a.connect(f); b.connect(f); f.connect(g); hi.connect(hg).connect(g); g.connect(actx.destination);
+    const v = SND.vLaser / 100 * 0.14; hg.gain.value = 0.35;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.06);
+    for (const o of [a, b, hi, lfo, vib]) o.start(t);
+    chanNode = {g, os:[a, b, hi, lfo, vib], a, b};
+  }
+  if (!chanNode) return;
+  if (!on) { const n = chanNode; chanNode = null; n.g.gain.cancelScheduledValues(t); n.g.gain.setValueAtTime(Math.max(0.0001, n.g.gain.value), t); n.g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1); for (const o of n.os) o.stop(t + 0.12); return; }
+  const w = 1 + 0.04 * Math.sin(t * 3); chanNode.a.frequency.setTargetAtTime(165 * w, t, 0.05); chanNode.b.frequency.setTargetAtTime(248 / w, t, 0.05); // うなりがゆっくり揺れる
+}
+function sndCast(){ // 詠唱・魔法陣をためている間の音：だんだん高くなり、たまりきるとキラン
+  const ready = !!actx && actx.state === 'running';
+  const on = ready && P.casting && SND.vCast > 0 && !P.spec && castNow() > 0 && P.castT < castNow(); // ためている間だけ
+  if (!ready) return;
+  const t = actx.currentTime;
+  if (on && !castNode) {
+    const o = actx.createOscillator(), o2 = actx.createOscillator(), lfo = actx.createOscillator(), lg = actx.createGain(), g = actx.createGain();
+    o.type = 'sine'; o2.type = 'triangle'; lfo.frequency.value = 9; lg.gain.value = 18;
+    lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+    o.connect(g); o2.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(SND.vCast / 100 * 0.16, t + 0.08);
+    o.frequency.value = 220; o2.frequency.value = 440; o.start(t); o2.start(t); lfo.start(t);
+    castNode = {o, o2, lfo, g, done:false};
+  }
+  if (!castNode) return;
+  if (!on) { const n = castNode; castNode = null; if (P.casting && P.castT >= castNow()) { const v = SND.vCast / 100 * 0.3; sndOsc('sine', 1760, 2640, 0.25, v, t); sndOsc('sine', 2640, 3520, 0.2, v * 0.6, t + 0.05); } /* たまりきった：キラン */ n.g.gain.cancelScheduledValues(t); n.g.gain.setValueAtTime(Math.max(0.0001, n.g.gain.value), t); n.g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08); for (const x of [n.o, n.o2, n.lfo]) x.stop(t + 0.1); return; }
+  const k = Math.min(1, P.castT / Math.max(0.05, castNow()));
+  castNode.o.frequency.setTargetAtTime(220 + k * 440, t, 0.04); castNode.o2.frequency.setTargetAtTime(440 + k * 880, t, 0.04);
+}
+/* 試合開始のカウントダウン（2 → 1 → スタート） */
+function gCountdown(){
+  const el = $('#gcount'); if (!el) return;
+  if (!GAME.on || GAME.phase !== 'fight' || !gInMatch()) { el.hidden = true; return; }
+  const left = GAME.fightAt - now();
+  if (left > 0) { el.hidden = false; el.textContent = Math.ceil(left); el.className = ''; }
+  else if (left > -0.8) { el.hidden = false; el.textContent = 'スタート！'; el.className = 'go'; }
+  else el.hidden = true;
+}
+
 /* ---------- 設定の書（Tab） ---------- */
 function renderMaps(){
   const el = $('#maps'); if (!el) return;
@@ -2032,7 +2214,7 @@ function renderMaps(){
 let tab = 'bullet', zone = '';
 function toggleMenu(){
   menuOpen = !menuOpen; $('#menu').hidden = !menuOpen; held.clear(); capturing = null; P.channeling = false; P.holding = false; P.castT = 0; P.grapple = null;
-  if (menuOpen) { $('#paused').hidden = true; if (locked()) document.exitPointerLock(); zone = ''; renderMenu(); renderKeys(); renderMaps(); renderGameMenu(); }
+  if (menuOpen) { $('#paused').hidden = true; if (locked()) document.exitPointerLock(); zone = ''; renderMenu(); renderKeys(); renderMaps(); renderGameMenu(); renderSound(); }
   else { if (!gPicking) lock(); setTimeout(() => { if (!locked() && !menuOpen && !gPicking) $('#paused').hidden = false; }, 300); }
 }
 $('#close').onclick = toggleMenu;
@@ -2244,8 +2426,10 @@ const NET_COLORS = ['#ff7a5c', '#5cb8ff', '#b06bff', '#5cff9a', '#ffd84d', '#ff5
 function netLog(t){ NET.log.push(t); if (NET.log.length > 6) NET.log.shift(); netUi(); console.log('[net]', t); }
 function netUi(){
   const s = $('#nstat'); if (s) s.textContent = NET.status + (NET.log.length ? '\n' + NET.log.join('\n') : '');
-  const h = $('#netui'); if (h) { h.hidden = !NET.on; h.textContent = NET.on ? `オンライン：部屋 ${NET.code}・${NET.remotes.size + 1}人${NET.host ? '（ホスト）' : ''}` : ''; }
-  const d = $('#netdbg'); if (d) d.hidden = !NET.on;
+  const names = [myName() + '（あなた）', ...[...NET.remotes.values()].map(r => r.name || '…')];
+  const h = $('#netui'); if (h) { h.hidden = !NET.on; h.textContent = NET.on ? `部屋 ${NET.code}${NET.host ? '（部屋主）' : ''}・${names.length}人：${names.join('、')}` : ''; }
+  const ok = $('#nok'); if (ok) { ok.hidden = !(NET.on && NET.id); ok.textContent = NET.on ? `✔ ${NET.host ? '部屋を作りました' : '部屋に入りました'}　コード：${NET.code}\n参加者：${names.join('、')}\n「クリックで開始」で同じ射撃訓練場に入れます` : ''; }
+  const d = $('#netdbg'); if (d) d.hidden = true; // テスト用ボタンはもう使わない
 }
 function netLoadLib(){
   return new Promise((ok, ng) => {
@@ -2256,8 +2440,10 @@ function netLoadLib(){
   });
 }
 function netColor(id){ let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return NET_COLORS[h % NET_COLORS.length]; }
-function netEnterOnline(){ // 対戦中は的とボットを片付ける
-  NET.on = true; target.on = false; for (const b of bots) b.on = false; ally.on = false;
+function myName(){ const v = (($('#nname') || {}).value || '').replace(/[<>&"]/g, '').trim().slice(0, 12); return v || 'プレイヤー'; }
+function netEnterOnline(){ // 対戦中は的とボットを片付ける。待っている間はみんな同じ射撃訓練場
+  NET.on = true; if (arena >= 0 && !GAME.on) loadArena(-1);
+  note(NET.host ? `部屋 ${NET.code} を作りました` : `部屋 ${NET.code} に入りました！`); target.on = false; for (const b of bots) b.on = false; ally.on = false;
   if (!NET.host || arena >= 0) toSpawn(); // 参加者は少し離れた場所（対戦マップでは反対側）から
   netUi(); if (typeof renderZone === 'function') try { renderZone(); } catch (e) {}
 }
@@ -2306,6 +2492,7 @@ function netRecv(m, c){
   if (m.t === 's') netState(m);
   else if (m.t === 'b') netShots(m);
   else if (m.t === 'h' && m.to === NET.id) netGotHit(m);
+  else if (m.t === 'lk' && m.to === NET.id && (!GAME.on || m.id === gOpp())) netGotLock();
   else if (m.t === 'bye') netDrop(m.id);
   else if (m.t === 'gs') gApply(m.g, false);
   else if (m.t === 'gp' || m.t === 'gk' || m.t === 'gd') gRecvUp(m);
@@ -2314,7 +2501,7 @@ function netRecv(m, c){
 }
 function netRemote(id){
   let r = NET.remotes.get(id);
-  if (!r) { r = makeEnemy('remote', netColor(id)); r.netId = id; r.faceV = new THREE.Vector3(0, 0, 1); r.seen = now(); NET.remotes.set(id, r); netLog('相手が見えました：' + id.slice(-4)); netUi(); }
+  if (!r) { r = makeEnemy('remote', netColor(id)); r.netId = id; r.faceV = new THREE.Vector3(0, 0, 1); r.seen = now(); NET.remotes.set(id, r); netUi(); }
   return r;
 }
 function netState(m){
@@ -2322,7 +2509,19 @@ function netState(m){
   const r = netRemote(m.id); r.seen = now();
   r.tgt = m.p; r.yaw = +m.y || 0; r.faceV.set(-Math.sin(r.yaw), 0, -Math.cos(r.yaw));
   const mx = Math.max(1, +m.mx || 100); r.hp = Math.max(0, Math.min(1, (+m.hp || 0) / mx)) * BOT_HP; r.rhp = +m.hp || 0; r.rmax = mx;
+  if (m.iv && !r.rinvis && !m.sp) sfx('invis'); // 誰かが透明になったら、敵でも味方でも音が鳴る
   r.dead = m.d ? 1e12 : 0; r.rinvis = !!m.iv; r.rspec = !!m.sp;
+  const nm = typeof m.n === 'string' ? m.n.replace(/[<>&"]/g, '').trim().slice(0, 12) || 'プレイヤー' : 'プレイヤー';
+  if (r.name !== nm) { const first = !r.name; r.name = nm; setNameTag(r, nm); netUi(); if (first) { note(nm + ' が部屋に入りました'); netLog(nm + ' が入りました'); } }
+}
+function setNameTag(r, name){ // 頭の上の名前（壁の向こうでは隠れる）
+  if (r.tag) { r.g.remove(r.tag); r.tag.material.map.dispose(); r.tag.material.dispose(); }
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+  g.font = '900 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = Math.min(250, g.measureText(name).width + 24); g.fillStyle = 'rgba(10,8,24,.65)'; g.beginPath(); g.roundRect ? g.roundRect(128 - w / 2, 8, w, 48, 12) : g.rect(128 - w / 2, 8, w, 48); g.fill();
+  g.lineWidth = 5; g.strokeStyle = '#000'; g.strokeText(name, 128, 33); g.fillStyle = '#fff'; g.fillText(name, 128, 33);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}));
+  sp.scale.set(2.4, 0.6, 1); sp.position.set(0, 2.65, 0); r.g.add(sp); r.tag = sp;
 }
 function netUpdateRemote(r, dt){ // updateEnemies から呼ばれる：受け取った位置へなめらかに寄せる
   if (now() - r.seen > 5) { netDrop(r.netId); return; }
@@ -2334,6 +2533,7 @@ function netShotOut(pos, vel, r){ if (NET.on) (NET.outShots = NET.outShots || []
 function netShots(m){
   if (!Array.isArray(m.l)) return;
   if (GAME.on && !gSees(m.id, NET.remotes.get(m.id))) return;
+  { const s0 = m.l[0]; if (Array.isArray(s0) && s0.length === 7) sfx('shot', sndDist({x:s0[0], y:s0[1], z:s0[2]}) * 0.8); }
   for (const s of m.l.slice(0, 40)) {
     if (!Array.isArray(s) || s.length !== 7 || s.some(v => typeof v !== 'number' || !isFinite(v))) continue;
     const mesh = new THREE.Mesh(orbGeo, eShotM); mesh.scale.setScalar(Math.min(0.5, Math.max(0.06, s[6]))); mesh.position.set(s[0], s[1], s[2]); scene.add(mesh);
@@ -2346,6 +2546,12 @@ function netUpdateShots(dt){ // 相手の魔弾は見た目だけ（当たった
     const p = s.m.position;
     if (s.life <= 0 || bodyHit(p.x, p.y - 0.05, p.z, 0.05, 0.1)) { scene.remove(s.m); NET.rshots.splice(NET.rshots.indexOf(s), 1); }
   }
+}
+const netLockT = {};
+function netLockOut(id){ const t = now(); if (!NET.on || (netLockT[id] || 0) > t) return; netLockT[id] = t + 0.4; netSend({t:'lk', to:id}); }
+function netGotLock(){ // 自分が誘導弾に狙われている：警告音と表示
+  if (P.spec) return;
+  sfx('lock'); const el = $('#lockwarn'); if (!el) return; el.hidden = false; clearTimeout(netGotLock.tm); netGotLock.tm = setTimeout(() => el.hidden = true, 700);
 }
 function netHitOut(e, dmg, blast){ if (NET.on && e.netId) netSend({t:'h', to:e.netId, dmg:Math.round(dmg * 10) / 10, bl:blast ? 1 : 0, o:[P.pos[0], P.pos[1], P.pos[2]]}); }
 function netGotHit(m){
@@ -2360,7 +2566,7 @@ function netTick(dt){
 }
 function netFlushShots(){ if (NET.outShots && NET.outShots.length) { netSend({t:'b', l:NET.outShots.splice(0, 40)}); NET.outShots.length = 0; } }
 setInterval(() => { if (!NET.on) return; netFlushShots(); // タブが裏に回って描画が止まっても、位置は送り続ける
-  netSend({t:'s', p:P.pos.map(v => Math.round(v * 100) / 100), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0});
+  netSend({t:'s', p:P.pos.map(v => Math.round(v * 100) / 100), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, n:myName()});
 }, NET_RATE * 1000);
 // テスト用：一番近い相手の方を向く・1発撃つ（マウスを使わずに確認するため）
 function netAim(){ const r = [...NET.remotes.values()].find(x => !x.dead); if (!r) { note('相手がいません'); return; } const eye = new THREE.Vector3(P.pos[0], P.pos[1] + P.eye, P.pos[2]), to = r.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(eye); P.yaw = Math.atan2(-to.x, -to.z); P.pitch = Math.atan2(to.y, Math.hypot(to.x, to.z)); cam.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); note('相手の方を向きました'); }
@@ -2491,7 +2697,7 @@ function simStep(dt, t){ /* 動きと当たり判定だけ（描画なし） */
   if (started && !menuOpen) updatePlayer(dt, t);
   updateEnemies(dt, t);
   for (let i = echoAreas.length - 1; i >= 0; i--) if (t >= echoAreas[i][0]) { rollArea(echoAreas[i][1], false, true); echoAreas.splice(i, 1); }
-  tutTick(); gZone(dt); netTick(dt); updateDoors(dt); updateShots(dt); updateLasers(dt); updateEnemyShots(dt, t); updateHealZones(dt); updateMiasma(dt); updateFx(dt);
+  tutTick(); gCountdown(); sndTick(); gZone(dt); netTick(dt); updateDoors(dt); updateShots(dt); updateLasers(dt); updateEnemyShots(dt, t); updateHealZones(dt); updateMiasma(dt); updateFx(dt);
 }
 /* オンライン中にタブが裏に回ると描画（requestAnimationFrame）が止まるので、その間も動き（落下など）だけは進める。
    裏のタブはタイマーが1秒に1回ほどに間引かれることがあるため、経過時間を0.05秒ずつに分けてまとめて進める */
@@ -2697,7 +2903,7 @@ function updatePlayer(dt, t){
   if (P.echoAt && t >= P.echoAt) { P.echoAt = 0; rollStartFx(true); rollEndFx(true); note('追いロール'); }
   if (P.multiAt && now() >= P.multiAt) { P.multiAt = 0; volley(P.multiDmg); if (S.burst > 0) { P.burstLeft = Math.min(BURST_MAX - 1, S.burst); P.burstDmg = P.multiDmg; P.burstT = BURST_GAP; } } // 多重詠唱の2回目
   if (P.burstLeft > 0) { P.burstT -= dt; if (P.burstT <= 0) { volley(P.burstDmg); P.burstLeft--; P.burstT = BURST_GAP; } }
-  if (P.reloading) { P.rT += dt; if (P.rT >= S.reload) { P.ammo = S.mag; P.reloading = false; } }
+  if (P.reloading) { P.rT += dt; if (P.rT >= S.reload) { P.ammo = S.mag; P.reloading = false; sfx('rdone'); } }
   // 自然回復
   // 自然回復はなし（このゲームではロールやカードの効果でだけ回復する）
   if (S.regenRate > 0 && t - P.lastHurt > S.regenDelay && P.hp < S.maxHp) P.hp = Math.min(S.maxHp, P.hp + S.regenRate * dt);
