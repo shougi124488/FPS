@@ -243,7 +243,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
     <button class="big" id="go">クリックで開始</button>
     <button class="btn" id="newsgo" style="width:100%;margin-top:8px">お知らせ（アップデート内容）<span id="newsbadge" class="nbadge" hidden>NEW</span></button>
     <button class="btn" id="tutgo" style="width:100%;margin-top:8px">チュートリアル（対人モードの流れ・縮むエリア）</button>
-    <div id="net" hidden><h3>オンライン対戦（試作）</h3>
+    <div id="net"><h3>オンライン対戦（試作）</h3>
       <div class="nrow" style="margin-bottom:8px"><label for="nname" style="align-self:center;font-weight:800">名前</label><input id="nname" placeholder="名前を入れてください" maxlength="12" autocomplete="off" style="font:inherit;font-size:16px;width:12em;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)"></div>
       <div class="nrow"><button class="btn" id="nhost">部屋を作る</button><input id="ncode" placeholder="部屋のコード" maxlength="6" autocomplete="off"><button class="btn" id="njoin">部屋に入る</button></div>
       <div id="nok" hidden></div><p id="nstat">部屋を作るか、友達から聞いたコードで部屋に入ってから「クリックで開始」を押します。</p></div>
@@ -269,9 +269,9 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
       <div id="equip"></div>
     </section>
     <aside style="display:flex;flex-direction:column;gap:16px">
+      <section class="pg" id="gamepg"></section>
       <section class="pg" id="zonepg"></section>
       <section class="pg"><div class="btns"><button class="btn" id="newsgo2">お知らせ（アップデート内容）</button></div></section>
-      <section class="pg" id="gamepg"></section>
       <section class="pg">
         <h2>マップ</h2>
         <p class="sub">対戦マップに移動します（中央の銀色の床が最終エリア）。オンライン中は全員が一緒に移動します。扉は近づくと自動で開きます。</p>
@@ -2968,6 +2968,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-06a', d:'12月6日', items:[
+    'Tab のメニューで「対人モード」（部屋を作る・部屋に入る）を右側の一番上に。訓練場からすぐ部屋を作れる',
     'エリア争奪：エリアの場所に、画面の上で光る印と距離が出るように（画面の外にある時は端に寄る）。確保の状態の表示は画面の下（体力バーの上）へ',
     '大マップの新モード（対人モード。部屋主が設定の「大マップのモード」でオン・オフ。オンにするとタイマンのマップ抽選に混ざる）',
     '区画戦：レンガの区画の中だけで戦う（区画の3マス外に見えない壁）。湧き場所は区画の両側。どちらかが倒れたらライフ−1、湧き場所を入れ替えて同じ区画でもう一度（後半）。全員のライフが2以上の時だけ抽選に出る。縮むエリアの中心は鉄ブロックの所',
