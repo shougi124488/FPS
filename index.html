@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>スペルバレット</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -18,7 +18,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #stage canvas{display:block}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--mana);outline-offset:2px}
-.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(12,10,26,.72);z-index:30;padding:16px}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(12,10,26,.72);z-index:30;padding:16px;overflow-y:auto}
+@media (pointer:coarse){#start .keys{display:none}#start{place-items:start center}#start .tome{padding:16px 18px}} /* スマホ：キーの説明は隠して、開始ボタンが見えるように */
 .ov[hidden]{display:none}
 .tome{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 30px;max-width:520px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .tome h1{font-size:40px;line-height:1.05;margin:0 0 6px;font-weight:900;letter-spacing:.02em}
@@ -137,6 +138,15 @@ kbd{font:700 13px/1 "Zen Kaku Gothic New",sans-serif;background:var(--panel2);bo
 .edge{position:absolute;top:0;bottom:0;width:70px;display:flex;flex-direction:column;pointer-events:none;z-index:4}#edgeL{left:0}#edgeR{right:0}
 .edge div{flex:1}
 .sbd{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.sb{display:inline-flex;align-items:center;gap:2px;padding:2px 5px 2px 3px;border-radius:6px;font:700 11px/1 sans-serif;white-space:nowrap}.sb.sbu{color:#6fe3a0;background:rgba(60,200,120,.16);box-shadow:inset 0 0 0 1px rgba(111,227,160,.45)}.sb.sbd2{color:#ff7d8f;background:rgba(230,60,90,.16);box-shadow:inset 0 0 0 1px rgba(255,125,143,.45)}.sb i{font-style:normal;font-size:9px}.gsum{flex-direction:column;align-items:flex-start}.sb.sbc{outline:2px solid #ffd166;outline-offset:1px}.sb em{font-style:normal;opacity:.9}
+html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.touch #tl{display:none}
+#touchui{position:fixed;inset:0;pointer-events:none;z-index:30}
+.tc{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:auto;display:grid;place-items:center;color:#fff;font:900 15px sans-serif;background:rgba(20,16,40,.38);border:2px solid rgba(255,255,255,.45);touch-action:none;user-select:none}
+.tc.on{background:rgba(255,255,255,.3)}.tc.fire{border-color:#ff9bb0;background:rgba(160,30,60,.42);font-size:20px}.tc.fire.on{background:rgba(255,90,120,.6)}
+.tc.joy{background:rgba(20,16,40,.28)}.tc.joy i{position:absolute;width:42%;height:42%;border-radius:50%;background:rgba(255,255,255,.5);left:29%;top:29%}
+.tc.menu{border-radius:12px;font-size:20px}
+#tedit{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.25)}#tedit .tebar{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:rgba(14,11,30,.9);padding:8px 12px;border-radius:10px;color:#fff;font-size:13px}
+#tedit .tc{pointer-events:auto}#tedit .tc.sel{outline:3px solid #ffd166}
 #ruinfill{position:absolute;right:0;top:0;height:100%;width:0;background:repeating-linear-gradient(-45deg,#7a2bd1 0 4px,#3d1170 4px 8px)}#hpbar{position:relative}
 .hb b{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);font-size:11px;font-weight:900;color:#d59cff;white-space:nowrap;text-shadow:0 1px 2px #000}
 .heal{position:fixed;left:50%;bottom:60px;font-weight:900;color:var(--good);text-shadow:0 2px 3px #000;animation:up .9s forwards;z-index:12;pointer-events:none}
@@ -218,7 +228,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
   <div id="tl"><b>Tab</b> 設定とカード　<b id="hkey">H</b> ダメージ表示 <span id="hstate">ON</span><div id="chips"></div></div>
   <div id="dps"><b class="mono" id="dpsv">0</b><span>DPS（直近3秒）　合計 <span id="tot" class="mono">0</span></span></div>
   <div id="note"></div>
-  <div id="news" hidden></div><div id="zvig"></div><div id="flashL"></div><div id="gcount" hidden></div><div id="arhud" hidden></div><div id="arpin" hidden><i></i><span></span></div><div id="lockwarn" hidden>⚠ 誘導弾に狙われている</div><div id="rvwarn" hidden>👁 位置を知られている</div><canvas id="mmap" hidden></canvas><div id="zwarn" hidden></div><div id="tut" hidden></div>
+  <div id="news" hidden></div><div id="zvig"></div><div id="flashL"></div><div id="gcount" hidden></div><div id="touchui" hidden></div><div id="tedit" hidden><div class="tebar"><b>ボタンをドラッグで移動。押して選ぶと大きさを変えられる</b><span>大きさ <input type="range" id="tesize" min="40" max="240" step="2"></span><button class="btn" id="tedone">完了</button></div></div><div id="arhud" hidden></div><div id="arpin" hidden><i></i><span></span></div><div id="lockwarn" hidden>⚠ 誘導弾に狙われている</div><div id="rvwarn" hidden>👁 位置を知られている</div><canvas id="mmap" hidden></canvas><div id="zwarn" hidden></div><div id="tut" hidden></div>
   <div id="ghud" hidden></div><div id="gpick" hidden></div><div id="gbreak" hidden></div>
   <div id="hp"><div id="hpn" class="mono">100<small> / 100</small></div><div id="hpbar"><div id="hpfill"></div><div id="ruinfill"></div></div></div>
   <div id="ammoL" class="mono" hidden></div><div id="roll"><div id="ammo" class="mono"></div><div id="rlabel" style="font-size:13px;color:var(--mute)">ロール（右クリック）</div><div class="pips" id="pips"></div></div>
@@ -227,6 +237,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
 <div class="ov" id="start">
   <div class="tome">
     <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p>
+    <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
       <kbd>W A S D</kbd><span>移動</span>
@@ -288,6 +299,11 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
         <div class="row"><label for="o-agg">連続ヒットを合計して表示</label><button class="sw" id="o-agg" aria-pressed="false"></button></div>
         <div class="row"><label for="o-dps">DPS を表示</label><button class="sw" id="o-dps" aria-pressed="true"></button></div>
         <div class="row"><label for="o-hb">ボットの体力バー</label><button class="sw" id="o-hb" aria-pressed="true"></button></div>
+        <details class="set" id="touchset"><summary>スマホ（タッチ操作）</summary>
+        <div class="btns"><button class="btn" id="t-on">タッチ操作：オフ</button><button class="btn" id="t-edit">ボタンの場所・大きさを変える</button><button class="btn" id="t-reset">配置を最初に戻す</button></div>
+        <p class="sub">タッチ操作の間は、キーボードとマウスは使えない（弱いエイムアシストが付くため）。ボタン以外の所をなぞると視点が動く。</p>
+        <div class="row">視点の感度 <input type="range" id="tsens" min="0.1" max="3" step="0.05" value="1" style="flex:1"><span id="tsensn">1.00</span></div>
+        </details>
         <details class="set"><summary>マウス感度（VALORANT と同じ数字）</summary>
         <p class="sub">VALORANT の感度の数字をそのまま入れると、同じ振り向きになる（マウスのDPIもVALORANTの時と同じにする）</p>
         <div class="row"><input type="range" id="sens" min="0.01" max="10" step="0.001" value="1" style="flex:1"><input type="number" id="sensn" class="gin" min="0.01" max="10" step="0.001" value="1"></div>
@@ -2004,7 +2020,8 @@ function updateDecoys(dt){
 }
 function wishDir(){
   let f = 0, r = 0;
-  if (isHeld('fwd')) f++; if (isHeld('back')) f--; if (isHeld('right')) r++; if (isHeld('left')) r--;
+  if (TOUCH.on && TOUCH.mv && !gPicking && !gFrozen()) { f = TOUCH.mv[1]; r = TOUCH.mv[0]; } else { // スティック：好きな向きに
+  if (isHeld('fwd')) f++; if (isHeld('back')) f--; if (isHeld('right')) r++; if (isHeld('left')) r--; }
   const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
   let x = -sy * f + cy * r, z = -cy * f - sy * r; const l = Math.hypot(x, z);
   return l ? [x / l, z / l] : null;
@@ -2271,10 +2288,56 @@ let sens = 1, started = false, menuOpen = false, capturing = null;
 const opt = {num:true, agg:false, dps:true, hb:true};
 const canvas = R.domElement;
 const newsOpen = () => { const n = document.getElementById('news'); return !!(n && !n.hidden); };
+/* ---------- スマホ（タッチ操作） ---------- */
+const TOUCH = {on:false, edit:false, mv:null, aimId:null, last:null, sens:1, sel:null, firing:false, lay:null};
+const T_DEF = {joy:{x:14, y:70, s:150, t:''}, roll:{x:14, y:38, s:72, t:'ロール'}, fire:{x:86, y:60, s:120, t:'撃つ'}, reload:{x:73, y:80, s:62, t:'補充'}, jump:{x:90, y:33, s:70, t:'ジャンプ'}, menu:{x:4, y:8, s:46, t:'≡'}}; // %の位置と、px の大きさ
+const T_ACT = {roll:'roll', fire:'fire', reload:'reload', jump:'jump'};
+function tLoad(){ let l = null; try { l = JSON.parse(localStorage.getItem('mdtouchLay') || 'null'); } catch (e) {} TOUCH.lay = {}; for (const k in T_DEF) TOUCH.lay[k] = Object.assign({}, T_DEF[k], (l || {})[k] || {}); try { TOUCH.sens = +(localStorage.getItem('mdtsens') || 1) || 1; } catch (e) {} }
+function tSave(){ try { localStorage.setItem('mdtouchLay', JSON.stringify(TOUCH.lay)); localStorage.setItem('mdtsens', String(TOUCH.sens)); localStorage.setItem('mdtouch', TOUCH.on ? '1' : '0'); } catch (e) {} }
+function tBuild(root, edit){ root.querySelectorAll('.tc').forEach(e => e.remove());
+  for (const k in TOUCH.lay) { const L = TOUCH.lay[k], d = document.createElement('div'); d.className = 'tc ' + k; d.dataset.tc = k; d.style.left = L.x + '%'; d.style.top = L.y + '%'; d.style.width = d.style.height = L.s + 'px';
+    if (k === 'joy') d.innerHTML = '<i></i>'; else d.textContent = L.t; if (edit && TOUCH.sel === k) d.classList.add('sel'); root.appendChild(d); } }
+function tSetOn(v){ TOUCH.on = !!v; tSave(); document.body.classList.toggle('touch', TOUCH.on); held.clear(); TOUCH.mv = null; const b = $('#t-on'); if (b) { b.textContent = 'タッチ操作：' + (TOUCH.on ? 'オン' : 'オフ'); b.classList.toggle('on', TOUCH.on); }
+  $('#touchui').hidden = !TOUCH.on || !started; if (TOUCH.on) { tBuild($('#touchui')); if (document.pointerLockElement) document.exitPointerLock(); } }
+function tBtn(k, down){ const a = T_ACT[k]; if (!a) return; const code = BIND[a]; if (down) { if (!locked()) return; press(code); } else held.delete(code); if (k === 'fire') TOUCH.firing = down; }
+const tOwn = new Map(); // タッチの指ごとに、何を操作しているか
+function tStart(e){ if (!TOUCH.on || TOUCH.edit || !started) return; if (menuOpen || gPicking || newsOpen()) return;
+  for (const t of e.changedTouches) { const el = document.elementFromPoint(t.clientX, t.clientY), tc = el && el.closest && el.closest('#touchui .tc');
+    if (tc) { const k = tc.dataset.tc; e.preventDefault(); tc.classList.add('on');
+      if (k === 'menu') { tc.classList.remove('on'); toggleMenu(); return; }
+      if (k === 'joy') { const r = tc.getBoundingClientRect(); tOwn.set(t.identifier, {k, cx:r.left + r.width / 2, cy:r.top + r.height / 2, R:r.width / 2, el:tc}); tJoy(t); }
+      else { tOwn.set(t.identifier, {k, el:tc}); tBtn(k, true); } }
+    else if (e.target === canvas || e.target.closest && e.target.closest('#hud')) { tOwn.set(t.identifier, {k:'aim', x:t.clientX, y:t.clientY}); e.preventDefault(); } } }
+function tJoy(t){ const o = tOwn.get(t.identifier); let dx = t.clientX - o.cx, dy = t.clientY - o.cy; const l = Math.hypot(dx, dy), R = o.R * 0.8; if (l > R) { dx *= R / l; dy *= R / l; }
+  const i = o.el.firstChild; i.style.transform = `translate(${dx}px,${dy}px)`; const mx = dx / R, my = -dy / R; TOUCH.mv = Math.hypot(mx, my) > 0.22 ? [mx, my] : null;
+  for (const [a, v] of [['fwd', my > 0.4], ['back', my < -0.4], ['right', mx > 0.4], ['left', mx < -0.4]]) v ? held.add(BIND[a]) : held.delete(BIND[a]); } // 前進キーなどを使う動き（ほうき・ツタ）のため
+function tMove(e){ if (!TOUCH.on || TOUCH.edit) return; for (const t of e.changedTouches) { const o = tOwn.get(t.identifier); if (!o) continue; e.preventDefault();
+    if (o.k === 'joy') tJoy(t);
+    else if (o.k === 'aim' && locked()) { const dx = t.clientX - o.x, dy = t.clientY - o.y; o.x = t.clientX; o.y = t.clientY; const k = 0.0055 * TOUCH.sens * (TOUCH.near ? AIM_SLOW : 1); // 敵の近くでは少しゆっくり（エイムアシスト）
+      P.yaw -= dx * k; P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch - dy * k)); TOUCH.aimT = now(); } } }
+function tEnd(e){ for (const t of e.changedTouches) { const o = tOwn.get(t.identifier); if (!o) continue; tOwn.delete(t.identifier); if (o.el) o.el.classList.remove('on');
+    if (o.k === 'joy') { o.el.firstChild.style.transform = ''; TOUCH.mv = null; for (const a of ['fwd', 'back', 'right', 'left']) held.delete(BIND[a]); } else if (o.k !== 'aim') tBtn(o.k, false); } }
+for (const [ev, f] of [['touchstart', tStart], ['touchmove', tMove], ['touchend', tEnd], ['touchcancel', tEnd]]) document.addEventListener(ev, f, {passive:false});
+const AIM_SLOW = 0.55, AIM_CONE = 0.11, AIM_PULL = 0.9; // エイムアシスト（タッチ操作だけ）：照準の近く（約6度）の敵で、視点がゆっくりになり、撃っている時は少し吸い付く
+function touchAssist(dt){ TOUCH.near = false; if (!TOUCH.on || !locked() || P.downUntil || P.spec) return;
+  const eye = cam.position, fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion); let best = null, ba = AIM_CONE;
+  for (const e of enemies) { if (!alive(e) || !e.g.visible) continue; const c = e.pos.clone().add(new THREE.Vector3(0, 1.25 * (e.sz || 1), 0)), d = c.clone().sub(eye), dist = d.length(); if (dist > 60) continue;
+    const a = fwd.angleTo(d.normalize()); if (a < ba && sightClear(eye, c)) { ba = a; best = c; } }
+  if (!best) return; TOUCH.near = true;
+  if (!(TOUCH.firing || now() - (TOUCH.aimT || 0) < 0.15)) return; // 撃っている時か、視点を動かしている時だけ吸い付く
+  const d = best.clone().sub(eye), wy = Math.atan2(-d.x, -d.z), wp = Math.atan2(d.y, Math.hypot(d.x, d.z)); let dy = wy - P.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  const st = AIM_PULL * dt * (1 - ba / AIM_CONE * 0.5); P.yaw += Math.max(-st, Math.min(st, dy)); P.pitch += Math.max(-st, Math.min(st, wp - P.pitch)); }
+function tEditOpen(){ TOUCH.edit = true; if (menuOpen) toggleMenu(); const el = $('#tedit'); el.hidden = false; TOUCH.sel = 'fire'; tBuild(el, true); $('#tesize').value = TOUCH.lay.fire.s; }
+function tEditTouch(e){ if (!TOUCH.edit) return; const t = (e.changedTouches || [e])[0], tc = e.target.closest && e.target.closest('#tedit .tc'); if (e.type === 'pointerdown' && tc) { TOUCH.sel = tc.dataset.tc; TOUCH.drag = true; $('#tesize').value = TOUCH.lay[TOUCH.sel].s; tBuild($('#tedit'), true); e.preventDefault(); }
+  if (e.type === 'pointermove' && TOUCH.drag && TOUCH.sel) { const L = TOUCH.lay[TOUCH.sel]; L.x = Math.max(2, Math.min(98, t.clientX / innerWidth * 100)); L.y = Math.max(4, Math.min(96, t.clientY / innerHeight * 100)); const d = $('#tedit').querySelector(`[data-tc="${TOUCH.sel}"]`); if (d) { d.style.left = L.x + '%'; d.style.top = L.y + '%'; } }
+  if (e.type === 'pointerup') TOUCH.drag = false; }
+for (const ev of ['pointerdown', 'pointermove', 'pointerup']) $('#tedit').addEventListener(ev, tEditTouch);
+$('#tesize').oninput = e => { if (!TOUCH.sel) return; TOUCH.lay[TOUCH.sel].s = +e.target.value; tBuild($('#tedit'), true); };
+$('#tedone').onclick = () => { TOUCH.edit = false; $('#tedit').hidden = true; tSave(); if (TOUCH.on) tBuild($('#touchui')); };
 function toggleFull(){ // 全画面：画面いっぱいに表示（もう一度で戻す）。マウスは取ったまま
   try { if (document.fullscreenElement) document.exitFullscreen(); else { const p = document.documentElement.requestFullscreen({navigationUI:'hide'}); if (p && p.then) p.then(() => { if (started && !menuOpen && !gPicking && !locked()) lock(); }).catch(() => note('全画面にできませんでした')); } } catch (e) { note('全画面にできませんでした'); } }
-function lock(){ if (newsOpen()) return; /* お知らせを見ている間はマウスを取らない */ try { const p = canvas.requestPointerLock({unadjustedMovement:true}); /* OSのマウス加速なし（VALORANTと同じ生の入力） */ if (p && p.catch) p.catch(() => { try { const q = canvas.requestPointerLock(); if (q && q.catch) q.catch(() => {}); } catch (e) {} }); } catch (e) { try { canvas.requestPointerLock(); } catch (e2) {} } }
-const locked = () => document.pointerLockElement === canvas;
+function lock(){ if (TOUCH.on || newsOpen()) return; /* お知らせを見ている間はマウスを取らない */ try { const p = canvas.requestPointerLock({unadjustedMovement:true}); /* OSのマウス加速なし（VALORANTと同じ生の入力） */ if (p && p.catch) p.catch(() => { try { const q = canvas.requestPointerLock(); if (q && q.catch) q.catch(() => {}); } catch (e) {} }); } catch (e) { try { canvas.requestPointerLock(); } catch (e2) {} } }
+const locked = () => TOUCH.on ? started && !menuOpen && !TOUCH.edit : document.pointerLockElement === canvas; // タッチ操作では、メニューを開いていなければ操作中
 try { $('#nname').value = localStorage.getItem('mdname') || ''; } catch (e) {}
 $('#nname').oninput = () => { try { localStorage.setItem('mdname', $('#nname').value); } catch (e) {} netUi(); };
 $('#nhost').onclick = () => { if (!$('#nname').value.trim()) { $('#nname').focus(); NET.status = '先に名前を入れてください'; netUi(); return; } netHostStart(); };
@@ -2282,13 +2345,18 @@ $('#njoin').onclick = () => { if (!$('#nname').value.trim()) { $('#nname').focus
 $('#naim').onclick = () => netAim();
 $('#nshot').onclick = () => netTestShot();
 $('#tutgo').onclick = () => { if (!window.THREE) return; tutStart(); lock(); };
-$('#go').onclick = () => { if (!window.THREE) return; started = true; $('#start').hidden = true; $('#hud').hidden = false; lock(); };
+$('#go').onclick = () => { if (!window.THREE) return; started = true; $('#start').hidden = true; $('#hud').hidden = false; if (TOUCH.on) { $('#touchui').hidden = false; tBuild($('#touchui')); } lock(); };
 $('#fullgo').onclick = () => toggleFull();
+tLoad(); try { const v = localStorage.getItem('mdtouch'); TOUCH.on = v ? v === '1' : false; } catch (e) {}
+$('#gotouch').onclick = () => { tSetOn(true); started = true; $('#start').hidden = true; $('#hud').hidden = false; $('#touchui').hidden = false; tBuild($('#touchui')); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
+$('#t-on').onclick = () => tSetOn(!TOUCH.on); $('#t-edit').onclick = () => tEditOpen(); $('#t-reset').onclick = () => { TOUCH.lay = null; try { localStorage.removeItem('mdtouchLay'); } catch (e) {} tLoad(); tSave(); if (TOUCH.on) tBuild($('#touchui')); note('タッチのボタンの配置を最初に戻した'); };
+$('#tsens').value = TOUCH.sens; $('#tsensn').textContent = TOUCH.sens.toFixed(2); $('#tsens').oninput = e => { TOUCH.sens = +e.target.value; $('#tsensn').textContent = TOUCH.sens.toFixed(2); tSave(); };
+setTimeout(() => tSetOn(TOUCH.on), 0);
 $('#resume').onclick = () => { $('#paused').hidden = true; lock(); };
 canvas.addEventListener('click', () => { if (started && !menuOpen && !gPicking && !locked()) lock(); });
 document.addEventListener('pointerlockchange', () => { if (locked() && newsOpen()) { document.exitPointerLock(); return; } if (!locked() && started && !menuOpen && !gPicking && !(GAME.on && GAME.phase === 'end')) $('#paused').hidden = false; if (locked()) $('#paused').hidden = true; });
 document.addEventListener('mousemove', e => {
-  if (!locked() || menuOpen) return;
+  if (TOUCH.on || !locked() || menuOpen) return; // タッチ操作ではマウスは使えない
   const k = VAL_YAW * sens; // VALORANT と同じ：感度1で、マウス1カウントあたり0.07度
   P.yaw -= Math.max(-200, Math.min(200, e.movementX)) * k;
   P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch - Math.max(-200, Math.min(200, e.movementY)) * k));
@@ -2310,7 +2378,7 @@ function press(code){
 }
 document.addEventListener('mousedown', e => {
   if (capturing) { if (e.target.closest('[data-k]') && !capturing.armed) return; e.preventDefault(); setBind('Mouse' + e.button); return; }
-  if (!locked() || menuOpen) return;
+  if (TOUCH.on || !locked() || menuOpen) return;
   press('Mouse' + e.button);
 });
 document.addEventListener('mouseup', e => held.delete('Mouse' + e.button));
@@ -2319,7 +2387,7 @@ document.addEventListener('keydown', e => {
   if (newsOpen() && (e.code === 'Escape' || e.code === 'Tab' || e.code === 'Enter')) { e.preventDefault(); closeNews(); return; } /* お知らせはEsc・Tab・Enterでも閉じる */
   if (capturing) { e.preventDefault(); if (e.code === 'Escape') { capturing = null; renderKeys(); } else if (e.code !== 'Tab') setBind(e.code); return; }
   if (e.code === 'Tab') { e.preventDefault(); if (started) toggleMenu(); return; }
-  if (!started || menuOpen) return;
+  if (!started || menuOpen || TOUCH.on) return; // タッチ操作ではキーボードは使えない
   if (gKey(e.code)) { e.preventDefault(); return; }
   if (TUT.on && (e.code === 'Enter' || e.code === 'NumpadEnter')) { e.preventDefault(); tutNext(); return; } // 対人モード：1〜5でカード選択、Enterで準備OK
   if (Object.values(BIND).includes(e.code)) e.preventDefault();
@@ -3070,6 +3138,9 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-07a', d:'12月7日', items:[
+    'スマホ・タブレットで遊べるように（タッチ操作）：最初の画面の「スマホ・タブレット（タッチ操作）で開始」か、Tab の設定の「スマホ（タッチ操作）」でオン。左に移動のスティック（丸い、好きな向きに動ける）、その上にロール、右に大きめの撃つボタン、その近くに補充、ジャンプ、左上にメニュー（≡）。ボタン以外の所をなぞると視点が動く',
+    'タッチ操作：ボタンの場所と大きさは「ボタンの場所・大きさを変える」で自由に変えられる（ドラッグで移動、選んで大きさ）。視点の感度も変えられる',
+    'タッチ操作では弱いエイムアシストが付く（照準の近くの敵で視点がゆっくりになり、撃っている時や視点を動かしている時は少し吸い付く）。そのかわり、タッチ操作の間はキーボードとマウスは使えない',
     '全画面にできるように：Fキー、または Tab のメニューの「全画面にする／戻す」。もう一度押すか Esc で戻る（キーは設定で変えられる）',
     'マウス感度を VALORANT と同じ数字に：VALORANT の感度をそのまま入れると同じ振り向きになる（0.001刻み、0.01〜10）。今までの感度は、同じ速さになる数字に自動で直した。マウスの加速（Windowsのポインターの精度を高める）も切るように',
     'コンテナ（丸石）：見た目は元に戻し、当たり判定を変えた。壁の厚さが0.5ブロックになり、中の空間がその分広くなる（中に面した側の半分をくりぬく）',
@@ -4044,7 +4115,7 @@ function simStep(dt, t){ /* 動きと当たり判定だけ（描画なし） */
   if (started && !menuOpen) updatePlayer(dt, t);
   updateEnemies(dt, t);
   for (let i = echoAreas.length - 1; i >= 0; i--) if (t >= echoAreas[i][0]) { rollArea(echoAreas[i][1], false, true); echoAreas.splice(i, 1); }
-  tutTick(); gCountdown(); sndTick(); gZone(dt); netTick(dt); updateDoors(dt); updateShots(dt); updateLasers(dt); hitHandL = false; hitTur = false; updateEnemyShots(dt, t); updateHealZones(dt); updateMiasma(dt); updateBombs(dt); hitHandL = false; updateHexTraps(dt); hitHandL = false; updateDecoys(dt); updateFlashOrbs(); turretTick(dt); updateFx(dt); if (P.broom && (P.downUntil || P.spec)) P.broom = false; /* 倒れたら・観戦になったらほうきから降りる */ if (P.broom) { myBroom.userData.glow.visible = S.broom !== 1; poseBroom(myBroom, P.pos[0], P.pos[1], P.pos[2], P.yaw, S.broom === 1 ? 0.85 : 1, now()); } else myBroom.visible = false; // 自分のほうき（下を向くと見える）
+  tutTick(); gCountdown(); sndTick(); gZone(dt); netTick(dt); updateDoors(dt); updateShots(dt); updateLasers(dt); hitHandL = false; hitTur = false; updateEnemyShots(dt, t); updateHealZones(dt); updateMiasma(dt); updateBombs(dt); hitHandL = false; updateHexTraps(dt); hitHandL = false; updateDecoys(dt); updateFlashOrbs(); turretTick(dt); touchAssist(dt); updateFx(dt); if (P.broom && (P.downUntil || P.spec)) P.broom = false; /* 倒れたら・観戦になったらほうきから降りる */ if (P.broom) { myBroom.userData.glow.visible = S.broom !== 1; poseBroom(myBroom, P.pos[0], P.pos[1], P.pos[2], P.yaw, S.broom === 1 ? 0.85 : 1, now()); } else myBroom.visible = false; // 自分のほうき（下を向くと見える）
 }
 /* オンライン中にタブが裏に回ると描画（requestAnimationFrame）が止まるので、その間も動き（落下など）だけは進める。
    裏のタブはタイマーが1秒に1回ほどに間引かれることがあるため、経過時間を0.05秒ずつに分けてまとめて進める */
