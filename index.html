@@ -364,6 +364,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 @media(max-width:640px){#menu .dexgrid{grid-template-columns:minmax(0,1fr)}}
 body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation:stagShake .45s ease-in-out infinite}@keyframes stagShake{0%{transform:translate(0,0)}25%{transform:translate(3px,-2px)}50%{transform:translate(-2px,3px)}75%{transform:translate(-3px,-1px)}100%{transform:translate(0,0)}} /* スタッガー：画面が白黒・照準が少し揺れる */
 #crowg{position:fixed;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);pointer-events:none;z-index:6}#crowg svg{width:100%;height:100%;transform:rotate(-90deg)}#crowg circle{fill:none;stroke-width:4}#crowg .bg{stroke:rgba(0,0,0,.35)}#crowg .fg{stroke:#c9a0ff;stroke-linecap:round;filter:drop-shadow(0 0 3px #a070ff)}#crowg span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:11px;color:#e3d0ff;text-shadow:0 0 3px #000;white-space:nowrap}
+.rlhid{display:inline-flex;flex-wrap:wrap;gap:4px}.rlhid b{display:inline-block;min-width:22px;padding:2px 6px;border:1px dashed #8a7ab8;border-radius:6px;color:#c9b8ff;text-align:center;background:rgba(58,42,106,.5)}
 </style>
 </head>
 <body>
@@ -387,7 +388,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:47 · 02df2bb</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:48 · 5012394</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -2483,6 +2484,7 @@ const ghost = wire('#c79bff', false);
 const xrays = Array.from({length:16}, () => ({g:wire('#ff6bd5', true), until:0}));
 const pending = [];
 function showXray(pos, color, dur, follow){
+  dur += relicXrayAdd(); // 秘匿のヴェール（レリック）：0.5秒のびる
   const x = (follow && xrays.find(v => v.follow === follow && v.g.visible && v.until >= now())) || xrays.find(v => v.until < now()) || xrays[0]; // 同じ敵をもう光らせていれば、それを延ばす
   x.g.children.forEach(l => l.material.color.set(color)); x.g.position.copy(pos); x.g.visible = true; x.until = now() + dur; x.follow = follow || null;
   let e = follow; if (!e) { let bd = 1.5; for (const o of enemies) { if (!alive(o)) continue; const d = o.pos.distanceTo(pos); if (d < bd) { bd = d; e = o; } } }
@@ -4007,6 +4009,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '新レリック「秘匿のヴェール」（カード）：自分が選んだカードが相手には「？」に見える（味方には見える）。おまけで、壁越しに見える効果が0.5秒長く続く。代償なし',
     'ソルガニール：代償を追加（ダメージ−15%、リロード+0.5秒）',
     'ソルガニール：サイレンスを持っていると、相手に「見られている」警告が出なくなる（スタンはする）',
     'ソルガニール：捉える「中央」の範囲を広げた（約5度→約9度）。照準の下に、ソルガニール・テレポート・タレット/セントリー/オービット・力の魔法陣/氷河期の溜まり具合（%）を出すように',
@@ -6059,6 +6062,8 @@ var RELICS = [
     svg:'<path d="M32 6l22 12v26L32 58 10 44V18z" fill="#f4efe2" stroke="#3b2410" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 18l22 12 22-12M32 30v28" fill="none" stroke="#3b2410" stroke-width="2"/><path d="M32 30L10 18v26l22 14z" fill="#e2d8c0"/><path d="M32 30l22-12v26L32 58z" fill="#cfc2a3"/><path d="M10 18l22 12 22-12" fill="none" stroke="#3b2410" stroke-width="2"/><ellipse cx="32" cy="18" rx="4" ry="2.4" fill="#d94a6a"/><circle cx="17" cy="30" r="2.3" fill="#2b2550"/><circle cx="25" cy="44" r="2.3" fill="#2b2550"/><circle cx="21" cy="37" r="2.3" fill="#2b2550"/><circle cx="40" cy="38" r="2.3" fill="#2b2550"/><circle cx="47" cy="31" r="2.3" fill="#2b2550"/><circle cx="47" cy="45" r="2.3" fill="#2b2550"/><circle cx="40" cy="52" r="2.3" fill="#2b2550"/><path d="M52 6a8 8 0 1 1-7 4" fill="none" stroke="#6ff0a0" stroke-width="2.2" stroke-linecap="round"/><path d="M45 4v6h6" fill="none" stroke="#6ff0a0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'},
   {id:'amp', k:'card', n:'増幅の聖杯', fx:'カードのバフ（良くなる効果）が1.3倍になる。％の効果（ダメージ・連射速度・弾速・移動速度・補充時間・詠唱など）と最大体力の＋は1.3倍。弾数（装弾数）や、弾の数・貫通の回数のような「＋1、＋2」の効果は変わらない。代償は変わらない。', dr:'最後のライフになった時のカードがもらえない',
     svg:'<path d="M14 10h36c0 16-6 26-18 28C20 36 14 26 14 10z" fill="#e7b941" stroke="#6b4a08" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 14h28c-1 10-5 17-14 19-9-2-13-9-14-19z" fill="#c77dff"/><path d="M32 38v10M20 56h24l-3-8H23z" fill="#e7b941" stroke="#6b4a08" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 22l6-6 6 6M32 16v12" stroke="#ffe08a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6l2 4M56 6l-2 4M4 20h4M56 20h4" stroke="#ffe08a" stroke-width="2" stroke-linecap="round"/>'},
+  {id:'hide', k:'card', n:'秘匿のヴェール', fx:'自分が選んだカードが相手にわからなくなる（「みんなのカード」・スタッツ・休憩の画面で「？」になる。味方には見える）。おまけで、壁越しに見える効果（索敵・気配察知・悪魔の目など）が0.5秒長く続く。', dr:'',
+    svg:'<path d="M32 6C18 6 10 18 10 32c0 10 2 18 4 24l6-6 6 6 6-6 6 6 6-6 6 6c2-6 4-14 4-24C54 18 46 6 32 6z" fill="#3a2a6a" stroke="#c9b8ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 30q14-10 28 0" fill="none" stroke="#c9b8ff" stroke-width="2.5" stroke-linecap="round"/><path d="M20 30q12 8 24 0" fill="none" stroke="#c9b8ff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M14 22L50 40" stroke="#ff6b8a" stroke-width="3" stroke-linecap="round"/><text x="32" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#e7b941" font-family="sans-serif">?</text>'},
   {id:'berry', k:'hp', n:'森いちご', fx:'最大体力 +' + RELIC_BERRY_HP + '。', dr:'',
     svg:'<path d="M32 58C17 50 11 38 13 28c2-8 10-10 19-8 9-2 17 0 19 8 2 10-4 22-19 30z" fill="#e8344e" stroke="#7a0f22" stroke-width="2.5"/><path d="M20 31q2-6 8-7" stroke="#ff9aa8" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ffe08a"><ellipse cx="25" cy="38" rx="1.3" ry="2"/><ellipse cx="33" cy="33" rx="1.3" ry="2"/><ellipse cx="41" cy="38" rx="1.3" ry="2"/><ellipse cx="29" cy="46" rx="1.3" ry="2"/><ellipse cx="37" cy="45" rx="1.3" ry="2"/><ellipse cx="33" cy="52" rx="1.3" ry="2"/><ellipse cx="44" cy="30" rx="1.3" ry="2"/><ellipse cx="21" cy="44" rx="1.3" ry="2"/></g><path d="M32 22l-10-6 7 0-2-8 5 6 5-6-2 8 7 0z" fill="#3fbf5a" stroke="#1d5e2b" stroke-width="2" stroke-linejoin="round"/>'},
   {id:'calm', k:'hp', n:'瞑想の香炉', fx:'5秒動かずにいると、0.25秒ごとに体力が1ずつじわじわ回復する（動くか、ダメージを受けると止まり、また5秒から数え直し）。', dr:'最大体力 −10',
@@ -6413,6 +6418,10 @@ setInterval(() => { if (document.hidden) crowFrame(); }, 100); // 裏のタブ�
 setInterval(() => { try { if (NET.on && CR && CR.st !== 'dead') netSend({t:'cw', p:[CR.pos.x, CR.pos.y, CR.pos.z].map(r2), y:r2(CR.yaw), h:r2(CR.hp / CROW.HP)}); } catch (e) {} }, 100); // 自分のカラスの位置を相手へ
 window.relicDbg = {RELICS, RS, STAT, BASE, get CR(){ return CR; }, crowHurt:d => relicCrowHurt(d, null), rCrows, relicGotCrow,  get pref(){ return relicPref; }, myRelic, set:(id, f) => relicChoose(id, f), try:on => { relicTryOn = on !== false; relicSync(); }}; /* テスト用 */
 relicMenus();
+// 秘匿のヴェール：相手からは、この人のカードが「？」に見える（味方と自分には見える）。壁越しに見える効果が0.5秒のびる
+function relicHid(id){ try { if (!GAME.on || id === NET.id) return false; const p = GAME.players[id]; if (!(p && p.relic && p.relic.id === 'hide')) return false; return !(GAME.kind === 'team' && gTm(id) && gTm(id) === gTm(NET.id)); } catch (e) { return false; } }
+function relicCards(id, cards){ cards = cards || []; if (!relicHid(id)) return cards.map(gCardLine).join(''); return cards.length ? `<span class="rlhid" title="秘匿のヴェール：カードはわからない">${'<b>？</b>'.repeat(cards.length)}</span>` : ''; }
+const relicXrayAdd = () => myRelic() === 'hide' ? 0.5 : 0;
 function renderMenu(){
   $('#tabs').innerHTML = CATS.map(([id,n,c]) => `<button class="tab" role="tab" data-t="${id}" aria-selected="${tab === id}" style="--cc:${c}">${n}<em>${CARDS.filter(x => x.c === id).reduce((a,x) => a + (active.get(x.id) || 0), 0)}枚</em></button>`).join('');
   const col = CATS.find(c => c[0] === tab)[2];
@@ -6607,7 +6616,7 @@ function renderGameMenu(){
   if (BIG >= 0) hh += `<h3>大マップのモード（オンにすると抽選に混ざる）</h3><div class="btns"><button class="btn${s.secOn ? ' on' : ''}" data-gmode="secOn"${dis}>区画戦</button><button class="btn${s.areaOn ? ' on' : ''}" data-gmode="areaOn"${dis}>エリア争奪</button></div><p class="sub">区画戦：レンガの区画の中だけで戦う。倒れたら湧き場所を入れ替えてもう一度（全員ライフ2以上の時だけ出る）。エリア争奪：マップ全体で、エリアを2つ確保した方の勝ち。倒れてもすぐ湧き直し、倒すと全回復。</p>`;
   hh += `<h3>抽選するマップ</h3><div class="btns">` + ARENAS.map((a, i) => a.big ? '' : `<button class="btn${s.pool.includes(i) ? ' on' : ''}" data-gpool="${i}"${dis}>${a.name}${a.void ? '（奈落）' : ''}</button>`).join('') + `</div>`;
   if (GAME.on) {
-    h += `<h3>みんなのカード</h3>` + Object.entries(GAME.players).map(([id, p]) => `<div class="gpl"><b>${gName(id)}</b> ${'♥'.repeat(Math.max(0, p.lives))}<div class="gcs">${p.cards.map(gCardLine).join('') || '<span class="sub">なし</span>'}</div></div>`).join('');
+    h += `<h3>みんなのカード</h3>` + Object.entries(GAME.players).map(([id, p]) => `<div class="gpl"><b>${gName(id)}</b> ${'♥'.repeat(Math.max(0, p.lives))}<div class="gcs">${relicCards(id, p.cards) || '<span class="sub">なし</span>'}</div></div>`).join('');
     if (host) hh += `<div class="btns" style="margin-top:8px"><button class="btn" id="gabort">対戦をやめてロビーに戻る</button></div>`;
   } else if (host) hh += `<div class="btns" style="margin-top:8px"><button class="big" id="gstart" style="width:auto">対人モードを開始</button></div>`;
   const hp = $('#hostpg'), hb = document.querySelector('[data-mt="host"]');
@@ -6685,7 +6694,7 @@ function gUi(){
     else {
       const o = gOpp(), ok = GAME.skips.includes(NET.id);
       if (GAME.kind === 'team' && me) { const foes = Object.keys(GAME.players).filter(id => gTm(id) !== me.tm), mates = Object.keys(GAME.players).filter(id => gTm(id) === me.tm && id !== NET.id), ll = GAME.ll;
-        bh = `<div class="gh" style="color:${TEAM_COL[me.tm]}">ラウンド${GAME.round}：あなたは${TEAM_NM[me.tm]}（${ARENAS[GAME.map] ? ARENAS[GAME.map].name : ''}）</div>${ll && ll.length ? `<p class="sub">前のラウンド：${ll.includes(me.tm) ? (ll.length > 1 ? '相打ち' : '負け') : '勝ち'}</p>` : ''}<p class="sub">味方：${mates.map(x => escH(gName(x))).join('、') || 'なし'}</p><div class="gsub">相手のカード</div>${foes.map(id => `<div class="gpl"><b>${escH(gName(id))}</b><div class="gcs">${(GAME.players[id].cards || []).map(gCardLine).join('') || '<span class="sub">カードなし</span>'}</div></div>`).join('')}<button class="big" id="gskip"${ok ? ' disabled' : ''}>${ok ? '準備OK（みんなを待っています）' : '準備OK（Enter）'}</button>`; }
+        bh = `<div class="gh" style="color:${TEAM_COL[me.tm]}">ラウンド${GAME.round}：あなたは${TEAM_NM[me.tm]}（${ARENAS[GAME.map] ? ARENAS[GAME.map].name : ''}）</div>${ll && ll.length ? `<p class="sub">前のラウンド：${ll.includes(me.tm) ? (ll.length > 1 ? '相打ち' : '負け') : '勝ち'}</p>` : ''}<p class="sub">味方：${mates.map(x => escH(gName(x))).join('、') || 'なし'}</p><div class="gsub">相手のカード</div>${foes.map(id => `<div class="gpl"><b>${escH(gName(id))}</b><div class="gcs">${relicCards(id, GAME.players[id].cards) || '<span class="sub">カードなし</span>'}</div></div>`).join('')}<button class="big" id="gskip"${ok ? ' disabled' : ''}>${ok ? '準備OK（みんなを待っています）' : '準備OK（Enter）'}</button>`; }
       else
       bh = !me ? `<div class="gh">観戦中</div><p class="sub">対戦の途中で入ったので、この対戦が終わるまで観戦です。次の対戦から参加できます。</p>` : o ? `<div class="gh">次の相手：${gName(o)}（${ARENAS[GAME.map] ? ARENAS[GAME.map].name : ''}）</div><div class="gcs">${(GAME.players[o].cards || []).map(gCardLine).join('') || '<span class="sub">カードなし</span>'}</div>
         <button class="big" id="gskip"${ok ? ' disabled' : ''}>${ok ? '準備OK（相手待ち）' : '準備OK（Enter）'}</button>`
@@ -6847,7 +6856,7 @@ function renderStatsMenu(){
   const st = GAME.st || {}, ids = Object.keys(st);
   if (!statSel || !st[statSel]) statSel = ids.find(id => id !== NET.id && (!st[id].tm || !GAME.players[NET.id] || st[id].tm !== (GAME.players[NET.id] || {}).tm)) || ids[0] || null; // 最初は相手を選んでおく
   const sp = statSel && GAME.players[statSel], z = statSel && st[statSel];
-  const cards = z ? `<div class="stc-h"><i class="dot" style="background:${z.tm ? TEAM_COL[z.tm] : netColor(statSel)}"></i>${escH(z.n || gName(statSel))} のカード <small>${sp ? (sp.cards || []).length : 0}枚</small></div><div class="gcs">${sp && sp.cards && sp.cards.length ? sp.cards.map(gCardLine).join('') : '<span class="sub">カードなし</span>'}</div>` : '<p class="sub">名前を押すと、その人のカードがここに出ます。</p>';
+  const cards = z ? `<div class="stc-h"><i class="dot" style="background:${z.tm ? TEAM_COL[z.tm] : netColor(statSel)}"></i>${escH(z.n || gName(statSel))} のカード <small>${sp ? (sp.cards || []).length : 0}枚</small></div><div class="gcs">${sp && sp.cards && sp.cards.length ? relicCards(statSel, sp.cards) : '<span class="sub">カードなし</span>'}</div>` : '<p class="sub">名前を押すと、その人のカードがここに出ます。</p>';
   const h = show ? `<h2>スタッツ</h2><p class="sub">${GAME.on ? '今の対戦の記録（1秒ごとに更新）。' : '最後の対戦の記録。'}名前を押すと、右にその人のカードが出ます。総ダメージは相手が軽減した後の本当の量（毒・呪いも含む）。${GAME.kind === 'team' ? 'MVP は ダメージ＋回復×0.8＋キル×30−デス×10 が一番高い人。' : ''}</p>${GAME.mvp && st[GAME.mvp] && GAME.phase === 'end' ? gResultHtml().split('<table')[0] : ''}<div class="stwrap"><div class="stl">${gStatsTable(statSel)}</div><div class="stc">${cards}</div></div>` : '';
   if (el.__h !== h) { el.__h = h; el.innerHTML = h; el.querySelectorAll('tr[data-sp]').forEach(tr => tr.onclick = () => { statSel = tr.dataset.sp; renderStatsMenu(); }); }
 }
