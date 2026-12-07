@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:12 · 1c7bf40</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:16 · 239c80d</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -3964,6 +3964,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '訓練場の鏡に、天使の羽も映るように（相手の画面に出る羽と同じ形・同じ位置）',
     'ゾルトラーク：3段階目の光線も、まわりの赤紫の演出をなくして黒い光線だけに',
     '新カード「パペットマスター」（弾・レジェンド。パペット・リモートの最上位）：押している間1秒に1発ずつ魔弾を前のまわりに置き、離すと一斉に飛ばして、先頭の魔弾の視点で操る。ロールで自分の視点に戻る。弾速-80%・ダメージ-20%・置いている間は移動速度-40%・リロード+1秒・魔力4発固定',
     'ゾルトラーク：外周の魔法の文字を太く。カードのアイコンを、魔法陣から光線が出る形に',
@@ -4998,10 +4999,8 @@ function netUpdateLasers(dt){
   }
   for (const r of NET.remotes.values()) { // 相手の天使の羽（広げている間だけ、背中に大きな羽）
     const on = (r.on || r.ally) && r.wg && !r.rspec && !r.rinvis && !r.dead && now() - (r.seen || 0) < 0.3;
-    if (on && !r.wingM) { r.wingM = new THREE.Group(); const mt = new THREE.MeshBasicMaterial({color:'#fff6dd', transparent:true, opacity:0.75, side:THREE.DoubleSide});
-      for (const sg of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(sg * 1.6, 0.5); sh.lineTo(sg * 2.2, -0.1); sh.lineTo(sg * 1.7, -0.5); sh.lineTo(sg * 1.1, -0.75); sh.lineTo(sg * 0.5, -0.55); sh.lineTo(0, 0);
-        const w = new THREE.Mesh(new THREE.ShapeGeometry(sh), mt); w.position.x = sg * 0.15; w.rotation.y = sg * 0.25; r.wingM.add(w); } scene.add(r.wingM); }
-    if (r.wingM) { r.wingM.visible = !!on; if (on) { const k = r.sz || 1; r.wingM.position.set(r.pos.x, r.pos.y + 1.45 * k, r.pos.z); r.wingM.rotation.y = r.yaw || 0; r.wingM.scale.setScalar(k * (1 + 0.04 * Math.sin(now() * 6))); r.wingM.translateZ(0.3 * k); } }
+    if (on && !r.wingM) r.wingM = makeBackWings();
+    if (r.wingM) { r.wingM.visible = !!on; if (on) poseBackWings(r.wingM, r.pos.x, r.pos.y, r.pos.z, r.yaw || 0, r.sz || 1); }
   }
   for (const r of NET.remotes.values()) { // 相手のほうき
     const on = (r.on || r.ally) && r.bm && !r.rspec && !r.rinvis && !r.dead && now() - (r.seen || 0) < 0.3; // 降りた・倒れた・消えた・通信が止まった時は、ほうきもすぐ消す（その場に残さない）
@@ -5158,6 +5157,13 @@ function mirSet(on){
   if (on && !MIR.self) { MIR.self = human('#ffffff'); MIR.self.visible = false; scene.add(MIR.self); }
   if (MIR.mesh) MIR.mesh.visible = MIR.frame.visible = on;
 }
+function makeBackWings(){ // 背中の天使の羽（相手の画面・訓練場の鏡で同じ形）
+  const g = new THREE.Group(), mt = new THREE.MeshBasicMaterial({color:'#fff6dd', transparent:true, opacity:0.75, side:THREE.DoubleSide});
+  for (const sg of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(sg * 1.6, 0.5); sh.lineTo(sg * 2.2, -0.1); sh.lineTo(sg * 1.7, -0.5); sh.lineTo(sg * 1.1, -0.75); sh.lineTo(sg * 0.5, -0.55); sh.lineTo(0, 0);
+    const w = new THREE.Mesh(new THREE.ShapeGeometry(sh), mt); w.position.x = sg * 0.15; w.rotation.y = sg * 0.25; g.add(w); }
+  scene.add(g); return g;
+}
+function poseBackWings(g, x, y, z, yaw, k){ g.position.set(x, y + 1.45 * k, z); g.rotation.set(0, yaw, 0); g.scale.setScalar(k * (1 + 0.04 * Math.sin(now() * 6))); g.translateZ(0.3 * k); }
 function mirSelf(){ // 自分の人型を、相手の画面と同じように動かす（向き・大きさ・帽子・ロールの回転・アキンボの2冊目）
   const g = MIR.self, col = NET.on && NET.id ? netColor(NET.id) : '#5aa0ff';
   if (MIR.col !== col) { MIR.col = col; const c = new THREE.Color(col), ms = g.userData.mats; ms[0].color.copy(c); ms[1].color.copy(c).multiplyScalar(.62); }
@@ -5183,10 +5189,11 @@ function mirRender(){ // three.js の Reflector と同じ考え方：鏡に映�
   e[2] = cl.x; e[6] = cl.y; e[10] = cl.z + 1; e[14] = cl.w;
   const sz = R.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(64, Math.round(sz.x * MIR_RES)), h = Math.max(64, Math.round(sz.y * MIR_RES)); if (MIR.rt.width !== w || MIR.rt.height !== h) MIR.rt.setSize(w, h);
   mirSelf(); MIR.self.visible = !P.spec; m.visible = MIR.frame.visible = false;
+  if (P.winged && !P.spec) { MIR.wing = MIR.wing || makeBackWings(); MIR.wing.visible = true; poseBackWings(MIR.wing, P.pos[0], P.pos[1], P.pos[2], P.yaw, bodyK()); } // 天使の羽も鏡に映す（相手の画面と同じ羽）
   { const zl = S.zolt > 0 && P.casting && P.holding && !P.spec; if (zl && !MIR.zM) { MIR.zM = makeZoltCircle(new THREE.LineBasicMaterial({color:'#ffffff', transparent:true, opacity:0.85})); scene.add(MIR.zM); } /* ゾルトラークの魔法陣も鏡に映す（相手の画面と同じ置き方） */
     if (MIR.zM) { MIR.zM.visible = zl; if (zl) { const k = zoltK(), f = new THREE.Vector3(-Math.sin(P.yaw) * Math.cos(P.pitch), Math.sin(P.pitch), -Math.cos(P.yaw) * Math.cos(P.pitch)), c = new THREE.Vector3(P.pos[0], P.pos[1] + 1.45, P.pos[2]).addScaledVector(f, 0.9); MIR.zM.position.copy(c); MIR.zM.lookAt(c.clone().add(f)); MIR.zM.scale.setScalar(0.3 + 0.25 * k); poseZoltCircle(MIR.zM, k, now()); } } }
   R.setRenderTarget(MIR.rt); R.clear(); R.render(scene, vc); R.setRenderTarget(null);
-  MIR.self.visible = false; if (MIR.zM) MIR.zM.visible = false; m.visible = MIR.frame.visible = true;
+  MIR.self.visible = false; if (MIR.zM) MIR.zM.visible = false; if (MIR.wing) MIR.wing.visible = false; m.visible = MIR.frame.visible = true;
 }
 function resetEnemy(e){ e.staggerUntil = 0; e.zkPend = 0; e.zkHex = []; e.ruin = 0; e.hexDots = []; e.weakMiasmaUntil = 0; e.weak = []; e.flashUntil = 0; e.blindUntil = 0; e.miasmaUntil = 0; e.rot = 0; e.rotUntil = 0; e.pull = null; e.stunUntil = 0; e.dots = []; e.slowUntil = 0; e.free = false; e.kv = [0,0,0]; e.hp = BOT_HP; e.dead = 0; e.curseUntil = 0; e.heavyUntil = 0; if (e.lane) { e.pos.set(e.lane.x, 1, (e.lane.z0 + e.lane.z1) / 2); e.dir = 1; e.jv = 0; e.rndT = 0; } }
 function syncOpts(){
