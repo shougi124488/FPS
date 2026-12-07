@@ -36,6 +36,7 @@ kbd{font:700 13px/1 "Zen Kaku Gothic New",sans-serif;background:var(--panel2);bo
 #cross svg{width:100%;height:100%;overflow:visible}
 .chprev{display:inline-flex;width:44px;height:44px;background:#3a3f5c;border-radius:8px;color:#7ff3ff;align-items:center;justify-content:center}.chprev svg{width:40px;height:40px;overflow:visible}
 #castbarL{position:absolute;left:50%;top:50%;width:70px;height:5px;margin:40px 0 0 -35px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden;opacity:0;transition:opacity .1s;box-shadow:0 0 0 1px rgba(191,239,255,.35)}#castbarL i{display:block;height:100%;width:0}#castbarL.on{opacity:1}
+#chgs{position:absolute;left:50%;top:50%;transform:translate(-50%,66px);display:flex;flex-direction:column;gap:3px;align-items:center;pointer-events:none}#chgs .r{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}#chgs .b{width:60px;height:5px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.25)}#chgs .b i{display:block;height:100%;background:var(--c,var(--gold))}#chgs .r.full{color:var(--c,var(--gold))}
 #castbar{position:absolute;left:50%;top:50%;width:70px;height:5px;margin:30px 0 0 -35px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden;opacity:0;transition:opacity .1s}
 #castbar i{display:block;height:100%;width:0;background:var(--gold)}
 #castbar.on{opacity:1}
@@ -221,7 +222,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px}
 /* 画面の大きさに合わせて UI を拡大縮小する（--ui は ui.js の uiScaleApply が決める）。
    全画面の演出（ビネット・閃光など）・ダメージ数字・照準・タッチボタンは対象外。 */
 :root{--ui:1}
-#tl,#dps,#hp,#ammo,#ammoL,#castbar,#castbarL,#invui,#still,#unseen,#aimd,#note,#rvwarn,#lockwarn,#gcount,#arhud,#mmap,#zwarn,#tut,#ghud,#gpick,#gbreak,#netui,#netdbg,.heal,
+#tl,#dps,#hp,#ammo,#ammoL,#castbar,#castbarL,#chgs,#invui,#still,#unseen,#aimd,#note,#rvwarn,#lockwarn,#gcount,#arhud,#mmap,#zwarn,#tut,#ghud,#gpick,#gbreak,#netui,#netdbg,.heal,
 .ov>.tome,#menu>.book,#news .box,#pv .pvbox,#tedit .tebar{zoom:var(--ui)}
 /* 拡大縮小した要素の中の vw・vh は zoom で一緒に大きくなるので、--ui で割って画面からはみ出さないようにする */
 #tl{max-width:calc(46vw / var(--ui))}
@@ -371,7 +372,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 <div id="netui" hidden></div><div id="netdbg" hidden><span>テスト用</span><button class="btn" id="naim">相手の方を向く</button><button class="btn" id="nshot">相手に1発撃つ</button></div>
 <div id="hud" hidden>
   <div id="vig"></div><div id="edgeL" class="edge"></div><div id="edgeR" class="edge"></div><div id="flashov"></div><div id="invis"></div>
-  <svg id="stillring" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="31"/><circle class="fg" cx="35" cy="35" r="31" stroke-dasharray="194.8" stroke-dashoffset="194.8"/></svg><div id="cross"></div><div id="castbar"><i></i></div><div id="castbarL"><i></i></div><div id="still">静止</div><div id="unseen"></div><div id="invui"><span></span><i><b></b></i></div><div id="aimd" class="mono"></div>
+  <svg id="stillring" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="31"/><circle class="fg" cx="35" cy="35" r="31" stroke-dasharray="194.8" stroke-dashoffset="194.8"/></svg><div id="cross"></div><div id="chgs"></div><div id="castbar"><i></i></div><div id="castbarL"><i></i></div><div id="still">静止</div><div id="unseen"></div><div id="invui"><span></span><i><b></b></i></div><div id="aimd" class="mono"></div>
   <div id="tl"><b>Tab</b> 設定とカード　<b id="hkey">H</b> ダメージ表示 <span id="hstate">ON</span><div id="chips"></div></div>
   <div id="dps"><b class="mono" id="dpsv">0</b><span>DPS（直近3秒）　合計 <span id="tot" class="mono">0</span></span></div>
   <div id="note"></div>
@@ -386,7 +387,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:39 · 19b621f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:45 · 4e5c97a</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -936,7 +937,7 @@ const CARDS = [
   {id:'stealth',c:'special',n:'闇討ち',r:'R',fx:'最後に敵に見られてから6秒たつと、敵に見られるまでの間、与えるダメージが50%上がる。敵の視界（正面およそ110度・壁は視線を通さない・ガラスは通す）に入った瞬間に解除され、カウントも0に戻る。閃光中の敵や、目つぶし中の敵（20mより遠く）、透明化中の自分は見られない扱い',m:[['stealth',50,'a',null,'stealth'],['maxHp',-15,'p']]},
   {id:'backstab',c:'special',n:'背後の一撃',fx:'敵の後ろ（背中側およそ120度の範囲）から攻撃すると、ダメージが57%上がる（約40ダメージ）。判定は当たった瞬間の自分の位置で決まる（毒の継続ダメージは対象外）',m:[['backstab',57,'a',null,'backstab'],['dmg',-15,'p'],['reload',0.5,'a']]},
   {id:'reserve',c:'special',n:'リザーブ',fx:'オーバーロードの弱い版。詠唱が終わっても撃たずに押し続けると、1秒でスタックが1つ貯まる（1つまで）。離して撃った時、魔力が1つ増える（装弾数を超えて増える。装弾数を何倍にもするカードがあると、その倍率がかかる）。代償として補充時間+0.5秒',m:[['ovGauge',1,'a',null,'ovGauge'],['reload',0.5,'a']]},
-  {id:'hush',c:'special',n:'サイレンス',r:'R',fx:'相手に警告が届かなくなる。誘導弾やウィスプ・ファミリアで狙っても「誘導弾に狙われている」の警告と音が出ず、索敵で光らせても「位置を知られている」の警告と音が出ない。代償としてダメージ−10%',m:[['hush',1,'a',null,'hush'],['dmg',-10,'p']]},
+  {id:'hush',c:'special',n:'サイレンス',r:'R',fx:'相手に警告が届かなくなる。誘導弾やウィスプ・ファミリアで狙っても「誘導弾に狙われている」の警告と音が出ず、索敵で光らせても「位置を知られている」の警告と音が出ない。ソルガニールで見つめても「見られている」の警告が出ない（スタンはする）。代償としてダメージ−10%',m:[['hush',1,'a',null,'hush'],['dmg',-10,'p']]},
   {id:'overload',c:'special',n:'オーバーロード',r:'E',fx:'詠唱が終わっても撃たずに押し続けると、1秒ごとにスタックが1つ貯まる（3つまで）。離して撃った時、スタックの数だけ魔力が増える（装弾数を超えて増える。装弾数を何倍にもするカードがあると、その倍率がかかる）。代償として連射速度−20%・補充時間+1.5秒',m:[['overload',1,'a',null,'overload'],['rate',-20,'p'],['reload',1.5,'a']]},
   {id:'multicast',c:'special',n:'多重詠唱',r:'R',fx:'詠唱して撃つと、魔力1つで魔弾が2回出る（2回目は0.12秒後に、その時狙っている向きへ）。詠唱が0秒のとき（詠唱破棄・静止詠唱破棄・ロール後の即詠唱）や、詠唱のない魔法では発動しない。照射魔法には効かない',m:[['multiCast',1,'a',null,'multiCast'],['cast',1.5,'a',null,'multiCast2'],['reload',0.5,'a']]},
   {id:'adversity',c:'special',n:'逆境',fx:'生きている味方（自分を含む）が、生きている敵より少ない間、与えるダメージが20%上がる',m:[['adversity',20,'a',null,'adversity']]},
@@ -944,7 +945,7 @@ const CARDS = [
   {id:'glacier',c:'special',n:'氷河期',r:'E',fx:'8秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径10mの氷のエリアを7秒間広げる（描いている様子は相手にも見える）。エリアに入った敵は氷結する（移動速度50%）。エリアが消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['glacier',1,'a',null,'glacier'],['dmg',-15,'p']]},
   {id:'powercircle',c:'special',n:'力の魔法陣',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径2mの赤い魔法陣を7秒間置く（描いている様子は相手にも見える）。その上に立っている間、自分の与えるダメージが2倍。魔法陣が消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['powerCircle',1,'a',null,'powerCircle'],['reload',0.5,'a']]},
   {id:'orbit',c:'special',n:'オービット',r:'L',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分の頭の少し上に浮かぶ宝石「オービット」（体力40）を呼び出す（描いている様子は相手にも見える）。オービットは自分についてくるタレットで、頭の上が天井などでふさがっている時は少し後ろに下がる。20m以内で見えている一番近い敵に、姿が見えてから1秒後から、自分と同じ魔弾をダメージ−50%・詠唱1.2倍で撃つ（装弾数・補充も自分と同じ）。目つぶし・閃光はタレットと同じように効く。呼べるのは1つまで（タレットとは同時に持てず、オービットが優先）。壊されたら8秒は呼べない。自分が倒れた時・ラウンドが終わった時に消える',m:[['orbit',1,'a',null,'orbit'],['maxHp',-20,'a']]},
-  {id:'sorg',c:'special',n:'ソルガニール',r:'L',fx:'敵を画面の中央（照準のまわり約5度）に捉えている間、その敵へのゲージが溜まる。1対1では7秒、チーム戦では5秒溜まりきると、その敵は自分が目を離すまでスタンする（中央から外れるか、見えなくなると解ける）。中央から外れても画面のどこかに見えていれば溜まった分は残り、画面から完全に見えなくなると0に戻る。溜めている間も撃てる。溜まっている間、相手の状態異常の欄に警告が出る',m:[['sorg',1,'a',null,'sorg']]},
+  {id:'sorg',c:'special',n:'ソルガニール',r:'L',fx:'敵を画面の中央（照準のまわり約9度）に捉えている間、その敵へのゲージが溜まる。1対1では7秒、チーム戦では5秒溜まりきると、その敵は自分が目を離すまでスタンする（中央から外れるか、見えなくなると解ける）。中央から外れても画面のどこかに見えていれば溜まった分は残り、画面から完全に見えなくなると0に戻る。溜めている間も撃てる。溜まっている間、相手の状態異常の欄に警告が出る',m:[['sorg',1,'a',null,'sorg']]},
   {id:'teleport',c:'special',n:'テレポーテーション',r:'R',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（2つまで。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣は体力1で、相手に撃たれると壊れ、4秒は描けない。飛べるのは20m以内の魔法陣だけで、飛ぶと音がする（相手にも聞こえる）。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['rollCd',40,'p']]},
   {id:'teleport2',c:'special',n:'サイレントテレポート',r:'E',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（1つだけ。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣は体力1で、相手に撃たれると壊れ、4秒は描けない。どれだけ離れていても飛べて、飛んでも音がしない。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['teleFar',1,'a',null,'teleFar'],['rollCd',40,'p']]},
   {id:'turret',c:'special',n:'タレット',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、タレット（体力80）を置く（一度でも動くと最初から。描いている様子は相手にも見える）。タレットは20m以内で見えている一番近い敵に、姿が見えてから1秒後から（隠れてまた出てきたらまた1秒）、自分とまったく同じ魔弾（光線魔法・照射魔法・呪いなども。連続で撃つ・多重詠唱はまねない）を撃つ。ただし最後にダメージ−25%・詠唱1.2倍（弾速は自分と同じ）。装弾数と補充も自分と同じ。目つぶしを受けると、見える距離が4mになる。閃光が見える所で光ると2秒止まる。置けるのは1台まで。壊されたら8秒は置けない。自分が倒れた時・ラウンドが終わった時に消える。タレットの弾では魔力循環は起きない（ザークジは自分の近くの敵なら入る）',m:[['turret',1,'a',null,'turret'],['dmg',-10,'p'],['reload',1,'a']]},
@@ -1284,7 +1285,7 @@ function sentryTick(t, dt){
     const d = want - (t.hd || 0), sp = (foe ? 8 : 1.5) * dt, dp = wp - (t.hpt || 0); t.hd = (t.hd || 0) + Math.max(-sp, Math.min(sp, d)); t.hpt = (t.hpt || 0) + Math.max(-sp, Math.min(sp, dp)); }
   poseSentry(t.g, t.yaw, t.ck, t.hd, t.hpt); }
 const gEnded = () => GAME.on && GAME.phase === 'end'; // 試合が終わった（タレット・テレポートの魔法陣は全部消す）
-const SORG_T = 7, SORG_T_TEAM = 5, SORG_ANG = 0.09, SORG_HOLD = 0.16; // ソルガニール：中央に捉え続ける秒数（1対1・チーム戦）・「中央」の広さ（ラジアン、約5度）・スタン中に目を離したとみなす広さ（約9度）
+const SORG_T = 7, SORG_T_TEAM = 5, SORG_ANG = 0.15, SORG_HOLD = 0.24; // ソルガニール：中央に捉え続ける秒数（1対1・チーム戦）・「中央」の広さ（ラジアン、約5度）・スタン中に目を離したとみなす広さ（約9度）
 const sorgT = () => gTeamOn() ? SORG_T_TEAM : SORG_T;
 const sorgFxs = new Set();
 const sorgRingGeo = new THREE.TorusGeometry(0.62, 0.035, 6, 40), sorgRingM = new THREE.MeshBasicMaterial({color:'#ffe94a'});
@@ -1307,13 +1308,13 @@ function sorgTick(dt){ // ソルガニール：敵を画面の中央に捉えて
     } else if (los && ang < SORG_ANG) { e.sgK = (e.sgK || 0) + dt; if (e.sgK >= T) { e.sgOn = true; e.stunUntil = Math.max(e.stunUntil || 0, now() + 0.15); sfx('rdone'); note('ソルガニール：目を離すまで動けない'); } }
     else if (!onScreen) e.sgK = 0; // 画面から完全に見えなくなったら溜め直し
     sorgFx(e, e.sgOn);
-    if (send && e.netId && (e.sgK > 0 || e.sgOn || e.sgSent)) { netSend({t:'sgn', to:e.netId, k:r2(e.sgOn ? 1 : Math.min(1, (e.sgK || 0) / T)), s:e.sgOn ? 1 : 0}); e.sgSent = e.sgK > 0 || e.sgOn; } // 相手には警告（状態異常の欄）とスタン
+    if (send && e.netId && (S.hush > 0 ? e.sgOn || e.sgSent : e.sgK > 0 || e.sgOn || e.sgSent)) { netSend({t:'sgn', to:e.netId, k:r2(e.sgOn ? 1 : Math.min(1, (e.sgK || 0) / T)), s:e.sgOn ? 1 : 0, q:S.hush > 0 ? 1 : 0}); e.sgSent = S.hush > 0 ? e.sgOn : e.sgK > 0 || e.sgOn; } /* サイレンス：溜まっている間の警告は送らず、スタンだけ届ける */ // 相手には警告（状態異常の欄）とスタン
   }
 }
 function netGotSorg(m){ // 相手のソルガニール：見られている警告。溜まりきったら、相手が目を離すまでスタン
   if (!gCanBeHurt() || (GAME.on && !gFoe(m.id))) return;
   const k = Math.max(0, Math.min(1, +m.k || 0)); if (k <= 0 && !m.s) { P.sorgUntil = 0; return; }
-  P.sorgUntil = now() + 0.35; P.sorgK = k; if (m.s) { if (!(now() < (P.stunUntil || 0))) note('ソルガニール：見られている間は動けない'); P.stunUntil = Math.max(P.stunUntil || 0, now() + 0.3); }
+  if (!m.q) { P.sorgUntil = now() + 0.35; P.sorgK = k; } else P.sorgUntil = 0; if (m.s) { if (!m.q && !(now() < (P.stunUntil || 0))) note('ソルガニール：見られている間は動けない'); P.stunUntil = Math.max(P.stunUntil || 0, now() + 0.3); }
 }
 function turretTick(dt){
   const want = S.turret > 0 || S.orbit > 0 || S.sentry > 0, ok = want && !P.spec && !P.downUntil && !gFrozen() && arena !== -2 && !gEnded();
@@ -4006,6 +4007,8 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'ソルガニール：サイレンスを持っていると、相手に「見られている」警告が出なくなる（スタンはする）',
+    'ソルガニール：捉える「中央」の範囲を広げた（約5度→約9度）。照準の下に、ソルガニール・テレポート・タレット/セントリー/オービット・力の魔法陣/氷河期の溜まり具合（%）を出すように',
     'パペットマスター：一斉に飛ぶ時、魔弾が1点に集まらず、置いた時の並びのまま飛ぶように',
     '新カード「ソルガニール」（特殊・レジェンド）：敵を画面の中央に7秒（チーム戦は5秒）捉え続けると、目を離すまでその敵をスタンさせる。画面のどこかに見えていれば溜まった分は残る。相手には警告が出る。止められている敵には、黄色い光の輪が2本X字に巻きつく',
     'パペットマスター：置いている魔弾に電磁弾のビリビリが見た目だけついてくるように（置いている間は当たり判定なし）。置いた魔弾は相手の画面にも浮かんで見える',
@@ -6550,6 +6553,14 @@ function updateHud(t){
     else if (invisible()) { const r = P.invisUntil - tt, wallMode = r > 100; ui.classList.add('on'); sp.textContent = wallMode ? (P.phantomInv ? '透明化中（幽霊化）' : '透明化中（壁走り）') : '透明化中 ' + r.toFixed(1) + '秒'; sp.style.color = '#c9b6ff'; bar.style.background = '#a58bff'; bar.style.width = wallMode ? '100%' : r / INVIS_TIME * 100 + '%'; }
     else ui.classList.remove('on'); }
   { const u = $('#unseen'), on = S.stealth > 0 && started, full = P.unseenT >= UNSEEN_TIME; u.textContent = full ? '闇討ち +' + Math.round(S.stealth) + '%' : P.unseenT > 0.05 ? '潜伏 ' + Math.max(0, UNSEEN_TIME - P.unseenT).toFixed(1) + '秒' : '見られている'; u.classList.toggle('on', on); u.classList.toggle('max', full); }
+  { const box = $('#chgs'), rows = []; // 溜めて発動する効果のチャージ率（照準の下に並べる）
+    if (started && !P.spec) { const add = (n, k, c, txt) => { k = Math.max(0, Math.min(1, k)); if (k > 0.005) rows.push([n, k, c, txt]); };
+      if (S.sorg > 0) { let best = 0, on = false; for (const e of enemies) { if (!e || e.dead) continue; if (e.sgOn) on = true; best = Math.max(best, (e.sgK || 0) / sorgT()); } add('ソルガニール', on ? 1 : best, '#b48cff', on ? 'スタン中' : null); }
+      add('テレポート', teleK(), '#7fd8ff');
+      if (!P.turret) add(S.orbit > 0 ? 'オービット' : S.turret > 0 ? 'タレット' : 'セントリー', (P.tb || 0) / TURRET_BUILD, '#e7b941');
+      { const g = glacierK(); add(g > 0 ? '氷河期' : '力の魔法陣', g > 0 ? g : stillK(), g > 0 ? '#9fe6ff' : '#ff9d5c'); } }
+    const key = rows.map(r => r[0] + Math.round(r[1] * 100) + (r[3] || '')).join('|');
+    if (box.lastKey !== key) { box.lastKey = key; box.innerHTML = rows.map(([n, k, c, txt]) => '<div class="r' + (k >= 1 ? ' full' : '') + '" style="--c:' + c + '">' + n + '<span class="b"><i style="width:' + (k * 100).toFixed(0) + '%"></i></span>' + (txt || Math.floor(k * 100) + '%') + '</div>').join(''); } }
   { const ring = $('#stillring'), need = S.stillZero > 0 || S.stillGuard > 0 || S.snipe > 0, k = Math.min(1, P.stillT / STILL_TIME); // 静止状態までのゲージ（クロスヘアの周りの円）
     ring.classList.toggle('on', need && started && P.stillT > 0.02); ring.classList.toggle('full', k >= 1); ring.lastChild.setAttribute('stroke-dashoffset', (194.8 * (1 - k)).toFixed(1)); }
   { const st = $('#still'), still = S.stillZero > 0 && P.stillT >= STILL_TIME, rc = rollCastReady() && S.cast > 0; st.textContent = P.reviveT > 0 ? '蘇生中 ' + Math.max(0, REVIVE_TIME - P.reviveT).toFixed(1) + '秒' : P.hovering ? 'ホバリング ' + Math.max(0, S.hover - P.hoverT).toFixed(1) + '秒' : rc ? '即詠唱' : '静止'; st.classList.toggle('on', still || rc || P.hovering || P.reviveT > 0); }
