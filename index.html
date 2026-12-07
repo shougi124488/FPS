@@ -2412,7 +2412,7 @@ $('#kreset').onclick = () => { ACTIONS.forEach(a => BIND[a[0]] = a[2]); capturin
 /* ================= 対人モード（ライフ制・負けるたびにカードで強化） =================
    ホスト（部屋主）が進行を決めて全員に配る。各自は自分の死亡・カード選択・準備OKだけをホストへ送る */
 const BIG = ARENAS.findIndex(a => a.big); // 大マップ（区画戦・エリア争奪で使う）
-const G_DEF = {lives:5, pickTime:25, breakTime:7, maxCards:6, zoneStart:20, zoneEnd:55, secOn:false, areaOn:false, pool:ARENAS.map((_, i) => i).filter(i => !ARENAS[i].big)};
+const G_DEF = {lives:5, pickTime:25, breakTime:7, maxCards:6, offerN:5, zoneStart:20, zoneEnd:55, secOn:false, areaOn:false, pool:ARENAS.map((_, i) => i).filter(i => !ARENAS[i].big)};
 const G_RARW = [[80,15,4.5,0.5],[80,15,4.5,0.5],[77.25,16.5,5.5,0.75],[74,18,7,1],[70.75,20,8,1.25]]; // 連敗数ごとの C/R/E/L の確率（%）
 const G_RAR = ['C','R','E','L'];
 const GAME = {mode:'duel', on:false, phase:'lobby', settings:{...G_DEF}, players:{}, matches:[], sitout:[], round:0, map:0, winner:null, skips:[], endsAt:0, fightAt:0, rev:0};
@@ -2454,7 +2454,8 @@ function gSwapIn(cards, id){ if (G_RACE.includes(id)) { const i = cards.findInde
 function gOffer(streak, have){ // 1回の選択に、同じ系統のカード（例：爆発弾Ⅰ とⅢ）は並ばない
   const w = G_RARW[Math.min(4, streak)], pool = gPool().filter(x => (!G_NEEDS[x.id] || (have || []).some(h => G_NEEDS[x.id].includes(h))) && !(G_RACE.includes(x.id) && (have || []).some(h => G_RACE.includes(h))) && !(x.c === 'roll' && (have || []).includes('akimbo')) && !(x.id === 'zoneguard' && GAME.mode === 'area')), out = []; /* エリア争奪には中央エリアがないので、エリアの守護者は出ない */ // アキンボを持っていると、ロールのカードは出ない // 持てないカード（種族を持っている時のほかの種族）は出さない
   const ok = (x, skip) => !out.some((id, i) => i !== skip && (id === x.id || gStem(id) === gStem(x.id)));
-  for (let k = 0; k < 5; k++) {
+  const N = Math.max(1, Math.min(9, Math.round(+(GAME.settings && GAME.settings.offerN) || 5))); // 負けた時に並ぶカードの枚数（設定）
+  for (let k = 0; k < Math.min(N, pool.length); k++) {
     let roll = Math.random() * 100, ri = 0; while (ri < 3 && roll >= w[ri]) { roll -= w[ri]; ri++; }
     let c = pool.filter(x => (x.r || 'C') === G_RAR[ri] && ok(x));
     if (!c.length) c = pool.filter(x => ok(x));
@@ -2855,7 +2856,7 @@ function gUi(){
     const key = me.offer.join(',') + '|' + (active.size);
     if (pk.dataset.k !== key) { // 毎回作り直すとクリックが取りこぼされるので、中身が変わった時だけ
       pk.dataset.k = key; pk.hidden = false;
-      pk.innerHTML = `<div class="gh">カードを1枚選ぶ（クリック／1〜5キー）— 選ぶまで操作は止まります。カードにマウスを乗せると、右に取った後の能力が出ます</div><div class="gwrap"><div class="gcards">` + me.offer.map((id, i) => { const c = CARDS.find(x => x.id === id), rr = RARITY[c.r || 'C'], col = (CATS.find(k => k[0] === c.c) || [0,0,'#a59fc8'])[2]; return `<button class="gcard" data-pick="${id}" style="border-color:${rr[1]}"><span class="gk">${i + 1}</span><div class="gi"><span style="color:${col}">${cardIcon(c.id, 40)}</span><b style="color:${rr[1]}">${rr[0]}</b></div><div class="gn">${c.n}</div>${statBadges(c, (active.get(id) || 0) + 1)}<div class="gf">${c.fx || ''}<ul>${modLines(c, (active.get(id) || 0) + 1)}</ul></div></button>`; }).join('') + `</div><div class="gstat" id="gstat"></div></div>`;
+      pk.innerHTML = `<div class="gh">カードを1枚選ぶ（クリック／1〜${me.offer.length}キー）— 選ぶまで操作は止まります。カードにマウスを乗せると、右に取った後の能力が出ます</div><div class="gwrap"><div class="gcards">` + me.offer.map((id, i) => { const c = CARDS.find(x => x.id === id), rr = RARITY[c.r || 'C'], col = (CATS.find(k => k[0] === c.c) || [0,0,'#a59fc8'])[2]; return `<button class="gcard" data-pick="${id}" style="border-color:${rr[1]}"><span class="gk">${i + 1}</span><div class="gi"><span style="color:${col}">${cardIcon(c.id, 40)}</span><b style="color:${rr[1]}">${rr[0]}</b></div><div class="gn">${c.n}</div>${statBadges(c, (active.get(id) || 0) + 1)}<div class="gf">${c.fx || ''}<ul>${modLines(c, (active.get(id) || 0) + 1)}</ul></div></button>`; }).join('') + `</div><div class="gstat" id="gstat"></div></div>`;
       pk.onmouseover = e => { const b = e.target.closest('[data-pick]'); gStatPanel(b && !b.classList.contains('back') ? b.dataset.pick : null); };
       pk.onmouseleave = () => gStatPanel(null); gStatPanel(null);
       pk.querySelectorAll('[data-pick]').forEach(b => { b.classList.add('back'); b.onclick = e => { e.stopPropagation(); if (!b.classList.contains('back')) gPick(b.dataset.pick); }; });
@@ -2895,7 +2896,7 @@ function gReveal(pk, key){ // カードを裏向きで並べて、左から1枚�
 }
 function gKey(code){ // 数字キーでカード選択、Enter で準備OK
   if (!GAME.on) return false;
-  const me = gMe(), d = /^Digit([1-5])$/.exec(code);
+  const me = gMe(), d = /^Digit([1-9])$/.exec(code);
   if (d && me && me.offer) { const b = document.querySelectorAll('#gpick [data-pick]')[+d[1] - 1]; if (b && !b.classList.contains('back')) gPick(me.offer[+d[1] - 1]); return true; } // まだめくれていないカードは選べない
   if ((code === 'Enter' || code === 'NumpadEnter') && GAME.phase === 'break') { gSkip(); return true; }
   if ((code === 'Enter' || code === 'NumpadEnter') && GAME.phase === 'end' && NET.host) { gToLobby(); return true; }
@@ -2915,7 +2916,7 @@ function renderGameMenu(){
     <p class="sub" style="white-space:pre-line">${NET.status || ''}</p>`;
   if (NET.on) h += `<p class="sub" style="color:#bff5d6;font-weight:800">✔ 部屋 ${NET.code}${NET.host ? '（部屋主）' : ''} に入っています</p>`;
   if (NET.on && !GAME.on) h += `<p class="sub">${host ? '設定を決めて「開始」を押してください（2人以上）。' : '部屋主が設定と開始をします。'} いまの参加者：${1 + NET.remotes.size}人</p>`;
-  h += num('lives', 'ライフ', 1, 20, '') + num('pickTime', '最初のカード選択', 5, 60, '秒') + num('breakTime', '試合前の休憩', 3, 60, '秒') + num('maxCards', 'カードの上限', 1, 20, '枚')
+  h += num('lives', 'ライフ', 1, 20, '') + num('pickTime', '最初のカード選択', 5, 60, '秒') + num('breakTime', '試合前の休憩', 3, 60, '秒') + num('maxCards', 'カードの上限', 1, 20, '枚') + num('offerN', '負けた時に並ぶカード', 1, 9, '枚')
      + num('zoneStart', 'エリア縮小の開始', 0, 300, '秒') + num('zoneEnd', 'エリアが閉じる', 5, 600, '秒');
   if (BIG >= 0) h += `<h3>大マップのモード（オンにすると抽選に混ざる）</h3><div class="btns"><button class="btn${s.secOn ? ' on' : ''}" data-gmode="secOn"${dis}>区画戦</button><button class="btn${s.areaOn ? ' on' : ''}" data-gmode="areaOn"${dis}>エリア争奪</button></div><p class="sub">区画戦：レンガの区画の中だけで戦う。倒れたら湧き場所を入れ替えてもう一度（全員ライフ2以上の時だけ出る）。エリア争奪：マップ全体で、エリアを2つ確保した方の勝ち。倒れてもすぐ湧き直し、倒すと全回復。</p>`;
   h += `<h3>抽選するマップ</h3><div class="btns">` + ARENAS.map((a, i) => a.big ? '' : `<button class="btn${s.pool.includes(i) ? ' on' : ''}" data-gpool="${i}"${dis}>${a.name}${a.void ? '（奈落）' : ''}</button>`).join('') + `</div>`;
@@ -3140,6 +3141,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-07a', d:'12月7日', items:[
+    '対人モード：負けた時に並ぶカードの枚数を、部屋主が設定で選べるように（1〜9枚。最初は5枚）。数字キーは1〜9で選べる',
     'タッチ操作：ボタンの配置を変える画面で「完了」が押せないことがあったのを修正（上の帯が画面からはみ出さないように、完了を大きく）。エイムアシストの吸い付きは、視点を動かしている時だけに',
     'スマホ・タブレットで遊べるように（タッチ操作）：最初の画面の「スマホ・タブレット（タッチ操作）で開始」か、Tab の設定の「スマホ（タッチ操作）」でオン。左に移動のスティック（丸い、好きな向きに動ける）、その上にロール、右に大きめの撃つボタン、その近くに補充、ジャンプ、左上にメニュー（≡）。ボタン以外の所をなぞると視点が動く',
     'タッチ操作：ボタンの場所と大きさは「ボタンの場所・大きさを変える」で自由に変えられる（ドラッグで移動、選んで大きさ）。視点の感度も変えられる',
