@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:06 · 1fa85e8</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:08 · 6873d9a</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -477,6 +477,9 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
           <button class="btn" id="t-full">全回復</button>
           <button class="btn" id="t-blind">目つぶし（2秒）を受ける</button>
           <button class="btn" id="t-flash">閃光（1.5秒）を受ける</button>
+          <button class="btn" id="t-stagger">スタッガー（2秒）を受ける</button>
+          <button class="btn" id="t-stun">スタン（1秒）を受ける</button>
+          <button class="btn" id="t-tslow">タレット（1秒・移動−25%）を受ける</button>
         </div>
         
     </section>
@@ -3801,6 +3804,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '訓練場の「自分の体力テスト」に、スタッガー・スタン・タレット（セントリーの減速）を受けるボタンを追加',
     'セントリー：首振りを追加。下の三角の脚はそのままで、上の本体だけが回る（上下にも向き、真上・真下の敵も撃つ）。敵がいない時は120度をゆっくり見回し、敵を見つけるとそちらを向く（相手の画面でも同じ向き）',
     '膨張弾：能力の表示が攻撃のアイコンになっていたのを、弾の大きさのアイコンに直した',
     'カラスの目：敵の上を1周したら帰ってくるように（3周→1周。回る速さはそのまま、約10秒）',
@@ -5015,6 +5019,9 @@ try { const nv = localStorage.getItem('mdsensV'), ov = localStorage.getItem('mds
 $('#t-hit').onclick = () => hurtSelf(25, false);
 $('#t-boom').onclick = () => hurtSelf(25, true);
 $('#t-blind').onclick = () => { P.blindUntil = now() + BLIND_TIME * S.statusRes + 0.3; };
+$('#t-stagger').onclick = () => { P.staggerUntil = now() + STAGGER_TIME * S.statusRes + 0.3; }; // 体力テスト：スタッガー・スタン・タレット（セントリーの減速）
+$('#t-stun').onclick = () => { P.stunUntil = now() + 1 * S.statusRes + 0.3; };
+$('#t-tslow').onclick = () => { P.tslowUntil = now() + SENTRY_SLOW_T * S.statusRes + 0.3; };
 $('#t-flash').onclick = () => { P.flashUntil = now() + FLASH_TIME * S.statusRes + 0.3; P.flashLen = FLASH_TIME * S.statusRes; };
 $('#t-full').onclick = () => { P.hp = S.maxHp; P.undyingUsed = 0; P.phoenixUsed = 0; P.downUntil = 0; };
 function renderChips(){ $('#chips').innerHTML = [...active].map(([id,n]) => { const c = CARDS.find(x => x.id === id); return `<span class="chip" style="border-color:${CATS.find(x => x[0] === c.c)[2]};color:${CATS.find(x => x[0] === c.c)[2]}">${cardIcon(c.id, 14)}<span style="color:var(--ink)">${c.n}${n > 1 ? ' ×' + n : ''}</span></span>`; }).join(''); }
