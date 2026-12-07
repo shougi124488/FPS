@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:23 · baf089c</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:25 · b275d16</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -756,7 +756,7 @@ const CARDS = [
   {id:'laserjudge3',c:'bullet',n:'エクセキューション',r:'E',fx:'【自分から撃つ光線】自分の位置から光線が出るタイプ。詠唱が溜まった瞬間に自動で、自分の位置から一瞬で届く光線を撃つ（離さなくてよい）。1.5秒の詠唱中は目の前に魔法陣が育つ。ダメージ2倍で、光線の当たり判定が太い（ふつうの光線の3倍）',m:[['laser',1,'a',null,'laser'],['laserSnipe',3,'a',0],['dmg',100,'p'],['cast',1.5,'a'],['laserDelay',-0.35,'a',0],['mag',-3,'a'],['reload',2,'a'],['rate',-60,'p']]},
   {id:'laserc',c:'bullet',n:'レイ',fx:'【置く光線】魔法陣を置いてから、そこから光線が出るタイプ。光線魔法の手軽な版。詠唱なしで、押した瞬間に目の前に魔法陣を置き、0.4秒後に光線が一瞬で届く（弾速なし）。光線が出るまで遅いので先読みして置く。威力は低め',m:[['laser',1,'a',null,'laser'],['laserDelay',0.05,'a',0],['dmg',-33,'p'],['reload',0.25,'a'],['rate',-40,'p']]},
   {id:'laserq',c:'bullet',n:'速射光線',r:'R',fx:'【置く光線】魔法陣を置いてから、そこから光線が出るタイプ。光線魔法の速い版。詠唱も魔法陣も短いが、威力は低い',m:[['laser',1,'a',null,'laser'],['cast',0.15,'a'],['laserDelay',-0.17,'a',0],['dmg',-35,'p'],['reload',0.5,'a'],['rate',-20,'p']]},
-  {id:'zolt',c:'bullet',n:'ゾルトラーク',r:'L',fx:'【自分から撃つ光線】光線の最上位。押している間、詠唱が4段階まで自動で進み、段階ごとに目の前の魔法陣が大きくなる。離すとその段階で、見ている所へ光線を撃つ（4段階目まで溜まったら、その状態のまま溜めておける）。1段階目0.3秒でダメージ25、2段階目さらに0.7秒で40、3段階目さらに1秒で70（当たり判定がエクセキューションより少し太い）、4段階目さらに3秒で140（当たり判定がジャイアントの魔弾ほどの太さの黒い光線）。詠唱中の移動速度は、1段階目まで-15%、2段階目まで-25%、3段階目まで-35%、4段階目まで-45%。詠唱破棄・静止詠唱破棄・ロール詠唱破棄の時は2段階目から始まる。スペルステップならロール中も段階が残る。詠唱ゲージは段階ごとに溜まりきると0に戻り、色が変わる。3段階目で撃つと魔力を2つ使い、4段階目で撃つと魔力を全部使って強制リロード。魔力は4発に固定',m:[['zolt',1,'a',null,'zolt'],['laser',1,'a',null,'laser'],['laserSnipe',1,'a',0],['laserDelay',-0.35,'a',0],['reload',1,'a'],['rate',-50,'p']]},
+  {id:'zolt',c:'bullet',n:'ゾルトラーク',r:'L',fx:'【自分から撃つ光線】光線の最上位。押している間、詠唱が4段階まで自動で進み、段階ごとに目の前の魔法陣が大きくなる。離すとその段階で、見ている所へ光線を撃つ（4段階目まで溜まったら、その状態のまま溜めておける）。1段階目0.3秒でダメージ25、2段階目さらに0.7秒で40、3段階目さらに1秒で70（当たり判定がエクセキューションより少し太い）、4段階目さらに3秒で140（当たり判定がジャイアントの魔弾ほどの太さの黒い光線）。3段階目からは敵をすべて貫通する（壁は貫通しない）。詠唱中の移動速度は、1段階目まで-15%、2段階目まで-25%、3段階目まで-35%、4段階目まで-45%。詠唱破棄・静止詠唱破棄・ロール詠唱破棄の時は2段階目から始まる。スペルステップならロール中も段階が残る。詠唱ゲージは段階ごとに溜まりきると0に戻り、色が変わる。3段階目で撃つと魔力を2つ使い、4段階目で撃つと魔力を全部使って強制リロード。魔力は4発に固定',m:[['zolt',1,'a',null,'zolt'],['laser',1,'a',null,'laser'],['laserSnipe',1,'a',0],['laserDelay',-0.35,'a',0],['reload',1,'a'],['rate',-50,'p']]},
   {id:'channel',c:'bullet',n:'照射魔法',r:'E',fx:'【自分から撃つ光線】押して詠唱が終わると、押している間ずっと呪文書から光線を出し続ける（射程12m。弾速が上がると、上がった分の半分だけ射程も伸びる）。離すと止まり、次はまた詠唱から。0.1秒ごとにダメージ（初期で毎秒48）。魔力1つで0.5秒照射。照射中は移動速度60%。爆発弾・ノックバック弾は、光線が敵か壁で止まったところで0.5秒に1回（出し始めにすぐ1回）発動する。魔力循環は当て続けている間0.5秒に1つ戻る',m:[['channel',1,'a',null,'channel'],['cast',0.3,'a'],['dmg',-20,'p'],['reload',1,'a']]},
   {id:'conc1',c:'bullet',n:'コンデンス',fx:'長い詠唱で魔力を濃縮して、1発を強くする。この詠唱（0.5秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',60,'p'],['castLock',0.5,'a'],['reload',0.5,'a']]},
   {id:'conc2',c:'bullet',n:'クリスタライズ',fx:'長めの詠唱で魔力を極限まで濃縮する。この詠唱（1秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',100,'p'],['castLock',1,'a'],['reload',0.8,'a']]},
@@ -1988,7 +1988,7 @@ function fireBeam0(c){
   for (const e of enemies) { if (!alive(e)) continue; const t = foeT(o, d, end, e, r); if (t < end) hitsOn.push([t, e, foeWing]); }
   if (allyTouch()) { const [ta, aw] = allySeg(o, d, end, r); if (aw && ta < end && !hitsOn.some(h => h[0] < ta)) { onAllyHit(c.dmg, c.pos.clone().addScaledVector(c.dir, ta), true, aw); end = ta; hitsOn.length = 0; } }
   hitsOn.sort((a,b) => a[0] - b[0]);
-  let pierce = S.pierce; const glassT = [...ign].map(b => segBox(o, d, RMAX, b.mn, b.mx, 0));
+  let pierce = c.zst >= 3 ? 1e9 : S.pierce; /* ゾルトラーク3段階目から：敵をすべて貫通（壁は貫通しない） */ const glassT = [...ign].map(b => segBox(o, d, RMAX, b.mn, b.mx, 0));
   for (const [t, e, w] of hitsOn) {
     const at = c.pos.clone().addScaledVector(c.dir, t), behindGlass = glassT.some(g => g < t);
     const dmg = c.dmg * wingK(w) * (behindGlass ? S.drillDmg : 1) * (1 + S.fallDmg / 100 * Math.max(0, c.pos.y - at.y));
@@ -3968,6 +3968,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'ゾルトラーク：3段階目からは、光線が敵をすべて貫通するように（壁は貫通しない）',
     'パペットマスター：光線系・呪い系のカードを持っている時はカード候補に出ないように（パペットマスターを持っている時も、光線系・呪い系は出ない）',
     'パペットマスター：置いた魔弾が自分のまわりに浮かんでついてくるように（その間は当たり判定なし、離すとその位置から飛ぶ）。置けるのは4回まで。置いている間・操っている間はリロードできない。光線のカードを持っていても魔弾のまま',
     '訓練場の鏡に、天使の羽も映るように（相手の画面に出る羽と同じ形・同じ位置）',
