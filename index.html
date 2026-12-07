@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:38 · b7d3ab3</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:39 · 19b621f</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -2277,7 +2277,8 @@ const marCenter = () => new THREE.Vector3(P.pos[0], P.pos[1] + 1.2, P.pos[2]); /
 function marLaunch(){ // 離すと、置いた弾が一斉に向いている方へ飛び、先頭の弾の視点になる
   const f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation), live = P.marShots.filter(s => shots.includes(s)); P.marShots = [];
   if (!live.length) return;
-  for (const s of live) { s.mar = 2; s.vel.copy(f).multiplyScalar(s.sp0); s.life = SHOT_SAFETY_LIFE; }
+  const rt = new THREE.Vector3(1, 0, 0).applyEuler(cam.rotation), up = new THREE.Vector3(0, 1, 0).applyEuler(cam.rotation), L = live[0].pos;
+  for (const s of live) { s.mar = 2; s.vel.copy(f).multiplyScalar(s.sp0); s.life = SHOT_SAFETY_LIFE; const o = s.pos.clone().sub(L); s.marLoc = [o.dot(rt), o.dot(up), o.dot(f)]; } // 先頭から見た位置（並び）を覚えておく
   P.marCtl = {list:live, lead:live[0], t0:now(), yaw:P.yaw, pitch:P.pitch}; sfx('shot'); note('パペットマスター：ロールで自分の視点に戻る');
 }
 function marExit(){ if (!P.marCtl) return; for (const s of P.marCtl.list) { s.m.visible = true; if (s.mar === 2) s.mar = 3; } P.marCtl = null; P.marRollAt = now(); if (P.ammo <= 0) startReload(); } // 戻ってからリロードできる // 自分の視点に戻る（弾はそのまままっすぐ飛ぶ）
@@ -2289,9 +2290,10 @@ function marTick(){ // 操っている間：先頭の弾が消えたら次の弾
 function marSteer(s, dt){ // 先頭の弾は向いている方へまっすぐ。ほかの弾は先頭の弾のまわりへついてくる
   const c = P.marCtl, f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation), sp = s.vel.length();
   if (!c) { s.mar = 3; return; }
-  if (s === c.lead) { s.vel.copy(f).multiplyScalar(sp); return; }
-  const want = c.lead.pos.clone().addScaledVector(f, 2).sub(s.pos); if (want.lengthSq() < 0.04) return; want.normalize();
-  const dir = s.vel.clone().normalize(), ang = dir.angleTo(want); if (ang > 1e-4) s.vel.copy(dir.lerp(want, Math.min(1, MAR_TURN * dt / ang)).normalize().multiplyScalar(sp));
+  if (s === c.lead) { s.vel.copy(f).multiplyScalar(s.sp0); return; }
+  const rt = new THREE.Vector3(1, 0, 0).applyEuler(cam.rotation), up = new THREE.Vector3(0, 1, 0).applyEuler(cam.rotation), o = s.marLoc || [0, 0, 0]; // ほかの弾は、置いた時の並びのまま先頭といっしょに飛ぶ（1点に集まらない）
+  const tgt = c.lead.pos.clone().addScaledVector(rt, o[0]).addScaledVector(up, o[1]).addScaledVector(f, o[2]), fix = tgt.sub(s.pos).multiplyScalar(MAR_TURN); if (fix.length() > s.sp0) fix.setLength(s.sp0);
+  s.vel.copy(f).multiplyScalar(s.sp0).add(fix);
 }
 function updateShots(dt){
   marTick();
@@ -4004,6 +4006,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'パペットマスター：一斉に飛ぶ時、魔弾が1点に集まらず、置いた時の並びのまま飛ぶように',
     '新カード「ソルガニール」（特殊・レジェンド）：敵を画面の中央に7秒（チーム戦は5秒）捉え続けると、目を離すまでその敵をスタンさせる。画面のどこかに見えていれば溜まった分は残る。相手には警告が出る。止められている敵には、黄色い光の輪が2本X字に巻きつく',
     'パペットマスター：置いている魔弾に電磁弾のビリビリが見た目だけついてくるように（置いている間は当たり判定なし）。置いた魔弾は相手の画面にも浮かんで見える',
     'パペットマスター：置いている間、次の1発までの詠唱ゲージが出るように（1発置くごとに0に戻る。4発置くと緑で満タン）',
