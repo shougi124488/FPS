@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:19 · 553259f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:23 · 812572d</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -1118,7 +1118,7 @@ function turretChannel(t, eye, fwd, dt){ // タレットの照射魔法：自分
   t.chMana += dt; if (t.chMana >= CH_MANA) { t.chMana -= CH_MANA; t.ammo--; if (t.ammo <= 0) { t.ch = false; t.rel = now() + S.reload; return; } }
   const o = [eye.x, eye.y, eye.z], d = [fwd.x, fwd.y, fwd.z], R = chRange(); let end = R;
   for (const b of boxesSeg(o, d, R)) end = Math.min(end, segBox(o, d, end, b.mn, b.mx, 0));
-  const hitsOn = []; for (const e of enemies) { if (!alive(e)) continue; const [mn, mx] = enemyBox(e), tt = segBox(o, d, end, mn, mx, S.size); if (tt < end) hitsOn.push([tt, e]); } hitsOn.sort((a, b) => a[0] - b[0]);
+  const hitsOn = []; for (const e of enemies) { if (!alive(e)) continue; const [mn, mx] = enemyBox(e), tt = Math.min(segBox(o, d, end, mn, mx, S.size), limbT(e, o, d, end, S.size)); if (tt < end) hitsOn.push([tt, e]); } hitsOn.sort((a, b) => a[0] - b[0]);
   let stop = end; if (hitsOn.length && !(S.pierce > 0)) stop = hitsOn[0][0];
   t.chEnd = eye.clone().addScaledVector(fwd, stop);
   t.chT += dt; if (t.chT < CH_TICK) return; t.chT -= CH_TICK; t.chBoomT += CH_TICK;
@@ -1280,10 +1280,40 @@ function wizardHat(){ // 頭のてっぺん（y=1.88）にのせる。先が少�
 }
 const noHat = () => S.golem > 0; // ゴーレムは帽子なし
 function hatOn(g, on){ if (g && g.userData.hat) g.userData.hat.visible = !!on; }
+const LEG_G = new THREE.BoxGeometry(.3, .8, .24).translate(0, -.4, 0), ARM_G = new THREE.BoxGeometry(.2, .62, .16).translate(0, -.31, 0); // 付け根（腰・肩）が原点
+LEG_G.computeBoundingBox(); ARM_G.computeBoundingBox();
+const WALKERS = new Set(); // 手足を動かす人型
+function walkAnim(dt){ // 動いた速さに合わせて手足を振る（前は +x、rotation.z が + で前へ）。止まる・空中・ロール・ほうきは決まった姿勢。手足の当たり判定もこの姿勢に合わせて動く（limbT）
+  if (dt <= 0) return;
+  for (const g of WALKERS) { const u = g.userData.walk;
+    if (!g.parent) { if ((u.gone += dt) > 10) WALKERS.delete(g); continue; } u.gone = 0;
+    const p = g.position, k = g.scale.x || 1, rolling = now() - (u.rollT || -9) < 0.15;
+    let hs = 0, vy = 0; if (!rolling && u.px === u.px) { hs = Math.hypot(p.x - u.px, p.z - u.pz) / dt / k; vy = (p.y - u.py) / dt / k; if (hs > 25) hs = vy = 0; } // 瞬間移動は歩きにしない
+    u.px = p.x; u.py = p.y; u.pz = p.z;
+    const f = Math.min(1, dt * 10); u.amp += (Math.min(0.75, hs * 0.11) - u.amp) * f; u.air += ((Math.abs(vy) > 1.5 && !g.userData.sit ? 1 : 0) - u.air) * f; u.ph += dt * hs * 2.2;
+    const sw = Math.sin(u.ph) * u.amp, a = u.air, mix = (x, y) => x + (y - x) * a, [lL, lR, aL, aR] = g.userData.limbs;
+    if (rolling) { lL.rotation.z = lR.rotation.z = 1.1; aL.rotation.z = aR.rotation.z = 0.8; } // ロール：丸くなる
+    else if (g.userData.sit) { lL.rotation.z = lR.rotation.z = 1.3; aL.rotation.z = -0.2; aR.rotation.z = 0; } // ほうき：腰かける
+    else { lL.rotation.z = mix(sw, 0.55); lR.rotation.z = mix(-sw, -0.3); aL.rotation.z = mix(-sw * 0.8, -0.5); aR.rotation.z = mix(sw * 0.25, 0.1); }
+    g.updateMatrixWorld(true);
+  }
+}
+const LT = {m:new THREE.Matrix4(), a:new THREE.Vector3(), b:new THREE.Vector3()};
+function limbT(e, o, d, len, pad){ // 手足（動いている姿勢のまま）に当たる距離
+  const L = e.g && e.g.userData.limbs; if (!L || e.kind === 'turret') return Infinity; let best = Infinity;
+  for (const m of L) { if (m.parent !== e.g) return Infinity;
+    LT.m.copy(m.matrixWorld).invert(); LT.a.set(o[0], o[1], o[2]).applyMatrix4(LT.m); LT.b.set(o[0] + d[0] * len, o[1] + d[1] * len, o[2] + d[2] * len).applyMatrix4(LT.m);
+    const dl = LT.b.sub(LT.a), ll = dl.length(); if (ll < 1e-9) continue; const kk = len / ll, bb = m.geometry.boundingBox;
+    const t = segBox([LT.a.x, LT.a.y, LT.a.z], [dl.x / ll, dl.y / ll, dl.z / ll], ll, [bb.min.x, bb.min.y, bb.min.z], [bb.max.x, bb.max.y, bb.max.z], pad / kk); if (t * kk < best) best = t * kk; }
+  return best;
+}
 function human(color){
   const g = new THREE.Group(), c = new THREE.Color(color);
   const ms = [new THREE.MeshLambertMaterial({color:c}), new THREE.MeshLambertMaterial({color:c.clone().multiplyScalar(.62)}), new THREE.MeshBasicMaterial({color:'#15122a'})];
-  PARTS.forEach((p,i) => { const m = new THREE.Mesh(PGEO[i], ms[p[6]]); m.position.set(p[3], p[4], p[5]); g.add(m); });
+  PARTS.forEach((p,i) => { if (i === 0 || i === 3 || i === 4) return; const m = new THREE.Mesh(PGEO[i], ms[p[6]]); m.position.set(p[3], p[4], p[5]); g.add(m); }); // 足と腕は下の limbs（付け根で振る）
+  const limb = (geo, x, y, z) => { const m = new THREE.Mesh(geo, ms[1]); m.position.set(x, y, z); g.add(m); return m; };
+  g.userData.limbs = [limb(LEG_G, 0, .8, -.13), limb(LEG_G, 0, .8, .13), limb(ARM_G, 0, 1.44, -.41), limb(ARM_G, 0, 1.44, .41)]; // 左足・右足・左腕・右腕（右腕は呪文書の側）
+  g.userData.walk = {ph:0, amp:0, air:0, px:NaN, py:NaN, pz:NaN, gone:0}; WALKERS.add(g);
   g.add(heldBook()); // 敵も呪文書を開いて持っている
   const hat = wizardHat(); g.add(hat); g.userData.hat = hat; // みんな魔法使いの帽子をかぶる（ゴーレムはかぶらない：hatOn）
   g.userData.mats = ms; return g;
@@ -1381,7 +1411,7 @@ function segBox(o, d, len, mn, mx, r){
 }
 let foeWing = false; // 直前の foeT で羽に当たったか
 function foeT(o, d, len, e, pad){ // 敵の体（＋相手が広げている天使の羽）に当たる距離。羽に当たった時は foeWing = true
-  const [mn, mx] = enemyBox(e); let t = segBox(o, d, len, mn, mx, pad); foeWing = false;
+  const [mn, mx] = enemyBox(e); let t = Math.min(segBox(o, d, len, mn, mx, pad), limbT(e, o, d, len, pad)); foeWing = false;
   if (e.kind === 'remote' && e.wg) { const yw = e.yaw || 0, rr = [Math.cos(yw), -Math.sin(yw)], f = [-Math.sin(yw), -Math.cos(yw)], k = e.sz || 1;
     for (const sgn of [-1, 1]) { const c = [e.pos.x + rr[0] * sgn * (0.3 + WING_SPAN / 2) * k, e.pos.z + rr[1] * sgn * (0.3 + WING_SPAN / 2) * k], ex = Math.abs(rr[0]) * WING_SPAN / 2 * k + Math.abs(f[0]) * 0.15, ez = Math.abs(rr[1]) * WING_SPAN / 2 * k + Math.abs(f[1]) * 0.15;
       const tw = segBox(o, d, len, [c[0] - ex, e.pos.y + 0.7 * k, c[1] - ez], [c[0] + ex, e.pos.y + 2.4 * k, c[1] + ez], pad); if (tw < t) { t = tw; foeWing = true; } } }
@@ -1873,7 +1903,7 @@ function drawChBeam(t, fwd, beamM, coreM, sx){
   const o = [cam.position.x, cam.position.y, cam.position.z], d = [fwd.x, fwd.y, fwd.z];
   const R = chRange(); let end = R;
   { const ts = boxesSeg(o, d, R).map(b => segBox(o, d, R, b.mn, b.mx, 0)).filter(x => x < Infinity).sort((a,b) => a - b); end = Math.min(end, ts[Math.min(ts.length - 1, S.drill)] ?? R); }
-  for (const e of enemies) { if (!alive(e) || S.pierce > 0) continue; const [mn,mx] = enemyBox(e); end = Math.min(end, segBox(o, d, end, mn, mx, S.size)); }
+  for (const e of enemies) { if (!alive(e) || S.pierce > 0) continue; const [mn,mx] = enemyBox(e); end = Math.min(end, segBox(o, d, end, mn, mx, S.size), limbT(e, o, d, end, S.size)); }
   if (S.allyHeal > 0) end = Math.min(end, allySeg(o, d, end, S.size)[0]);
   // 呪文書のあたり（右下）から照準の先まで
   const start = cam.position.clone().add(new THREE.Vector3(sx ?? 0.28, -0.22, -0.5).applyEuler(cam.rotation)), endP = cam.position.clone().addScaledVector(fwd, end);
@@ -1896,7 +1926,7 @@ function castNow(){ return (S.stillZero > 0 && P.stillT >= STILL_TIME) || rollCa
 function akimboAim(d){ // アキンボ：左右にずれた所から撃っても、照準の先（当たる場所）に向かうように
   const o = [cam.position.x, cam.position.y, cam.position.z], dd = [d.x, d.y, d.z]; let t = 60;
   for (const b of boxesSeg(o, dd, t)) { if (b.t === 1) continue; const v = segBox(o, dd, t, b.mn, b.mx, 0); if (v < t) t = v; }
-  for (const e of enemies) { if (!alive(e)) continue; const [mn, mx] = enemyBox(e); const v = segBox(o, dd, t, mn, mx, 0); if (v < t) t = v; }
+  for (const e of enemies) { if (!alive(e)) continue; const [mn, mx] = enemyBox(e); const v = Math.min(segBox(o, dd, t, mn, mx, 0), limbT(e, o, dd, t, 0)); if (v < t) t = v; }
   return cam.position.clone().addScaledVector(d, Math.max(3, t));
 }
 function stopCasting(){ P.casting = false; P.channeling = false; P.holding = false; P.castT = 0; P.ovB = 0; }
@@ -2370,7 +2400,7 @@ function roll(forced){
   if (S.grapple > 0 && !P.rolling && P.charges > 0 && !P.downUntil) { // グラップル：照準の先の壁へ
     const f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation), o = [cam.position.x, cam.position.y, cam.position.z], d = [f.x, f.y, f.z];
     let t = Infinity; for (const b of boxesSeg(o, d, GRAPPLE_RANGE)) t = Math.min(t, segBox(o, d, GRAPPLE_RANGE, b.mn, b.mx, 0));
-    let te = Infinity, eh = null; for (const e of enemies) { if (!alive(e)) continue; const [mn,mx] = enemyBox(e); const tt = segBox(o, d, Math.min(t, GRAPPLE_RANGE), mn, mx, 0.1); if (tt < te) { te = tt; eh = e; } }
+    let te = Infinity, eh = null; for (const e of enemies) { if (!alive(e)) continue; const [mn,mx] = enemyBox(e); const tt = Math.min(segBox(o, d, Math.min(t, GRAPPLE_RANGE), mn, mx, 0.1), limbT(e, o, d, Math.min(t, GRAPPLE_RANGE), 0.1)); if (tt < te) { te = tt; eh = e; } }
     if (eh) { // 敵を引き寄せる
       P.charges--; rollStartFx(); flash = 1; sfx('grapple');
       const fl = new THREE.Vector3(f.x, 0, f.z).normalize(), to = new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]).addScaledVector(fl, 1.8);
@@ -2552,7 +2582,7 @@ const invisible = () => now() < P.invisUntil;
 function releaseGrapple(){ if (!P.grapple) return; const f = P.grapple; P.grapple = null; P.vel[1] = Math.max(P.vel[1], 4); endRoll(); }
 let ropeMiss = null;
 const RP = {q:new THREE.Quaternion(), a:new THREE.Vector3(), v:new THREE.Vector3(), up:new THREE.Vector3(0, 1, 0)};
-function rollPose(g, rg, k){ // 相手のロールの見た目：転がる向きへ体の真ん中を軸に前転で1回転し、途中は体を縮めて丸くなる（床にめりこまない）。タックルは転がらずに前かがみ（見た目だけ。当たり判定はそのまま）
+function rollPose(g, rg, k){ if (g.userData.walk) g.userData.walk.rollT = now(); // 相手のロールの見た目：転がる向きへ体の真ん中を軸に前転で1回転し、途中は体を縮めて丸くなる（床にめりこまない）。タックルは転がらずに前かがみ（見た目だけ。当たり判定はそのまま）
   const [dx, dz, ph, tk] = rg, n = Math.hypot(dx, dz); if (n < 0.01) return;
   RP.a.set(dz / n, 0, -dx / n); // 上を転がる向きへ倒す軸（上 × 向き）
   if (tk) { RP.q.setFromAxisAngle(RP.a, 0.6); g.quaternion.premultiply(RP.q); return; }
@@ -3620,6 +3650,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'キャラが歩く・走る時に手足を振るように（相手・ボット・味方も。空中・ロール・ほうきはそれぞれの姿勢）。手足の当たり判定も動きに合わせて動く（体と頭の判定は今までと同じ）',
     'アイスファングをレアに',
     'ダメージの数字：閃光を食らっている時や、相手が見えない時（壁の向こう・透明・画面の外・目つぶしで見えない距離）は、クロスヘアの右に出るように',
     'ペンタグラム：弾の広がりを1.3倍に',
@@ -4585,7 +4616,7 @@ function netUpdateLasers(dt){
   }
   for (const r of NET.remotes.values()) { // 相手のほうき
     const on = (r.on || r.ally) && r.bm && !r.rspec && !r.rinvis && !r.dead && now() - (r.seen || 0) < 0.3; // 降りた・倒れた・消えた・通信が止まった時は、ほうきもすぐ消す（その場に残さない）
-    if (on) { r.broomM = r.broomM || makeBroom(); r.broomM.userData.glow.visible = r.bm !== 1; poseBroom(r.broomM, r.pos.x, r.pos.y, r.pos.z, r.yaw, (r.sz || 1) * (r.bm === 1 ? 0.85 : 1), now() + (r.netId || '').length); } else if (r.broomM) r.broomM.visible = false;
+    r.g.userData.sit = !!on; if (on) { r.broomM = r.broomM || makeBroom(); r.broomM.userData.glow.visible = r.bm !== 1; poseBroom(r.broomM, r.pos.x, r.pos.y, r.pos.z, r.yaw, (r.sz || 1) * (r.bm === 1 ? 0.85 : 1), now() + (r.netId || '').length); } else if (r.broomM) r.broomM.visible = false;
   }
   for (const r of NET.remotes.values()) { // 相手の照射魔法
     const ends = (r.on || r.ally) && r.cb && now() - (r.cbT || 0) < 0.3 && !r.rspec ? r.cb : [];
@@ -5141,7 +5172,7 @@ Object.assign(window.mapDbg, {gTeamStart, gTeamMove, gTeamKick, gFoe, gAlly, gSe
 window.netDbg = (lift) => { if (lift) { P.pos[1] += lift; P.vel[1] = 0; P.ground = false; } return {y:+P.pos[1].toFixed(2), ground:P.ground, hidden:document.hidden, remotes:[...NET.remotes.values()].map(r => +r.pos.y.toFixed(2))}; }; /* テスト用 */
 function simStep(dt, t){ /* 動きと当たり判定だけ（描画なし） */
   if (started && !menuOpen) updatePlayer(dt, t);
-  updateEnemies(dt, t);
+  updateEnemies(dt, t); walkAnim(dt);
   for (let i = echoAreas.length - 1; i >= 0; i--) if (t >= echoAreas[i][0]) { rollArea(echoAreas[i][1], false, true); echoAreas.splice(i, 1); }
   tutTick(); btTick(dt); gCountdown(); sndTick(); gZone(dt); netTick(dt); updateDoors(dt); updateShots(dt); updateLasers(dt); hitHandL = false; hitTur = false; hitBlood = null; updateEnemyShots(dt, t); updateHealZones(dt); updateMiasma(dt); updateBombs(dt); hitHandL = false; updateHexTraps(dt); hitHandL = false; updateDecoys(dt); updateFlashOrbs(); updateHexRicos(); stillTick(dt); turretTick(dt); sweepTurrets(); touchAssist(dt); updateFx(dt); if (P.broom && (P.downUntil || P.spec)) P.broom = false; /* 倒れたら・観戦になったらほうきから降りる */ if (P.broom) { myBroom.userData.glow.visible = S.broom !== 1; poseBroom(myBroom, P.pos[0], P.pos[1], P.pos[2], P.yaw, S.broom === 1 ? 0.85 : 1, now()); } else myBroom.visible = false; // 自分のほうき（下を向くと見える）
 }
@@ -5993,7 +6024,7 @@ function updateHud(t){
   const fwd = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation), o = [cam.position.x, cam.position.y, cam.position.z], d = [fwd.x, fwd.y, fwd.z];
   let best = Infinity;
   for (const b of boxesSeg(o, d, 120)) best = Math.min(best, segBox(o, d, 120, b.mn, b.mx, 0));
-  for (const e of enemies) if (alive(e)) { const [mn,mx] = enemyBox(e); best = Math.min(best, segBox(o, d, 120, mn, mx, 0)); }
+  for (const e of enemies) if (alive(e)) { const [mn,mx] = enemyBox(e); best = Math.min(best, segBox(o, d, 120, mn, mx, 0), limbT(e, o, d, 120, 0)); }
   $('#aimd').textContent = best < 120 ? best.toFixed(1) + 'm' : '';
 }
 function renderGameMenu(){
