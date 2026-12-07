@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 02:22 · f123be7</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 02:24 · 6b685d3</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -621,7 +621,7 @@ const ACC = {1:{s:0.5, e:1.6, t:0.5}, 2:{s:0.3, e:1.9, t:0.7}, 3:{s:0.2, e:2.5, 
 const SNIPE_MUL = 2, ISSEN_MUL = 2.5, ISSEN_TIME = 2; // 狙撃の構え・一閃の弾速倍率、一閃が使える時間
 const TORRENT2_MOVE = 0.6, TORRENT2_GAP = 0.075; // 大奔流：0.075秒に1発（魔力1つで2発、撃っている間のDPS約120）     // 魔弾の大奔流：詠唱中・連射中の移動速度（ふだんの詠唱より20%遅い）
 const TACKLE_DMG = 25, TACKLE_STUN = 1.5, TACKLE_KNOCK = 8; // タックル：ぶつかった敵へのダメージ・スタン（秒）・吹き飛ばし
-const KNOCK_ROLL_R = 4, KNOCK_ROLL_F = 12, KNOCK_ROLL_DELAY = 0.4; // 衝撃の魔法陣：ロールの終わりに魔法陣を出し、0.4秒後に半径4mの敵を吹き飛ばす
+const KNOCK_ROLL_R = 4, KNOCK_ROLL_F = 12, KNOCK_ROLL_DELAY = 0.2; // 衝撃の魔法陣：ロールの終わりに魔法陣を出し、0.2秒後に半径4mの敵を吹き飛ばす
 const TACKLE_WIND = 0.5, TACKLE_DIST = 1.5, TACKLE_GUARD = 0.5; // タックル：構え（予備動作）の秒数・ふつうのロールの何倍進むか・構えの間に受けるダメージの倍率（魔防貫通でも消えない）
 const KNOCKUP_H = 5.5, KNOCKUP_T = 3; // 体当たりロールのノックアップ：真上に飛ばす高さ（m）と、落ちてくるまでの秒数（この間は移動できない。撃つ・視点は自由）
 const KNOCKUP_V = 4 * KNOCKUP_H / KNOCKUP_T, KNOCKUP_G = 8 * KNOCKUP_H / (KNOCKUP_T * KNOCKUP_T); // ノックアップ中の打ち上げの速さと重力
@@ -896,7 +896,7 @@ const CARDS = [
   {id:'gravbomb',c:'roll',n:'グラビティボム',r:'E',fx:'ロールした瞬間、見ている方向へ山なりに吸い込みの玉を投げる。壁や床に当たった0.4秒後、その場所の半径6m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+100%',m:[['gravBomb',1,'a',null,'gravBomb'],['rollCd',100,'p']]},
   {id:'vortex',c:'roll',n:'ボルテックス',r:'E',fx:'ロールが終わった場所に紫の渦を置き、0.8秒後にその場所の半径7m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+50%',m:[['vortex',1,'a',null,'vortex'],['rollCd',50,'p']]},
   {id:'staggerroll',c:'roll',n:'スタッガーの魔法陣',r:'R',fx:'ロールが終わった場所にオレンジの魔法陣が出て、1.5秒後に周囲6.5mの敵を3秒間スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%・画面が白黒になり照準が揺れる）にする。代償としてロールの待ち時間+50%',m:[['staggerRoll',1,'a',null,'staggerRoll'],['rollCd',50,'p']]},
-  {id:'knockroll',c:'roll',n:'衝撃の魔法陣',r:'R',fx:'ロールが終わった場所に橙色の魔法陣が広がり、0.4秒後に半径4m以内の敵を外へ吹き飛ばす（ダメージはなし）。魔力転写の着弾点・追いロールでも出る',m:[['rollKnock',1,'a',null,'rollKnock'],['rollCd',60,'p']]},
+  {id:'knockroll',c:'roll',n:'衝撃の魔法陣',r:'R',fx:'ロールが終わった場所に橙色の魔法陣が広がり、0.2秒後に半径4m以内の敵を外へ吹き飛ばす（ダメージはなし）。魔力転写の着弾点・追いロールでも出る',m:[['rollKnock',1,'a',null,'rollKnock'],['rollCd',60,'p']]},
   {id:'healroll2',c:'roll',n:'ヒールサークル',fx:'ロールが終わった場所に回復の魔法陣（半径7.5m）が出て、1秒後にその中にいる全員（自分・味方・敵も）の体力を10回復する。魔力転写で着弾点にも出せる',m:[['healArea',10,'a'],['rollCd',80,'p']]},
   {id:'devilpact',c:'roll',n:'悪魔との契約',r:'E',fx:'ロールが時間ではたまらなくなる代わりに、魔弾や光線を敵に直接当てた瞬間（タックルが当たった時も）、ロールがすぐに全部たまる（爆発・毒・タレットなどでは たまらない）。ロールはふつうに転がる。代償として最大体力が半分になり、受ける回復量も半分になる',m:[['rollOnHit',1,'a',null,'rollOnHit'],['maxHp',-50,'p'],['healRecv',-50,'p']]},
   {id:'forceroll',c:'roll',n:'弾切れ回避',fx:'自分でロールできなくなる。代わりに、魔力を撃ち切った瞬間に自動でロールする（ロールの再使用時間に関係なく必ず出る。向きは移動キーの方向、押していなければ前）。装填ロール・撃ち切りロールと組み合わせると、撃ち切るたびに自動ロールで即補充される',m:[['forceRoll',1,'a',null,'forceRoll']]},
@@ -2191,7 +2191,7 @@ function updateFx(dt){
       if (k >= 1) { scene.remove(f.ghost); scene.remove(f.streak); f.parts.forEach(p => scene.remove(p.m)); fx.splice(fx.indexOf(f), 1); }
       continue;
     }
-    if (f.kind === 'scan') { const k = f.t / 0.4; f.m.scale.setScalar(f.r * Math.min(1, k)); f.m.material.opacity = Math.max(0, 1 - k); if (k >= 1) { scene.remove(f.m); f.m.material.dispose(); fx.splice(fx.indexOf(f), 1); } continue; }
+    if (f.kind === 'scan') { const k = f.t / (f.dur || 0.4); f.m.scale.setScalar(f.r * Math.min(1, k)); f.m.material.opacity = Math.max(0, 1 - k); if (k >= 1) { scene.remove(f.m); f.m.material.dispose(); fx.splice(fx.indexOf(f), 1); } continue; }
     if (f.kind === 'knock') { f.m.scale.setScalar(f.r * Math.min(1, f.t / 0.2)); f.m.rotation.y += dt * 4; if (f.t > 0.3) { scene.remove(f.m); fx.splice(fx.indexOf(f), 1); } continue; }
     if (f.m) { const k = Math.min(1, f.t / 0.18); f.m.scale.setScalar(f.r * (f.t < 0.18 ? k : Math.max(0.01, 1 - (f.t - 0.18) / 0.42))); f.m.material.color.set(BOOMC[Math.min(3, Math.floor(f.t / 0.15))]); f.m.rotation.y += dt * 3; }
     for (const p of f.parts) { p.v.y -= 14 * dt; p.m.position.addScaledVector(p.v, dt); p.m.rotation.x += dt * 9; p.m.scale.multiplyScalar(1 - dt * 2); }
@@ -2545,7 +2545,7 @@ function rollArea(at, atRollStart, isEcho, noEye){ // ロールで周りに付�
   if (S.riya > 0 && !atRollStart && !isEcho) placeRiya(at.clone().add(new THREE.Vector3(0, RIYA_UP, 0))); // リーヤ：ロールが終わった場所の少し上
   if (S.rollKnock > 0 && !atRollStart) { // 衝撃の魔法陣：魔法陣が広がり、少し後に周りの敵を吹き飛ばす
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), new THREE.MeshBasicMaterial({color:'#ff9b3d', side:THREE.DoubleSide, transparent:true, depthWrite:false}));
-    ring.rotation.x = -Math.PI / 2; ring.position.copy(at).add(new THREE.Vector3(0, 0.05, 0)); scene.add(ring); fx.push({kind:'scan', m:ring, t:0, r:KNOCK_ROLL_R, parts:[]});
+    ring.rotation.x = -Math.PI / 2; ring.position.copy(at).add(new THREE.Vector3(0, 0.05, 0)); scene.add(ring); fx.push({kind:'scan', m:ring, t:0, r:KNOCK_ROLL_R, parts:[], dur:KNOCK_ROLL_DELAY});
     const p = at.clone().add(new THREE.Vector3(0, 0.3, 0)); setTimeout(() => knock(p, KNOCK_ROLL_R, KNOCK_ROLL_F), KNOCK_ROLL_DELAY * 1000);
   }
   if (S.watchEye > 0 && !atRollStart && !isEcho && !noEye) placeEye(at.clone().add(new THREE.Vector3(0, 0.4, 0))); // 魔力転写：着弾点に目を置く // 範囲回復はロールの終わりに出す
@@ -3704,6 +3704,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '衝撃の魔法陣：吹き飛ばすまでを0.4秒 → 0.2秒に（魔法陣が広がる速さも合わせて速く）',
     'グラビティボム・ボルテックス：吸い込む範囲に、電磁弾のような紫の網目の球が出るように',
     'スタッガー：ボット（訓練場の的）にも効くように（動きが遅くなり、体がオレンジに光る）',
     'グラビティボム：着弾から吸い込みまでを0.8秒 → 0.4秒に。吸い込む範囲をうすい紫の円と明るい外側の輪で見やすく。吸い込んだ時に出ていた謎の線（グラップルの縄）を出ないように',
