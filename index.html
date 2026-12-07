@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:00 · f4ed7fb</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:01 · d3fd442</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -3798,6 +3798,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'カラスの目：敵の上を1周したら帰ってくるように（3周→1周。回る速さはそのまま、約10秒）',
     'エリアスキャンのカードをなくした',
     '効果増大：ダメージの上がり方を最大+100% → +60%に（2枚目は+30%）',
     '新カード「膨張弾」（特殊・レア）：魔弾が長く飛ぶほど大きくなる（0.8秒で最大200%・当たり判定も）',
@@ -5773,7 +5774,7 @@ requestAnimationFrame(step);
    ※ main.js の途中（初期化中）からも呼ばれるので、状態は var にして、入口は try で守る */
 var RELIC_TIME = 30;                 // レリックを選ぶ時間（秒・部屋主が変えられる）
 var RELIC_CALM_HP = -10, RELIC_CALM_WAIT = 5, RELIC_CALM_TICK = 0.25; // 瞑想の香炉：最大体力−10・5秒動かず（ダメージも受けず）にいると、0.25秒ごとに体力+1
-var CROW = {HP:30, MAXHP:-20, SEE:2, R:6, H:7, LAPS:3, FLY:14, ORBIT:3.7, COOL:5, RITUAL:3}; // カラスの目：体力30・持ち主の最大体力−20・敵を2秒見たら飛ぶ・敵の上7m・半径6mを3周・飛ぶ速さ14m/秒・回る速さ3.7m/秒（3周で約30秒）・やられたら5秒後に3秒止まって呼び直し
+var CROW = {HP:30, MAXHP:-20, SEE:2, R:6, H:7, LAPS:1, FLY:14, ORBIT:3.7, COOL:5, RITUAL:3}; // カラスの目：体力30・持ち主の最大体力−20・敵を2秒見たら飛ぶ・敵の上7m・半径6mを1周・飛ぶ速さ14m/秒・回る速さ3.7m/秒（1周で約10秒）・やられたら5秒後に3秒止まって呼び直し
 var RELIC_AMP = 1.3;                 // 増幅の聖杯：バフの倍率
 var RELIC_BERRY_HP = 30;             // 森いちご：最大体力 +30
 var RELIC_SHIELD = 15, RELIC_SHIELD_HP = -10, RELIC_SHIELD_WAIT = 3, RELIC_SHIELD_FILL = 3; // 魔晶の盾：最大体力−10、その中の15が盾（体力75＋盾15＝90）・3秒ダメージなしで3秒かけて満タン
@@ -5801,7 +5802,7 @@ var RELICS = [
     svg:'<path d="M26 22q-6-6 0-12t0-8M34 20q6-5 1-10t2-9" fill="none" stroke="#c9b8ff" stroke-width="2.5" stroke-linecap="round" opacity=".85"/><path d="M14 30h36l-4 16H18z" fill="#3fbf8a" stroke="#14513a" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 28h40" stroke="#14513a" stroke-width="4" stroke-linecap="round"/><path d="M18 46l-4 10M46 46l4 10M32 46v10" stroke="#14513a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="37" r="4" fill="#6ff0a0" stroke="#14513a" stroke-width="1.5"/><path d="M30 37h4M32 35v4" stroke="#14513a" stroke-width="1.5" stroke-linecap="round"/>'},
   {id:'shield', k:'hp', n:'魔晶の盾', fx:'体力のうち15が盾になる（ふつうなら体力75＋盾15）。ダメージは盾から先に減り、3秒ダメージを受けないと、3秒かけて盾が満タンに戻る。', dr:'最大体力 −10（体力と盾を合わせて90）',
     svg:'<path d="M32 5l21 7v17c0 15-9 24-21 30C20 53 11 44 11 29V12z" fill="#174a63" stroke="#bff3ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 11l15 5v13c0 11-6 18-15 23z" fill="#5fd3ff"/><path d="M32 11v41C23 47 17 40 17 29V16z" fill="#2c8db5"/><path d="M32 19l8 10-8 13-8-13z" fill="#e8fbff" stroke="#9feaff" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 19v23M24 29h16" stroke="#9feaff" stroke-width="1"/>'},
-  {id:'crow', k:'battle', n:'カラスの目', fx:'戦いが始まるとカラスを呼ぶ。敵に照準を2秒合わせ続けると（外れたら数え直し）、カラスがその敵の上（高さ7m・半径6m）を3周して、カラスから見えている間だけ敵が壁越しに見える。飛んだ後は、ほかの敵を見ても対象は変わらない。3周したら帰ってくる。カラスは体力30で撃ち落とされる。落とされたら5秒後から、3秒止まると呼び直せる。', dr:'最大体力 −20',
+  {id:'crow', k:'battle', n:'カラスの目', fx:'戦いが始まるとカラスを呼ぶ。敵に照準を2秒合わせ続けると（外れたら数え直し）、カラスがその敵の上（高さ7m・半径6m）を1周して、カラスから見えている間だけ敵が壁越しに見える。飛んだ後は、ほかの敵を見ても対象は変わらない。1周したら帰ってくる。カラスは体力30で撃ち落とされる。落とされたら5秒後から、3秒止まると呼び直せる。', dr:'最大体力 −20',
     svg:'<circle cx="32" cy="32" r="27" fill="#2b2550" stroke="#b56bff" stroke-width="2.5"/><path d="M8 34q10-14 22-8l4-6 4 6q10-6 18 6-9-2-14 2l2 10-6-4-4 8-4-8-6 4 2-10q-6-4-18 0z" fill="#16121f" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><circle cx="34" cy="24" r="3.2" fill="#ff4d6d"/><circle cx="34" cy="24" r="1.2" fill="#fff"/><path d="M37 26l6 2-6 1z" fill="#e7b941"/><path d="M14 52q18 8 36 0" fill="none" stroke="#b56bff" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>'}
 ];
 var relicPref = {id:null, f:null}; try { relicPref = Object.assign(relicPref, JSON.parse(localStorage.getItem('mdrelic') || '{}')); } catch (e) {}
