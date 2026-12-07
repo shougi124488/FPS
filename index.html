@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-07 23:12 · 4188c1f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-07 23:19 · ab58bd7</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -2820,6 +2820,7 @@ const gFighting = () => gInMatch() && now() >= gStartAt(); // カウントダウ
 const gFrozen = () => GAME.on && GAME.phase === 'fight' && now() < gStartAt() && gInMatch(); // カウントダウン中は動けない
 const gCanBeHurt = () => !GAME.on || gFighting();
 const gCanFire = () => !GAME.on || gFighting();
+const noPvp = () => NET.on && !GAME.on && !!NET.noPvp; // 部屋主が射撃訓練場での撃ち合いをオフにしている（対戦中は関係なし）
 function gSees(id, r){ // この相手が見える・当たるか
   if (!GAME.on) return true;
   if (r && r.rspec) return false; // 観戦中の人は透明で、狙えない
@@ -3601,6 +3602,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-07a', d:'12月7日', items:[
+    '部屋主が射撃訓練場での撃ち合いをオフにできるように（Tab の訓練場の操作盤）。オフの間は人には当たらず、ボットや的だけ撃てる。対戦が始まれば今まで通り',
     '公開ページ（GitHub の FPS）も、更新を出すたびに自動で最新版になるように',
     '目つぶしロール：瘴気と同じように、ロールした場所に黒い雲が出て1.5秒後に効くように。範囲を 6.5m → 8m に。瘴気・氷結の魔法陣の猶予も 2秒 → 1.5秒 に',
     'ディジー：浮かぶ高さを 3.5m → 5m に。天井や障害物があれば、その下で止まる（すり抜けない）',
@@ -4319,6 +4321,7 @@ function netRecv(m, c){
   if (!m || typeof m !== 'object' || typeof m.id !== 'string') return;
   if (NET.host && c) { if (m.id !== c.peer) return; netRelay(m, c); } // 名乗りのなりすましは捨てる
   if (m.id === NET.id) return;
+  if (m.to === NET.id && noPvp() && /^(h|st|kb|ku|zk|hx|pl|lk|rv|tl|th|dx|ryhit|dzhit|eyehit|akl)$/.test(m.t)) return; // 撃ち合いオフ：人からのダメージ・効果は受けない
   if (m.to === NET.id && GAME.on && (m.t === 'h' || m.t === 'zk' || m.t === 'hx' || m.t === 'st') && gFoe(m.id)) { P.lastBy = m.id; P.lastByT = now(); } // スタッツ：最後に当ててきた敵
   if (m.t === 's') netState(m);
   else if (m.t === 'b') netShots(m);
@@ -4364,6 +4367,7 @@ function netRemote(id){
 }
 function netState(m){
   if (!Array.isArray(m.p) || m.p.length !== 3 || m.p.some(v => typeof v !== 'number' || !isFinite(v))) return;
+  if (!NET.host && m.id === NET_PREFIX + NET.code && !!m.npv !== !!NET.noPvp) { NET.noPvp = !!m.npv; note(NET.noPvp ? '部屋主が撃ち合いをオフにしました（人には当たりません）' : '部屋主が撃ち合いをオンにしました'); if (zone && typeof renderZone === 'function') try { renderZone(); } catch (e) {} } // 部屋主の設定（位置と一緒に届く）
   const r = netRemote(m.id); if (typeof m.q === 'number') { if (r.lastQ != null && m.q <= r.lastQ && r.lastQ - m.q < 1e6) return; r.lastQ = m.q; } /* 順番待ちしないので、古い位置が後から届いたら捨てる */ r.seen = now();
   { const t = now(); // 受け取った位置の変化から速さを出しておき、次が届くまでの間は先読みして動かす
     if (r.tgt && r.tgtT && t - r.tgtT > 0.004) { const k = 1 / (t - r.tgtT); let v = [(m.p[0] - r.tgt[0]) * k, (m.p[1] - r.tgt[1]) * k, (m.p[2] - r.tgt[2]) * k]; const sp = Math.hypot(...v); if (sp > 25) v = [0, 0, 0]; r.nv = r.nv ? r.nv.map((o, i) => o * 0.4 + v[i] * 0.6) : v; }
@@ -4397,7 +4401,7 @@ function netUpdateRemote(r, dt){ // updateEnemies から呼ばれる：受け取
     if (Math.hypot(px - r.pos.x, py - r.pos.y, pz - r.pos.z) > 4) r.pos.set(px, py, pz); // 復帰・瞬間移動などは一気に
     else { const k = Math.min(1, dt * 30); r.pos.x += (px - r.pos.x) * k; r.pos.y += (py - r.pos.y) * k; r.pos.z += (pz - r.pos.z) * k; }
   }
-  r.on = gSees(r.netId, r); r.ally = !r.on && gAlly(r.netId) && !r.rspec; /* 対人モード：今の相手（観戦中は戦っている人）だけ見えて当たる */ r.g.position.copy(r.pos); r.g.rotation.set(0, r.yaw + Math.PI / 2, 0); r.g.scale.y = r.g.scale.x; if (r.rg && now() - r.rgT < 0.2) rollPose(r.g, r.rg, r.sz || 1); r.g.visible = (r.on && !r.rinvis && !r.rdv || r.ally) && !r.dead && !(P.spec && P.follow === r.netId); r.hb.classList.toggle('ally', !!r.ally); // 味方は透明化中も見える
+  r.on = gSees(r.netId, r) && !noPvp(); r.ally = !r.on && (gAlly(r.netId) || noPvp()) && !r.rspec; /* 撃ち合いオフの間は、味方と同じく見えるが当たらない */ /* 対人モード：今の相手（観戦中は戦っている人）だけ見えて当たる */ r.g.position.copy(r.pos); r.g.rotation.set(0, r.yaw + Math.PI / 2, 0); r.g.scale.y = r.g.scale.x; if (r.rg && now() - r.rgT < 0.2) rollPose(r.g, r.rg, r.sz || 1); r.g.visible = (r.on && !r.rinvis && !r.rdv || r.ally) && !r.dead && !(P.spec && P.follow === r.netId); r.hb.classList.toggle('ally', !!r.ally); // 味方は透明化中も見える
 }
 function dropTurE(r){ const e = r.turE; if (!e) return; scene.remove(e.g); if (e.bm) scene.remove(...e.bm); e.on = false; const j = enemies.indexOf(e); if (j >= 0) enemies.splice(j, 1); if (e.hb) e.hb.remove(); r.turE = null; }
 function sweepTurrets(){ for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; if (e.kind !== 'turret') continue; const r = NET.on && NET.remotes.get(e.owner); if (r && r.turE === e) continue; scene.remove(e.g); if (e.bm) scene.remove(...e.bm); e.on = false; if (e.hb) e.hb.remove(); enemies.splice(i, 1); } } // 持ち主がいない相手のタレット（部屋を抜けた・相手が落ちた）は消す
@@ -4619,7 +4623,7 @@ function netNameField(){ // 名前は変わった時と、途中で入ってき�
   const n = myName(), t = now(); if (n !== netNameSent || t > netNameT) { netNameSent = n; netNameT = t + 2; return {n}; } return {};
 }
 setInterval(() => { if (!NET.on) return; netFlushShots(); netShotUpdates(); netStatusSync(); // タブが裏に回って描画が止まっても、位置は送り続ける
-  NET.q = (NET.q || 0) + 1; netSend({t:'s', q:NET.q, p:P.pos.map(v => Math.round(v * 100) / 100), ...(P.rolling ? {rg:[r2(P.rollDir[0]), r2(P.rollDir[1]), Math.round(P.rT2 / Math.max(0.05, S.rollDur) * 1000) / 1000, S.tackle2 > 0 ? 1 : 0]} : {}), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, ...(gTeamOn() ? {pt:Math.round(P.pitch * 1000) / 1000, am:P.ammo, mg:S.mag, rc:P.charges, rcm:S.charges, rk:r2(Math.min(1, P.cdT / Math.max(0.01, rollCdNow()))), ...(P.reloading ? {rl:1} : {})} : {}), ...((P.ruin || 0) > 0 ? {ru:Math.round(P.ruin)} : {}), ...(bodyK() !== 1 ? {gz:bodyK()} : {}), ...(noHat() ? {nh:1} : {}), ...(P.broom ? {bm:S.broom === 1 ? 1 : 2} : {}), ...(now() < (P.decoyHideUntil || 0) ? {dv:1} : {}), ...(S.akimbo > 0 ? {ak:1} : {}), ...(P.winged ? {wg:1} : {}), ...(stillZones.length ? {sz:stillZones.map(z => [r2(z.pos.x), r2(z.pos.y), r2(z.pos.z), z.type === 'ice' ? 1 : 2])} : {}), ...(Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK()) > 0.0125 ? {tb:r2(Math.min(1, Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK())))} : {}), ...(P.turret ? {tu:[P.turret.pos.x, P.turret.pos.y, P.turret.pos.z, r2(P.turret.hp / TURRET_HP), r2(P.turret.ck || 0)].map(v => Math.round(v * 100) / 100), ...(P.turret.ch && P.turret.chEnd ? {tcb:[P.turret.chEnd.x, P.turret.chEnd.y, P.turret.chEnd.z].map(r2)} : {})} : {}), d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, ...(P.channeling && P.chEnds && P.chEnds.length ? {cb:P.chEnds} : {}), ...(S.nuke > 0 && P.casting && P.castT < castNow() ? {nk:r2(P.castT / castNow())} : {}), ...(S.hex > 0 && P.casting && castNow() > 0 ? {hc:r2(Math.min(1, P.castT / castNow()))} : {}), ...netNameField()});
+  NET.q = (NET.q || 0) + 1; netSend({t:'s', q:NET.q, ...(NET.host && NET.noPvp ? {npv:1} : {}), p:P.pos.map(v => Math.round(v * 100) / 100), ...(P.rolling ? {rg:[r2(P.rollDir[0]), r2(P.rollDir[1]), Math.round(P.rT2 / Math.max(0.05, S.rollDur) * 1000) / 1000, S.tackle2 > 0 ? 1 : 0]} : {}), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, ...(gTeamOn() ? {pt:Math.round(P.pitch * 1000) / 1000, am:P.ammo, mg:S.mag, rc:P.charges, rcm:S.charges, rk:r2(Math.min(1, P.cdT / Math.max(0.01, rollCdNow()))), ...(P.reloading ? {rl:1} : {})} : {}), ...((P.ruin || 0) > 0 ? {ru:Math.round(P.ruin)} : {}), ...(bodyK() !== 1 ? {gz:bodyK()} : {}), ...(noHat() ? {nh:1} : {}), ...(P.broom ? {bm:S.broom === 1 ? 1 : 2} : {}), ...(now() < (P.decoyHideUntil || 0) ? {dv:1} : {}), ...(S.akimbo > 0 ? {ak:1} : {}), ...(P.winged ? {wg:1} : {}), ...(stillZones.length ? {sz:stillZones.map(z => [r2(z.pos.x), r2(z.pos.y), r2(z.pos.z), z.type === 'ice' ? 1 : 2])} : {}), ...(Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK()) > 0.0125 ? {tb:r2(Math.min(1, Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK())))} : {}), ...(P.turret ? {tu:[P.turret.pos.x, P.turret.pos.y, P.turret.pos.z, r2(P.turret.hp / TURRET_HP), r2(P.turret.ck || 0)].map(v => Math.round(v * 100) / 100), ...(P.turret.ch && P.turret.chEnd ? {tcb:[P.turret.chEnd.x, P.turret.chEnd.y, P.turret.chEnd.z].map(r2)} : {})} : {}), d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, ...(P.channeling && P.chEnds && P.chEnds.length ? {cb:P.chEnds} : {}), ...(S.nuke > 0 && P.casting && P.castT < castNow() ? {nk:r2(P.castT / castNow())} : {}), ...(S.hex > 0 && P.casting && castNow() > 0 ? {hc:r2(Math.min(1, P.castT / castNow()))} : {}), ...netNameField()});
 }, NET_RATE * 1000);
 // テスト用：一番近い相手の方を向く・1発撃つ（マウスを使わずに確認するため）
 function netAim(){ const r = [...NET.remotes.values()].find(x => !x.dead); if (!r) { note('相手がいません'); return; } const eye = new THREE.Vector3(P.pos[0], P.pos[1] + P.eye, P.pos[2]), to = r.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(eye); P.yaw = Math.atan2(-to.x, -to.z); P.pitch = Math.atan2(to.y, Math.hypot(to.x, to.z)); cam.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); note('相手の方を向きました'); }
@@ -4676,6 +4680,8 @@ function renderZone(){
   }
   pg.querySelector('.zone').insertAdjacentHTML('beforeend', `<div class="row"><label for="z-mir">鏡（後ろの壁に、相手から見た自分の姿・弾・魔法をまるごと映す。オンの間は少し重くなる）</label><button class="sw" id="z-mir" aria-pressed="${MIR.on}"></button></div>`);
   $('#z-mir').onclick = () => { mirSet(!MIR.on); renderZone(); };
+  if (NET.on) { pg.querySelector('.zone').insertAdjacentHTML('beforeend', NET.host ? `<div class="row"><label for="z-pvp">プレイヤー同士の撃ち合い（部屋主だけが変えられる。オフにすると人には当たらず、ボットや的だけ撃てる）</label><button class="sw" id="z-pvp" aria-pressed="${!NET.noPvp}"></button></div>` : `<p class="sub" style="margin:6px 0 0">プレイヤー同士の撃ち合い：<b>${NET.noPvp ? 'オフ（部屋主が止めています）' : 'オン'}</b></p>`);
+    if (NET.host) $('#z-pvp').onclick = () => { NET.noPvp = !NET.noPvp; note(NET.noPvp ? '撃ち合いをオフにしました（人には当たりません）' : '撃ち合いをオンにしました'); renderZone(); }; }
 }
 /* ---------- 訓練場の鏡：後ろの壁（x=43）に、自分の姿（相手から見えるのと同じ人型）と周りをまるごと映す。オンの時だけ描くので、オフなら重くならない ---------- */
 const MIR_RES = 0.5; // 鏡の画質（画面の大きさに対する割合。下げると軽くなる）
