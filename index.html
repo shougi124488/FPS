@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:27 · f13e590</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:27 · 6dc53d9</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -3969,6 +3969,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'パペットマスター：置いている間、次の1発までの詠唱ゲージが出るように（1発置くごとに0に戻る。4発置くと緑で満タン）',
     '光線＋ブーメラン：帰りの光線は、向こう側に魔法陣が出てから0.4秒後に自分の方へ戻ってくるように（ゾルトラークなら、その段階のゾルトラークの魔法陣が出る）',
     'ゾルトラーク：3段階目からは、光線が敵をすべて貫通するように（壁は貫通しない）',
     'パペットマスター：光線系・呪い系のカードを持っている時はカード候補に出ないように（パペットマスターを持っている時も、光線系・呪い系は出ない）',
@@ -6490,6 +6491,7 @@ function updateHud(t){
     const ovShow = false && !P.casting && !P.ovGiven && !P.reloading && ((P.ovB || 0) > 0 || (P.ovT || 0) > 0);
     cb.classList.toggle('on', P.casting || ovShow);
     if (ovShow) { const full = (P.ovB || 0) >= OVERLOAD_MAX; bar.style.background = full ? '#ffd166' : '#c79bff'; bar.style.width = (full ? 100 : ((P.ovB || 0) + Math.min(1, (P.ovT || 0) / OVERLOAD_TIME)) / OVERLOAD_MAX * 100) + '%'; } else /* オーバーロード：撃っていない間の貯まり具合（紫。3つ貯まると金色） */
+    if (S.mar > 0 && P.holding) { const full = (P.marN || 0) >= MAR_MAG || P.ammo <= 0; bar.style.background = full ? 'var(--good)' : ['var(--gold)', '#ff9b3d', '#ff4f4f', '#8a3dff'][Math.min(3, P.marN || 0)]; bar.style.width = (full ? 1 : Math.min(1, Math.max(0, 1 - (P.marT || 0) / MAR_GAP))) * 100 + '%'; } else /* パペットマスター：次の1発を置くまでのゲージ。1発置くごとに0に戻る（4発置いたら緑で満タン） */
     if (S.zolt > 0 && P.holding) { const st = zoltSt(P.castT), a = st ? ZOLT_T[st - 1] : 0, b = ZOLT_T[Math.min(3, st)]; bar.style.background = ['var(--gold)', '#ff9b3d', '#ff4f4f', '#8a3dff'][Math.min(3, st)]; bar.style.width = (st >= 4 ? 1 : Math.min(1, (P.castT - a) / (b - a))) * 100 + '%'; } else /* ゾルトラーク：段階ごとにゲージが溜まり、溜まりきると0に戻って次の段階（色が変わる） */
     if (!castDone) { bar.style.background = 'var(--gold)'; bar.style.width = Math.min(1, P.castT / castNow()) * 100 + '%'; }
     else if ((S.overload > 0 || S.ovGauge > 0) && P.holding) { const mx = S.overload > 0 ? OVERLOAD_MAX : 1, k = (P.ovB || 0) >= mx ? 1 : ((P.ovB || 0) + ((P.castT - castNow()) % OVERLOAD_TIME) / OVERLOAD_TIME) / mx; bar.style.background = (P.ovB || 0) >= mx ? '#ffd166' : '#c79bff'; bar.style.width = Math.min(1, k) * 100 + '%'; } /* オーバーロード：詠唱後に押し続けて貯まるスタック */
