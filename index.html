@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 01:48 · ef16a8f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 02:03 · dddd959</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -929,7 +929,7 @@ const CARDS = [
   {id:'laststand',c:'special',n:'最後の一人',fx:'自分のチームで生き残りが自分だけになると、移動速度+20%、ロールの再使用時間-30%。最後の一人になった瞬間だけ、敵全員の位置が壁越しに0.5秒見える。訓練場では「味方の的」がオフの時が最後の一人の扱い',m:[['lastStand',1,'a',null,'lastStand']]},
   {id:'glacier',c:'special',n:'氷河期',r:'E',fx:'8秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径10mの氷のエリアを7秒間広げる（描いている様子は相手にも見える）。エリアに入った敵は氷結する（移動速度50%）。エリアが消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['glacier',1,'a',null,'glacier'],['dmg',-15,'p']]},
   {id:'powercircle',c:'special',n:'力の魔法陣',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径2mの赤い魔法陣を7秒間置く（描いている様子は相手にも見える）。その上に立っている間、自分の与えるダメージが2倍。魔法陣が消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['powerCircle',1,'a',null,'powerCircle'],['reload',0.5,'a']]},
-  {id:'orbit',c:'special',n:'オービット',r:'L',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分の頭の少し上に浮かぶ宝石「オービット」（体力40）を呼び出す（描いている様子は相手にも見える）。オービットは自分についてくるタレットで、頭の上が天井などでふさがっている時は少し後ろに下がる。20m以内で見えている一番近い敵に、姿が見えてから1秒後から、自分と同じ魔弾をダメージ−25%・詠唱1.2倍で撃つ（装弾数・補充も自分と同じ）。目つぶし・閃光はタレットと同じように効く。呼べるのは1つまで（タレットとは同時に持てず、オービットが優先）。壊されたら8秒は呼べない。自分が倒れた時・ラウンドが終わった時に消える',m:[['orbit',1,'a',null,'orbit'],['maxHp',-20,'a']]},
+  {id:'orbit',c:'special',n:'オービット',r:'L',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分の頭の少し上に浮かぶ宝石「オービット」（体力40）を呼び出す（描いている様子は相手にも見える）。オービットは自分についてくるタレットで、頭の上が天井などでふさがっている時は少し後ろに下がる。20m以内で見えている一番近い敵に、姿が見えてから1秒後から、自分と同じ魔弾をダメージ−50%・詠唱1.2倍で撃つ（装弾数・補充も自分と同じ）。目つぶし・閃光はタレットと同じように効く。呼べるのは1つまで（タレットとは同時に持てず、オービットが優先）。壊されたら8秒は呼べない。自分が倒れた時・ラウンドが終わった時に消える',m:[['orbit',1,'a',null,'orbit'],['maxHp',-20,'a']]},
   {id:'turret',c:'special',n:'タレット',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、タレット（体力80）を置く（一度でも動くと最初から。描いている様子は相手にも見える）。タレットは20m以内で見えている一番近い敵に、姿が見えてから1秒後から（隠れてまた出てきたらまた1秒）、自分とまったく同じ魔弾（光線魔法・照射魔法・呪いなども。連続で撃つ・多重詠唱はまねない）を撃つ。ただし最後にダメージ−25%・詠唱1.2倍（弾速は自分と同じ）。装弾数と補充も自分と同じ。目つぶしを受けると、見える距離が4mになる。閃光が見える所で光ると2秒止まる。置けるのは1台まで。壊されたら8秒は置けない。自分が倒れた時・ラウンドが終わった時に消える。タレットの弾では魔力循環は起きない（ザークジは自分の近くの敵なら入る）',m:[['turret',1,'a',null,'turret'],['dmg',-10,'p'],['reload',1,'a']]},
   {id:'zarkuji',c:'special',n:'ザークジ',r:'L',fx:'どんなダメージでも（魔弾・光線・照射・爆発・電気・毒・呪いなど）、相手にダメージを与えた瞬間に、その相手が自分から15m以内にいて、射線が通っていれば（自分から相手まで、弾がそのまま通る＝ガラスも含めて間に何もない）、追加で+2ダメージが入る。この+2は、ダメージ軽減などの防御をすべて貫通する（ロールの無敵中は入らない）。毒・呪い・電気などの1回ごとにも、その時の距離と射線で判定する',m:[['zarkuji',1,'a',null,'zarkuji'],['reload',20,'p'],['speed',-30,'p'],['maxHp',-20,'p']]},
   {id:'clair',c:'special',n:'ヘイムダル',r:'L',fx:'詠唱が1秒長くなる（ほかの詠唱に上乗せされる）。詠唱が半分以上たまっている間、すべての敵の位置が壁越しに見える（透明化している敵も見える）。撃った後も0.5秒は見え続ける。詠唱のない魔弾でも、この1秒の詠唱がつく。代償として詠唱中の移動速度がさらに−10%・補充時間+1秒',m:[['clair',1,'a',null,'clair'],['castAdd',1,'a',null,'castAdd'],['castSlow',10,'a'],['reload',1,'a']]},
@@ -1113,6 +1113,7 @@ function spawnPoint(){
 /* ---------- タレット（エピック）：6秒動かずにいると置ける。自分と同じ魔弾を、弱めて撃つ ---------- */
 const ORBIT_HP = 40, ORBIT_UP = 1.1, ORBIT_BACK = 1.2, ORBIT_FOLLOW = 10; // オービット：体力・頭の上の高さ（足元から宝石まで約2.4m）・頭の上が天井の時は後ろへ何m・ついてくる速さ
 const TURRET_REACT = 1, TURRET_BUILD = 5, TURRET_HP = 80, TURRET_RANGE = 20, TURRET_BLIND_R = 4, TURRET_DMG = 0.75, TURRET_SPD = 1, TURRET_CAST = 1.2, TURRET_COOL = 8;
+const ORBIT_DMG = 0.5; const turDmg = t => t && t.orbit ? ORBIT_DMG : TURRET_DMG; // オービットの弾は −50%（タレットは −25%）
 function makeBuildCircle(){ const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color:'#c9a0ff', side:THREE.DoubleSide, transparent:true, opacity:0.85, depthWrite:false});
   const base = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.0, 40), m.clone()); base.material.opacity = 0.3; base.rotation.x = -Math.PI / 2; g.add(base);
   const arc = new THREE.Mesh(new THREE.RingGeometry(0.78, 1.0, 40, 1, 0, 0.01), m); arc.rotation.x = -Math.PI / 2; g.add(arc); g.userData.arc = arc;
@@ -1140,9 +1141,9 @@ function turretChannel(t, eye, fwd, dt){ // タレットの照射魔法：自分
   let stop = end; if (hitsOn.length && !(S.pierce > 0)) stop = hitsOn[0][0];
   t.chEnd = eye.clone().addScaledVector(fwd, stop);
   t.chT += dt; if (t.chT < CH_TICK) return; t.chT -= CH_TICK; t.chBoomT += CH_TICK;
-  const dmg = baseDmg() * CH_TICK_DMG * TURRET_DMG; let pierce = S.pierce; hitTur = true;
+  const dmg = baseDmg() * CH_TICK_DMG * turDmg(t); let pierce = S.pierce; hitTur = true;
   try { for (const [tt, e] of hitsOn) { hitEnemy(e, dmg, 'hit', eye.clone().addScaledVector(fwd, tt), true); if (pierce > 0) pierce--; else break; }
-    if ((S.boomR > 0 || S.knockR > 0) && t.chBoomT >= CH_MANA) { t.chBoomT = 0; const at = eye.clone().addScaledVector(fwd, Math.max(0, stop - 0.1)); if (S.boomR > 0) explode(at, S.boomR, baseDmg() * TURRET_DMG * S.boomPct / 100, null, true); if (S.knockR > 0) knock(at, S.knockR, S.knockF); } }
+    if ((S.boomR > 0 || S.knockR > 0) && t.chBoomT >= CH_MANA) { t.chBoomT = 0; const at = eye.clone().addScaledVector(fwd, Math.max(0, stop - 0.1)); if (S.boomR > 0) explode(at, S.boomR, baseDmg() * turDmg(t) * S.boomPct / 100, null, true); if (S.knockR > 0) knock(at, S.knockR, S.knockF); } }
   finally { hitTur = false; }
 }
 function turretRemove(why){ const t = P.turret; if (!t) return; tBeam.visible = tCore.visible = false; scene.remove(t.g); P.turret = null; if (why) { P.tCool = now() + TURRET_COOL; note(why); } }
@@ -1204,7 +1205,7 @@ function turretTick(dt){
   if (S.channel > 0) { turretChannel(t, eye, best.clone().sub(eye).normalize(), dt); return; } // 照射魔法もまねる
   if (now() < t.cd) return;
   const dir = best.clone().sub(eye).normalize(), sv = cam.position.clone(), fl = flash, sm = P.spdMul, ib = P.imbueShot, ck = P.chargeK, akl = P.akL;
-  TFIRE = true; try { cam.position.copy(eye); P.spdMul = TURRET_SPD; P.imbueShot = false; P.chargeK = 0; P.akL = false; volley(baseDmg() * TURRET_DMG, dir); } finally { TFIRE = false; cam.position.copy(sv); flash = fl; P.spdMul = sm; P.imbueShot = ib; P.chargeK = ck; P.akL = akl; }
+  TFIRE = true; try { cam.position.copy(eye); P.spdMul = TURRET_SPD; P.imbueShot = false; P.chargeK = 0; P.akL = false; volley(baseDmg() * turDmg(t), dir); } finally { TFIRE = false; cam.position.copy(sv); flash = fl; P.spdMul = sm; P.imbueShot = ib; P.chargeK = ck; P.akL = akl; }
   t.castT = 0; t.ck = 0; t.ammo--; t.cd = now() + 1 / S.rate; if (t.ammo <= 0) t.rel = now() + S.reload;
 }
 function toSpawn(){ stopCasting(); if (P.turret) turretRemove(); clearStillZones(); P.sCool = 0; P.tb = 0; P.tCool = 0; P.L = null; P.broom = false; P.xferShot = null; P.xferReady = false; P.ruin = 0; P.hexDots = []; P.rollLockUntil = 0; P.revealedUntil = 0;
@@ -3703,6 +3704,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'オービット：撃つ弾のダメージを −25% → −50% に',
     'カラスの目：敵に照準を合わせている間、照準のまわりにカラスが飛ぶまでのゲージが出るように（外れると消えて数え直し）',
     'レリックの一覧（Tab の「レリック」と、対戦の最初の選ぶ画面）が出なくなっていたのを直した',
     'カラスの目：敵の上を回る速さを3分の1に（3周で約30秒、その間ずっと索敵）',
