@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:13 · 2cbf812</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:14 · 19a0a08</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -2256,14 +2256,23 @@ function number(e, at, dmg, kind){
   const el = document.createElement('div'); el.className = 'dn'; el.textContent = Math.round(dmg); el.style.color = NUMC[kind];
   $('#nums').appendChild(el);
   const n = {el, pos:at.clone().add(new THREE.Vector3((Math.random()-.5)*.5, .2, (Math.random()-.5)*.5)), life:1, val:dmg, t0:now(), pop:1};
+  if (numHidden(e, at)) { n.cross = true; n.cy = (nums.filter(x => x.cross && x.life > 0.5).length % 4) * 22; } // 閃光中・相手が見えない時は、クロスヘアの横に出す
   nums.push(n); if (opt.agg) e.agg = n;
+}
+function numHidden(e, at){ // ダメージ数字を相手の位置に出せない時（閃光で真っ白・目つぶしで見えない距離・透明・壁の向こう・画面の外）
+  if (now() < (P.flashUntil || 0)) return true;
+  if (e && e.g && !e.g.visible) return true;
+  if ((S.sorc > 0 || now() < (P.blindUntil || 0)) && at.distanceTo(cam.position) > (S.sorc > 0 ? SORC_SIGHT : BLIND_SIGHT)) return true;
+  const s = project(at); if (!s || s[0] < 0 || s[0] > innerWidth || s[1] < 0 || s[1] > innerHeight) return true;
+  if (e && e.pos && e.pos.isVector3) { const k = e.sz || 1; return ![1.6, 0.9, 0.3].some(h => sightClear(cam.position, e.pos.clone().add(new THREE.Vector3(0, h * k, 0)))); } // 名前の表示と同じ判定
+  return !sightClear(cam.position, at);
 }
 const v3 = new THREE.Vector3();
 function project(p){ v3.copy(p).project(cam); return v3.z < 1 ? [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight] : null; }
 function updateNums(dt){
   for (const n of nums.slice()) {
     n.life -= dt * 1.1; n.pos.y += dt * 0.7; n.pop = Math.max(0, n.pop - dt * 5);
-    const s = project(n.pos);
+    const s = n.cross ? [innerWidth / 2 + 46, innerHeight / 2 - 6 - n.cy - (1 - n.life) * 26] : project(n.pos); // クロスヘアの横：右に出して少しずつ上へ
     if (n.life <= 0) { n.el.remove(); nums.splice(nums.indexOf(n), 1); continue; }
     if (!s) { n.el.style.opacity = 0; continue; }
     n.el.style.opacity = Math.min(1, n.life * 2);
@@ -3611,6 +3620,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'ダメージの数字：閃光を食らっている時や、相手が見えない時（壁の向こう・透明・画面の外・目つぶしで見えない距離）は、クロスヘアの右に出るように',
     'ペンタグラム：弾の広がりを1.3倍に',
     '転がり続ける：相手の画面でも、転がり続けている間ずっと転がるモーションが出るように（1回転で止まって滑っているように見えていた）',
     'トライデント：1発のダメージを 12 → 10 に（3発全部当たると 36 → 30）。弾の広がりを1.3倍に',
