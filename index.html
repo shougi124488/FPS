@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:13 · 7c217ff</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:13 · 2cbf812</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -723,7 +723,7 @@ const CARDS = [
   {id:'split1',c:'bullet',n:'ツインファング',fx:'魔弾が V の字に2発に分かれて飛ぶ',m:[['pellets',1,'a'],['dmg',-40,'p'],['mag',-1,'a'],['reload',0.3,'a']]},
   {id:'split2',c:'bullet',n:'トライデント',fx:'魔弾が3発、上に2発・下に1発の逆三角（V の字）の形で飛ぶ（ふつうの散らばりより少し広がる）',m:[['vrows',1,'a',null,'vrows'],['spread',1.3,'a',0],['pellets',2,'a'],['dmg',-200/3,'p'],['mag',-2,'a'],['rate',-20,'p'],['reload',0.3,'a']]},
   {id:'split3w',c:'bullet',n:'拡散分裂弾',r:'R',fx:'分裂弾Ⅲとほぼ同じ性能で、魔弾どうしの間隔が2.5倍に広がる。詠唱型。魔弾が5発、下に3発・上に2発の形で大きく広がって飛ぶ',m:[['rows',1,'a',null,'rows'],['spread',2.5,'a',0],['pellets',4,'a'],['dmg',-55,'p'],['speed',-20,'p'],['cast',0.3,'a'],['rate',-30,'p'],['mag',-3,'a'],['reload',1,'a']]},
-  {id:'split3',c:'bullet',n:'ペンタグラム',r:'R',fx:'詠唱型。魔弾が5発、下に3発・上に2発の形で飛ぶ。全弾当てれば大ダメージ',m:[['rows',1,'a',null,'rows'],['pellets',4,'a'],['dmg',-55,'p'],['speed',-20,'p'],['cast',0.3,'a'],['rate',-30,'p'],['mag',-3,'a'],['reload',1,'a']]},
+  {id:'split3',c:'bullet',n:'ペンタグラム',r:'R',fx:'詠唱型。魔弾が5発、下に3発・上に2発の形で飛ぶ（ふつうの散らばりより少し広がる）。全弾当てれば大ダメージ',m:[['rows',1,'a',null,'rows'],['spread',1.3,'a',0],['pellets',4,'a'],['dmg',-55,'p'],['speed',-20,'p'],['cast',0.3,'a'],['rate',-30,'p'],['mag',-3,'a'],['reload',1,'a']]},
   {id:'big1',c:'bullet',n:'ヘビー',fx:'魔弾が大きく、当てやすくなる',m:[['size',80,'p'],['reload',0.3,'a']]},
   {id:'big2',c:'bullet',n:'ジャイアント',fx:'魔弾がかなり大きくなる',m:[['size',150,'p'],['speed',-15,'p'],['reload',0.4,'a'],['mag',-1,'a']]},
   {id:'big3',c:'bullet',n:'ボルダー',r:'R',fx:'魔弾が特大になる。詠唱なし',m:[['size',300,'p'],['speed',-30,'p'],['rate',-15,'p'],['reload',1.3,'a'],['mag',-1,'a']]},
@@ -3611,6 +3611,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'ペンタグラム：弾の広がりを1.3倍に',
     '転がり続ける：相手の画面でも、転がり続けている間ずっと転がるモーションが出るように（1回転で止まって滑っているように見えていた）',
     'トライデント：1発のダメージを 12 → 10 に（3発全部当たると 36 → 30）。弾の広がりを1.3倍に',
     '未来予知の水晶：次に並ぶカードが、今のカードを選んでいる画面の時から見えるように（選ぶ前に次の並びを見て決められる）',
