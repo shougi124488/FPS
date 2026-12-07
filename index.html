@@ -362,6 +362,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 @media(max-width:1000px){#menu .dexgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){#menu .dexgrid{grid-template-columns:minmax(0,1fr)}}
 body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation:stagShake .45s ease-in-out infinite}@keyframes stagShake{0%{transform:translate(0,0)}25%{transform:translate(3px,-2px)}50%{transform:translate(-2px,3px)}75%{transform:translate(-3px,-1px)}100%{transform:translate(0,0)}} /* スタッガー：画面が白黒・照準が少し揺れる */
+#crowg{position:fixed;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);pointer-events:none;z-index:6}#crowg svg{width:100%;height:100%;transform:rotate(-90deg)}#crowg circle{fill:none;stroke-width:4}#crowg .bg{stroke:rgba(0,0,0,.35)}#crowg .fg{stroke:#c9a0ff;stroke-linecap:round;filter:drop-shadow(0 0 3px #a070ff)}#crowg span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:11px;color:#e3d0ff;text-shadow:0 0 3px #000;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -385,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 01:44 · d02f4b0</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 01:48 · ef16a8f</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -3702,6 +3703,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'カラスの目：敵に照準を合わせている間、照準のまわりにカラスが飛ぶまでのゲージが出るように（外れると消えて数え直し）',
     'レリックの一覧（Tab の「レリック」と、対戦の最初の選ぶ画面）が出なくなっていたのを直した',
     'カラスの目：敵の上を回る速さを3分の1に（3周で約30秒、その間ずっと索敵）',
     'スタッガー中は画面が白黒になり、照準が少し揺れるように（見た目だけで、狙う向きは変わらない）',
@@ -5953,7 +5955,14 @@ const crowFoes = () => enemies.filter(e => alive(e) && e.g.visible && e.kind !==
 const crowHead = e => e.pos.clone().add(new THREE.Vector3(0, 1.5 * (e.sz || 1), 0));
 function crowIdleSpot(){ const yw = P.yaw; return new THREE.Vector3(P.pos[0] + Math.cos(yw) * 1.2 + Math.sin(yw) * 0.8, P.pos[1] + 3, P.pos[2] - Math.sin(yw) * 1.2 + Math.cos(yw) * 0.8); } // 右うしろの上
 function crowFly(to, sp, dt){ const d = to.clone().sub(CR.pos), L = d.length(); if (L > 1e-4) { const k = Math.min(1, sp * dt / L); CR.pos.addScaledVector(d, k); CR.yaw = Math.atan2(-d.x, -d.z); } return L; }
+var crowGv = -1;
+function crowGauge(v){ // カラスを飛ばすまでのゲージ（照準のまわりの輪。外れたら消える）
+  let g = $('#crowg'); if (!g) { g = document.createElement('div'); g.id = 'crowg'; g.hidden = true; g.innerHTML = '<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" class="bg"/><circle cx="30" cy="30" r="24" class="fg" pathLength="100"/></svg><span>カラス</span>'; document.body.appendChild(g); }
+  v = Math.max(0, Math.min(1, v)); const k = Math.round(v * 100); if (k === crowGv) return; crowGv = k;
+  g.hidden = k <= 0; if (k > 0) g.querySelector('.fg').style.strokeDasharray = k + ' 100';
+}
 function crowTick(dt){
+  crowGauge(0);
   const t = now(), want = crowWant();
   if (!want) { if (CR) crowRemove(); crowSee.clear(); if (crowBuildM) crowBuildM.visible = false; RS.crowCool = 0; return; }
   if (!CR && !RS.crowCool) crowSummon(); // 戦いが始まったら呼ぶ
@@ -5975,6 +5984,7 @@ function crowTick(dt){
       if (d < 0.1 || to.normalize().angleTo(fwd) > Math.atan2(0.55 * k, d) + 0.03 || !sightClear(cam.position, crowHead(e))) continue;
       seen.add(e); const s = (crowSee.get(e) || 0) + dt; crowSee.set(e, s); if (s >= CROW.SEE) { CR.st = 'go'; CR.tgt = e; CR.run = 0; CR.ang = Math.atan2(CR.pos.z - e.pos.z, CR.pos.x - e.pos.x); crowSee.clear(); note('カラスが飛んでいった'); break; } }
     for (const e of [...crowSee.keys()]) if (!seen.has(e)) crowSee.delete(e); // 照準が外れたら数え直し（一度飛んだら対象は変わらない）
+    if (CR.st === 'idle') crowGauge(Math.max(0, ...crowSee.values()) / CROW.SEE);
   }
   const e = CR.tgt;
   if ((CR.st === 'go' || CR.st === 'circle') && (!e || !alive(e) || !foes.includes(e))) { CR.st = 'back'; CR.tgt = null; }
