@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-07 23:43 · c0aba59</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:01 · 9460052</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -2751,7 +2751,7 @@ function press(code){
   if (held.has(code)) return; held.add(code);
   for (const [a] of ACTIONS) if (BIND[a] === code) {
     if (a === 'dmg') { opt.num = !opt.num; syncOpts(); }
-    if (a === 'full') toggleFull();
+    if (a === 'full' && !(code === 'KeyF' && P.spec && GAME.on && GAME.phase === 'fight' && !gSpecTeam())) toggleFull(); // 観戦中の F は「目線に入る・出る」に使うので、全画面は切り替えない（全画面のまま F が押せるように）
     if (a === 'rec') recToggle(); // 録画（src/replay.js）
     if (a.startsWith('bt')) btKey(a); // 弾カード講座のボタン
     if (a === 'roll' && !(S.akimbo > 0)) roll(); // アキンボ：ロールボタンは左手の射撃
@@ -3610,6 +3610,9 @@ function applyCross(){ const el = $('#cross'); if (el) el.innerHTML = chSvg(CH.s
 applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
+  {v:'2026-12-08a', d:'12月8日', items:[
+    '観戦中に F を押すと全画面が解除されてしまい、目線の切り替えができなかったのを直した（観戦中の F は目線の切り替えだけ）',
+  ]},
   {v:'2026-12-07a', d:'12月7日', items:[
     '観戦中に、戦っている人の目線に入れるように：クリックか F で入り、A / D・左右クリックで見る人を切り替え、もう一度 F で自由に飛ぶ（団体戦で倒れた人は今までどおり味方の目線だけ）',
     'ピースキーパー：1発のダメージを 15 → 12.5 に（4発全部当たると 60 → 50）',
