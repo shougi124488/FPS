@@ -385,7 +385,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 01:30 · 2f450ad</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 01:38 · 0567aed</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -3702,6 +3702,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'カラスの目：敵の上を回る速さを3分の1に（3周で約30秒、その間ずっと索敵）',
     'スタッガー中は画面が白黒になり、照準が少し揺れるように（見た目だけで、狙う向きは変わらない）',
     '新カード「スタッガーの魔法陣」（レア・ロール）：ロールが終わった場所に魔法陣が出て、1.5秒後に周囲6.5mの敵を3秒スタッガーにする。代償としてロールの待ち時間+50%',
     'スタッガー弾：スタッガーの時間を 1.5秒 → 2秒 に。代償を「ダメージ−15%」から「装弾数−1（初期で4発）」に（補充時間+0.5秒はそのまま）',
@@ -5643,7 +5644,7 @@ requestAnimationFrame(step);
    ※ main.js の途中（初期化中）からも呼ばれるので、状態は var にして、入口は try で守る */
 var RELIC_TIME = 30;                 // レリックを選ぶ時間（秒・部屋主が変えられる）
 var RELIC_CALM_HP = -10, RELIC_CALM_WAIT = 5, RELIC_CALM_TICK = 0.25; // 瞑想の香炉：最大体力−10・5秒動かず（ダメージも受けず）にいると、0.25秒ごとに体力+1
-var CROW = {HP:30, MAXHP:-20, SEE:2, R:6, H:7, LAPS:3, FLY:14, ORBIT:11, COOL:5, RITUAL:3}; // カラスの目：体力30・持ち主の最大体力−20・敵を2秒見たら飛ぶ・敵の上7m・半径6mを3周・飛ぶ速さ14m/秒・回る速さ11m/秒・やられたら5秒後に3秒止まって呼び直し
+var CROW = {HP:30, MAXHP:-20, SEE:2, R:6, H:7, LAPS:3, FLY:14, ORBIT:3.7, COOL:5, RITUAL:3}; // カラスの目：体力30・持ち主の最大体力−20・敵を2秒見たら飛ぶ・敵の上7m・半径6mを3周・飛ぶ速さ14m/秒・回る速さ3.7m/秒（3周で約30秒）・やられたら5秒後に3秒止まって呼び直し
 var RELIC_AMP = 1.3;                 // 増幅の聖杯：バフの倍率
 var RELIC_BERRY_HP = 30;             // 森いちご：最大体力 +30
 var RELIC_SHIELD = 15, RELIC_SHIELD_HP = -10, RELIC_SHIELD_WAIT = 3, RELIC_SHIELD_FILL = 3; // 魔晶の盾：最大体力−10、その中の15が盾（体力75＋盾15＝90）・3秒ダメージなしで3秒かけて満タン
@@ -5981,7 +5982,7 @@ function crowTick(dt){
   else if (CR.st === 'go' || CR.st === 'circle') {
     if (CR.st === 'circle') { const da = CROW.ORBIT / CROW.R * dt; CR.ang += da; CR.run += da; if (CR.run >= CROW.LAPS * Math.PI * 2) { CR.st = 'back'; CR.tgt = null; note('カラスが帰ってくる'); } }
     if (CR.tgt) { const to = new THREE.Vector3(e.pos.x + Math.cos(CR.ang) * CROW.R, e.pos.y + CROW.H, e.pos.z + Math.sin(CR.ang) * CROW.R);
-      const L = crowFly(to, CR.st === 'circle' ? CROW.ORBIT * 2 : CROW.FLY, dt); if (CR.st === 'go' && L < 1.5) CR.st = 'circle';
+      const L = crowFly(to, CROW.FLY, dt); if (CR.st === 'go' && L < 1.5) CR.st = 'circle'; // 回っている間も、敵が動いたら追いつける速さで
       if (CR.st === 'circle') { CR.yaw = Math.PI - CR.ang; // 回っている向きを向く
         const h = crowHead(e); if (sightClear(CR.pos, h)) showXray(e.pos.clone(), '#b56bff', 0.12, e); } } // カラスから見えている間だけ壁越しに見える（すぐ消える）
   }
