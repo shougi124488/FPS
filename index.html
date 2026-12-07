@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:37 · 4948e46</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:42 · 7baa728</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -754,7 +754,7 @@ const CARDS = [
   {id:'laserjudge3',c:'bullet',n:'エクセキューション',r:'E',fx:'【自分から撃つ光線】自分の位置から光線が出るタイプ。詠唱が溜まった瞬間に自動で、自分の位置から一瞬で届く光線を撃つ（離さなくてよい）。1.5秒の詠唱中は目の前に魔法陣が育つ。ダメージ2倍で、光線の当たり判定が太い（ふつうの光線の3倍）',m:[['laser',1,'a',null,'laser'],['laserSnipe',3,'a',0],['dmg',100,'p'],['cast',1.5,'a'],['laserDelay',-0.35,'a',0],['mag',-3,'a'],['reload',2,'a'],['rate',-60,'p']]},
   {id:'laserc',c:'bullet',n:'レイ',fx:'【置く光線】魔法陣を置いてから、そこから光線が出るタイプ。光線魔法の手軽な版。詠唱なしで、押した瞬間に目の前に魔法陣を置き、0.4秒後に光線が一瞬で届く（弾速なし）。光線が出るまで遅いので先読みして置く。威力は低め',m:[['laser',1,'a',null,'laser'],['laserDelay',0.05,'a',0],['dmg',-33,'p'],['reload',0.25,'a'],['rate',-40,'p']]},
   {id:'laserq',c:'bullet',n:'速射光線',r:'R',fx:'【置く光線】魔法陣を置いてから、そこから光線が出るタイプ。光線魔法の速い版。詠唱も魔法陣も短いが、威力は低い',m:[['laser',1,'a',null,'laser'],['cast',0.15,'a'],['laserDelay',-0.17,'a',0],['dmg',-35,'p'],['reload',0.5,'a'],['rate',-20,'p']]},
-  {id:'zolt',c:'bullet',n:'ゾルトラーク',r:'L',fx:'【自分から撃つ光線】光線の最上位。押している間、詠唱が4段階まで自動で進み、段階ごとに目の前の魔法陣が大きくなる。離すとその段階で、見ている所へ光線を撃つ（4段階目は溜まった瞬間に撃つ）。1段階目0.3秒でダメージ25、2段階目さらに0.7秒で40、3段階目さらに1秒で70（当たり判定がエクセキューションより少し太い）、4段階目さらに3秒で140（当たり判定がジャイアントの魔弾ほどの太さの黒い光線）。詠唱中の移動速度は、1段階目まで-15%、2段階目まで-25%、3段階目まで-35%、4段階目まで-45%。詠唱破棄・静止詠唱破棄・ロール詠唱破棄の時は2段階目から始まる。スペルステップならロール中も段階が残る。魔力は4発に固定',m:[['zolt',1,'a',null,'zolt'],['laser',1,'a',null,'laser'],['laserSnipe',1,'a',0],['laserDelay',-0.35,'a',0],['reload',1,'a'],['rate',-50,'p']]},
+  {id:'zolt',c:'bullet',n:'ゾルトラーク',r:'L',fx:'【自分から撃つ光線】光線の最上位。押している間、詠唱が4段階まで自動で進み、段階ごとに目の前の魔法陣が大きくなる。離すとその段階で、見ている所へ光線を撃つ（4段階目まで溜まったら、その状態のまま溜めておける）。1段階目0.3秒でダメージ25、2段階目さらに0.7秒で40、3段階目さらに1秒で70（当たり判定がエクセキューションより少し太い）、4段階目さらに3秒で140（当たり判定がジャイアントの魔弾ほどの太さの黒い光線）。詠唱中の移動速度は、1段階目まで-15%、2段階目まで-25%、3段階目まで-35%、4段階目まで-45%。詠唱破棄・静止詠唱破棄・ロール詠唱破棄の時は2段階目から始まる。スペルステップならロール中も段階が残る。詠唱ゲージは段階ごとに溜まりきると0に戻り、色が変わる。3段階目で撃つと魔力を2つ使い、4段階目で撃つと魔力を全部使って強制リロード。魔力は4発に固定',m:[['zolt',1,'a',null,'zolt'],['laser',1,'a',null,'laser'],['laserSnipe',1,'a',0],['laserDelay',-0.35,'a',0],['reload',1,'a'],['rate',-50,'p']]},
   {id:'channel',c:'bullet',n:'照射魔法',r:'E',fx:'【自分から撃つ光線】押して詠唱が終わると、押している間ずっと呪文書から光線を出し続ける（射程12m。弾速が上がると、上がった分の半分だけ射程も伸びる）。離すと止まり、次はまた詠唱から。0.1秒ごとにダメージ（初期で毎秒48）。魔力1つで0.5秒照射。照射中は移動速度60%。爆発弾・ノックバック弾は、光線が敵か壁で止まったところで0.5秒に1回（出し始めにすぐ1回）発動する。魔力循環は当て続けている間0.5秒に1つ戻る',m:[['channel',1,'a',null,'channel'],['cast',0.3,'a'],['dmg',-20,'p'],['reload',1,'a']]},
   {id:'conc1',c:'bullet',n:'コンデンス',fx:'長い詠唱で魔力を濃縮して、1発を強くする。この詠唱（0.5秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',60,'p'],['castLock',0.5,'a'],['reload',0.5,'a']]},
   {id:'conc2',c:'bullet',n:'クリスタライズ',fx:'長めの詠唱で魔力を極限まで濃縮する。この詠唱（1秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',100,'p'],['castLock',1,'a'],['reload',0.8,'a']]},
@@ -2058,7 +2058,7 @@ function akimboAim(d){ // アキンボ：左右にずれた所から撃っても
 }
 const zoltSt = t => ZOLT_T.filter(x => t >= x - 1e-6).length; // ゾルトラーク：今の段階（0〜4）
 const zoltSkip = () => S.castZero > 0 || (S.stillZero > 0 && P.stillT >= STILL_TIME) || rollCastReady();
-function zoltFire(st){ if (rollCastReady()) P.rollCastUntil = 0; P.zFire = st; P.chargeMul = ZOLT_DMG[st - 1] / BASE.dmg; fire(); P.zFire = 0; P.fireT = 1 / S.rate; P.holding = false; P.castT = 0; P.zSt = 0; }
+function zoltFire(st){ if (rollCastReady()) P.rollCastUntil = 0; P.zFire = st; P.chargeMul = ZOLT_DMG[st - 1] / BASE.dmg; fire(); P.zFire = 0; P.fireT = 1 / S.rate; if (st >= 4) P.ammo = 0; else if (st >= 3) P.ammo = Math.max(0, P.ammo - 1); /* 3段階目は魔力2つ、4段階目は全部使って強制リロード */ if (st >= 3 && P.ammo <= 0) startReload(); P.holding = false; P.castT = 0; P.zSt = 0; }
 function stopCasting(){ P.casting = false; P.channeling = false; P.holding = false; P.castT = 0; P.ovB = 0; }
 function handInput(dt, key){ // 撃つ手の処理（アキンボの左手も同じ処理を、左手の魔力・詠唱の状態で動かす）
   const fireHeld = isHeld(key) && !P.rolling && !stunned() && !P.tackleAt && now() >= P.fireLockUntil && (!invisible() || P.ghostInv) && gCanFire(); // 幽霊化の透明中は撃てる（撃っても切れない）
@@ -2068,12 +2068,11 @@ function handInput(dt, key){ // 撃つ手の処理（アキンボの左手も同
   if (ovMax && !P.holding) P.ovB = 0; // 押していない時はスタックなし
   const keepCast = P.rolling && S.castKeep > 0 && isHeld(key) && (P.castT > 0 || P.holding); // スペルステップ：ロール中も詠唱・チャージ・連射の状態を保つ（撃つのはロールが終わってから）
   if (keepCast) { P.casting = true; }
-  else if (S.zolt > 0) { // ゾルトラーク：押している間、詠唱が4段階まで自動で進む。離すとその段階で撃ち、4段階目は溜まった瞬間に撃つ
+  else if (S.zolt > 0) { // ゾルトラーク：押している間、詠唱が4段階まで自動で進む。離すとその段階で撃つ（4段階目はそのまま溜めておける）
     if (fireHeld && P.ammo > 0 && P.fireT <= 0) {
       if (!P.holding) { P.holding = true; P.castT = zoltSkip() ? ZOLT_T[1] : 0; P.zSt = zoltSt(P.castT); } // 詠唱破棄系統：2段階目から始まる
-      P.casting = true; P.castT += dt / (staggered() ? STAGGER_CAST : 1);
+      P.casting = true; P.castT = Math.min(ZOLT_T[3], P.castT + dt / (staggered() ? STAGGER_CAST : 1)); // 4段階目まで溜まったら、その状態で溜めておける
       const st = zoltSt(P.castT); if (st > (P.zSt || 0)) { P.zSt = st; sfx('rdone'); }
-      if (st >= 4) zoltFire(4);
     } else if (P.holding) {
       const st = zoltSt(P.castT);
       if (!P.rolling && P.ammo > 0 && st >= 1) zoltFire(st); else if (!P.rolling) { note('詠唱が足りない'); guardCancelCost(); }
@@ -3824,6 +3823,8 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'ゾルトラーク：4段階目は自動で撃たず、溜めたままにできるように（離すと撃つ）',
+    'ゾルトラーク：詠唱ゲージが段階ごとに溜まって0に戻るように（段階で色が変わる）。3段階目は魔力2つ、4段階目は魔力を全部使って強制リロード',
     '新カード「ゾルトラーク」（弾・レジェンド）：押している間に詠唱が4段階まで進む光線。段階ごとにダメージ25→40→70→140、4段階目は太い黒い光線。魔力4発固定',
     'ニュークリア：爆発弾を持っていなくてもカード候補に出るように',
     'ピースキーパー：1発のダメージ10に。最初の広がり1.6倍→2.1倍、最大チャージでも少し広がる（40%→45%）、最大チャージまで1.5秒→2秒',
@@ -6308,6 +6309,7 @@ function updateHud(t){
     const ovShow = false && !P.casting && !P.ovGiven && !P.reloading && ((P.ovB || 0) > 0 || (P.ovT || 0) > 0);
     cb.classList.toggle('on', P.casting || ovShow);
     if (ovShow) { const full = (P.ovB || 0) >= OVERLOAD_MAX; bar.style.background = full ? '#ffd166' : '#c79bff'; bar.style.width = (full ? 100 : ((P.ovB || 0) + Math.min(1, (P.ovT || 0) / OVERLOAD_TIME)) / OVERLOAD_MAX * 100) + '%'; } else /* オーバーロード：撃っていない間の貯まり具合（紫。3つ貯まると金色） */
+    if (S.zolt > 0 && P.holding) { const st = zoltSt(P.castT), a = st ? ZOLT_T[st - 1] : 0, b = ZOLT_T[Math.min(3, st)]; bar.style.background = ['var(--gold)', '#ff9b3d', '#ff4f4f', '#8a3dff'][Math.min(3, st)]; bar.style.width = (st >= 4 ? 1 : Math.min(1, (P.castT - a) / (b - a))) * 100 + '%'; } else /* ゾルトラーク：段階ごとにゲージが溜まり、溜まりきると0に戻って次の段階（色が変わる） */
     if (!castDone) { bar.style.background = 'var(--gold)'; bar.style.width = Math.min(1, P.castT / castNow()) * 100 + '%'; }
     else if ((S.overload > 0 || S.ovGauge > 0) && P.holding) { const mx = S.overload > 0 ? OVERLOAD_MAX : 1, k = (P.ovB || 0) >= mx ? 1 : ((P.ovB || 0) + ((P.castT - castNow()) % OVERLOAD_TIME) / OVERLOAD_TIME) / mx; bar.style.background = (P.ovB || 0) >= mx ? '#ffd166' : '#c79bff'; bar.style.width = Math.min(1, k) * 100 + '%'; } /* オーバーロード：詠唱後に押し続けて貯まるスタック */
     else if (S.chargeShot > 0) { const c = Math.min(1, P.castT / CHARGE_SHOT_TIME); bar.style.background = c >= 1 ? '#7ff3ff' : '#4fa8ff'; bar.style.width = c * 100 + '%'; } /* ピースキーパーのチャージ */
