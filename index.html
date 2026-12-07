@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:01 · 9460052</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:02 · 98ed5cc</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -3611,6 +3611,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '未来予知の水晶：次に並ぶカードが、今のカードを選んでいる画面の時から見えるように（選ぶ前に次の並びを見て決められる）',
     '観戦中に F を押すと全画面が解除されてしまい、目線の切り替えができなかったのを直した（観戦中の F は目線の切り替えだけ）',
   ]},
   {v:'2026-12-07a', d:'12月7日', items:[
@@ -5546,7 +5547,7 @@ var RELICS = [
     svg:'<path d="M50 6C34 10 22 24 18 44l6 2C30 30 40 18 50 6z" fill="#f4efe2" stroke="#6b5a3a" stroke-width="2" stroke-linejoin="round"/><path d="M50 6C44 20 34 34 24 46" fill="none" stroke="#b9a77e" stroke-width="1.5"/><path d="M30 26l6 3M26 33l6 3M36 18l5 3" stroke="#b9a77e" stroke-width="1.5" stroke-linecap="round"/><path d="M18 44l-4 12 8-9z" fill="#2b2550" stroke="#1a1533" stroke-width="2" stroke-linejoin="round"/><path d="M8 58h22" stroke="#5fb8ff" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="50" r="6" fill="#5fb8ff" stroke="#1d4c7a" stroke-width="2"/><path d="M40 46.5v7M36.5 50h7" stroke="#e8f6ff" stroke-width="2" stroke-linecap="round"/>'},
   {id:'greed', k:'card', n:'強欲の王冠', fx:'最初のカード選びは、エピックのカード3枚から1枚を選べる。', dr:'その後はエピック以上が出なくなり、並ぶカードが1枚減り、レアも出にくくなる',
     svg:'<path d="M10 46l-2-28 12 10 12-18 12 18 12-10-2 28z" fill="#e7b941" stroke="#6b4a08" stroke-width="2.5" stroke-linejoin="round"/><rect x="9" y="46" width="46" height="9" rx="2" fill="#c8961e" stroke="#6b4a08" stroke-width="2.5"/><circle cx="32" cy="36" r="5" fill="#c77dff" stroke="#4a1a75" stroke-width="2"/><circle cx="18" cy="39" r="3.2" fill="#c77dff" stroke="#4a1a75" stroke-width="1.5"/><circle cx="46" cy="39" r="3.2" fill="#c77dff" stroke="#4a1a75" stroke-width="1.5"/><circle cx="8" cy="18" r="3" fill="#ffe08a"/><circle cx="32" cy="10" r="3" fill="#ffe08a"/><circle cx="56" cy="18" r="3" fill="#ffe08a"/><path d="M20 51h24" stroke="#6b4a08" stroke-width="1.5" stroke-dasharray="2 3"/>'},
-  {id:'sight', k:'card', n:'未来予知の水晶', fx:'次のカード選びで並ぶカードが、先に見える。', dr:'並ぶカードが毎回1枚減る',
+  {id:'sight', k:'card', n:'未来予知の水晶', fx:'次のカード選びで並ぶカードが、先に見える（今のカードを選んでいる時から見える）。', dr:'並ぶカードが毎回1枚減る',
     svg:'<path d="M18 50h28l4 8H14z" fill="#6e4520" stroke="#3b2410" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="29" r="20" fill="#3a2a7a" stroke="#c9b8ff" stroke-width="2.5"/><circle cx="32" cy="29" r="14" fill="#7a5cff" opacity=".55"/><path d="M22 31q10-10 20 0q-10 10-20 0z" fill="#e8fbff" stroke="#c9b8ff" stroke-width="1.5"/><circle cx="32" cy="31" r="3.5" fill="#2b1a6a"/><path d="M20 18q5-6 12-7" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="44" cy="20" r="1.5" fill="#fff"/><circle cx="40" cy="40" r="1.2" fill="#fff"/>'},
   {id:'change', k:'card', n:'チェンジの天秤', fx:'カードを選ぶ時、並んだカード1枚と、持っているカード1枚を入れ替えられる（1回の選択で1回）。そのあと普通に1枚選べるので、2枚取って1枚捨てるのと同じ。', dr:'',
     svg:'<path d="M32 8v44M18 56h28" stroke="#e7b941" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="8" r="3.5" fill="#e7b941"/><path d="M10 16h44" stroke="#e7b941" stroke-width="3" stroke-linecap="round"/><path d="M10 16l-6 16M10 16l6 16M54 16l-6 16M54 16l6 16" stroke="#b9a77e" stroke-width="1.5"/><path d="M2 32a8 5 0 0 0 16 0z" fill="#e7b941" stroke="#6b4a08" stroke-width="2"/><path d="M46 32a8 5 0 0 0 16 0z" fill="#e7b941" stroke="#6b4a08" stroke-width="2"/><rect x="6" y="22" width="8" height="10" rx="1.5" fill="#5fb8ff" stroke="#1d4c7a" stroke-width="1.5" transform="rotate(-8 10 27)"/><rect x="50" y="22" width="8" height="10" rx="1.5" fill="#c77dff" stroke="#4a1a75" stroke-width="1.5" transform="rotate(8 54 27)"/><path d="M24 40q8 6 16 0M40 40l-3-3M40 40l-4 1" stroke="#6ff0a0" stroke-width="2" fill="none" stroke-linecap="round"/>'},
@@ -5668,7 +5669,7 @@ setInterval(() => { try {
   for (const p of Object.values(GAME.players)) { const r = p.relic && p.relic.id; if (!r) continue;
     if (r === 'change' && !p.offer && p.chg) { p.chg = false; ch = true; } // 次の選択でまた1回入れ替えられる
     if (r === 'dice' && !p.offer && p.rr) { p.rr = false; ch = true; } // 次の選択でまた1回振り直せる
-    if (r === 'sight' && !p.offer && !p.next && p.lives > 0 && p.cards.length < GAME.settings.maxCards) { // 未来予知の水晶：次の並びを先に決めて見せる
+    if (r === 'sight' && !p.next && p.lives > 0 && p.cards.length + (p.offer ? 1 : 0) < GAME.settings.maxCards) { // 未来予知の水晶：次の並びを先に決めて見せる（今のカードを選んでいる間から見える）
       relicGuard = true; try { p.next = gOffer(p.streak + 1, p.cards); } finally { relicGuard = false; } ch = true; }
   }
   if (ch) gBroadcast();
