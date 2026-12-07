@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:57 · a15c245</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:59 · d7448ed</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -557,6 +557,7 @@ const BOT_RND_JUMP = 0.2;      // 　〃　：変える時にジャンプする�
 const BOT_JUMP_V = 7;          // 　〃　：ジャンプの強さ（m/秒）
 let botRand = false;           // 訓練場のボットをランダムに動かすか（Tab の訓練場・ボットで切りかえ）
 const DEBUFF_GROW = 0.5;      // 同じカードを重ねるごとに代償が重くなる割合（2枚目は1.5倍、3枚目は2倍…）
+const ZOLT_LINGER = 0.2; // ゾルトラーク4段階目：光線の見た目が残る時間（秒）
 const ZOLT_T = [0.3, 1.0, 2.0, 5.0], ZOLT_DMG = [25, 40, 70, 140], ZOLT_MOVE = [0.85, 0.75, 0.65, 0.55], ZOLT_MAG = 4; // ゾルトラーク：各段階までの詠唱（積み上げ。0.3→+0.7→+1→+3秒）・その段階のダメージ・その段階へ向かう詠唱中の移動速度・魔力
 const CAST_MOVE = 0.7;        // 詠唱中の移動速度（倍率）。ハーピーは空中にいる間は落ちない
 const CAST_JUMP = 0.85;       // 詠唱中にジャンプした時のジャンプの高さ（倍率）
@@ -817,7 +818,7 @@ const CARDS = [
   {id:'ice',c:'bullet',n:'フロスト',is:0.75,it:1.5,fx:'当てた敵の移動速度を1.5秒間75%に下げる',m:[['ice',1,'a',null,'ice'],['mag',-1,'a'],['reload',1,'a']]},
   {id:'ice2',c:'bullet',n:'アイスファング',r:'R',is:0.6,it:2,fx:'詠唱型。当てた敵の移動速度を2秒間60%に下げる。装弾数は減らない',m:[['ice',1,'a',null,'ice'],['cast',0.4,'a'],['reload',1.5,'a']]},
   {id:'burst1',c:'bullet',n:'ダブルタップ',fx:'1回撃つと魔弾が2発連続で出る（魔力は1つ）。2発とも当てれば得',m:[['burst',1,'a'],['dmg',-45,'p'],['rate',-40,'p'],['mag',-1,'a'],['reload',0.5,'a']]},
-  {id:'burst2',c:'bullet',n:'トリプルタップ',fx:'1回撃つと魔弾が3発連続で出る（魔力は1つ）。全弾当てれば得',m:[['burst',2,'a'],['dmg',-60,'p'],['rate',-50,'p'],['mag',-2,'a'],['reload',0.8,'a']]},
+  {id:'burst2',c:'bullet',n:'トリプルタップ',r:'R',fx:'1回撃つと魔弾が3発連続で出る（魔力は1つ）。全弾当てれば得',m:[['burst',2,'a'],['dmg',-60,'p'],['rate',-50,'p'],['mag',-2,'a'],['reload',0.8,'a']]},
   {id:'ally1',c:'bullet',n:'ヒール',ah:0.5,ad:0.5,fx:'魔弾が味方に当たると、味方を回復する。回復量はダメージが下がる前の元のダメージの50%',m:[['allyHeal',1,'a',null,'ally'],['dmg',-50,'p']]},
   {id:'ally2',c:'bullet',n:'ブレス',ah:0.3,ad:0.8,fx:'魔弾が味方に当たると、味方を回復する。回復量はダメージが下がる前の元のダメージの30%',m:[['allyHeal',1,'a',null,'ally'],['dmg',-20,'p']]},
   {id:'armorpierce',c:'bullet',n:'魔防貫通',r:'R',fx:'相手の「受けるダメージの軽減」をすべて無視してダメージを与える（鉄壁・ジャガーノート・詠唱時防御・不動の構えなど）',m:[['armorPierce',1,'a',null,'armorPierce'],['reload',1,'a'],['mag',-1,'a']],na:1},
@@ -1656,7 +1657,8 @@ const areaM = new THREE.MeshBasicMaterial({color:'#7fd8ff', transparent:true, op
 const areaRing = new THREE.Group(); areaRing.add(new THREE.Mesh(new THREE.RingGeometry(AREA_GUARD_R - 0.12, AREA_GUARD_R, 48), areaM), new THREE.Mesh(new THREE.RingGeometry(AREA_GUARD_R * 0.6 - 0.08, AREA_GUARD_R * 0.6, 6), areaM)); areaRing.rotation.x = -Math.PI / 2; areaRing.visible = false; scene.add(areaRing);
 const ZOLT_RUNES = 24; // ゾルトラークの魔法陣：外周に出てくる魔法の文字の数
 function makeZoltCircle(mat){ // ゾルトラークの魔法陣（白）：二重円・中心の円・上下左右の楕円4枚・斜めの小円4つ・外周の魔法の文字
-  const G = makeZoltCircle.geo || (makeZoltCircle.geo = (() => { const loop = (rx, ry, cx, cy, n, rot) => { const p = [], cr = Math.cos(rot || 0), sr = Math.sin(rot || 0); for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry; p.push(new THREE.Vector3(cx + x * cr - y * sr, cy + x * sr + y * cr, 0)); } return new THREE.BufferGeometry().setFromPoints(p); };
+  const G = makeZoltCircle.geo || (makeZoltCircle.geo = (() => { const loop = (rx, ry, cx, cy, n, rot) => { const p = [], cr = Math.cos(rot || 0), sr = Math.sin(rot || 0); for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry; p.push(new THREE.Vector3(cx + x * cr - y * sr, cy + x * sr + y * cr, 0)); } return ribbon(p, 0.035); };
+    const ribbon = (p, w) => { const pos = [], idx = [], m = p.length - 1; for (let i = 0; i <= m; i++) { const a = p[i === 0 ? m - 1 : i - 1], b = p[i === m ? 1 : i + 1], tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1, nx = -ty / l * w / 2, ny = tx / l * w / 2; pos.push(p[i].x + nx, p[i].y + ny, 0, p[i].x - nx, p[i].y - ny, 0); if (i < m) idx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g; }; // 線を太く見せるため、細い帯（面）で描く
     const poly = (k, r, rot) => loop(r, r, 0, 0, k, rot); // 正多角形（円を k 個の点で結ぶ）
     const petal = (a, d, rx, ry) => loop(ry, rx, Math.cos(a) * d, Math.sin(a) * d, 32, a); // 中心から外へ向いた楕円の花びら
     const base = [loop(1, 1, 0, 0, 72), loop(0.95, 0.95, 0, 0, 72), loop(1.3, 1.3, 0, 0, 80), loop(0.7, 0.7, 0, 0, 60), loop(0.25, 0.25, 0, 0, 36), loop(0.17, 0.17, 0, 0, 30), poly(4, 0.7, 0), poly(4, 0.7, Math.PI / 4), poly(3, 0.25, Math.PI / 2), poly(3, 0.25, -Math.PI / 2)];
@@ -1670,7 +1672,8 @@ function makeZoltCircle(mat){ // ゾルトラークの魔法陣（白）：二�
       runes.push(new THREE.BufferGeometry().setFromPoints(p)); }
     return {base, runes}; })());
   const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); g.userData.inner = inner; g.userData.runes = [];
-  for (const b of G.base) inner.add(new THREE.Line(b, mat));
+  const mm = mat.userData.mm || (mat.userData.mm = new THREE.MeshBasicMaterial({color:mat.color, transparent:true, opacity:mat.opacity, depthTest:mat.depthTest, depthWrite:false, side:THREE.DoubleSide})); // 文字以外は太い帯
+  for (const b of G.base) inner.add(new THREE.Mesh(b, mm));
   const rg = new THREE.Group(); g.add(rg); g.userData.rg = rg; for (const r of G.runes) { const l = new THREE.LineSegments(r, mat); l.visible = false; rg.add(l); g.userData.runes.push(l); }
   return g;
 }
@@ -1699,7 +1702,7 @@ function updateBook(dt, t){
   areaRing.visible = S.areaGuard > 0 && P.casting; if (areaRing.visible) { areaRing.position.set(P.pos[0], P.pos[1] + 0.05, P.pos[2]); areaRing.rotation.z = t * 0.5; }
   ally.hb.classList.toggle('guarded', ally.on && inAreaGuard(ally.pos));
   { const chg = S.chargeShot > 0 && P.holding, on = chg || (S.rapidHold2 > 0 || S.laserSnipe > 0 || S.nuke > 0) && P.casting && P.castT < castNow(), k = !on ? 0 : chg ? Math.min(1, P.castT / CHARGE_SHOT_TIME) : Math.min(1, P.castT / castNow()); /* 散弾のチャージも輪で見せる */ torrentRing.visible = on; if (on) { torrentRing.rotation.z += dt * (1 + k * 5); torrentRing.scale.setScalar(0.5 + 0.7 * k); torrentM.opacity = 0.3 + 0.6 * k; } } // 大奔流のチャージ：前方の魔法陣
-  { const zl = S.zolt > 0 && P.casting && P.holding; zoltRing.visible = zl; if (zl) { const k = zoltK(); poseZoltCircle(zoltRing, k, t); zoltRing.scale.setScalar(0.28 + 0.2 * k); zoltM.opacity = 0.55 + 0.1 * Math.min(4, k); } } // ゾルトラーク：段階が進むほど大きくなる白い魔法陣
+  { const zl = S.zolt > 0 && P.casting && P.holding; zoltRing.visible = zl; if (zl) { const k = zoltK(); poseZoltCircle(zoltRing, k, t); zoltRing.scale.setScalar(0.2 + 0.09 * k); zoltM.opacity = zoltM.userData.mm.opacity = 0.35 + 0.06 * Math.min(4, k); } } // ゾルトラーク：段階が進むほど大きくなる白い魔法陣
   guardRing.visible = S.castGuard > 0 && P.casting; guardRing.rotation.z = t * 0.8; guardM.opacity = 0.35 + guardFlash * 0.6; guardFlash = Math.max(0, guardFlash - dt * 4);
   if (S.chargeMax > 0 && P.casting) { const c = Math.min(1, P.castT / CHARGE_TIME); chargeOrb.visible = true; chargeOrb.position.set(0, 0.12, 0); chargeOrb.scale.setScalar(0.02 + c * 0.06 + (c >= 1 ? Math.sin(t * 25) * 0.006 : 0)); chargeOrb.rotation.set(t * 3, t * 2, 0); chargeOrbM.color.set(c >= 1 ? '#ff4fd8' : '#c79bff'); }
   else chargeOrb.visible = false;
@@ -1735,7 +1738,7 @@ function fire(aimDir, mul){
   let dmg = baseDmg() * (mul || 1);
   if (P.ammo === 1) dmg *= S.lastMul;
   if (now() < P.counterUntil) { dmg *= S.counter; P.counterUntil = 0; }
-  dmg *= P.chargeMul; P.chargeMul = 1;
+  P.lastCharge = P.chargeMul; dmg *= P.chargeMul; P.chargeMul = 1;
   dmg *= 1 + S.lowHp / 100 * (1 - P.hp / S.maxHp);
   P.spdMul = 1; // この1発の弾速倍率（狙撃の構え・一閃）
   if (S.snipe > 0 && P.stillT >= STILL_TIME) P.spdMul *= SNIPE_MUL;
@@ -1793,16 +1796,47 @@ function volley(dmg, aimDir){
 /* ---------- 光線魔法（魔法陣 → 一瞬で届く光線） ---------- */
 const circles = [], beams = [];
 const circleGeoA = new THREE.RingGeometry(0.42, 0.5, 24), circleGeoB = new THREE.RingGeometry(0.18, 0.24, 6);
+/* ---------- 魔法陣の模様：種類ごとに違う幾何学模様（白い帯で描いて、色は魔法陣の色のまま） ---------- */
+const RUNE_W = 0.022; // 線の太さ（半径0.5の魔法陣に対して）
+function runeRibbon(p, w, open){ const pos = [], idx = [], m = p.length - 1; for (let i = 0; i <= m; i++) { const a = p[i === 0 ? (open ? 0 : m - 1) : i - 1], b = p[i === m ? (open ? m : 1) : i + 1], tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1, nx = -ty / l * w / 2, ny = tx / l * w / 2; pos.push(p[i].x + nx, p[i].y + ny, 0, p[i].x - nx, p[i].y - ny, 0); if (i < m) idx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g; }
+function runeGeos(kind){ // 種類ごとの模様（一度だけ作って使い回す）
+  const C = runeGeos.c || (runeGeos.c = {}); if (C[kind]) return C[kind];
+  const V = (x, y) => new THREE.Vector3(x, y, 0), W = RUNE_W;
+  const ell = (rx, ry, cx, cy, rot, n) => { const p = [], cr = Math.cos(rot || 0), sr = Math.sin(rot || 0); n = n || 40; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry; p.push(V(cx + x * cr - y * sr, cy + x * sr + y * cr)); } return runeRibbon(p, W); };
+  const ring = (r, cx, cy) => ell(r, r, cx || 0, cy || 0, 0, Math.max(12, Math.round(r * 120)));
+  const star = (k, step, r, rot) => { const p = []; for (let i = 0; i <= k; i++) { const a = (rot || 0) + Math.PI / 2 + i * step * Math.PI * 2 / k; p.push(V(Math.cos(a) * r, Math.sin(a) * r)); } return runeRibbon(p, W); }; // 星形・多角形（step 1＝多角形）
+  const line = (a, r0, r1) => runeRibbon([V(Math.cos(a) * r0, Math.sin(a) * r0), V(Math.cos(a) * r1, Math.sin(a) * r1)], W, true);
+  const around = (n, f, off) => { const o = []; for (let i = 0; i < n; i++) o.push(f((off || 0) + i * Math.PI * 2 / n)); return o; };
+  const petal = (a, d, rx, ry) => ell(ry, rx, Math.cos(a) * d, Math.sin(a) * d, a, 30);
+  let g = [];
+  if (kind === 'laser') g = [ring(0.5), ring(0.46), star(3, 1, 0.44, 0), star(3, 1, 0.44, Math.PI), ring(0.17), ...around(6, a => ring(0.035, Math.cos(a) * 0.3, Math.sin(a) * 0.3), Math.PI / 6)]; // 六芒星
+  else if (kind === 'ambush') g = [ring(0.5), star(4, 1, 0.5, Math.PI / 4), ring(0.33), ...around(8, a => line(a, 0.35, 0.47), Math.PI / 8), ell(0.2, 0.085, 0, 0, 0, 40), ring(0.05), ring(0.02)]; // 待ち伏せ：四角の中の「目」
+  else if (kind === 'refl') g = [ring(0.5), ring(0.4), star(5, 2, 0.4, 0), ...around(5, a => ring(0.045, Math.cos(a + Math.PI / 2) * 0.45, Math.sin(a + Math.PI / 2) * 0.45), Math.PI / 5), ring(0.12)]; // 反射：五芒星
+  else if (kind === 'back') g = [ring(0.5), ...around(2, a => petal(a, 0.27, 0.1, 0.2)), ...around(2, a => petal(a, 0.27, 0.1, 0.2), Math.PI / 2), star(4, 1, 0.36, 0), ring(0.1), ring(0.44)]; // ブーメラン：十字の花びら
+  else if (kind === 'hex') g = [ring(0.5), ring(0.45), star(7, 3, 0.45, 0), ring(0.16), ...around(7, a => ring(0.03, Math.cos(a) * 0.3, Math.sin(a) * 0.3))]; // 呪い：七芒星
+  else if (kind === 'full') g = [ring(0.62), ring(0.58), ...around(12, a => line(a, 0.58, 0.68))]; // 最大チャージ：外側にもう一重
+  return (C[kind] = g);
+}
+function runeCircle(kind, m, full){ // 魔法陣（Group）。zolt はゾルトラークの魔法陣（外周の文字もすべて出る）
+  const g = new THREE.Group();
+  if (kind === 'zolt') { const z = makeZoltCircle(new THREE.LineBasicMaterial({color:'#ffffff', transparent:true, opacity:0.85})); z.userData.mm = null; z.scale.setScalar(0.38); poseZoltCircle(z, 4, 0); g.add(z); z.traverse(o => { if (o.isMesh) o.material = m; }); }
+  else for (const ge of runeGeos(kind)) g.add(new THREE.Mesh(ge, m));
+  if (full) for (const ge of runeGeos('full')) g.add(new THREE.Mesh(ge, m));
+  return g;
+}
+const RUNE_KINDS = ['laser', 'ambush', 'refl', 'back', 'hex', 'zolt'];
 const beamGeo = new THREE.BoxGeometry(1, 1, 1);
 function placeCircle(pos, dir, dmg, imbue, refl, amb, opt){
   const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color:'#ffd166', side:THREE.DoubleSide});
-  g.add(new THREE.Mesh(circleGeoA, m), new THREE.Mesh(circleGeoB, m));
+  const par = placeCircle.parent, zst = par ? par.zst || 0 : P.zFire || 0, chg = par ? par.chg || 0 : S.chargeMax > 0 ? Math.max(0, Math.min(1, ((P.lastCharge || 1) - 1) / (S.chargeMax / 100))) : 0; // 撃った時の溜め具合（アンブッシュ・反射の魔法陣にも引き継ぐ）
+  const kind = zst ? 'zolt' : amb ? 'ambush' : opt && opt.back ? 'back' : refl ? 'refl' : 'laser', big = zst ? 0.8 + 0.3 * zst : 1 + 0.35 * chg, full = chg >= 0.99;
+  g.add(runeCircle(kind, m, full));
   g.position.copy(pos); g.lookAt(pos.clone().add(dir)); g.scale.setScalar(0.01); scene.add(g);
   const wait = !!amb; /* アンブッシュ：光線が当たった壁・床に出た魔法陣は、撃ち切るまでその場で待つ */
   const c = {tur:TFIRE || hitTur, bl:P.bloodTag || hitBlood, akL:handL(), g, m, pos, dir:dir.clone(), dmg, t:refl ? -REFL_PAUSE : 0, imbue, refl:!!refl, wait, back:!!(opt && opt.back), maxLen:opt && opt.maxLen || 0, born:now(), launchAt:wait && P.ammo <= 0 ? Math.max(now() + REFL_PAUSE, P.volleyAt || 0) : 0};
-  if (P.zFire) c.zst = P.zFire; // ゾルトラークの段階（光線の太さ・色）
+  c.zst = zst; c.chg = chg; c.big = big; // ゾルトラークの段階（光線の太さ・色）・溜め具合・魔法陣の大きさ
   circles.push(c); placeCircle.last = c;
-  if (NET.on) { c.nid = NET.cid = (NET.cid || 0) + 1; netSend({t:'lc', i:c.nid, p:[pos.x, pos.y, pos.z].map(r2), d:[dir.x, dir.y, dir.z].map(r2), dl:r2(refl ? REFL_PAUSE + S.laserDelay : S.laserDelay), w:wait ? 1 : 0, s:r2(S.size)}); if (c.launchAt) { c.sentL = true; netSend({t:'lcl', i:c.nid, at:r2(c.launchAt - now())}); } } /* 相手の画面にも魔法陣を出す */
+  if (NET.on) { c.nid = NET.cid = (NET.cid || 0) + 1; netSend({t:'lc', i:c.nid, p:[pos.x, pos.y, pos.z].map(r2), d:[dir.x, dir.y, dir.z].map(r2), dl:r2(refl ? REFL_PAUSE + S.laserDelay : S.laserDelay), w:wait ? 1 : 0, s:r2(S.size), kd:RUNE_KINDS.indexOf(kind), bg:r2(big), fu:full ? 1 : 0}); if (c.launchAt) { c.sentL = true; netSend({t:'lcl', i:c.nid, at:r2(c.launchAt - now())}); } } /* 相手の画面にも魔法陣を出す */
 }
 const AKIMBO_DMG = 0.55; // アキンボ：両手の弾のダメージ（元の55%）
 const BROOM_MOUNT_VY = 5, BROOM_MOUNT_T = 0.35; // ほうきに乗った直後：少し上へ浮き上がる（約1.5m）
@@ -1872,7 +1906,7 @@ function fireHex(d, dmg, from, left){ // 呪い：詠唱が終わった瞬間に
     const q = end, fd = [[q.x - wb.mn[0], 0, -1], [wb.mx[0] - q.x, 0, 1], [q.y - wb.mn[1], 1, -1], [wb.mx[1] - q.y, 1, 1], [q.z - wb.mn[2], 2, -1], [wb.mx[2] - q.z, 2, 1]].sort((a, b) => a[0] - b[0])[0], n = new THREE.Vector3(); n.setComponent(fd[1], fd[2]);
     const rd = d.clone().addScaledVector(n, -2 * d.dot(n)).normalize(), at = q.clone().addScaledVector(n, 0.12), akl = handL();
     { const f = nearestFoe(at, true); if (f && f.netId) netLockOut(f.netId); }
-    const g = new THREE.Group(), mt = new THREE.MeshBasicMaterial({color:'#ff5a5a', side:THREE.DoubleSide, transparent:true, opacity:0.85}); g.add(new THREE.Mesh(circleGeoA, mt), new THREE.Mesh(circleGeoB, mt)); g.position.copy(at); g.lookAt(at.clone().add(n)); g.scale.setScalar(0.6); scene.add(g);
+    const g = new THREE.Group(), mt = new THREE.MeshBasicMaterial({color:'#ff5a5a', side:THREE.DoubleSide, transparent:true, opacity:0.85}); g.add(runeCircle('refl', mt)); g.position.copy(at); g.lookAt(at.clone().add(n)); g.scale.setScalar(0.6); scene.add(g);
     fx(); hexRicos.push({g, mt, at, rd, dmg, akl, t:now() + REFL_PAUSE}); return;
   }
   if (!(S.reflect === 2 && wb && wall < R && !from) && !(left > 0 && wb && wall < R)) { fx(); return; }
@@ -1880,7 +1914,7 @@ function fireHex(d, dmg, from, left){ // 呪い：詠唱が終わった瞬間に
   if (left > 0 && wb && wall < R) { // 跳弾：壁に当たった所に魔法陣が開き、反射した向きへもう一度呪いを飛ばす（跳ねた後の呪いもダメージは跳弾のカードどおり）
     const q = end, fd = [[q.x - wb.mn[0], 0, -1], [wb.mx[0] - q.x, 0, 1], [q.y - wb.mn[1], 1, -1], [wb.mx[1] - q.y, 1, 1], [q.z - wb.mn[2], 2, -1], [wb.mx[2] - q.z, 2, 1]].sort((a, b) => a[0] - b[0])[0], n = new THREE.Vector3(); n.setComponent(fd[1], fd[2]);
     const rd = d.clone().addScaledVector(n, -2 * d.dot(n)).normalize(), at = q.clone().addScaledVector(n, 0.12);
-    { const g = new THREE.Group(), mt = new THREE.MeshBasicMaterial({color:'#9b4dff', side:THREE.DoubleSide, transparent:true, opacity:0.8}); g.add(new THREE.Mesh(circleGeoA, mt), new THREE.Mesh(circleGeoB, mt)); g.position.copy(at); g.lookAt(at.clone().add(n)); g.scale.setScalar(0.6); scene.add(g); setTimeout(() => { scene.remove(g); mt.dispose(); }, 450); }
+    { const g = new THREE.Group(), mt = new THREE.MeshBasicMaterial({color:'#9b4dff', side:THREE.DoubleSide, transparent:true, opacity:0.8}); g.add(runeCircle('hex', mt)); g.position.copy(at); g.lookAt(at.clone().add(n)); g.scale.setScalar(0.6); scene.add(g); setTimeout(() => { scene.remove(g); mt.dispose(); }, 450); }
     fx(); fireHex(rd, dmg * (BOUNCE_MUL[S.bounce] || 1), at, left - 1);
   }
 }
@@ -1888,7 +1922,7 @@ const hexTraps = [];
 function placeHexTrap(q, d, wb, dmg){ // 呪いの罠：撃ち切ると0.5秒点滅して、一番近い見える敵へ呪いを飛ばす（いなければ反射した向き）
   const fd = [[q.x - wb.mn[0], 0, -1], [wb.mx[0] - q.x, 0, 1], [q.y - wb.mn[1], 1, -1], [wb.mx[1] - q.y, 1, 1], [q.z - wb.mn[2], 2, -1], [wb.mx[2] - q.z, 2, 1]].sort((a, b) => a[0] - b[0])[0], n = new THREE.Vector3(); n.setComponent(fd[1], fd[2]);
   const at = q.clone().addScaledVector(n, 0.15), g = new THREE.Group(), mt = new THREE.MeshBasicMaterial({color:'#9b4dff', side:THREE.DoubleSide, transparent:true, opacity:0.85});
-  g.add(new THREE.Mesh(circleGeoA, mt), new THREE.Mesh(circleGeoB, mt)); g.position.copy(at); g.lookAt(at.clone().add(n)); g.scale.setScalar(0.5); scene.add(g);
+  g.add(runeCircle('ambush', mt)); g.position.copy(at); g.lookAt(at.clone().add(n)); g.scale.setScalar(0.5); scene.add(g);
   hexTraps.push({akL:handL(), g, mt, at, rd:d.clone().addScaledVector(n, -2 * d.dot(n)).normalize(), dmg, born:now(), launchAt:P.ammo <= 1 && P.volleyAt > now() ? P.volleyAt : 0});
 }
 function updateHexTraps(dt){
@@ -1922,7 +1956,18 @@ function zapBeam(from, dir, len, dmg){
   m.position.copy(from.clone().addScaledVector(dir, len / 2)); m.lookAt(from.clone().addScaledVector(dir, len)); m.scale.set(z.r * 2, z.r * 2, len); scene.add(m);
   beams.push({m, t:0, w:z.r * 2});
 }
-function fireBeam(c){
+const zoltRingGeo = new THREE.RingGeometry(0.8, 1, 28), zoltCylGeo = new THREE.CylinderGeometry(0.5, 0.5, 1, 20, 1, true).rotateX(Math.PI / 2); // 光線の丸い筒（正面から見ても四角く見えない）
+function zoltBeamFx(a, b, w, st){ // ゾルトラーク専用の光線：1〜2段階目は白い芯に光のにじみと光の輪。3段階目からは黒い芯に赤紫のにじみ（4段階目は0.2秒残ってゆらぐ）
+  const dir = b.clone().sub(a).normalize(); a = a.clone().addScaledVector(dir, Math.min(1.5, a.distanceTo(b) * 0.3)); /* にじみは少し先から（自分の目の前を覆わない） */ const len = a.distanceTo(b), mid = a.clone().add(b).multiplyScalar(0.5), dark = st >= 3, hold = st >= 4 ? ZOLT_LINGER : 0;
+  const gl = new THREE.Mesh(zoltCylGeo, new THREE.MeshBasicMaterial({side:THREE.DoubleSide, color:dark ? '#2a0018' : '#ffffff', transparent:true, opacity:dark ? 0.55 : 0.3, depthWrite:false, blending:dark ? THREE.NormalBlending : THREE.AdditiveBlending}));
+  gl.position.copy(mid); gl.lookAt(b); gl.scale.set(w * 1.9, w * 1.9, len); scene.add(gl); beams.push({m:gl, t:0, w:w * 1.9, dur:0.6, hold, flick:dark});
+  if (dark) { const rd = new THREE.Mesh(zoltCylGeo, new THREE.MeshBasicMaterial({side:THREE.DoubleSide, color:'#d0103c', transparent:true, opacity:0.45, depthWrite:false, blending:THREE.AdditiveBlending})); rd.position.copy(mid); rd.lookAt(b); rd.scale.set(w * 1.35, w * 1.35, len); scene.add(rd); beams.push({m:rd, t:0, w:w * 1.35, dur:0.5, hold, flick:true}); } // 芯のまわりの赤い光（ゆらぐ）
+  const step = Math.max(0.8, w * 3), n = Math.min(60, Math.floor(len / step));
+  for (let i = 1; i <= n; i++) { const p = a.clone().addScaledVector(dir, i * step), rm = new THREE.Mesh(zoltRingGeo, new THREE.MeshBasicMaterial({color:dark ? '#7a0a3a' : '#ffffff', transparent:true, opacity:0.7, side:THREE.DoubleSide, depthWrite:false}));
+    rm.position.copy(p); rm.lookAt(p.clone().add(dir)); rm.rotation.z = i * 0.7; rm.scale.setScalar(w * (1.3 + 0.25 * Math.sin(i * 1.3))); scene.add(rm); beams.push({m:rm, t:-i * 0.006, w:rm.scale.x, dur:0.45, hold}); } // 光の輪は手前から順に消える
+}
+function fireBeam(c){ placeCircle.parent = c; try { fireBeam0(c); } finally { placeCircle.parent = null; } } // 光線から出る魔法陣（アンブッシュ・反射・ブーメラン）は、元の魔法陣の溜め具合を引き継ぐ
+function fireBeam0(c){
   sfx('laser', sndDist(c.pos), true);
   const o = [c.pos.x, c.pos.y, c.pos.z], d = [c.dir.x, c.dir.y, c.dir.z], r = S.size * (c.zst >= 4 ? 4 : c.zst >= 3 ? 1.8 : S.laserSnipe >= 3 ? 1.5 : active.has('big3') ? 1 : active.has('big2') ? 0.75 : active.has('big1') ? 0.6 : LASER_HIT); // 光線の当たり判定は魔弾より細い（大口径を持つほど元の太さに近づく）
   const boomer = (S.boomerang > 0 || S.boomDist > 0) && !c.refl && !c.back; /* ブーメラン：行きの光線は折り返す距離までで止まる */
@@ -1953,7 +1998,7 @@ function fireBeam(c){
   if (rRiyas.size) hitRemoteRiya(c.pos, endP, r, c.dmg);
   if (rDizzies.size) hitRemoteDizzy(c.pos, endP, r);
   zapBeam(c.pos, c.dir, end, c.dmg); scanBeam(c.pos, c.dir, end);
-  if (NET.on) netSend({t:'lb', i:c.nid || 0, a:[c.pos.x, c.pos.y, c.pos.z].map(r2), b:[endP.x, endP.y, endP.z].map(r2), w:r2(r * 2), z:S.zap > 0 ? ZAP[S.zap].r : 0, k:c.zst >= 4 ? 1 : 0}); /* 相手の画面にも光線を出す */
+  if (NET.on) netSend({t:'lb', i:c.nid || 0, a:[c.pos.x, c.pos.y, c.pos.z].map(r2), b:[endP.x, endP.y, endP.z].map(r2), w:r2(r * 2), z:S.zap > 0 ? ZAP[S.zap].r : 0, k:c.zst >= 3 ? 1 : 0, zs:c.zst || 0}); /* 相手の画面にも光線を出す */
   if (c.imbue) imbueArea(endP);
   if (S.reflect === 2 && !c.refl && !c.back && end < RMAX && !hitsOn.some(h => h[0] <= end + 1e-3)) { // アンブッシュ：光線が当たった壁・床に魔法陣が残り、撃ち切るまで待つ
     const at = c.pos.clone().addScaledVector(c.dir, end - 0.15), rd = c.dir.clone();
@@ -1969,28 +2014,28 @@ function fireBeam(c){
     if (back.length() > 0.5) placeCircle(at, back.clone().normalize(), c.dmg * BOOMER_BACK, false, false, false, {back:true, maxLen:back.length()});
   }
   if (end < RMAX && !hitsOn.some(h => h[0] <= end + 1e-3)) { if (S.boomR > 0) { if (S.nuke > 0) placeBomb(endP, S.boomR, c.dmg * S.boomPct / 100); else explode(endP, S.boomR, c.dmg * S.boomPct / 100, null, true); } if (S.knockR > 0) knock(endP, S.knockR, S.knockF); spark(endP); }
-  const bm = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({color:c.zst >= 4 ? '#0a0010' : '#fff3c4'})); // ゾルトラーク4段階目は黒い光線
+  const bm = new THREE.Mesh(c.zst ? zoltCylGeo : beamGeo, new THREE.MeshBasicMaterial({side:THREE.DoubleSide, color:c.zst >= 3 ? '#0a0010' : c.zst ? '#ffffff' : '#fff3c4'})); // ゾルトラーク4段階目は黒い光線
   if (c.xfer) { c.xfer = false; xferTo(endP, c.dir); } // 転送：光線が届いた所へ転移
   bm.position.copy(c.pos.clone().add(endP).multiplyScalar(0.5)); bm.lookAt(endP); bm.scale.set(r * 2, r * 2, end); scene.add(bm);
-  beams.push({m:bm, t:0, w:r * 2});
+  beams.push({m:bm, t:0, w:r * 2, dur:c.zst ? 0.45 : 0.25, hold:c.zst >= 4 ? ZOLT_LINGER : 0}); if (c.zst) zoltBeamFx(c.pos, endP, r * 2, c.zst);
 }
 function updateLasers(dt){
   for (const c of circles.slice()) { hitHandL = !!c.akL; hitTur = !!c.tur; hitBlood = c.bl || null;
     if (c.wait) { /* アンブッシュで待っている魔法陣 */
       if (!c.launchAt && now() - c.born > REFL_STUCK) c.launchAt = now(); /* 待てるのは6秒まで */
-      c.g.scale.setScalar(1 + Math.max(0, S.size - 0.14) * 2); c.g.rotateZ(dt * 3);
+      c.g.scale.setScalar((1 + Math.max(0, S.size - 0.14) * 2) * (c.big || 1)); c.g.rotateZ(dt * 3);
       if (c.launchAt && c.nid && !c.sentL) { c.sentL = true; netSend({t:'lcl', i:c.nid, at:r2(Math.max(0, c.launchAt - now()))}); }
       if (c.launchAt) { c.m.color.set(Math.floor(now() * 16) % 2 ? '#ffffff' : '#ff3b3b'); c.g.scale.multiplyScalar(1.3 + 0.2 * Math.sin(now() * 40)); if (now() >= c.launchAt) { c.wait = false; c.t = S.laserDelay; const f = nearestFoe(c.pos, true); if (f) { c.dir = f.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(c.pos).normalize(); c.g.lookAt(c.pos.clone().add(c.dir)); if (f.netId) netLockOut(f.netId); } } /* それぞれ一番近い見える敵へ一斉に撃つ（いなければ壁で跳ね返る向き） */ }
       else c.m.color.set('#ffd166');
       if (c.wait) continue;
     }
     c.t += dt; const k = Math.min(1, c.t / S.laserDelay);
-    c.g.scale.setScalar(0.2 + 0.8 * k + Math.max(0, S.size - 0.14) * 2); c.g.rotateZ(dt * 6);
+    c.g.scale.setScalar((0.2 + 0.8 * k + Math.max(0, S.size - 0.14) * 2) * (c.big || 1)); c.g.rotateZ(dt * 6);
     c.m.color.set(k >= 1 ? '#ffffff' : '#ffd166');
     if (c.t >= S.laserDelay) { fireBeam(c); scene.remove(c.g); c.m.dispose(); circles.splice(circles.indexOf(c), 1); }
   }
   for (const b of beams.slice()) {
-    b.t += dt; const k = 1 - b.t / 0.25;
+    b.t += dt; const k = Math.min(1, 1 - Math.max(0, b.t - (b.hold || 0)) / (b.dur || 0.25)) * (b.flick ? 0.85 + 0.3 * Math.random() : 1); // hold：ゾルトラーク4段階目は見た目だけ少し残る（当たり判定は撃った瞬間だけ）
     if (k <= 0) { scene.remove(b.m); b.m.material.dispose(); beams.splice(beams.indexOf(b), 1); continue; }
     b.m.scale.x = b.m.scale.y = b.w * k;
   }
@@ -2100,7 +2145,7 @@ function handInput(dt, key){ // 撃つ手の処理（アキンボの左手も同
     if (fireHeld && P.ammo > 0 && P.fireT <= 0) {
       if (!P.holding) { P.holding = true; P.castT = zoltSkip() ? ZOLT_T[1] : 0; P.zSt = zoltSt(P.castT); } // 詠唱破棄系統：2段階目から始まる
       P.casting = true; P.castT = Math.min(ZOLT_T[3], P.castT + dt / (staggered() ? STAGGER_CAST : 1)); // 4段階目まで溜まったら、その状態で溜めておける
-      const st = zoltSt(P.castT); if (st > (P.zSt || 0)) { P.zSt = st; sfx('rdone'); }
+      const st = zoltSt(P.castT); if (st > (P.zSt || 0)) { P.zSt = st; zoltChime(st); }
     } else if (P.holding) {
       const st = zoltSt(P.castT);
       if (!P.rolling && P.ammo > 0 && st >= 1) zoltFire(st); else if (!P.rolling) { note('詠唱が足りない'); guardCancelCost(); }
@@ -3764,7 +3809,7 @@ function renderSound(){
   el.querySelectorAll('[data-sndt]').forEach(b => b.onclick = () => { audioOn(); sfx(b.dataset.sndt, 1, true); });
 }
 let sndInvisWas = false, castNode = null;
-function sndTick(){ const iv = invisible(); if (iv && !sndInvisWas) sfx('invis'); sndInvisWas = iv; sndCast(); sndChannel(); sndNuke('me', S.nuke > 0 && P.casting && !P.spec && P.castT < castNow() ? Math.min(1, P.castT / Math.max(0.05, castNow())) : -1); }
+function sndTick(){ const iv = invisible(); if (iv && !sndInvisWas) sfx('invis'); sndInvisWas = iv; sndCast(); sndChannel(); sndNuke('me', S.nuke > 0 && P.casting && !P.spec && P.castT < castNow() ? Math.min(1, P.castT / Math.max(0.05, castNow())) : -1); sndZolt('me', S.zolt > 0 && P.casting && P.holding && !P.spec ? zoltK() : -1); }
 let chanNode = null;
 function sndChannel(){ // 照射魔法：出している間ずっと「ビーーッ」と唸る、ちょっと変わった音
   if (!actx || actx.state !== 'running') return;
@@ -3783,6 +3828,27 @@ function sndChannel(){ // 照射魔法：出している間ずっと「ビーー
   if (!chanNode) return;
   if (!on) { const n = chanNode; chanNode = null; n.g.gain.cancelScheduledValues(t); n.g.gain.setValueAtTime(Math.max(0.0001, n.g.gain.value), t); n.g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1); for (const o of n.os) o.stop(t + 0.12); return; }
   const w = 1 + 0.04 * Math.sin(t * 3); chanNode.a.frequency.setTargetAtTime(165 * w, t, 0.05); chanNode.b.frequency.setTargetAtTime(248 / w, t, 0.05); // うなりがゆっくり揺れる
+}
+const zoltNodes = new Map();
+function sndZolt(key, k, pos){ // ゾルトラークの詠唱音：澄んだ和音がだんだん高く揺れ、3段階目から低い唸りが混ざる（自分にも相手にも聞こえる）
+  const ready = !!actx && actx.state === 'running'; if (!ready) return; const t = actx.currentTime;
+  let n = zoltNodes.get(key);
+  if (k >= 0 && SND.vBoom > 0) {
+    const vol = SND.vBoom / 100 * 0.16 * (pos ? sndDist(pos) : 1), f = 220 * Math.pow(2, Math.min(4, k) / 3);
+    if (!n) { const a = actx.createOscillator(), b = actx.createOscillator(), lo = actx.createOscillator(), lfo = actx.createOscillator(), lg = actx.createGain(), am = actx.createGain(), lg2 = actx.createGain(), g = actx.createGain();
+      a.type = 'triangle'; b.type = 'sine'; lo.type = 'sawtooth'; lfo.type = 'sine'; lfo.frequency.value = 5; lg.gain.value = 0.35; am.gain.value = 0.65; lg2.gain.value = 0;
+      lfo.connect(lg); lg.connect(am.gain); a.connect(am); b.connect(am); lo.connect(lg2); lg2.connect(am); am.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), t + 0.12); a.frequency.value = f; b.frequency.value = f * 1.5; lo.frequency.value = 55; a.start(t); b.start(t); lo.start(t); lfo.start(t);
+      n = {a, b, lo, lfo, lg2, g, st:Math.floor(k)}; zoltNodes.set(key, n); }
+    n.a.frequency.setTargetAtTime(f, t, 0.08); n.b.frequency.setTargetAtTime(f * 1.5 * (1 + 0.012 * Math.sin(t * 3)), t, 0.08); n.lfo.frequency.setTargetAtTime(5 + k * 4, t, 0.08);
+    n.lg2.gain.setTargetAtTime(Math.max(0, k - 2) * 0.35, t, 0.1); n.lo.frequency.setTargetAtTime(k >= 4 ? 41 : 55, t, 0.1); n.g.gain.setTargetAtTime(Math.max(0.001, vol * (0.6 + 0.2 * k)), t, 0.05);
+    const st = Math.floor(k); if (pos && st > n.st) zoltChime(st, pos); n.st = st; // 相手の段階が上がった音
+  } else if (n) { zoltNodes.delete(key); n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0.0001, t, 0.04); const end = t + 0.25; n.a.stop(end); n.b.stop(end); n.lo.stop(end); n.lfo.stop(end); }
+}
+function zoltChime(st, pos){ // ゾルトラークの段階が上がった音：鐘のような音（4段階目は低く禍々しい音）
+  if (!actx || actx.state !== 'running' || SND.vBoom <= 0) return; const t = actx.currentTime, v = SND.vBoom / 100 * 0.3 * (pos ? sndDist(pos) : 1);
+  if (st >= 4) { sndOsc('sawtooth', 160, 45, 0.7, v * 0.7, t); sndOsc('sine', 880, 830, 0.9, v * 0.4, t); sndOsc('sine', 932, 880, 0.9, v * 0.3, t); return; }
+  const f = [660, 880, 1046][st - 1] || 660; sndOsc('sine', f, f, 0.6, v, t); sndOsc('sine', f * 2.01, f * 2, 0.4, v * 0.35, t); if (st >= 3) sndOsc('triangle', 110, 70, 0.5, v * 0.5, t);
 }
 const nukeNodes = new Map();
 function sndNuke(key, k, pos){ // ニュークリアの詠唱音：低い唸りがだんだん高く・速くなる（自分にも相手にも聞こえる）
@@ -3852,6 +3918,11 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'トリプルタップをレアに',
+    'ゾルトラーク：詠唱中に専用の音（澄んだ和音がだんだん高くなり、3段階目から低い唸りが混ざる）。段階が上がると鐘の音。相手にも聞こえる',
+    '光線の魔法陣を種類ごとの模様に（ふつう：六芒星、アンブッシュ：四角と目、反射：五芒星、ブーメラン：十字の花びら、呪い：七芒星）。撃った時の溜め具合（最大チャージ・ゾルトラークの段階）が、アンブッシュや反射の魔法陣の大きさ・模様・威力にそのまま残る',
+    'ゾルトラーク：魔法陣の線を太く（外周の文字はそのまま）。訓練場の鏡にもゾルトラークの魔法陣が映るように。自分の画面の魔法陣は、前が見えるよう少し小さく薄く',
+    'ゾルトラーク：専用の光線に。白く光る芯のまわりに光のにじみと、光線に沿って並ぶ光の輪が出る（4段階目は黒い芯に紫のにじみ）。相手の画面にも出る',
     '対戦を開始するとエラーで始まらなくなっていた不具合を修正',
     '相手がセントリーを置くと、こちらの画面でエラーが出続けていた不具合を修正',
     '3:47の版で画面が真っ暗になっていた不具合を直した',
@@ -4819,22 +4890,22 @@ function netGotLaser(m){ // 相手の魔法陣・光線（見た目だけ。当�
   const key = m.id + ':' + (+m.i || 0);
   if (m.t === 'lc') { if (!okV(m.p) || !okV(m.d) || rCircles.size > 60) return;
     const g = new THREE.Group(), mt = new THREE.MeshBasicMaterial({color:'#ffd166', side:THREE.DoubleSide}), pos = new THREE.Vector3(...m.p);
-    g.add(new THREE.Mesh(circleGeoA, mt), new THREE.Mesh(circleGeoB, mt)); g.position.copy(pos); g.lookAt(pos.clone().add(new THREE.Vector3(...m.d))); g.scale.setScalar(0.01); scene.add(g);
-    rCircles.set(key, {g, m:mt, t:0, dl:Math.max(0.02, Math.min(3, +m.dl || 0.3)), wait:!!m.w, launchAt:0, s:Math.max(0, (+m.s || 0.14) - 0.14), born:now()}); return; }
+    g.add(runeCircle(RUNE_KINDS[+m.kd] || 'laser', mt, !!m.fu)); g.position.copy(pos); g.lookAt(pos.clone().add(new THREE.Vector3(...m.d))); g.scale.setScalar(0.01); scene.add(g);
+    rCircles.set(key, {g, m:mt, t:0, dl:Math.max(0.02, Math.min(3, +m.dl || 0.3)), wait:!!m.w, launchAt:0, s:Math.max(0, (+m.s || 0.14) - 0.14), bg:Math.max(0.5, Math.min(2.5, +m.bg || 1)), born:now()}); return; }
   if (m.t === 'lcl') { const c = rCircles.get(key); if (c) c.launchAt = now() + Math.max(0, Math.min(2, +m.at || 0)); return; }
   if (m.t === 'lb') { const c = rCircles.get(key); if (c) { scene.remove(c.g); c.m.dispose(); rCircles.delete(key); }
     if (!okV(m.a) || !okV(m.b)) return; const a = new THREE.Vector3(...m.a), b = new THREE.Vector3(...m.b), len = a.distanceTo(b), w = Math.max(0.02, Math.min(2, +m.w || 0.1));
     sfx('laser', sndDist(a), true);
-    const bm = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({color:m.k ? '#0a0010' : '#fff3c4'})); bm.position.copy(a).add(b).multiplyScalar(0.5); bm.lookAt(b); bm.scale.set(w, w, len); scene.add(bm); beams.push({m:bm, t:0, w});
+    const bm = new THREE.Mesh(m.zs ? zoltCylGeo : beamGeo, new THREE.MeshBasicMaterial({side:THREE.DoubleSide, color:m.k ? '#0a0010' : m.zs ? '#ffffff' : '#fff3c4'})); bm.position.copy(a).add(b).multiplyScalar(0.5); bm.lookAt(b); bm.scale.set(w, w, len); scene.add(bm); const zs = Math.max(0, Math.min(4, Math.round(+m.zs || 0))); beams.push({m:bm, t:0, w, dur:zs ? 0.45 : 0.25, hold:zs >= 4 ? ZOLT_LINGER : 0}); if (zs) zoltBeamFx(a, b, w, zs);
     const zr = Math.max(0, Math.min(3, +m.z || 0)); if (zr > 0 && len > 0) { const zm = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({color:'#f2ff5a', wireframe:true, transparent:true, opacity:0.45, depthWrite:false})); zm.position.copy(bm.position); zm.lookAt(b); zm.scale.set(zr * 2, zr * 2, len); scene.add(zm); beams.push({m:zm, t:0, w:zr * 2}); }
     spark(b); }
 }
 function netUpdateLasers(dt){
   for (const [key, c] of rCircles) {
     if (now() - c.born > 8) { scene.remove(c.g); c.m.dispose(); rCircles.delete(key); continue; } // 知らせが来なかった魔法陣は8秒で消す
-    if (c.wait && !c.launchAt) { c.g.scale.setScalar(1 + c.s * 2); c.g.rotateZ(dt * 3); continue; }
-    if (c.wait && c.launchAt) { c.m.color.set(Math.floor(now() * 16) % 2 ? '#ffffff' : '#ff3b3b'); c.g.scale.setScalar((1 + c.s * 2) * (1.3 + 0.2 * Math.sin(now() * 40))); continue; }
-    c.t += dt; const k = Math.min(1, c.t / c.dl); c.g.scale.setScalar(0.2 + 0.8 * k + c.s * 2); c.g.rotateZ(dt * 6); c.m.color.set(k >= 1 ? '#ffffff' : '#ffd166');
+    if (c.wait && !c.launchAt) { c.g.scale.setScalar((1 + c.s * 2) * c.bg); c.g.rotateZ(dt * 3); continue; }
+    if (c.wait && c.launchAt) { c.m.color.set(Math.floor(now() * 16) % 2 ? '#ffffff' : '#ff3b3b'); c.g.scale.setScalar((1 + c.s * 2) * c.bg * (1.3 + 0.2 * Math.sin(now() * 40))); continue; }
+    c.t += dt; const k = Math.min(1, c.t / c.dl); c.g.scale.setScalar((0.2 + 0.8 * k + c.s * 2) * c.bg); c.g.rotateZ(dt * 6); c.m.color.set(k >= 1 ? '#ffffff' : '#ffd166');
   }
   for (const r of NET.remotes.values()) { // 相手のニュークリアの詠唱：頭の上に赤い玉が育ち、唸る音がする
     const nk = (r.on || r.ally) && !r.rspec && now() - (r.nkT || 0) < 0.4 ? r.nk : -1;
@@ -4847,6 +4918,7 @@ function netUpdateLasers(dt){
         r.zM.visible = true; r.zM.position.copy(c); r.zM.lookAt(c.clone().add(f)); r.zM.scale.setScalar(0.3 + 0.25 * zk); poseZoltCircle(r.zM, zk, now()); }
       else if (r.zM) r.zM.visible = false; }
     sndNuke(r.netId || 'r', nk, r.pos);
+    sndZolt(r.netId || 'r', (r.on || r.ally) && !r.rspec && now() - (r.nkT || 0) < 0.4 ? r.zk : -1, r.pos);
   }
   for (const r of NET.remotes.values()) { // 相手の呪いの詠唱：体の前に紫の魔法陣が育つ（呪いはこれでしかわからない）
     const hc = (r.on || r.ally) && !r.rspec && !r.rinvis && now() - (r.hcT || 0) < 0.3 ? r.hc : -1;
@@ -5060,8 +5132,10 @@ function mirRender(){ // three.js の Reflector と同じ考え方：鏡に映�
   e[2] = cl.x; e[6] = cl.y; e[10] = cl.z + 1; e[14] = cl.w;
   const sz = R.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(64, Math.round(sz.x * MIR_RES)), h = Math.max(64, Math.round(sz.y * MIR_RES)); if (MIR.rt.width !== w || MIR.rt.height !== h) MIR.rt.setSize(w, h);
   mirSelf(); MIR.self.visible = !P.spec; m.visible = MIR.frame.visible = false;
+  { const zl = S.zolt > 0 && P.casting && P.holding && !P.spec; if (zl && !MIR.zM) { MIR.zM = makeZoltCircle(new THREE.LineBasicMaterial({color:'#ffffff', transparent:true, opacity:0.85})); scene.add(MIR.zM); } /* ゾルトラークの魔法陣も鏡に映す（相手の画面と同じ置き方） */
+    if (MIR.zM) { MIR.zM.visible = zl; if (zl) { const k = zoltK(), f = new THREE.Vector3(-Math.sin(P.yaw) * Math.cos(P.pitch), Math.sin(P.pitch), -Math.cos(P.yaw) * Math.cos(P.pitch)), c = new THREE.Vector3(P.pos[0], P.pos[1] + 1.45, P.pos[2]).addScaledVector(f, 0.9); MIR.zM.position.copy(c); MIR.zM.lookAt(c.clone().add(f)); MIR.zM.scale.setScalar(0.3 + 0.25 * k); poseZoltCircle(MIR.zM, k, now()); } } }
   R.setRenderTarget(MIR.rt); R.clear(); R.render(scene, vc); R.setRenderTarget(null);
-  MIR.self.visible = false; m.visible = MIR.frame.visible = true;
+  MIR.self.visible = false; if (MIR.zM) MIR.zM.visible = false; m.visible = MIR.frame.visible = true;
 }
 function resetEnemy(e){ e.staggerUntil = 0; e.zkPend = 0; e.zkHex = []; e.ruin = 0; e.hexDots = []; e.weakMiasmaUntil = 0; e.weak = []; e.flashUntil = 0; e.blindUntil = 0; e.miasmaUntil = 0; e.rot = 0; e.rotUntil = 0; e.pull = null; e.stunUntil = 0; e.dots = []; e.slowUntil = 0; e.free = false; e.kv = [0,0,0]; e.hp = BOT_HP; e.dead = 0; e.curseUntil = 0; e.heavyUntil = 0; if (e.lane) { e.pos.set(e.lane.x, 1, (e.lane.z0 + e.lane.z1) / 2); e.dir = 1; e.jv = 0; e.rndT = 0; } }
 function syncOpts(){
