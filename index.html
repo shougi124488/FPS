@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-07 23:19 · ab58bd7</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-07 23:20 · 30cc743</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -3602,6 +3602,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-07a', d:'12月7日', items:[
+    '相手がロールした時に、頭の上の名前がいっしょに回ったりつぶれたりしないように（いつも頭の上にまっすぐ出る）',
     '部屋主が射撃訓練場での撃ち合いをオフにできるように（Tab の訓練場の操作盤）。オフの間は人には当たらず、ボットや的だけ撃てる。対戦が始まれば今まで通り',
     '公開ページ（GitHub の FPS）も、更新を出すたびに自動で最新版になるように',
     '目つぶしロール：瘴気と同じように、ロールした場所に黒い雲が出て1.5秒後に効くように。範囲を 6.5m → 8m に。瘴気・氷結の魔法陣の猶予も 2秒 → 1.5秒 に',
@@ -4384,6 +4385,12 @@ function netState(m){
   const nm = typeof m.n === 'string' ? m.n.replace(/[<>&"]/g, '').trim().slice(0, 12) || 'プレイヤー' : r.name; // 名前が入っていない回は前の名前のまま
   if (nm && r.name !== nm) { const first = !r.name; r.name = nm; setNameTag(r, nm); netUi(); if (first) { note(nm + ' が部屋に入りました'); netLog(nm + ' が入りました'); } }
 }
+const TAGV = new THREE.Vector3();
+function keepTagUp(r, rolling){ // ロール中も名前は回らず、頭の上の同じ高さにまっすぐ出す
+  if (!r.tag) return; const g = r.g;
+  if (!rolling) { r.tag.position.set(0, 2.65, 0); r.tag.scale.set(2.4, 0.6, 1); return; }
+  g.updateMatrixWorld(); r.tag.position.copy(g.worldToLocal(TAGV.set(r.pos.x, r.pos.y + 2.65 * g.scale.x, r.pos.z))); r.tag.scale.set(2.4, 0.6 * g.scale.x / Math.max(0.05, g.scale.y), 1);
+}
 function setNameTag(r, name){ // 頭の上の名前（壁の向こうでは隠れる）
   if (r.tag) { r.g.remove(r.tag); r.tag.material.map.dispose(); r.tag.material.dispose(); }
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
@@ -4401,7 +4408,7 @@ function netUpdateRemote(r, dt){ // updateEnemies から呼ばれる：受け取
     if (Math.hypot(px - r.pos.x, py - r.pos.y, pz - r.pos.z) > 4) r.pos.set(px, py, pz); // 復帰・瞬間移動などは一気に
     else { const k = Math.min(1, dt * 30); r.pos.x += (px - r.pos.x) * k; r.pos.y += (py - r.pos.y) * k; r.pos.z += (pz - r.pos.z) * k; }
   }
-  r.on = gSees(r.netId, r) && !noPvp(); r.ally = !r.on && (gAlly(r.netId) || noPvp()) && !r.rspec; /* 撃ち合いオフの間は、味方と同じく見えるが当たらない */ /* 対人モード：今の相手（観戦中は戦っている人）だけ見えて当たる */ r.g.position.copy(r.pos); r.g.rotation.set(0, r.yaw + Math.PI / 2, 0); r.g.scale.y = r.g.scale.x; if (r.rg && now() - r.rgT < 0.2) rollPose(r.g, r.rg, r.sz || 1); r.g.visible = (r.on && !r.rinvis && !r.rdv || r.ally) && !r.dead && !(P.spec && P.follow === r.netId); r.hb.classList.toggle('ally', !!r.ally); // 味方は透明化中も見える
+  r.on = gSees(r.netId, r) && !noPvp(); r.ally = !r.on && (gAlly(r.netId) || noPvp()) && !r.rspec; /* 撃ち合いオフの間は、味方と同じく見えるが当たらない */ /* 対人モード：今の相手（観戦中は戦っている人）だけ見えて当たる */ r.g.position.copy(r.pos); r.g.rotation.set(0, r.yaw + Math.PI / 2, 0); r.g.scale.y = r.g.scale.x; const rolling = r.rg && now() - r.rgT < 0.2; if (rolling) rollPose(r.g, r.rg, r.sz || 1); keepTagUp(r, rolling); r.g.visible = (r.on && !r.rinvis && !r.rdv || r.ally) && !r.dead && !(P.spec && P.follow === r.netId); r.hb.classList.toggle('ally', !!r.ally); // 味方は透明化中も見える
 }
 function dropTurE(r){ const e = r.turE; if (!e) return; scene.remove(e.g); if (e.bm) scene.remove(...e.bm); e.on = false; const j = enemies.indexOf(e); if (j >= 0) enemies.splice(j, 1); if (e.hb) e.hb.remove(); r.turE = null; }
 function sweepTurrets(){ for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; if (e.kind !== 'turret') continue; const r = NET.on && NET.remotes.get(e.owner); if (r && r.turE === e) continue; scene.remove(e.g); if (e.bm) scene.remove(...e.bm); e.on = false; if (e.hb) e.hb.remove(); enemies.splice(i, 1); } } // 持ち主がいない相手のタレット（部屋を抜けた・相手が落ちた）は消す
