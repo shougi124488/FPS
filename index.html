@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:14 · 19a0a08</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:19 · 553259f</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -792,7 +792,7 @@ const CARDS = [
   {id:'blind',c:'bullet',n:'目つぶし弾',fx:'魔弾を直接当てた敵は、3秒間4mより先が見えなくなる（パラノイア）',m:[['blind',1,'a',null,'blind'],['dmg',-20,'p'],['mag',-1,'a'],['rate',-15,'p'],['reload',0.5,'a']]},
   {id:'weaken',c:'bullet',n:'衰弱弾',fx:'実際のダメージは下がるが、同じ量の「衰弱」（仮のダメージ）を3秒間付ける。衰弱中は、その分も削れているのと同じ扱いで、次にダメージが入った時に倒しやすくなる。衰弱だけで倒れることはない',m:[['weaken',100,'a',50],['dmg',-33.34,'p'],['reload',0.5,'a']]},
   {id:'ice',c:'bullet',n:'フロスト',is:0.75,it:1.5,fx:'当てた敵の移動速度を1.5秒間75%に下げる',m:[['ice',1,'a',null,'ice'],['mag',-1,'a'],['reload',1,'a']]},
-  {id:'ice2',c:'bullet',n:'アイスファング',is:0.6,it:2,fx:'詠唱型。当てた敵の移動速度を2秒間60%に下げる。装弾数は減らない',m:[['ice',1,'a',null,'ice'],['cast',0.4,'a'],['reload',1.5,'a']]},
+  {id:'ice2',c:'bullet',n:'アイスファング',r:'R',is:0.6,it:2,fx:'詠唱型。当てた敵の移動速度を2秒間60%に下げる。装弾数は減らない',m:[['ice',1,'a',null,'ice'],['cast',0.4,'a'],['reload',1.5,'a']]},
   {id:'burst1',c:'bullet',n:'ダブルタップ',fx:'1回撃つと魔弾が2発連続で出る（魔力は1つ）。2発とも当てれば得',m:[['burst',1,'a'],['dmg',-45,'p'],['rate',-40,'p'],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'burst2',c:'bullet',n:'トリプルタップ',fx:'1回撃つと魔弾が3発連続で出る（魔力は1つ）。全弾当てれば得',m:[['burst',2,'a'],['dmg',-60,'p'],['rate',-50,'p'],['mag',-2,'a'],['reload',0.8,'a']]},
   {id:'ally1',c:'bullet',n:'ヒール',ah:0.5,ad:0.5,fx:'魔弾が味方に当たると、味方を回復する。回復量はダメージが下がる前の元のダメージの50%',m:[['allyHeal',1,'a',null,'ally'],['dmg',-50,'p']]},
@@ -3620,6 +3620,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'アイスファングをレアに',
     'ダメージの数字：閃光を食らっている時や、相手が見えない時（壁の向こう・透明・画面の外・目つぶしで見えない距離）は、クロスヘアの右に出るように',
     'ペンタグラム：弾の広がりを1.3倍に',
     '転がり続ける：相手の画面でも、転がり続けている間ずっと転がるモーションが出るように（1回転で止まって滑っているように見えていた）',
