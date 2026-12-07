@@ -361,7 +361,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 #menu .dexgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1000px){#menu .dexgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){#menu .dexgrid{grid-template-columns:minmax(0,1fr)}}
-#stagfx{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,transparent 38%,rgba(70,30,0,.55) 70%,rgba(20,8,0,.85) 100%)}#stagfx.on{opacity:1}body.staggered #stage canvas{filter:blur(1.2px)} /* スタッガー：視界が少し悪くなる */
+body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation:stagShake .45s ease-in-out infinite}@keyframes stagShake{0%{transform:translate(0,0)}25%{transform:translate(3px,-2px)}50%{transform:translate(-2px,3px)}75%{transform:translate(-3px,-1px)}100%{transform:translate(0,0)}} /* スタッガー：画面が白黒・照準が少し揺れる */
 </style>
 </head>
 <body>
@@ -385,7 +385,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 01:29 · c578f4b</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 01:30 · 2f450ad</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -626,7 +626,7 @@ const KNOCKUP_H = 5.5, KNOCKUP_T = 3; // 体当たりロールのノックアッ
 const KNOCKUP_V = 4 * KNOCKUP_H / KNOCKUP_T, KNOCKUP_G = 8 * KNOCKUP_H / (KNOCKUP_T * KNOCKUP_T); // ノックアップ中の打ち上げの速さと重力
 const STAGGER_ROLL_TIME = 3, STAGGER_TIME = 2, STAGGER_RATE = 0.5, STAGGER_CAST = 1.5, STAGGER_MOVE = 0.6; // スタッガー：射撃速度−50%・詠唱+50%・移動速度−40%
 const staggered = () => now() < (P.staggerUntil || 0);
-let stagEl = null; function staggerFx(on){ if (!stagEl) { if (!on) return; stagEl = document.createElement('div'); stagEl.id = 'stagfx'; document.body.appendChild(stagEl); } stagEl.classList.toggle('on', on); document.body.classList.toggle('staggered', on); } // スタッガー：画面の端が暗くにじみ、少しぼやける
+let stagWas = false; function staggerFx(on){ if (on === stagWas) return; stagWas = on; document.body.classList.toggle('staggered', on); } // スタッガー：画面が白黒になり、照準が少し揺れる
 const stunned = () => now() < (P.stunUntil || 0); // スタン中：視点・移動・ジャンプ・射撃・ロールができない
 const knockedUp = () => now() < (P.kuUntil || 0); // ノックアップ中：移動・ジャンプ・ロールができない（撃つ・視点は自由）
 const BOUNCE_MUL = {1:0.7, 2:1}; // 跳弾：跳ね返った後のダメージ倍率（Ⅰは−30%、Ⅱは下がらない）
@@ -766,7 +766,7 @@ const CARDS = [
   {id:'refl3',c:'bullet',n:'ホーミングリコシェ',r:'R',fx:'反射誘導弾Ⅰの上位版。魔弾が最初に当たった壁で0.6秒 白と赤に光って止まってから1回だけ反射し、一番近い敵（壁越しの敵は狙わない。見える敵がいなければ普通に跳ね返る）へ飛ぶ。反射した後は、その敵へ少し曲がり続ける（終端誘導）。ダメージは下がらない。爆発弾・ノックバック弾は、反射した壁で1回、その後の着弾でもう1回発動する。跳ね返った後は弾速が35%になる。呪いも壁で止まってから跳ねる',m:[['reflect',3,'a',0],['speed',-20,'p'],['cast',0.3,'a'],['reload',1,'a'],['mag',-2,'a']]},
   {id:'flashshot',c:'bullet',n:'閃光弾',r:'E',fx:'撃った瞬間、自分の目の前に光の玉を置く。0.5秒後に炸裂し、その光を見ていた敵（こちらを向いていて、壁に隠れていない）は1秒間 画面がまっ白になる（自分は見えなくならない）。正面の撃ち合いにとても強い。代償として装弾数が3発に固定・補充時間+1.5秒・詠唱+0.5秒・連射速度−50%',m:[['flashShot',1,'a',null,'flashShot'],['magFix3',1,'a',null,'magFix3'],['reload',1.5,'a'],['cast',0.5,'a'],['rate',-50,'p']]},
   {id:'antiheal',c:'bullet',n:'回復阻害弾',fx:'魔弾や光線が当たった敵は、2秒間 受ける回復量が75%減る（回復ロール・ドレイン・味方撃ちなど）',m:[['curse',2,'a',0],['mag',-1,'a'],['reload',0.5,'a']]},
-  {id:'staggershot',c:'bullet',n:'スタッガー弾',r:'R',fx:'魔弾や光線が当たった敵は、2秒間 スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%・視界が少し悪くなる）になる。撃ち合いの最中に当てると、相手の反撃が遅くなる。代償として装弾数−1（初期で4発）・補充時間+0.5秒',m:[['staggerHit',1,'a',null,'staggerHit'],['mag',-1,'a'],['reload',0.5,'a']]},
+  {id:'staggershot',c:'bullet',n:'スタッガー弾',r:'R',fx:'魔弾や光線が当たった敵は、2秒間 スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%・画面が白黒になり照準が揺れる）になる。撃ち合いの最中に当てると、相手の反撃が遅くなる。代償として装弾数−1（初期で4発）・補充時間+0.5秒',m:[['staggerHit',1,'a',null,'staggerHit'],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'heavyhit',c:'bullet',n:'重圧弾',fx:'魔弾や光線が当たった敵は、2秒間 重力が2.5倍になる（落ちるのが速くなり、ジャンプが低くなり、ホバリング・ジェットパック・浮遊詠唱・天使の羽で浮きにくくなる）。空中の敵を叩き落とせる',m:[['heavyHit',1,'a',null,'heavyHit'],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'reckless',c:'bullet',n:'捨て身の魔弾',r:'E',fx:'魔弾の基礎ダメージが「失った体力の割合×100」になる（満タンなら0、半分減っていれば50、9割減っていれば90）。最大体力が増えても割合で決まる。ほかのダメージを上げ下げするカードは、この数字に掛け算で乗る',m:[['reckless',1,'a',null,'reckless']]},
   {id:'blood1',c:'bullet',n:'ブラッドドロップ',fx:'撃つたびに、その魔弾のダメージの1/8だけ自分の体力が減る（これで倒れることはなく、体力1で止まる）。魔弾が敵に当たれば、その1発で減った体力は戻る',m:[['blood',12.5,'a',0],['mag',2,'a']]},
@@ -894,7 +894,7 @@ const CARDS = [
   {id:'healroll',c:'roll',n:'ヒールロール',fx:'ロールすると自分の体力が回復する',m:[['rollHeal',10,'a'],['rollCd',80,'p']]},
   {id:'gravbomb',c:'roll',n:'グラビティボム',r:'E',fx:'ロールした瞬間、見ている方向へ山なりに吸い込みの玉を投げる。壁や床に当たった0.8秒後、その場所の半径6m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+100%',m:[['gravBomb',1,'a',null,'gravBomb'],['rollCd',100,'p']]},
   {id:'vortex',c:'roll',n:'ボルテックス',r:'E',fx:'ロールが終わった場所に紫の渦を置き、0.8秒後にその場所の半径7m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+50%',m:[['vortex',1,'a',null,'vortex'],['rollCd',50,'p']]},
-  {id:'staggerroll',c:'roll',n:'スタッガーの魔法陣',r:'R',fx:'ロールが終わった場所にオレンジの魔法陣が出て、1.5秒後に周囲6.5mの敵を3秒間スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%・視界が少し悪くなる）にする。代償としてロールの待ち時間+50%',m:[['staggerRoll',1,'a',null,'staggerRoll'],['rollCd',50,'p']]},
+  {id:'staggerroll',c:'roll',n:'スタッガーの魔法陣',r:'R',fx:'ロールが終わった場所にオレンジの魔法陣が出て、1.5秒後に周囲6.5mの敵を3秒間スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%・画面が白黒になり照準が揺れる）にする。代償としてロールの待ち時間+50%',m:[['staggerRoll',1,'a',null,'staggerRoll'],['rollCd',50,'p']]},
   {id:'knockroll',c:'roll',n:'衝撃の魔法陣',r:'R',fx:'ロールが終わった場所に橙色の魔法陣が広がり、0.4秒後に半径4m以内の敵を外へ吹き飛ばす（ダメージはなし）。魔力転写の着弾点・追いロールでも出る',m:[['rollKnock',1,'a',null,'rollKnock'],['rollCd',60,'p']]},
   {id:'healroll2',c:'roll',n:'ヒールサークル',fx:'ロールが終わった場所に回復の魔法陣（半径7.5m）が出て、1秒後にその中にいる全員（自分・味方・敵も）の体力を10回復する。魔力転写で着弾点にも出せる',m:[['healArea',10,'a'],['rollCd',80,'p']]},
   {id:'devilpact',c:'roll',n:'悪魔との契約',r:'E',fx:'ロールが時間ではたまらなくなる代わりに、魔弾や光線を敵に直接当てた瞬間（タックルが当たった時も）、ロールがすぐに全部たまる（爆発・毒・タレットなどでは たまらない）。ロールはふつうに転がる。代償として最大体力が半分になり、受ける回復量も半分になる',m:[['rollOnHit',1,'a',null,'rollOnHit'],['maxHp',-50,'p'],['healRecv',-50,'p']]},
@@ -3702,7 +3702,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
-    'スタッガー中は視界も少し悪くなるように（画面の端が暗くにじみ、少しぼやけて、ゆらゆら傾く。狙う向きは変わらない）',
+    'スタッガー中は画面が白黒になり、照準が少し揺れるように（見た目だけで、狙う向きは変わらない）',
     '新カード「スタッガーの魔法陣」（レア・ロール）：ロールが終わった場所に魔法陣が出て、1.5秒後に周囲6.5mの敵を3秒スタッガーにする。代償としてロールの待ち時間+50%',
     'スタッガー弾：スタッガーの時間を 1.5秒 → 2秒 に。代償を「ダメージ−15%」から「装弾数−1（初期で4発）」に（補充時間+0.5秒はそのまま）',
     '新カード「スタッガー弾」（レア・弾）：当てた敵を1.5秒スタッガー（射撃速度−50%・詠唱+50%・移動速度−40%）にする。代償としてダメージ−15%・補充時間+0.5秒',
@@ -5261,7 +5261,7 @@ function step(){
     if (blinkCam.t > 0.3) { blinkCam = null; cam.fov = 80; cam.updateProjectionMatrix(); }
   }
   P.tilt += ((P.wall ? -P.wall.side * 0.12 : P.broom ? (P.bBank || 0) : 0) - P.tilt) * Math.min(1, dt * 10); updateBroomTrail(dt); // 壁走り・ほうきの旋回で画面が傾く
-  const sgOn = staggered() && !P.spec; cam.rotation.set(P.pitch, P.yaw, P.tilt + (sgOn ? Math.sin(now() * 1.8) * 0.035 : 0)); staggerFx(sgOn); // スタッガー中は画面がゆらゆら傾く（狙う向きは変わらない）
+  const sgOn = staggered() && !P.spec; cam.rotation.set(P.pitch, P.yaw, P.tilt); staggerFx(sgOn); // スタッガー中は画面が白黒になり、照準が少し揺れる（見た目だけ。狙う向きは変わらない）
   gFollowCam(); // 団体戦：倒れた後は味方の目線
   scene.fog = now() < (P.blindUntil || 0) ? blindFog : S.sorc > 0 ? sorcFog : arena >= 0 && ARENAS[arena].big ? bigFog : null; // 盲目の魔術師はいつも15mより先が見えない // 目つぶしを受けている間は7mより先が見えない
   updateBook(dt, t);
@@ -6357,7 +6357,7 @@ function dexList(){
     ['blind', `パラノイア。${BLIND_TIME}秒間、${BLIND_SIGHT}mより先が見えなくなる（敵の体力バーも見えない）。`, ['blind', 'blindroll', 'riya']],
     ['flash', `炸裂した光を見ていると、${FLASH_TIME}秒間 画面が真っ白になる（閃光弾は${FLASH_SHOT_TIME}秒）。光の方を見ていなければ効かない。`, ['flash', 'flashshot', 'dizzy', 'decoy', 'decoy2']],
     ['stun', `動けなくなる。スタン中は視点・移動・ジャンプ・射撃・ロールがすべてできない。タックルは${TACKLE_STUN}秒。`, ['tackle2', 'grapple']],
-    ['stagger', `よろめく。スタッガー中は射撃速度−${pct(1 - STAGGER_RATE)}・詠唱時間+${pct(STAGGER_CAST - 1)}・移動速度−${pct(1 - STAGGER_MOVE)}。画面の端が暗くにじみ、少しぼやけて揺れる。スタンと違って、動く・撃つ・ロールはできる。弾は${STAGGER_TIME}秒、魔法陣は${STAGGER_ROLL_TIME}秒。`, ['staggershot', 'staggerroll']],
+    ['stagger', `よろめく。スタッガー中は射撃速度−${pct(1 - STAGGER_RATE)}・詠唱時間+${pct(STAGGER_CAST - 1)}・移動速度−${pct(1 - STAGGER_MOVE)}。画面が白黒になり、照準が少し揺れる（狙う向きは変わらない）。スタンと違って、動く・撃つ・ロールはできる。弾は${STAGGER_TIME}秒、魔法陣は${STAGGER_ROLL_TIME}秒。`, ['staggershot', 'staggerroll']],
     ['knockup', `真上に約${KNOCKUP_H}m打ち上げられ、着地するまで（約${KNOCKUP_T}秒）移動・ジャンプ・ロールができない。撃つことと視点を動かすことはできる。`, ['tackle']],
     ['zap', `電気をまとった魔弾が近くを飛ぶと、0.25秒ごとにダメージを受ける（スタティックは魔弾の1/8、ほかは5/16）。`, ['zap1', 'zap2', 'zap3']],
     ['hex', `${HEX_TIME}秒かけて、${HEX_TICK}秒ごとにダメージを受ける。同時にかかる呪いは${HEX_MAX}つまで。`, ['hex1', 'hex2', 'hex3']],
