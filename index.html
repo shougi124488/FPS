@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:26 · d352c8c</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 00:33 · 91f72ee</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -2214,7 +2214,7 @@ function weakOf(e){ const t = now(); e.weak = e.weak.filter(w => w[0] > t); retu
 function hurtEnemy(e, dmg, kind, at, noRefund){
   if (!alive(e)) return;
   if (e.kind === 'decoy') { number(e, at, Math.round(dmg * 10) / 10, kind); decoyHit(e); return; }
-  if (e.kind === 'turret') { number(e, at, Math.round(dmg * 10) / 10, kind); e.lastHit = now(); if (NET.on && e.owner) netSend({t:'th', to:e.owner, d:Math.round(dmg * 10) / 10, ...(S.blind > 0 ? {bl:1} : {})}); if (!noRefund) refundAmmo(); return; } // 相手のタレット：持ち主に知らせる // 分身：数字は普通に出して（バレないように）炸裂の準備
+  if (e.kind === 'turret') { number(e, at, Math.round(dmg * 10) / 10, kind); e.lastHit = now(); if (NET.on && e.owner) netSend({t:'th', to:e.owner, d:Math.round(dmg * 10) / 10, ...(S.blind > 0 ? {bl:1} : {}), ...(e.crow ? {cr:1} : {})}); /* cr：相手のカラス（レリック） */ if (!noRefund) refundAmmo(); return; } // 相手のタレット：持ち主に知らせる // 分身：数字は普通に出して（バレないように）炸裂の準備
   if (hitBlood && !hitBlood.back && !hitTur) { hitBlood.back = true; P.hp = Math.min(S.maxHp, P.hp + hitBlood.c); } // 血の魔弾：当たったら、その1発で削った体力が戻る
   if (e === target && target.invis) { target.invis = false; note('的の透明化 解除'); } // 透明化は攻撃が当たると解除
   if (e.rot > 0 && now() < e.rotUntil) dmg *= 1 + ROT_STEP * e.rot; // 腐敗で受けるダメージが増える
@@ -3658,6 +3658,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'レリック「カラスの目」を追加：戦いが始まるとカラスを呼ぶ。敵に照準を2秒合わせると、カラスがその敵の上を3周して、カラスから見えている間だけ敵が壁越しに見える。カラスは体力30で撃ち落とせる（落ちたら5秒後から、3秒止まると呼び直し）。代償は最大体力−20',
     '新カード「オービット」（レジェンド・特殊効果）：5秒動かずにいると、頭の少し上に浮かんでついてくるタレット（体力40）を呼び出す。頭の上がふさがっている所では少し後ろに出る。代償として最大体力−20',
     'キャラが歩く・走る時に手足を振るように（相手・ボット・味方も。空中・ロール・ほうきはそれぞれの姿勢）。手足の当たり判定も動きに合わせて動く（体と頭の判定は今までと同じ）',
     'アイスファングをレアに',
@@ -4418,7 +4419,7 @@ function netRecv(m, c){
   else if (m.t === 'hx' && m.to === NET.id) netGotHex(m);
   else if (m.t === 'dc') netGotDecoy(m);
   else if (m.t === 'fo') netGotFlashOrb(m);
-  else if (m.t === 'th' && m.to === NET.id) turretHurt(+m.d, !!m.bl, m.id);
+  else if (m.t === 'th' && m.to === NET.id) { if (m.cr) relicCrowHurt(+m.d, m.id); else turretHurt(+m.d, !!m.bl, m.id); } // cr：自分のカラス（レリック）が撃たれた
   else if (m.t === 'tl' && m.to === NET.id) { if (!GAME.on || gFoe(m.id)) { if (!(now() < (P.turLockUntil || 0))) sfx('lock'); P.turLockUntil = now() + 0.6; } } // タレットに狙われている
   else if (m.t === 'dx' && m.to === NET.id) { const d = decoys.find(x => x.mine && !x.trig); if (m.ty === 2) { if (d) decoyBurst(d, true); const r = NET.remotes.get(m.id); if (r && (!GAME.on || gFoe(m.id))) { showXray(r.pos, '#5fffd0', 3, r); note('写し身を撃った相手をスキャン（3秒）'); } } else if (d) { d.trig = now(); d.sp = 0; } } // 自分の分身が撃たれた（自分の画面でも止まって炸裂）
   else if (m.t === 'rv' && m.to === NET.id && (!GAME.on || gFoe(m.id))) netGotReveal(m.d);
@@ -4427,7 +4428,8 @@ function netRecv(m, c){
   else if (m.t === 'gp' || m.t === 'gk' || m.t === 'gd' || m.t === 'gst' || m.t === 'gtj') gRecvUp(m);
   else if (m.t === 'kk' && !NET.host && m.id === NET_PREFIX + NET.code) gKicked();
   else if (m.t === 'ah' && m.to === NET.id) netGotAllyHelp(m);
-  else if (m.t === 'gr' || m.t === 'gx') relicRecv(m); // レリックの選択（部屋主へ）
+  else if (m.t === 'gr' || m.t === 'gx') relicRecv(m);
+  else if (m.t === 'cw') relicGotCrow(m); // 相手のカラス（レリック） // レリックの選択（部屋主へ）
   else if (m.t === 'map' && (m.i === -1 || Number.isInteger(m.i))) { if (m.i !== arena) loadArena(m.i); } // 誰かがマップを変えたら全員が移動
 
 }
@@ -4481,7 +4483,7 @@ function netUpdateRemote(r, dt){ // updateEnemies から呼ばれる：受け取
   r.on = gSees(r.netId, r) && !noPvp(); r.ally = !r.on && (gAlly(r.netId) || noPvp()) && !r.rspec; /* 撃ち合いオフの間は、味方と同じく見えるが当たらない */ /* 対人モード：今の相手（観戦中は戦っている人）だけ見えて当たる */ r.g.position.copy(r.pos); r.g.rotation.set(0, r.yaw + Math.PI / 2, 0); r.g.scale.y = r.g.scale.x; const rolling = r.rg && now() - r.rgT < 0.2; if (rolling) rollPose(r.g, r.rg, r.sz || 1); keepTagUp(r, rolling); r.g.visible = (r.on && !r.rinvis && !r.rdv || r.ally) && !r.dead && !(P.spec && P.follow === r.netId); r.hb.classList.toggle('ally', !!r.ally); // 味方は透明化中も見える
 }
 function dropTurE(r){ const e = r.turE; if (!e) return; scene.remove(e.g); if (e.bm) scene.remove(...e.bm); e.on = false; const j = enemies.indexOf(e); if (j >= 0) enemies.splice(j, 1); if (e.hb) e.hb.remove(); r.turE = null; }
-function sweepTurrets(){ for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; if (e.kind !== 'turret') continue; const r = NET.on && NET.remotes.get(e.owner); if (r && r.turE === e) continue; scene.remove(e.g); if (e.bm) scene.remove(...e.bm); e.on = false; if (e.hb) e.hb.remove(); enemies.splice(i, 1); } } // 持ち主がいない相手のタレット（部屋を抜けた・相手が落ちた）は消す
+function sweepTurrets(){ for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; if (e.kind !== 'turret') continue; const r = NET.on && NET.remotes.get(e.owner); if (r && (r.turE === e || r.crowE === e)) continue; /* crowE：相手のカラス（レリック） */ scene.remove(e.g); if (e.bm) scene.remove(...e.bm); e.on = false; if (e.hb) e.hb.remove(); enemies.splice(i, 1); } } // 持ち主がいない相手のタレット（部屋を抜けた・相手が落ちた）は消す
 function netDrop(id){ { const ry = rRiyas.get(id); if (ry) { scene.remove(ry.g); rRiyas.delete(id); } const dz = rDizzies.get(id); if (dz) { scene.remove(dz.g); rDizzies.delete(id); } } { const rr = NET.remotes.get(id); if (rr) { dropTurE(rr); if (rr.szM) { for (const k in rr.szM) dropStillZone({g:rr.szM[k]}); rr.szM = {}; } } } for (const d of decoys.slice()) if (d.owner === id) killDecoy(d); if (NET.host && GAME.on) gHostLeft(id); for (const [k, c] of rCircles) if (k.startsWith(id + ':')) { scene.remove(c.g); c.m.dispose(); rCircles.delete(k); } { const rr = NET.remotes.get(id); if (rr && rr.chM) rr.chM.forEach(([a, b]) => { scene.remove(a, b); }); if (rr) rr.chM = []; if (rr && rr.nkM) { scene.remove(rr.nkM); rr.nkM = null; } if (rr && rr.broomM) { scene.remove(rr.broomM); rr.broomM = null; } sndNuke(id, -1); } { const ey = rEyes.get(id); if (ey) { scene.remove(ey.g); rEyes.delete(id); } } const r = NET.remotes.get(id); if (!r) return; r.on = false; r.g.visible = false; r.hb.style.display = 'none'; scene.remove(r.g); enemies.splice(enemies.indexOf(r), 1); NET.remotes.delete(id); netLog('相手がいなくなりました：' + id.slice(-4)); netUi(); }
 function netShotOut(sh){ if (!NET.on) return; sh.nid = NET.sid = (NET.sid || 0) + 1; (NET.outShots = NET.outShots || []).push([sh.pos.x, sh.pos.y, sh.pos.z, sh.vel.x, sh.vel.y, sh.vel.z, sh.r].map(v => Math.round(v * 100) / 100).concat(sh.nid, sh.zap ? ZAP[sh.zap].r : 0)); } // 最後は電磁の範囲（電気弾でなければ0）
 const netCurving = s => s.wasRefl || s.seek > 0 || s.homing > 0 || s.guide > 0 || s.boomer || s.refl || s.btier > 0 || s.accel > 0 || s.grav || s.stuck; // 途中で向きや速さが変わる弾
@@ -5588,10 +5590,11 @@ requestAnimationFrame(step);
    ※ main.js の途中（初期化中）からも呼ばれるので、状態は var にして、入口は try で守る */
 var RELIC_TIME = 30;                 // レリックを選ぶ時間（秒・部屋主が変えられる）
 var RELIC_CALM_HP = -10, RELIC_CALM_WAIT = 5, RELIC_CALM_TICK = 0.25; // 瞑想の香炉：最大体力−10・5秒動かず（ダメージも受けず）にいると、0.25秒ごとに体力+1
+var CROW = {HP:30, MAXHP:-20, SEE:2, R:6, H:7, LAPS:3, FLY:14, ORBIT:11, COOL:5, RITUAL:3}; // カラスの目：体力30・持ち主の最大体力−20・敵を2秒見たら飛ぶ・敵の上7m・半径6mを3周・飛ぶ速さ14m/秒・回る速さ11m/秒・やられたら5秒後に3秒止まって呼び直し
 var RELIC_AMP = 1.3;                 // 増幅の聖杯：バフの倍率
 var RELIC_BERRY_HP = 30;             // 森いちご：最大体力 +30
 var RELIC_SHIELD = 15, RELIC_SHIELD_HP = -10, RELIC_SHIELD_WAIT = 3, RELIC_SHIELD_FILL = 3; // 魔晶の盾：最大体力−10、その中の15が盾（体力75＋盾15＝90）・3秒ダメージなしで3秒かけて満タン
-var RELIC_KIND = {card:['カードのレリック', '#e7b941'], hp:['体力のレリック', '#6ff0a0']};
+var RELIC_KIND = {card:['カードのレリック', '#e7b941'], hp:['体力のレリック', '#6ff0a0'], battle:['戦いのレリック', '#b56bff']};
 var RELICS = [
   {id:'pack', k:'card', n:'バックパック', fx:'カードを選ぶたびに、並ぶカードが1枚増える。最初のカード選びだけは2枚増える。', dr:'',
     svg:'<path d="M24 18v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#3b2410" stroke-width="3.5" stroke-linecap="round"/><rect x="13" y="18" width="38" height="39" rx="10" fill="#8a5a2b" stroke="#3b2410" stroke-width="2.5"/><path d="M13 27q19 10 38 0v6q-19 10-38 0z" fill="#b07a40" stroke="#3b2410" stroke-width="2"/><rect x="20" y="40" width="24" height="12" rx="3" fill="#6e4520" stroke="#3b2410" stroke-width="2"/><rect x="28.5" y="31" width="7" height="8" rx="2" fill="#e7b941" stroke="#3b2410" stroke-width="1.5"/><path d="M24 46h16" stroke="#3b2410" stroke-width="1.5" stroke-dasharray="2 2"/>'},
@@ -5614,7 +5617,9 @@ var RELICS = [
   {id:'calm', k:'hp', n:'瞑想の香炉', fx:'5秒動かずにいると、0.25秒ごとに体力が1ずつじわじわ回復する（動くか、ダメージを受けると止まり、また5秒から数え直し）。', dr:'最大体力 −10',
     svg:'<path d="M26 22q-6-6 0-12t0-8M34 20q6-5 1-10t2-9" fill="none" stroke="#c9b8ff" stroke-width="2.5" stroke-linecap="round" opacity=".85"/><path d="M14 30h36l-4 16H18z" fill="#3fbf8a" stroke="#14513a" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 28h40" stroke="#14513a" stroke-width="4" stroke-linecap="round"/><path d="M18 46l-4 10M46 46l4 10M32 46v10" stroke="#14513a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="37" r="4" fill="#6ff0a0" stroke="#14513a" stroke-width="1.5"/><path d="M30 37h4M32 35v4" stroke="#14513a" stroke-width="1.5" stroke-linecap="round"/>'},
   {id:'shield', k:'hp', n:'魔晶の盾', fx:'体力のうち15が盾になる（ふつうなら体力75＋盾15）。ダメージは盾から先に減り、3秒ダメージを受けないと、3秒かけて盾が満タンに戻る。', dr:'最大体力 −10（体力と盾を合わせて90）',
-    svg:'<path d="M32 5l21 7v17c0 15-9 24-21 30C20 53 11 44 11 29V12z" fill="#174a63" stroke="#bff3ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 11l15 5v13c0 11-6 18-15 23z" fill="#5fd3ff"/><path d="M32 11v41C23 47 17 40 17 29V16z" fill="#2c8db5"/><path d="M32 19l8 10-8 13-8-13z" fill="#e8fbff" stroke="#9feaff" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 19v23M24 29h16" stroke="#9feaff" stroke-width="1"/>'},
+    svg:'<path d="M32 5l21 7v17c0 15-9 24-21 30C20 53 11 44 11 29V12z" fill="#174a63" stroke="#bff3ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 11l15 5v13c0 11-6 18-15 23z" fill="#5fd3ff"/><path d="M32 11v41C23 47 17 40 17 29V16z" fill="#2c8db5"/><path d="M32 19l8 10-8 13-8-13z" fill="#e8fbff" stroke="#9feaff" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 19v23M24 29h16" stroke="#9feaff" stroke-width="1"/>'},,
+  {id:'crow', k:'battle', n:'カラスの目', fx:'戦いが始まるとカラスを呼ぶ。敵に照準を2秒合わせ続けると（外れたら数え直し）、カラスがその敵の上（高さ7m・半径6m）を3周して、カラスから見えている間だけ敵が壁越しに見える。飛んだ後は、ほかの敵を見ても対象は変わらない。3周したら帰ってくる。カラスは体力30で撃ち落とされる。落とされたら5秒後から、3秒止まると呼び直せる。', dr:'最大体力 −20',
+    svg:'<circle cx="32" cy="32" r="27" fill="#2b2550" stroke="#b56bff" stroke-width="2.5"/><path d="M8 34q10-14 22-8l4-6 4 6q10-6 18 6-9-2-14 2l2 10-6-4-4 8-4-8-6 4 2-10q-6-4-18 0z" fill="#16121f" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><circle cx="34" cy="24" r="3.2" fill="#ff4d6d"/><circle cx="34" cy="24" r="1.2" fill="#fff"/><path d="M37 26l6 2-6 1z" fill="#e7b941"/><path d="M14 52q18 8 36 0" fill="none" stroke="#b56bff" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>'}
 ];
 var relicPref = {id:null, f:null}; try { relicPref = Object.assign(relicPref, JSON.parse(localStorage.getItem('mdrelic') || '{}')); } catch (e) {}
 var relicTryOn = false;                       // 訓練場で体力のレリックを試す
@@ -5635,6 +5640,7 @@ function myRelic(){
 function relicStats(S0){ // recalc から：最大体力
   try { const r = myRelic();
     if (r === 'berry') S0.maxHp += RELIC_BERRY_HP;
+    if (r === 'crow') S0.maxHp = Math.max(1, S0.maxHp + CROW.MAXHP);
     if (r === 'calm') S0.maxHp = Math.max(1, S0.maxHp + RELIC_CALM_HP);
     if (r === 'shield') S0.maxHp = Math.max(1, S0.maxHp + RELIC_SHIELD_HP - RELIC_SHIELD); // 盾の15は体力の中から（体力バーは75、盾15）
   } catch (e) {}
@@ -5750,7 +5756,7 @@ function relicTag(p){ const r = p && p.relic && relicById(p.relic.id); return r 
 function relicListHtml(){
   const sel = relicPref.id;
   let h = '';
-  for (const k of ['card', 'hp']) {
+  for (const k of ['card', 'hp', 'battle']) {
     h += `<h3 style="color:${RELIC_KIND[k][1]};margin:10px 0 6px">${RELIC_KIND[k][0]}</h3><div class="rlgrid">`;
     for (const r of RELICS.filter(x => x.k === k)) { const i = RELICS.indexOf(r) + 1;
       h += `<button class="rlc${sel === r.id ? ' on' : ''}" data-relic="${r.id}" style="--rc:${RELIC_KIND[k][1]}"><span class="rlk">${i}</span>${relicIcon(r.id, 64)}<div><b>${r.n}</b>${sel === r.id ? '<span class="rlsel">★ 選択中</span>' : ''}<div class="rlfx">${r.fx}</div><div class="rldr${r.dr ? '' : ' none'}">${r.dr ? '代償：' + r.dr : '代償なし'}</div></div></button>`; }
@@ -5872,7 +5878,85 @@ function relicPanels(){
       if (NET.host) relicHostChange(NET.id, m); else { netSend(m); me.chg = true; } relicChgGive = null; note('チェンジ：入れ替えました。続けて1枚選んでください'); relicPanels(); }); }
   cg.hidden = !showC;
 }
-window.relicDbg = {RELICS, RS, STAT, BASE,  get pref(){ return relicPref; }, myRelic, set:(id, f) => relicChoose(id, f), try:on => { relicTryOn = on !== false; relicSync(); }}; /* テスト用 */
+/* ---------- カラスの目 ---------- */
+function crowMesh(eyeCol){ // 黒いカラス（体・頭・くちばし・羽2枚・赤い目）。羽は userData で羽ばたかせる
+  const g = new THREE.Group(), blk = new THREE.MeshLambertMaterial({color:'#1a1622'}), inner = new THREE.Group(); inner.position.y = 0.33; g.add(inner);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), blk); body.scale.set(0.75, 0.7, 1.35); inner.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), blk); head.position.set(0, 0.1, -0.3); inner.add(head);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 6), new THREE.MeshLambertMaterial({color:'#e7b941'})); beak.rotation.x = -Math.PI / 2; beak.position.set(0, 0.08, -0.46); inner.add(beak);
+  const em = new THREE.MeshBasicMaterial({color:eyeCol || '#ff4d6d'}); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), em); e.position.set(sx * 0.08, 0.14, -0.38); inner.add(e); }
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.22), blk); tail.position.set(0, 0, 0.36); inner.add(tail);
+  const wing = sx => { const p = new THREE.Group(), w = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.03, 0.26), blk); w.position.x = sx * 0.28; p.add(w); p.position.set(sx * 0.12, 0.05, 0); inner.add(p); return p; };
+  g.userData.wl = wing(-1); g.userData.wr = wing(1); return g;
+}
+function crowPose(g, yaw, t){ g.rotation.y = yaw; const f = Math.sin(t * 14) * 0.7; g.userData.wl.rotation.z = f; g.userData.wr.rotation.z = -f; }
+var CR = null, crowSee = new Map(), crowLastT = 0, crowBuildM = null; // 自分のカラス・敵ごとの見つめた時間
+function crowWant(){ try { if (myRelic() !== 'crow') return false; if (GAME.on) return gInMatch() && !P.spec && !P.downUntil; return relicTryOn && !P.spec; } catch (e) { return false; } } // 対戦は自分の試合の間だけ（倒れた・決着・ラウンドが終わったらすぐ消える）
+function crowRemove(){ if (!CR) return; scene.remove(CR.g); CR = null; if (NET.on) netSend({t:'cw', off:1}); }
+function crowSummon(){ crowRemove(); const g = crowMesh(); scene.add(g); const pos = new THREE.Vector3(P.pos[0], P.pos[1] + 2.5, P.pos[2]); CR = {g, pos, hp:CROW.HP, st:'idle', tgt:null, ang:0, run:0, yaw:P.yaw, deadAt:0, rit:0, vy:0}; g.position.copy(pos); crowSee.clear(); }
+const crowFoes = () => enemies.filter(e => alive(e) && e.g.visible && e.kind !== 'turret' && e.kind !== 'decoy' && (!GAME.on || (e.netId && gFoe(e.netId))));
+const crowHead = e => e.pos.clone().add(new THREE.Vector3(0, 1.5 * (e.sz || 1), 0));
+function crowIdleSpot(){ const yw = P.yaw; return new THREE.Vector3(P.pos[0] + Math.cos(yw) * 1.2 + Math.sin(yw) * 0.8, P.pos[1] + 3, P.pos[2] - Math.sin(yw) * 1.2 + Math.cos(yw) * 0.8); } // 右うしろの上
+function crowFly(to, sp, dt){ const d = to.clone().sub(CR.pos), L = d.length(); if (L > 1e-4) { const k = Math.min(1, sp * dt / L); CR.pos.addScaledVector(d, k); CR.yaw = Math.atan2(-d.x, -d.z); } return L; }
+function crowTick(dt){
+  const t = now(), want = crowWant();
+  if (!want) { if (CR) crowRemove(); crowSee.clear(); if (crowBuildM) crowBuildM.visible = false; RS.crowCool = 0; return; }
+  if (!CR && !RS.crowCool) crowSummon(); // 戦いが始まったら呼ぶ
+  if (crowBuildM) crowBuildM.visible = false;
+  if (!CR) { // やられた後：5秒たったら、3秒止まって呼び直す
+    if (t < RS.crowCool) return;
+    const lp = RS.crowLp || P.pos, moved = Math.hypot(P.pos[0] - lp[0], P.pos[1] - lp[1], P.pos[2] - lp[2]) > 0.01; RS.crowLp = [P.pos[0], P.pos[1], P.pos[2]];
+    if (!moved && !P.rolling) RS.crowRit = (RS.crowRit || 0) + dt; else RS.crowRit = 0; // 3秒まったく動かずにいる
+    if (!crowBuildM) crowBuildM = makeBuildCircle(); crowBuildM.visible = RS.crowRit > 0.05; if (crowBuildM.visible) setBuildCircle(crowBuildM, P.pos[0], P.pos[1], P.pos[2], Math.min(1, RS.crowRit / CROW.RITUAL));
+    if (RS.crowRit >= CROW.RITUAL) { RS.crowRit = 0; RS.crowCool = 0; crowSummon(); note('カラスを呼び直した'); }
+    return;
+  }
+  if (CR.st === 'dead') { CR.vy -= 9.8 * dt; CR.pos.y += CR.vy * dt; CR.g.position.copy(CR.pos); CR.g.rotation.z += dt * 4; if (t - CR.deadAt > 1.2) { scene.remove(CR.g); CR = null; } return; } // 撃ち落とされて落ちる
+  // 敵を2秒見つめたら、その敵へ飛ぶ（画面の中で、壁にさえぎられていない敵）
+  const foes = crowFoes();
+  if (CR.st === 'idle') {
+    cam.updateMatrixWorld(); const seen = new Set(), fwd = new THREE.Vector3(-Math.sin(P.yaw) * Math.cos(P.pitch), Math.sin(P.pitch), -Math.cos(P.yaw) * Math.cos(P.pitch)); // 照準の向き
+    for (const e of foes) { const k = e.sz || 1, c = e.pos.clone().add(new THREE.Vector3(0, 0.95 * k, 0)), to = c.clone().sub(cam.position), d = to.length(); // 照準を敵の体にしっかり合わせている時だけ（体の幅＋少しの余裕）
+      if (d < 0.1 || to.normalize().angleTo(fwd) > Math.atan2(0.55 * k, d) + 0.03 || !sightClear(cam.position, crowHead(e))) continue;
+      seen.add(e); const s = (crowSee.get(e) || 0) + dt; crowSee.set(e, s); if (s >= CROW.SEE) { CR.st = 'go'; CR.tgt = e; CR.run = 0; CR.ang = Math.atan2(CR.pos.z - e.pos.z, CR.pos.x - e.pos.x); crowSee.clear(); note('カラスが飛んでいった'); break; } }
+    for (const e of [...crowSee.keys()]) if (!seen.has(e)) crowSee.delete(e); // 照準が外れたら数え直し（一度飛んだら対象は変わらない）
+  }
+  const e = CR.tgt;
+  if ((CR.st === 'go' || CR.st === 'circle') && (!e || !alive(e) || !foes.includes(e))) { CR.st = 'back'; CR.tgt = null; }
+  if (CR.st === 'idle') crowFly(crowIdleSpot(), CROW.FLY, dt);
+  else if (CR.st === 'back') { if (crowFly(crowIdleSpot(), CROW.FLY, dt) < 1.2) { CR.st = 'idle'; crowSee.clear(); } }
+  else if (CR.st === 'go' || CR.st === 'circle') {
+    if (CR.st === 'circle') { const da = CROW.ORBIT / CROW.R * dt; CR.ang += da; CR.run += da; if (CR.run >= CROW.LAPS * Math.PI * 2) { CR.st = 'back'; CR.tgt = null; note('カラスが帰ってくる'); } }
+    if (CR.tgt) { const to = new THREE.Vector3(e.pos.x + Math.cos(CR.ang) * CROW.R, e.pos.y + CROW.H, e.pos.z + Math.sin(CR.ang) * CROW.R);
+      const L = crowFly(to, CR.st === 'circle' ? CROW.ORBIT * 2 : CROW.FLY, dt); if (CR.st === 'go' && L < 1.5) CR.st = 'circle';
+      if (CR.st === 'circle') { CR.yaw = Math.PI - CR.ang; // 回っている向きを向く
+        const h = crowHead(e); if (sightClear(CR.pos, h)) showXray(e.pos.clone(), '#b56bff', 0.12, e); } } // カラスから見えている間だけ壁越しに見える（すぐ消える）
+  }
+  CR.g.position.copy(CR.pos); crowPose(CR.g, CR.yaw, t);
+}
+function relicCrowHurt(d, from){ // 相手に撃たれた（撃った側が当たりを決めて 'th' に cr:1 を付けて知らせる）
+  if (!CR || CR.st === 'dead' || !(d > 0 && d < 1000)) return; if (GAME.on && !gFoe(from)) return;
+  CR.hp -= d; if (CR.hp <= 0) { CR.st = 'dead'; CR.deadAt = now(); CR.vy = 0; RS.crowCool = now() + CROW.COOL; RS.crowRit = 0; if (NET.on) netSend({t:'cw', off:1}); note('カラスが撃ち落とされた（5秒後から、3秒止まると呼び直せる）'); }
+}
+// 相手のカラス：見えて、撃てる（タレットと同じ 'turret' の敵として出す）
+var rCrows = new Map();
+function relicGotCrow(m){
+  const r = NET.remotes.get(m.id); let c = rCrows.get(m.id);
+  if (m.off || !r || !Array.isArray(m.p) || m.p.length !== 3 || m.p.some(v => typeof v !== 'number' || !isFinite(v))) { if (c) crowDrop(m.id); return; }
+  if (!c || !c.e.on && enemies.indexOf(c.e) < 0) { if (c) crowDrop(m.id); const e = makeEnemy('turret', netColor(m.id)); while (e.g.children.length) e.g.remove(e.g.children[0]); e.cv = crowMesh(); e.g.add(e.cv); e.owner = m.id; e.crow = true; e.sz = 0.35; e.pos.set(m.p[0], m.p[1] - 0.33, m.p[2]);
+    c = {e, to:new THREE.Vector3(), yaw:0}; rCrows.set(m.id, c); r.crowE = e; }
+  c.to.set(m.p[0], m.p[1] - 0.33, m.p[2]); c.yaw = +m.y || 0; c.last = now(); c.e.hp = Math.max(0.01, Math.min(1, +m.h || 0)) * BOT_HP; c.e.on = !GAME.on || gFoe(m.id); c.e.dead = 0; r.crowE = c.e;
+}
+function crowDrop(id){ const c = rCrows.get(id); if (!c) return; const e = c.e; scene.remove(e.g); e.on = false; const j = enemies.indexOf(e); if (j >= 0) enemies.splice(j, 1); if (e.hb) e.hb.remove(); const r = NET.remotes.get(id); if (r && r.crowE === e) r.crowE = null; rCrows.delete(id); }
+function crowRemoteTick(dt){
+  for (const [id, c] of rCrows) { if (now() - (c.last || 0) > 0.5 || !NET.on || !NET.remotes.get(id)) { crowDrop(id); continue; } // 0.5秒届かなければ消す（ラウンドの終わり・抜けた時に残らない）
+    const e = c.e; e.pos.lerp(c.to, Math.min(1, dt * 12)); e.g.position.copy(e.pos); e.g.visible = !GAME.on || gFoe(id) || P.spec; crowPose(e.cv, c.yaw, now()); }
+}
+function crowFrame(){ try { const t = now(), dt = Math.min(0.1, Math.max(0, t - (crowLastT || t))); crowLastT = t; crowTick(dt); crowRemoteTick(dt); } catch (e) { console.error(e); } }
+(function crowLoop(){ requestAnimationFrame(crowLoop); crowFrame(); })();
+setInterval(() => { if (document.hidden) crowFrame(); }, 100); // 裏のタブでも動かす
+setInterval(() => { try { if (NET.on && CR && CR.st !== 'dead') netSend({t:'cw', p:[CR.pos.x, CR.pos.y, CR.pos.z].map(r2), y:r2(CR.yaw), h:r2(CR.hp / CROW.HP)}); } catch (e) {} }, 100); // 自分のカラスの位置を相手へ
+window.relicDbg = {RELICS, RS, STAT, BASE, get CR(){ return CR; }, crowHurt:d => relicCrowHurt(d, null), rCrows, relicGotCrow,  get pref(){ return relicPref; }, myRelic, set:(id, f) => relicChoose(id, f), try:on => { relicTryOn = on !== false; relicSync(); }}; /* テスト用 */
 relicMenus();
 function renderMenu(){
   $('#tabs').innerHTML = CATS.map(([id,n,c]) => `<button class="tab" role="tab" data-t="${id}" aria-selected="${tab === id}" style="--cc:${c}">${n}<em>${CARDS.filter(x => x.c === id).reduce((a,x) => a + (active.get(x.id) || 0), 0)}枚</em></button>`).join('');
