@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:25 · b275d16</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:27 · f13e590</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -1831,6 +1831,7 @@ function runeCircle(kind, m, full){ // 魔法陣（Group）。zolt はゾルト�
 }
 const RUNE_KINDS = ['laser', 'ambush', 'refl', 'back', 'hex', 'zolt'];
 const beamGeo = new THREE.BoxGeometry(1, 1, 1);
+const BOOMER_CIRCLE = 0.4; // 光線＋ブーメラン：帰りの光線は、向こう側に魔法陣が出てから0.4秒後に出る（ゾルトラークなら、その段階の魔法陣）
 function placeCircle(pos, dir, dmg, imbue, refl, amb, opt){
   const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color:'#ffd166', side:THREE.DoubleSide});
   const par = placeCircle.parent, zst = par ? par.zst || 0 : P.zFire || 0, chg = par ? par.chg || 0 : S.chargeMax > 0 ? Math.max(0, Math.min(1, ((P.lastCharge || 1) - 1) / (S.chargeMax / 100))) : 0; // 撃った時の溜め具合（アンブッシュ・反射の魔法陣にも引き継ぐ）
@@ -1839,9 +1840,9 @@ function placeCircle(pos, dir, dmg, imbue, refl, amb, opt){
   g.position.copy(pos); g.lookAt(pos.clone().add(dir)); g.scale.setScalar(0.01); scene.add(g);
   const wait = !!amb; /* アンブッシュ：光線が当たった壁・床に出た魔法陣は、撃ち切るまでその場で待つ */
   const c = {tur:TFIRE || hitTur, bl:P.bloodTag || hitBlood, akL:handL(), g, m, pos, dir:dir.clone(), dmg, t:refl ? -REFL_PAUSE : 0, imbue, refl:!!refl, wait, back:!!(opt && opt.back), maxLen:opt && opt.maxLen || 0, born:now(), launchAt:wait && P.ammo <= 0 ? Math.max(now() + REFL_PAUSE, P.volleyAt || 0) : 0};
-  c.zst = zst; c.chg = chg; c.big = big; // ゾルトラークの段階（光線の太さ・色）・溜め具合・魔法陣の大きさ
+  c.zst = zst; c.chg = chg; c.big = big; c.ex = opt && opt.back ? Math.max(0, BOOMER_CIRCLE - Math.max(0, S.laserDelay)) : 0; c.kind = kind; // ゾルトラークの段階（光線の太さ・色）・溜め具合・魔法陣の大きさ
   circles.push(c); placeCircle.last = c;
-  if (NET.on) { c.nid = NET.cid = (NET.cid || 0) + 1; netSend({t:'lc', i:c.nid, p:[pos.x, pos.y, pos.z].map(r2), d:[dir.x, dir.y, dir.z].map(r2), dl:r2(refl ? REFL_PAUSE + S.laserDelay : S.laserDelay), w:wait ? 1 : 0, s:r2(S.size), kd:RUNE_KINDS.indexOf(kind), bg:r2(big), fu:full ? 1 : 0}); if (c.launchAt) { c.sentL = true; netSend({t:'lcl', i:c.nid, at:r2(c.launchAt - now())}); } } /* 相手の画面にも魔法陣を出す */
+  if (NET.on) { c.nid = NET.cid = (NET.cid || 0) + 1; netSend({t:'lc', i:c.nid, p:[pos.x, pos.y, pos.z].map(r2), d:[dir.x, dir.y, dir.z].map(r2), dl:r2((refl ? REFL_PAUSE + S.laserDelay : S.laserDelay) + c.ex), w:wait ? 1 : 0, s:r2(S.size), kd:RUNE_KINDS.indexOf(kind), bg:r2(big), fu:full ? 1 : 0}); if (c.launchAt) { c.sentL = true; netSend({t:'lcl', i:c.nid, at:r2(c.launchAt - now())}); } } /* 相手の画面にも魔法陣を出す */
 }
 const AKIMBO_DMG = 0.55; // アキンボ：両手の弾のダメージ（元の55%）
 const BROOM_MOUNT_VY = 5, BROOM_MOUNT_T = 0.35; // ほうきに乗った直後：少し上へ浮き上がる（約1.5m）
@@ -2034,10 +2035,10 @@ function updateLasers(dt){
       else c.m.color.set('#ffd166');
       if (c.wait) continue;
     }
-    c.t += dt; const k = Math.min(1, c.t / S.laserDelay);
+    c.t += dt; const dly = S.laserDelay + (c.ex || 0), k = Math.min(1, Math.max(0, c.t) / Math.max(0.01, dly)); // ex：ブーメランの帰りは向こう側に魔法陣が出てから少し待つ
     c.g.scale.setScalar((0.2 + 0.8 * k + Math.max(0, S.size - 0.14) * 2) * (c.big || 1)); c.g.rotateZ(dt * 6);
     c.m.color.set(k >= 1 ? '#ffffff' : '#ffd166');
-    if (c.t >= S.laserDelay) { fireBeam(c); scene.remove(c.g); c.m.dispose(); circles.splice(circles.indexOf(c), 1); }
+    if (c.t >= dly) { fireBeam(c); scene.remove(c.g); c.m.dispose(); circles.splice(circles.indexOf(c), 1); }
   }
   for (const b of beams.slice()) {
     b.t += dt; const k = Math.min(1, 1 - Math.max(0, b.t - (b.hold || 0)) / (b.dur || 0.25)) * (b.flick ? 0.85 + 0.3 * Math.random() : 1); // hold：ゾルトラーク4段階目は見た目だけ少し残る（当たり判定は撃った瞬間だけ）
@@ -3968,6 +3969,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '光線＋ブーメラン：帰りの光線は、向こう側に魔法陣が出てから0.4秒後に自分の方へ戻ってくるように（ゾルトラークなら、その段階のゾルトラークの魔法陣が出る）',
     'ゾルトラーク：3段階目からは、光線が敵をすべて貫通するように（壁は貫通しない）',
     'パペットマスター：光線系・呪い系のカードを持っている時はカード候補に出ないように（パペットマスターを持っている時も、光線系・呪い系は出ない）',
     'パペットマスター：置いた魔弾が自分のまわりに浮かんでついてくるように（その間は当たり判定なし、離すとその位置から飛ぶ）。置けるのは4回まで。置いている間・操っている間はリロードできない。光線のカードを持っていても魔弾のまま',
