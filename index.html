@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:11 · 27df8c8</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:12 · 1c7bf40</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -2022,7 +2022,7 @@ function fireBeam0(c){
   const bm = new THREE.Mesh(c.zst ? zoltCylGeo : beamGeo, new THREE.MeshBasicMaterial({side:THREE.DoubleSide, color:c.zst >= 3 ? '#0a0010' : c.zst ? '#ffffff' : '#fff3c4'})); // ゾルトラーク4段階目は黒い光線
   if (c.xfer) { c.xfer = false; xferTo(endP, c.dir); } // 転送：光線が届いた所へ転移
   bm.position.copy(c.pos.clone().add(endP).multiplyScalar(0.5)); bm.lookAt(endP); bm.scale.set(r * 2, r * 2, end); scene.add(bm);
-  beams.push({m:bm, t:0, w:r * 2, dur:c.zst ? 0.45 : 0.25, hold:c.zst >= 4 ? ZOLT_LINGER : 0}); if (c.zst && c.zst < 4) zoltBeamFx(c.pos, endP, r * 2, c.zst);
+  beams.push({m:bm, t:0, w:r * 2, dur:c.zst ? 0.45 : 0.25, hold:c.zst >= 4 ? ZOLT_LINGER : 0}); if (c.zst && c.zst < 3) zoltBeamFx(c.pos, endP, r * 2, c.zst);
 }
 function updateLasers(dt){
   for (const c of circles.slice()) { hitHandL = !!c.akL; hitTur = !!c.tur; hitBlood = c.bl || null;
@@ -3964,6 +3964,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'ゾルトラーク：3段階目の光線も、まわりの赤紫の演出をなくして黒い光線だけに',
     '新カード「パペットマスター」（弾・レジェンド。パペット・リモートの最上位）：押している間1秒に1発ずつ魔弾を前のまわりに置き、離すと一斉に飛ばして、先頭の魔弾の視点で操る。ロールで自分の視点に戻る。弾速-80%・ダメージ-20%・置いている間は移動速度-40%・リロード+1秒・魔力4発固定',
     'ゾルトラーク：外周の魔法の文字を太く。カードのアイコンを、魔法陣から光線が出る形に',
     'ゾルトラーク：外周の魔法の文字が、4段階目の完了までの時間に合わせて1文字ずつ増え、ぐるぐる回るように（全体のゲージ代わり）',
@@ -4946,7 +4947,7 @@ function netGotLaser(m){ // 相手の魔法陣・光線（見た目だけ。当�
   if (m.t === 'lb') { const c = rCircles.get(key); if (c) { scene.remove(c.g); c.m.dispose(); rCircles.delete(key); }
     if (!okV(m.a) || !okV(m.b)) return; const a = new THREE.Vector3(...m.a), b = new THREE.Vector3(...m.b), len = a.distanceTo(b), w = Math.max(0.02, Math.min(2, +m.w || 0.1));
     sfx('laser', sndDist(a), true);
-    const bm = new THREE.Mesh(m.zs ? zoltCylGeo : beamGeo, new THREE.MeshBasicMaterial({side:THREE.DoubleSide, color:m.k ? '#0a0010' : m.zs ? '#ffffff' : '#fff3c4'})); bm.position.copy(a).add(b).multiplyScalar(0.5); bm.lookAt(b); bm.scale.set(w, w, len); scene.add(bm); const zs = Math.max(0, Math.min(4, Math.round(+m.zs || 0))); beams.push({m:bm, t:0, w, dur:zs ? 0.45 : 0.25, hold:zs >= 4 ? ZOLT_LINGER : 0}); if (zs && zs < 4) zoltBeamFx(a, b, w, zs); /* 4段階目は黒い芯だけ（まわりの演出なし） */
+    const bm = new THREE.Mesh(m.zs ? zoltCylGeo : beamGeo, new THREE.MeshBasicMaterial({side:THREE.DoubleSide, color:m.k ? '#0a0010' : m.zs ? '#ffffff' : '#fff3c4'})); bm.position.copy(a).add(b).multiplyScalar(0.5); bm.lookAt(b); bm.scale.set(w, w, len); scene.add(bm); const zs = Math.max(0, Math.min(4, Math.round(+m.zs || 0))); beams.push({m:bm, t:0, w, dur:zs ? 0.45 : 0.25, hold:zs >= 4 ? ZOLT_LINGER : 0}); if (zs && zs < 3) zoltBeamFx(a, b, w, zs); /* 3・4段階目は黒い芯だけ（まわりの演出なし） */
     const zr = Math.max(0, Math.min(3, +m.z || 0)); if (zr > 0 && len > 0) { const zm = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({color:'#f2ff5a', wireframe:true, transparent:true, opacity:0.45, depthWrite:false})); zm.position.copy(bm.position); zm.lookAt(b); zm.scale.set(zr * 2, zr * 2, len); scene.add(zm); beams.push({m:zm, t:0, w:zr * 2}); }
     spark(b); }
 }
