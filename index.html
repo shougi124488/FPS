@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-07 23:38 · 1c99b79</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-07 23:41 · c6d1e51</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -786,7 +786,7 @@ const CARDS = [
   {id:'boom2',c:'bullet',n:'バースト',fx:'詠唱して撃つ大きめの爆発（弾のダメージの100%）。直撃した敵には爆発ダメージは入らず、周りの敵だけに入る',m:[['boomR',2.5,'a',1],['boomPct',100,'a',25],['speed',-35,'p'],['rate',-30,'p'],['cast',0.4,'a']]},
   {id:'boom3',c:'bullet',n:'インフェルノ',r:'R',fx:'超高火力の大爆発（弾のダメージの100%）。直撃した敵には爆発ダメージは入らず、周りの敵だけに入る',m:[['boomR',4,'a',1],['boomPct',100,'a',25],['mag',-3,'a'],['speed',-55,'p'],['cast',0.8,'a'],['reload',2,'a']]},
   {id:'shotgun',c:'bullet',n:'フレシェット',r:'R',fx:'至近距離専用。詠唱なしで6発、真ん中の左右に1発ずつ・その上と下に2発ずつの六角形（真ん中は空き）に大きく広がる（ふつうの散らばりの1.4倍）。ただし魔弾は0.3秒で消える（初期の弾速で12m。弾速を上げると射程が伸びる）。魔力は2発に固定',m:[['cross',1,'a',null,'cross'],['spread',1.4,'a',0],['lifeLimit',0.3,'a',null,'life'],['pellets',5,'a'],['dmg',-65,'p'],['rate',-50,'p'],['mag',-3,'a'],['reload',1,'a']]},
-  {id:'scatter',c:'bullet',n:'ピースキーパー',r:'R',fx:'4発が四角形（上下2発ずつ）に大きめに広がる（ふつうの散らばりの1.6倍）。魔弾は初期の弾速で15m飛ぶと消える。押しっぱなしでチャージでき、離すと撃つ。チャージするほど広がりが狭くなり（最大で40%まで）、射程が伸びる（最大で2倍の30m）。1.5秒で最大チャージ。魔力は3発に固定',m:[['rows',1,'a',null,'rows'],['spread',1.6,'a',0],['lifeLimit',0.375,'a',null,'life'],['chargeShot',1,'a',null,'chargeShot'],['pellets',3,'a'],['dmg',-50,'p'],['mag',-2,'a'],['rate',-30,'p'],['reload',0.5,'a']]},
+  {id:'scatter',c:'bullet',n:'ピースキーパー',r:'R',fx:'4発が四角形（上下2発ずつ）に大きめに広がる（ふつうの散らばりの1.6倍）。魔弾は初期の弾速で15m飛ぶと消える。押しっぱなしでチャージでき、離すと撃つ。チャージするほど広がりが狭くなり（最大で40%まで）、射程が伸びる（最大で2倍の30m）。1.5秒で最大チャージ。魔力は3発に固定',m:[['rows',1,'a',null,'rows'],['spread',1.6,'a',0],['lifeLimit',0.375,'a',null,'life'],['chargeShot',1,'a',null,'chargeShot'],['pellets',3,'a'],['dmg',-175/3,'p'],['mag',-2,'a'],['rate',-30,'p'],['reload',0.5,'a']]},
   {id:'poison',c:'bullet',n:'毒弾',r:'R',ps:0.5,pt:10,fx:'当てた瞬間はダメージの半分だけ入り、残り半分は毒で2.5秒かけてじわじわ入る（0.25秒ごとに10回）。毒のダメージでも魔力循環が発動する（対戦でも）。毒のダメージは守りの効果を貫通する。毒のダメージでも透明化は解ける',m:[['poison',1,'a',null,'poison'],['dmg',10,'p'],['mag',-1,'a'],['reload',1,'a']]},
   {id:'rot',c:'bullet',n:'腐敗弾',fx:'魔弾を直接当てるたびに敵が「腐敗」していき、1回ごとに受けるダメージが10%ずつ増える（最大+100%）。最後に当ててから2秒で腐敗は消える。爆発の巻き込みでは溜まらない',m:[['rot',1,'a',null,'rot'],['dmg',-20,'p'],['reload',0.4,'a']]},
   {id:'blind',c:'bullet',n:'目つぶし弾',fx:'魔弾を直接当てた敵は、3秒間4mより先が見えなくなる（パラノイア）',m:[['blind',1,'a',null,'blind'],['dmg',-20,'p'],['mag',-1,'a'],['rate',-15,'p'],['reload',0.5,'a']]},
@@ -3603,6 +3603,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-07a', d:'12月7日', items:[
+    'ピースキーパー：1発のダメージを 15 → 12.5 に（4発全部当たると 60 → 50）',
     '詠唱中に倒れると、魔法陣（詠唱の光・守りの陣など）が出たまま残り続けていたのを直した（相手の画面でも消える）',
     '相手がロールした時に、頭の上の名前がいっしょに回ったりつぶれたりしないように（いつも頭の上にまっすぐ出る）',
     '部屋主が射撃訓練場での撃ち合いをオフにできるように（Tab の訓練場の操作盤）。オフの間は人には当たらず、ボットや的だけ撃てる。対戦が始まれば今まで通り',
