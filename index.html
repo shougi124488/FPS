@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 02:40 · 2da4b42</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 02:45 · fbda726</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -583,7 +583,7 @@ const HEAL_AREA_R = 7.5;         // 回復ロールⅡの範囲（m）
 const FLASH_TIME = 2, FLASH_R = 40; const DECOY_LIFE = 5, DECOY_FUSE = 0.4; /* 分身：何もしなければ5秒で消える・撃たれてから閃光で炸裂するまで */ // 閃光：画面が真っ白になる時間・届く距離
 const ECHO_DELAY = 0.5;        // 追いロール：付属効果がもう一度発動するまで（秒）
 const IMBUE_TIME = 3;         // 魔力転写：ロール後この秒数以内の次の1発に、ロールの効果を乗せる
-const DIZZY_UP = 5, DIZZY_RISE = 0.45, DIZZY_ARM = 1.5, DIZZY_ACTIVE = 1, DIZZY_R = 0.4, DIZZY_GAP = 0.4, DIZZY_RANGE = 35, DIZZY_FLASH = 3, DIZZY_SHOT_R = 0.56; // ディジー：浮かぶ高さ・浮かぶ時間・起動まで・起動している時間・玉の大きさ・撃つ間隔・届く距離・閃光の秒数・弾の太さ（ボルダーと同じ）
+const DIZZY_UP = 5, DIZZY_RISE = 1.2, DIZZY_ARM = 2.25, DIZZY_ACTIVE = 1, DIZZY_R = 0.4, DIZZY_GAP = 0.4, DIZZY_RANGE = 35, DIZZY_FLASH = 3, DIZZY_SHOT_R = 0.56; // ディジー：浮かぶ高さ・浮かぶ時間・起動まで・起動している時間・玉の大きさ・撃つ間隔・届く距離・閃光の秒数・弾の太さ（ボルダーと同じ）
 const DIZZY_SHOT_SPD = BASE.speed * 1.5; // ディジーの弾速：初期の弾速の1.5倍で固定
 const vortexes = []; // ボルテックスの玉（toSpawn から消すので上のほうで作る）
 const VORTEX_SPD = 16, VORTEX_UP = 5, VORTEX_G = 20, VORTEX_LIFE = 4, VORTEX_DELAY = 0.8, GRAVBOMB_DELAY = 0.4, VORTEX_R = 7, GRAVBOMB_R = 6, VORTEX_STOP = 0.8, VORTEX_PULL_T = 0.4, VORTEX_STUN = 0.5; // ボルテックス：投げる速さ・上向き・重力・最長の飛ぶ時間・着弾から吸い込みまで・範囲・中心からどこで止めるか・吸い込みにかかる秒・壁に当たった時のスタン
@@ -883,7 +883,7 @@ const CARDS = [
   {id:'weakmiasma',c:'roll',n:'衰弱の瘴気',fx:'ロールした場所に瘴気の雲が出て、1.5秒後に周囲8.5mの敵に「衰弱の瘴気」を5秒付ける。その間は、誰のどの攻撃が当たっても、実際のダメージと同じ量の衰弱が付く（衰弱弾を持っていなくても）',m:[['weakMiasma',1,'a',null,'weakMiasma'],['rollCd',30,'p']]},
   {id:'blindroll',c:'roll',n:'目つぶしロール',fx:'ロールした場所に黒い雲が出て、1.5秒後に周囲8mの敵の視界を3秒間奪う（4mより先が見えなくなる）',m:[['blindRoll',1,'a',null,'blindRoll'],['rollCd',25,'p']]},
   {id:'riya',c:'roll',n:'リーヤ',r:'E',fx:'ロールが終わった場所の少し上（約2.6m）に、紫色の監視の目「リーヤ」を置く（1つだけ。12秒で消える）。0.5秒後に起動して相手にも見えるようになり、起動中のリーヤを見た敵は、見ている間だけパラノイア（15mより先が見えない）になる。リーヤは体力50で、相手に撃たれると壊れる。代償としてロールの待ち時間+80%',m:[['riya',1,'a',null,'riya'],['rollCd',80,'p']]},
-  {id:'dizzy',c:'roll',n:'ディジー',r:'E',fx:'ロールが終わった場所から、青い玉「ディジー」が5m上へ浮かぶ（天井や障害物があればその下で止まり、すり抜けない）。1.5秒後に1秒だけ起動し、その間ゆっくりロールした場所へ下りながら、見えている敵みんなへ1発ずつ閃光の弾を撃つ（1度撃った敵にはもう撃たない。弾速は初期の弾速の1.5倍で固定、ボルダーくらいの太さ）。弾にダメージはなく、当たった敵は3秒間 画面がまっ白になる（閃光）。下り切ると消える。相手の魔弾が1発でも当たると壊れる。代償としてロールの待ち時間+80%',m:[['dizzy',1,'a',null,'dizzy'],['rollCd',80,'p']]},
+  {id:'dizzy',c:'roll',n:'ディジー',r:'E',fx:'ロールが終わった場所から、青い玉「ディジー」が5m上へ浮かぶ（天井や障害物があればその下で止まり、すり抜けない）。ふんわり浮かび、2.25秒後に1秒だけ起動し、その間ゆっくりロールした場所へ下りながら、見えている敵みんなへ1発ずつ閃光の弾を撃つ（1度撃った敵にはもう撃たない。弾速は初期の弾速の1.5倍で固定、ボルダーくらいの太さ）。弾にダメージはなく、当たった敵は3秒間 画面がまっ白になる（閃光）。下り切ると消える。相手の魔弾が1発でも当たると壊れる。代償としてロールの待ち時間+80%',m:[['dizzy',1,'a',null,'dizzy'],['rollCd',80,'p']]},
   {id:'watcheye',c:'roll',n:'監視の目',r:'R',fx:'ロールが終わった場所の目の高さに「目」を置く。3秒後から（置いてから12秒で消える）、その目から見えている敵が、壁越しでも自分に見え続ける。目は攻撃を1回受けると消える。置けるのは1つだけ（新しく置くと古い目は消える）。急上昇なら一番高い所に、魔力転写なら着弾点に置く',m:[['watchEye',1,'a',null,'watchEye'],['rollCd',50,'p']]},
   {id:'scan',c:'roll',n:'エリアスキャン',fx:'ロールした瞬間、周囲30mの、壁に隠れていない敵全員の位置を0.5秒間表示する（対戦では味方にも見える）。魔力転写で着弾点から発動させることもできる',m:[['scan',1,'a',null,'scan'],['rollCd',30,'p']]},
   {id:'imbue',c:'roll',n:'魔力転写',fx:'ロールの後3秒以内に撃った次の1発が当たった場所にも、ロールで周りに付ける効果（瘴気・衰弱の瘴気・目つぶし・エリアスキャン・気配察知・範囲回復・監視の目）を付ける',m:[['imbue',1,'a',null,'imbue'],['rollCd',20,'p']]},
@@ -933,7 +933,7 @@ const CARDS = [
   {id:'powercircle',c:'special',n:'力の魔法陣',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径2mの赤い魔法陣を7秒間置く（描いている様子は相手にも見える）。その上に立っている間、自分の与えるダメージが2倍。魔法陣が消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['powerCircle',1,'a',null,'powerCircle'],['reload',0.5,'a']]},
   {id:'orbit',c:'special',n:'オービット',r:'L',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分の頭の少し上に浮かぶ宝石「オービット」（体力40）を呼び出す（描いている様子は相手にも見える）。オービットは自分についてくるタレットで、頭の上が天井などでふさがっている時は少し後ろに下がる。20m以内で見えている一番近い敵に、姿が見えてから1秒後から、自分と同じ魔弾をダメージ−50%・詠唱1.2倍で撃つ（装弾数・補充も自分と同じ）。目つぶし・閃光はタレットと同じように効く。呼べるのは1つまで（タレットとは同時に持てず、オービットが優先）。壊されたら8秒は呼べない。自分が倒れた時・ラウンドが終わった時に消える',m:[['orbit',1,'a',null,'orbit'],['maxHp',-20,'a']]},
   {id:'teleport',c:'special',n:'テレポーテーション',r:'R',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（2つまで。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣は体力1で、相手に撃たれると壊れ、4秒は描けない。飛べるのは20m以内の魔法陣だけで、飛ぶと音がする（相手にも聞こえる）。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['rollCd',40,'p']]},
-  {id:'teleport2',c:'special',n:'サイレントテレポート',r:'E',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（2つまで。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣は体力1で、相手に撃たれると壊れ、4秒は描けない。どれだけ離れていても飛べて、飛んでも音がしない。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['teleFar',1,'a',null,'teleFar'],['rollCd',40,'p']]},
+  {id:'teleport2',c:'special',n:'サイレントテレポート',r:'E',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（1つだけ。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣は体力1で、相手に撃たれると壊れ、4秒は描けない。どれだけ離れていても飛べて、飛んでも音がしない。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['teleFar',1,'a',null,'teleFar'],['rollCd',40,'p']]},
   {id:'turret',c:'special',n:'タレット',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、タレット（体力80）を置く（一度でも動くと最初から。描いている様子は相手にも見える）。タレットは20m以内で見えている一番近い敵に、姿が見えてから1秒後から（隠れてまた出てきたらまた1秒）、自分とまったく同じ魔弾（光線魔法・照射魔法・呪いなども。連続で撃つ・多重詠唱はまねない）を撃つ。ただし最後にダメージ−25%・詠唱1.2倍（弾速は自分と同じ）。装弾数と補充も自分と同じ。目つぶしを受けると、見える距離が4mになる。閃光が見える所で光ると2秒止まる。置けるのは1台まで。壊されたら8秒は置けない。自分が倒れた時・ラウンドが終わった時に消える。タレットの弾では魔力循環は起きない（ザークジは自分の近くの敵なら入る）',m:[['turret',1,'a',null,'turret'],['dmg',-10,'p'],['reload',1,'a']]},
   {id:'zarkuji',c:'special',n:'ザークジ',r:'L',fx:'どんなダメージでも（魔弾・光線・照射・爆発・電気・毒・呪いなど）、相手にダメージを与えた瞬間に、その相手が自分から15m以内にいて、射線が通っていれば（自分から相手まで、弾がそのまま通る＝ガラスも含めて間に何もない）、追加で+2ダメージが入る。この+2は、ダメージ軽減などの防御をすべて貫通する（ロールの無敵中は入らない）。毒・呪い・電気などの1回ごとにも、その時の距離と射線で判定する',m:[['zarkuji',1,'a',null,'zarkuji'],['reload',20,'p'],['speed',-30,'p'],['maxHp',-20,'p']]},
   {id:'clair',c:'special',n:'ヘイムダル',r:'L',fx:'詠唱が1秒長くなる（ほかの詠唱に上乗せされる）。詠唱が半分以上たまっている間、すべての敵の位置が壁越しに見える（透明化している敵も見える）。撃った後も0.5秒は見え続ける。詠唱のない魔弾でも、この1秒の詠唱がつく。代償として詠唱中の移動速度がさらに−10%・補充時間+1秒',m:[['clair',1,'a',null,'clair'],['castAdd',1,'a',null,'castAdd'],['castSlow',10,'a'],['reload',1,'a']]},
@@ -1162,7 +1162,16 @@ function onPowerCircle(){ for (const z of stillZones) if (z.type === 'pow' && Ma
 function makeStillZone(type, x, y, z){ const r = type === 'ice' ? GLACIER_R : POWER_R, col = type === 'ice' ? '#9fe4ff' : '#ff5a3c', g = new THREE.Group();
   const mt = new THREE.MeshBasicMaterial({color:col, side:THREE.DoubleSide, transparent:true, opacity:0.8, depthWrite:false}), mf = new THREE.MeshBasicMaterial({color:col, side:THREE.DoubleSide, transparent:true, opacity:type === 'ice' ? 0.12 : 0.22, depthWrite:false});
   const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.12, r, 64), mt), disc = new THREE.Mesh(new THREE.CircleGeometry(r, 64), mf), in1 = new THREE.Mesh(new THREE.RingGeometry(r * 0.62, r * 0.62 + 0.06, 6), mt);
-  for (const m of [ring, disc, in1]) { m.rotation.x = -Math.PI / 2; g.add(m); } g.userData.in1 = in1; g.position.set(x, y + 0.05, z); scene.add(g); return g; }
+  if (type === 'ice') { const fl = snowflake(r * 0.92, mt); in1.visible = false; g.add(fl); g.userData.in1 = fl; mf.opacity = 0.2; } // 氷河期：氷の結晶の魔法陣
+  for (const m of [ring, disc, in1]) { m.rotation.x = -Math.PI / 2; g.add(m); } if (type !== 'ice') g.userData.in1 = in1; g.position.set(x, y + 0.05, z); scene.add(g); return g; }
+function snowflake(R, mt){ const g = new THREE.Group(), bar = (x0, y0, ang, len, w) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(len, w), mt); m.position.set(x0 + Math.cos(ang) * len / 2, y0 + Math.sin(ang) * len / 2, 0); m.rotation.z = ang; g.add(m); }; // 雪の結晶：6本の腕と枝・真ん中の六角形
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, c = Math.cos(a), s = Math.sin(a); bar(0, 0, a, R, R * 0.035);
+    for (const [k, l] of [[0.38, 0.3], [0.62, 0.24], [0.82, 0.14]]) for (const sg of [1, -1]) bar(c * R * k, s * R * k, a + sg * Math.PI / 3, R * l, R * 0.025); }
+  const hx = new THREE.Mesh(new THREE.RingGeometry(R * 0.16, R * 0.2, 6), mt); g.add(hx); g.rotation.x = -Math.PI / 2; return g; }
+function glacierK(){ return S.glacier > 0 && !stillZones.some(z => z.type === 'ice') && (P.sb || 0) > 0 ? Math.min(1, P.sb / GLACIER_BUILD) : 0; } // 氷河期の魔法陣を描いている進み
+const glacierPrevM = {}; function glacierPreview(key, x, y, z, k){ let g = glacierPrevM[key]; if (!(k > 0.0125)) { if (g) g.visible = false; return; } // 描いている途中の氷の結晶（相手にも見える）
+  if (!g) { const mt = new THREE.MeshBasicMaterial({color:'#9fe4ff', side:THREE.DoubleSide, transparent:true, opacity:0.75, depthWrite:false}); g = glacierPrevM[key] = new THREE.Group(); g.add(snowflake(GLACIER_R * 0.92, mt)); const rg = new THREE.Mesh(new THREE.RingGeometry(GLACIER_R - 0.15, GLACIER_R, 64), mt); rg.rotation.x = -Math.PI / 2; g.add(rg); scene.add(g); }
+  g.visible = true; g.position.set(x, y + 0.06, z); g.scale.setScalar(Math.max(0.05, k)); g.children[0].rotation.z = now() * 0.3; g.children[0].children.forEach(m => m.material.opacity = 0.35 + 0.5 * k); }
 function dropStillZone(z){ scene.remove(z.g); z.g.traverse(o => { if (o.material) o.material.dispose(); if (o.geometry) o.geometry.dispose(); }); }
 function clearStillZones(){ while (stillZones.length) dropStillZone(stillZones.pop()); P.sb = 0; }
 function stillTick(dt){
@@ -1185,28 +1194,47 @@ function orbitSpot(){ // オービットの居場所：頭の少し上。天井�
   const x = P.pos[0], y = P.pos[1], z = P.pos[2], o = [x, y + 1.7, z], up = [0, 1, 0], need = ORBIT_UP + 1.3 + 0.4 - 1.7; let t = need; for (const b of boxesSeg(o, up, need)) t = Math.min(t, segBox(o, up, need, b.mn, b.mx, 0));
   if (t >= need) return new THREE.Vector3(x, y + ORBIT_UP, z);
   const bx = Math.sin(P.yaw) * ORBIT_BACK, bz = Math.cos(P.yaw) * ORBIT_BACK; return new THREE.Vector3(x + bx, y + 0.5, z + bz); }
-const TELE_BUILD = 4, TELE_R = 0.9, TELE_COOL = 4, TELE_MAX = 2, TELE_RANGE = 20, TELE_AIM = 0.14; // テレポーテーション：4秒動かずにいると足元に魔法陣（2つまで・相手にも見え、体力1で壊せる）。照準を向けてロールでそこへ瞬間移動（レアは20mまで）・壊されたら4秒は描けない
+const TELE_BUILD = 4, TELE_R = 0.9, TELE_COOL = 4, TELE_MAX = 2, TELE_RANGE = 20, TELE_AIM = 0.16, TELE_PILLAR = 2.4; // テレポーテーション：4秒動かずにいると足元に魔法陣（2つまで・相手にも見え、体力1で壊せる）。照準を向けてロールでそこへ瞬間移動（レアは20mまで）・壊されたら4秒は描けない
 function makeTeleMesh(color, mine){ const g = new THREE.Group(), o = {color, side:THREE.DoubleSide, transparent:true, depthWrite:false, ...(mine ? {depthTest:false} : {})}, mt = new THREE.MeshBasicMaterial({...o, opacity:0.9}), mf = new THREE.MeshBasicMaterial({...o, opacity:0.2});
   const ring = new THREE.Mesh(new THREE.RingGeometry(TELE_R - 0.1, TELE_R, 48), mt), disc = new THREE.Mesh(new THREE.CircleGeometry(TELE_R, 48), mf), in1 = new THREE.Mesh(new THREE.RingGeometry(TELE_R * 0.55, TELE_R * 0.55 + 0.06, 4), mt), in2 = new THREE.Mesh(new THREE.RingGeometry(TELE_R * 0.55, TELE_R * 0.55 + 0.06, 4), mt);
-  in2.rotation.z = Math.PI / 4; const spin = new THREE.Group(); spin.add(in1, in2); for (const m of [ring, disc, spin]) { m.rotation.x = -Math.PI / 2; g.add(m); } g.userData.spin = spin; g.userData.mt = mt; if (mine) g.traverse(m => m.renderOrder = 5); /* 自分の魔法陣は壁越しでも見える */ return g; }
+  in2.rotation.z = Math.PI / 4; const spin = new THREE.Group(); spin.add(in1, in2); for (const m of [ring, disc, spin]) { m.rotation.x = -Math.PI / 2; g.add(m); } g.userData.spin = spin; g.userData.mt = mt; if (mine) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, TELE_PILLAR, 12, 1, true), new THREE.MeshBasicMaterial({...o, opacity:0.45})); pl.position.y = TELE_PILLAR / 2; g.add(pl); g.userData.pl = pl; g.traverse(m => m.renderOrder = 5); } /* 自分の魔法陣：光の柱つき。壁越しでも見え、柱か魔法陣に照準を向けて飛ぶ */ /* 自分の魔法陣は壁越しでも見える */ return g; }
 const teles = []; // 自分のテレポートの魔法陣 {id, pos, g}
-function teleK(){ return teles.length >= TELE_MAX ? 0 : (P.tpb || 0) / TELE_BUILD; } // 描いているテレポートの魔法陣の進み
+const teleMax = () => S.teleFar > 0 ? 1 : TELE_MAX; // サイレントテレポート（エピック）は1つだけ
+function teleK(){ return teles.length >= teleMax() ? 0 : (P.tpb || 0) / TELE_BUILD; } // 描いているテレポートの魔法陣の進み
 function teleDrop(t){ const i = teles.indexOf(t); if (i >= 0) teles.splice(i, 1); scene.remove(t.g); }
 function teleRemove(){ while (teles.length) teleDrop(teles[0]); }
 function teleHurt(from, id){ const t = teles.find(v => v.id === id) || (teles.length === 1 ? teles[0] : null); if (!t || (GAME.on && !gFoe(from))) return; teleDrop(t); P.tpCool = now() + TELE_COOL; note('テレポートの魔法陣が壊された（4秒は描けない）'); }
 function teleAim(){ // 照準を向けている魔法陣（壁越しでもよい。レアは20mまで）
   const f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation); let best = null, ba = Infinity;
-  for (const t of teles) { const c = t.pos.clone(); c.y += 0.2; const d = c.sub(cam.position), L = d.length(); if (L < 0.5 || (!(S.teleFar > 0) && L > TELE_RANGE)) continue;
-    const ang = d.normalize().angleTo(f), lim = Math.max(TELE_AIM, Math.atan(TELE_R * 1.3 / L)); if (ang < lim && ang < ba) { ba = ang; best = t; } }
+  for (const t of teles) { const L = t.pos.distanceTo(cam.position); if (L < 0.8 || (!(S.teleFar > 0) && L > TELE_RANGE)) continue; let ang = Infinity; // 魔法陣と、その上の光の柱（高さ2.4m）のどこかに照準が向いていればよい（地面を見下ろさなくても飛べる）
+    for (let h = 0; h <= TELE_PILLAR; h += 0.3) { const d = t.pos.clone(); d.y += h; d.sub(cam.position); ang = Math.min(ang, d.normalize().angleTo(f)); }
+    const lim = Math.max(TELE_AIM, Math.atan(TELE_R * 1.4 / L)); if (ang < lim && ang < ba) { ba = ang; best = t; } }
   return best; }
 function teleTick(dt){
   const want = S.teleport > 0, ok = want && !P.spec && !P.downUntil && !gFrozen() && arena !== -2;
   if (!ok) { if (teles.length && (!want || P.spec || P.downUntil || arena === -2)) teleRemove(); P.tpb = 0; return; }
   const lp = P.tpLast || [0, 0, 0], moved = Math.hypot(P.pos[0] - lp[0], P.pos[1] - lp[1], P.pos[2] - lp[2]) > 0.01; P.tpLast = [P.pos[0], P.pos[1], P.pos[2]];
-  if (teles.length < TELE_MAX && now() >= (P.tpCool || 0)) { if (moved || P.rolling || P.broom || !P.ground) P.tpb = 0; else P.tpb = (P.tpb || 0) + dt;
-    if (P.tpb >= TELE_BUILD) { P.tpb = 0; const pos = new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]), g = makeTeleMesh('#7ff3ff', true); g.position.set(pos.x, pos.y + 0.05, pos.z); scene.add(g); P.tpId = ((P.tpId || 0) % 999) + 1; teles.push({id:P.tpId, pos, g}); sfx('circle'); note('テレポートの魔法陣を描いた（' + teles.length + '/' + TELE_MAX + '・照準を向けてロールで飛ぶ）'); } } else P.tpb = 0;
-  const aim = teles.length ? teleAim() : null; for (const t of teles) { t.g.userData.spin.rotation.z += dt * (t === aim ? 6 : 1.5); t.g.userData.mt.color.set(t === aim ? '#ffffff' : '#7ff3ff'); } } // 狙っている魔法陣は白く光って速く回る
-function teleGo(t){ if (!t) return; const from = new THREE.Vector3(P.pos[0], P.pos[1] + 1, P.pos[2]); spark(from); P.pos = [t.pos.x, t.pos.y + 0.02, t.pos.z]; P.vel = [0, 0, 0]; teleDrop(t); spark(new THREE.Vector3(P.pos[0], P.pos[1] + 1, P.pos[2])); flash = 1; if (!(S.teleFar > 0)) { sfx('circle'); if (NET.on) netSend({t:'tps', p:[P.pos[0], P.pos[1], P.pos[2]].map(r2)}); } note('テレポート！'); } // レア：飛ぶと音がする（相手にも聞こえる）・エピック：音なし
+  while (teles.length > teleMax()) teleDrop(teles[0]);
+  if (teles.length < teleMax() && now() >= (P.tpCool || 0)) { if (moved || P.rolling || P.broom || !P.ground) P.tpb = 0; else P.tpb = (P.tpb || 0) + dt;
+    if (P.tpb >= TELE_BUILD) { P.tpb = 0; const pos = new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]), g = makeTeleMesh('#7ff3ff', true); g.position.set(pos.x, pos.y + 0.05, pos.z); scene.add(g); P.tpId = ((P.tpId || 0) % 999) + 1; teles.push({id:P.tpId, pos, g}); sfx('circle'); note('テレポートの魔法陣を描いた（' + teles.length + '/' + teleMax() + '・照準を向けてロールで飛ぶ）'); } } else P.tpb = 0;
+  const aim = teles.length ? teleAim() : null; for (const t of teles) { t.g.userData.spin.rotation.z += dt * (t === aim ? 6 : 1.5); t.g.userData.mt.color.set(t === aim ? '#ffffff' : '#7ff3ff'); if (t.g.userData.pl) { t.g.userData.pl.material.color.set(t === aim ? '#ffffff' : '#7ff3ff'); t.g.userData.pl.scale.set(t === aim ? 2.2 : 1, 1, t === aim ? 2.2 : 1); } } } // 狙っている魔法陣は白く光って速く回る
+const TELE_LOCK = 0.4, TELE_TRAIL = 0.35; // テレポーテーション（レア）：着いてから動けない秒数・光の粒が飛ぶ秒数
+const teleFxs = [], teleDotG = new THREE.SphereGeometry(0.07, 6, 4);
+function teleTrail(a, b, rare){ // 光の粒が元の場所から魔法陣へ流れていく（相手の画面にも出る）。レアは着いた場所に粒が集まって体が現れる
+  const mt = new THREE.MeshBasicMaterial({color:'#bff8ff', transparent:true, opacity:1, depthWrite:false, blending:THREE.AdditiveBlending}), dots = [];
+  for (let i = 0; i < 36; i++) { const m = new THREE.Mesh(teleDotG, mt); scene.add(m); dots.push({m, h:0.1 + Math.random() * 1.8, ph:Math.random() * 6.28, d:Math.random() * 0.15, r:0.2 + Math.random() * 0.35}); }
+  const ar = []; if (rare) for (let i = 0; i < 28; i++) { const m = new THREE.Mesh(teleDotG, mt); scene.add(m); ar.push({m, h:Math.random() * 1.9, ph:Math.random() * 6.28, r:1.2 + Math.random() * 0.8}); }
+  teleFxs.push({a:a.clone(), b:b.clone(), t:0, mt, dots, ar, ring:rare ? (() => { const r = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 32), mt); r.rotation.x = -Math.PI / 2; r.position.copy(b); r.position.y += 0.05; scene.add(r); return r; })() : null}); }
+function teleFxTick(dt){
+  for (let i = teleFxs.length - 1; i >= 0; i--) { const f = teleFxs[i]; f.t += dt; const end = TELE_TRAIL + (f.ar.length ? TELE_LOCK : 0.15);
+    for (const p of f.dots) { const k = Math.min(1, Math.max(0, (f.t - p.d) / TELE_TRAIL)), e = k * k * (3 - 2 * k), sw = Math.sin(k * Math.PI); p.m.visible = k > 0 && k < 1;
+      p.m.position.set(f.a.x + (f.b.x - f.a.x) * e + Math.cos(p.ph + k * 9) * p.r * sw, f.a.y + (f.b.y - f.a.y) * e + p.h + sw * 0.6, f.a.z + (f.b.z - f.a.z) * e + Math.sin(p.ph + k * 9) * p.r * sw); }
+    if (f.ar.length) { const k = Math.min(1, Math.max(0, (f.t - TELE_TRAIL * 0.5) / TELE_LOCK)); // 着いた場所：まわりから粒が集まってくる
+      for (const p of f.ar) { const r = p.r * (1 - k); p.m.visible = k > 0 && k < 1; p.m.position.set(f.b.x + Math.cos(p.ph + k * 5) * r, f.b.y + p.h * (0.4 + 0.6 * k), f.b.z + Math.sin(p.ph + k * 5) * r); }
+      if (f.ring) { f.ring.scale.setScalar(1 + k * 1.5); f.ring.rotation.z += dt * 6; } }
+    f.mt.opacity = Math.max(0, Math.min(1, (end - f.t) / 0.15));
+    if (f.t >= end) { for (const p of [...f.dots, ...f.ar]) scene.remove(p.m); if (f.ring) scene.remove(f.ring); f.mt.dispose(); teleFxs.splice(i, 1); } } }
+function teleGo(t){ if (!t) return; const from = new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]), rare = !(S.teleFar > 0); P.pos = [t.pos.x, t.pos.y + 0.02, t.pos.z]; P.vel = [0, 0, 0]; teleDrop(t); teleTrail(from, t.pos, rare); if (NET.on) netSend({t:'tpf', a:[from.x, from.y, from.z].map(r2), b:[t.pos.x, t.pos.y, t.pos.z].map(r2), r:rare ? 1 : 0}); if (rare) P.tpLock = now() + TELE_LOCK; /* レア：着いてから0.4秒は動けない */ flash = 1; if (!(S.teleFar > 0)) { sfx('circle'); if (NET.on) netSend({t:'tps', p:[P.pos[0], P.pos[1], P.pos[2]].map(r2)}); } note('テレポート！'); } // レア：飛ぶと音がする（相手にも聞こえる）・エピック：音なし
 function turretTick(dt){
   const want = S.turret > 0 || S.orbit > 0, ok = want && !P.spec && !P.downUntil && !gFrozen() && arena !== -2;
   if (!want || P.spec || P.downUntil || arena === -2 || (P.turret && P.turret.on !== !!NET.on)) { if (P.turret) turretRemove(); P.tb = 0; } // 部屋に入った・抜けた・訓練場に戻った時も消す
@@ -1215,6 +1243,7 @@ function turretTick(dt){
   if (ok && !P.turret && now() >= (P.tCool || 0)) { if (moved || P.rolling || P.broom) P.tb = 0; else P.tb = (P.tb || 0) + dt;
     if (P.tb >= TURRET_BUILD) { P.tb = 0; const orb = S.orbit > 0, g = makeTurretMesh('#e7b941'); const pos = orb ? orbitSpot() : new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]); g.position.copy(pos); scene.add(g); if (orb) g.children[0].visible = g.children[1].visible = false; /* オービット：台と足元の輪はなし（宝石だけ浮かぶ） */
       P.turret = {on:!!NET.on, g, pos, orbit:orb, maxHp:orb ? ORBIT_HP : TURRET_HP, hp:orb ? ORBIT_HP : TURRET_HP, ammo:S.mag, rel:0, cd:0, castT:0, ck:0}; sfx('circle'); note(orb ? 'オービットを呼び出した（頭の上についてくる）' : 'タレットを置いた'); } } else P.tb = 0;
+  glacierPreview('me', P.pos[0], P.pos[1], P.pos[2], glacierK());
   if (!myBuildM) myBuildM = makeBuildCircle(); const bk = Math.max((P.tb || 0) / TURRET_BUILD, stillK(), teleK()); myBuildM.visible = bk > 0.0125; if (myBuildM.visible) setBuildCircle(myBuildM, P.pos[0], P.pos[1], P.pos[2], Math.min(1, bk));
   const t = P.turret; if (!t) return;
   if (t.orbit) { t.pos.lerp(orbitSpot(), Math.min(1, dt * ORBIT_FOLLOW)); t.g.position.copy(t.pos); } // オービット：自分についてくる
@@ -2431,7 +2460,7 @@ function wishDir(){
 }
 function roll(forced){
   if (P.spec || S.akimbo > 0) return; // アキンボ：ロールはできない（ロールで起きる効果も起きない）
-  if (stunned() || knockedUp() || P.tackleAt) return; // スタン・ノックアップ・タックルの構え中はロールできない
+  if (stunned() || knockedUp() || P.tackleAt || now() < (P.tpLock || 0)) return; // テレポート直後・スタン・ノックアップ・タックルの構え中はロールできない
   if (S.broom > 0 && !forced) { // 魔法使いのほうき：ロールの代わりに、ほうきに乗る・降りる
     if (S.titan > 0) { note('タイタンはほうきに乗れない'); return; }
     if (P.broom) return; // 乗っている間は、ロールのキーは下降（ロールも、ほうきの出し直しもしない）
@@ -2694,7 +2723,7 @@ const dizzyM = new THREE.MeshBasicMaterial({color:'#3da5ff'}), dizzyOnM = new TH
 function dizzyMesh(p){ const g = new THREE.Mesh(orbGeo, dizzyM); g.scale.setScalar(DIZZY_R); g.position.copy(p); scene.add(g); return g; }
 function dizzyUp(p0){ const o = [p0.x, p0.y + 0.5, p0.z], d = [0, 1, 0]; let t = DIZZY_UP + DIZZY_R; for (const b of boxesSeg(o, d, t)) t = Math.min(t, segBox(o, d, t, b.mn, b.mx, 0)); return Math.max(0.3, Math.min(DIZZY_UP, t - DIZZY_R - 0.1)); } // 天井や障害物があれば、その下で止まる（すり抜けない）
 function dizzyPos(p0, age, UP = DIZZY_UP){ // ロールした場所 p0 から、浮かぶ→待つ→起動中に下りる
-  const DIZZY_UP = UP; const y = age < DIZZY_RISE ? DIZZY_UP * (1 - (1 - age / DIZZY_RISE) ** 2) : age < DIZZY_ARM ? DIZZY_UP : DIZZY_UP * (1 - Math.min(1, (age - DIZZY_ARM) / DIZZY_ACTIVE)) + 0.5 * Math.min(1, (age - DIZZY_ARM) / DIZZY_ACTIVE);
+  const DIZZY_UP = UP, u = Math.min(1, age / DIZZY_RISE), bob = age < DIZZY_ARM ? 0.12 * Math.sin(age * 4) * u : 0; const y = bob + (age < DIZZY_RISE ? DIZZY_UP * u * u * (3 - 2 * u) /* ふんわり：ゆっくり出てゆっくり止まる */ : age < DIZZY_ARM ? DIZZY_UP : DIZZY_UP * (1 - Math.min(1, (age - DIZZY_ARM) / DIZZY_ACTIVE)) + 0.5 * Math.min(1, (age - DIZZY_ARM) / DIZZY_ACTIVE));
   return p0.clone().add(new THREE.Vector3(0, y + 0.5, 0)); }
 function placeDizzy(at){ removeDizzy(false); const up = dizzyUp(at); myDizzy = {p0:at.clone(), up, t0:now(), g:dizzyMesh(dizzyPos(at, 0, up)), nextShot:0}; netSend({t:'dz', on:1, p:[at.x, at.y, at.z].map(r2)}); }
 function removeDizzy(broken){ if (!myDizzy) return; scene.remove(myDizzy.g); if (broken) { spark(myDizzy.g.position); note('ディジーが壊された'); } myDizzy = null; netSend({t:'dz', on:0}); }
@@ -2875,7 +2904,7 @@ function press(code){
     if (a === 'rec') recToggle(); // 録画（src/replay.js）
     if (a.startsWith('bt')) btKey(a); // 弾カード講座のボタン
     if (a === 'roll' && !(S.akimbo > 0)) roll(); // アキンボ：ロールボタンは左手の射撃
-    if (a === 'jump' && (stunned() || knockedUp() || P.tackleAt)) continue; // スタン・ノックアップ・タックルの構え中はジャンプできない
+    if (a === 'jump' && (stunned() || knockedUp() || P.tackleAt || now() < (P.tpLock || 0))) continue; // スタン・ノックアップ・タックルの構え中はジャンプできない
     if (a === 'jump' && P.ground && !P.downUntil && S.titan > 0) note('タイタンはジャンプできない');
     else if (a === 'jump' && P.ground && !P.downUntil) { P.vel[1] = 7 * Math.sqrt(S.jumpMul * (P.casting && P.castT < castNow() ? CAST_JUMP : 1)); P.ground = false; }
     else if (a === 'jump' && P.wall && !P.downUntil) { P.vel[1] = WALLJUMP_UP; P.kick = [P.wall.n[0] * WALLJUMP_OUT, P.wall.n[1] * WALLJUMP_OUT]; P.wall = null; }
@@ -3731,6 +3760,11 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'テレポート：飛ぶ時に光の粒が元の場所から魔法陣へ流れるように（相手にも見える）。テレポーテーション（レア）は着いてから0.4秒動けず、その間まわりから粒が集まってくる',
+    'テレポート：自分の魔法陣に光の柱を立てた。地面を見下ろさなくても、柱か魔法陣に照準を向ければ白く光り、ロールのキーで飛べる（向いていない時は普通のロール）',
+    '氷河期：魔法陣を氷の結晶の形に。描いている間も半径10mの大きな結晶がだんだん広がり、相手からも見える',
+    'ディジー：ふんわり浮かぶように。起動までを1.5秒 → 2.25秒に',
+    'サイレントテレポート：魔法陣は1つだけに（テレポーテーションは2つのまま）',
     'テレポーテーションを2種類に：魔法陣は2つまで置けて、壁越しに照準を向けてロールでその魔法陣へ飛ぶ。レア「テレポーテーション」は20mまで・飛ぶと音がする、エピック「サイレントテレポート」は距離無制限・音なし（どちらもロールの待ち時間+40%）',
     'カード画面：「設置」はタレット・オービット・氷河期・力の魔法陣・テレポート系だけに（ディジー・閃光・リーヤは「置物」に戻した）',
     '新カード「テレポーテーション」（特殊・エピック）：4秒動かずにいると足元に魔法陣を描き、ロールのキーでそこへ瞬間移動できる。魔法陣は相手にも見え、体力1で撃つと壊せる',
@@ -4512,6 +4546,7 @@ function netRecv(m, c){
   else if (m.t === 'hx' && m.to === NET.id) netGotHex(m);
   else if (m.t === 'dc') netGotDecoy(m);
   else if (m.t === 'fo') netGotFlashOrb(m);
+  else if (m.t === 'tpf' && okV(m.a) && okV(m.b) && teleFxs.length < 8) teleTrail(new THREE.Vector3(...m.a), new THREE.Vector3(...m.b), !!m.r); // 相手のテレポートの光の粒
   else if (m.t === 'tps' && okV(m.p) && (!GAME.on || gFoe(m.id))) sfx('circle', sndDist(new THREE.Vector3(...m.p)), true); // 相手のテレポーテーション（レア）の音
   else if (m.t === 'th' && m.to === NET.id) { if (m.tp) teleHurt(m.id, +m.tp); else if (m.cr) relicCrowHurt(+m.d, m.id); else turretHurt(+m.d, !!m.bl, m.id); } // cr：自分のカラス（レリック）が撃たれた
   else if (m.t === 'tl' && m.to === NET.id) { if (!GAME.on || gFoe(m.id)) { if (!(now() < (P.turLockUntil || 0))) sfx('lock'); P.turLockUntil = now() + 0.6; } } // タレットに狙われている
@@ -4546,7 +4581,7 @@ function netState(m){
   r.hc = typeof m.hc === 'number' && isFinite(m.hc) ? Math.max(0, Math.min(1, m.hc)) : -1; r.hcT = now();
   r.nk = typeof m.nk === 'number' && isFinite(m.nk) ? Math.max(0, Math.min(1, m.nk)) : -1; r.nkT = now();
   r.stz = Array.isArray(m.sz) ? m.sz.filter(z => Array.isArray(z) && z.length === 4 && z.every(v => typeof v === 'number' && isFinite(v)) && (z[3] === 1 || z[3] === 2)).slice(0, 2) : null;
-  r.wg = !!m.wg; r.tb = Math.max(0, Math.min(1, +m.tb || 0)); r.tcb = okV(m.tcb) ? m.tcb : null; r.tp = Array.isArray(m.tp) ? m.tp.filter(v => Array.isArray(v) && v.length === 4 && v.every(x => typeof x === 'number' && isFinite(x))).slice(0, TELE_MAX) : null; r.tu = Array.isArray(m.tu) && (m.tu.length === 5 || m.tu.length === 6) && m.tu.every(v => typeof v === 'number' && isFinite(v)) ? m.tu : null; r.bm = m.bm === 1 ? 1 : m.bm ? 2 : 0; r.rdv = !!m.dv; if (m.ak && !r.bookL) { r.bookL = heldBook(); r.bookL.position.z = -r.bookL.position.z; r.g.add(r.bookL); } if (r.bookL) r.bookL.visible = !!m.ak; /* アキンボの相手は呪文書を2冊持つ */ /* 分身を出してロールしている間は見えない（音なし） */ r.sz = typeof m.gz === 'number' && m.gz >= 0.5 && m.gz <= 2 ? m.gz : m.gz ? GOLEM_SIZE : 1; if (r.g.scale.x !== r.sz) r.g.scale.setScalar(r.sz); hatOn(r.g, !m.nh && r.sz <= 1.2); // 相手がゴーレムなら大きく見せて、当たり判定も大きく
+  r.wg = !!m.wg; r.tb = Math.max(0, Math.min(1, +m.tb || 0)); r.gk = Math.max(0, Math.min(1, +m.gk || 0)); r.tcb = okV(m.tcb) ? m.tcb : null; r.tp = Array.isArray(m.tp) ? m.tp.filter(v => Array.isArray(v) && v.length === 4 && v.every(x => typeof x === 'number' && isFinite(x))).slice(0, TELE_MAX) : null; r.tu = Array.isArray(m.tu) && (m.tu.length === 5 || m.tu.length === 6) && m.tu.every(v => typeof v === 'number' && isFinite(v)) ? m.tu : null; r.bm = m.bm === 1 ? 1 : m.bm ? 2 : 0; r.rdv = !!m.dv; if (m.ak && !r.bookL) { r.bookL = heldBook(); r.bookL.position.z = -r.bookL.position.z; r.g.add(r.bookL); } if (r.bookL) r.bookL.visible = !!m.ak; /* アキンボの相手は呪文書を2冊持つ */ /* 分身を出してロールしている間は見えない（音なし） */ r.sz = typeof m.gz === 'number' && m.gz >= 0.5 && m.gz <= 2 ? m.gz : m.gz ? GOLEM_SIZE : 1; if (r.g.scale.x !== r.sz) r.g.scale.setScalar(r.sz); hatOn(r.g, !m.nh && r.sz <= 1.2); // 相手がゴーレムなら大きく見せて、当たり判定も大きく
   r.cb = Array.isArray(m.cb) ? m.cb.filter(e => Array.isArray(e) && e.length === 3 && e.every(v => typeof v === 'number' && isFinite(v))).slice(0, 9) : null; r.cbT = now(); /* 照射魔法の光線の先 */
   const nm = typeof m.n === 'string' ? m.n.replace(/[<>&"]/g, '').trim().slice(0, 12) || 'プレイヤー' : r.name; // 名前が入っていない回は前の名前のまま
   if (nm && r.name !== nm) { const first = !r.name; r.name = nm; setNameTag(r, nm); netUi(); if (first) { note(nm + ' が部屋に入りました'); netLog(nm + ' が入りました'); } }
@@ -4701,6 +4736,7 @@ function netUpdateLasers(dt){
   }
   for (const r of NET.remotes.values()) { // 相手のタレット（描いている魔法陣・置いたタレット）
     const vis = (r.on || r.ally) && !r.rspec && !r.dead && now() - (r.seen || 0) < 0.5;
+    glacierPreview(r.netId, r.pos.x, r.pos.y, r.pos.z, vis && !r.rinvis ? r.gk : 0); // 相手の氷河期：描いている氷の結晶
     if (r.tb > 0 && vis && !r.rinvis) { r.tbM = r.tbM || makeBuildCircle(); r.tbM.visible = true; setBuildCircle(r.tbM, r.pos.x, r.pos.y, r.pos.z, r.tb); } else if (r.tbM) r.tbM.visible = false;
     if (r.tu && (r.on !== false || r.ally) && now() - (r.seen || 0) < 1) { let e = r.turE; if (!e || !e.on) { e = r.turE = makeEnemy('turret', netColor(r.netId)); e.owner = r.netId; while (e.g.children.length) e.g.remove(e.g.children[0]); e.tv = makeTurretMesh(netColor(r.netId)); e.g.add(e.tv); e.sz = 0.85; }
       e.pos.set(r.tu[0], r.tu[1], r.tu[2]); e.hp = Math.max(0.01, r.tu[3]) * BOT_HP; e.on = !r.ally; /* 味方のタレットは見えるが撃てない */ e.dead = 0; e.g.visible = true; e.g.position.copy(e.pos); poseTurret(e.tv, r.tu[4]); e.tv.children[0].visible = e.tv.children[1].visible = !r.tu[5]; /* 相手のオービット：宝石だけ浮かぶ */
@@ -4802,7 +4838,7 @@ function netNameField(){ // 名前は変わった時と、途中で入ってき�
   const n = myName(), t = now(); if (n !== netNameSent || t > netNameT) { netNameSent = n; netNameT = t + 2; return {n}; } return {};
 }
 setInterval(() => { if (!NET.on) return; netFlushShots(); netShotUpdates(); netStatusSync(); // タブが裏に回って描画が止まっても、位置は送り続ける
-  NET.q = (NET.q || 0) + 1; netSend({t:'s', q:NET.q, ...(NET.host && NET.noPvp ? {npv:1} : {}), p:P.pos.map(v => Math.round(v * 100) / 100), ...(P.rolling ? {rg:[r2(P.rollDir[0]), r2(P.rollDir[1]), Math.round(P.rT2 / Math.max(0.05, S.rollDur) * 1000) / 1000, S.tackle2 > 0 ? 1 : 0]} : {}), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, ...(GAME.on ? {pt:Math.round(P.pitch * 1000) / 1000, am:P.ammo, mg:S.mag, rc:P.charges, rcm:S.charges, rk:r2(Math.min(1, P.cdT / Math.max(0.01, rollCdNow()))), ...(P.reloading ? {rl:1} : {})} : {}), ...((P.ruin || 0) > 0 ? {ru:Math.round(P.ruin)} : {}), ...(bodyK() !== 1 ? {gz:bodyK()} : {}), ...(noHat() ? {nh:1} : {}), ...(P.broom ? {bm:S.broom === 1 ? 1 : 2} : {}), ...(now() < (P.decoyHideUntil || 0) ? {dv:1} : {}), ...(S.akimbo > 0 ? {ak:1} : {}), ...(P.winged ? {wg:1} : {}), ...(stillZones.length ? {sz:stillZones.map(z => [r2(z.pos.x), r2(z.pos.y), r2(z.pos.z), z.type === 'ice' ? 1 : 2])} : {}), ...(Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK()) > 0.0125 ? {tb:r2(Math.min(1, Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK())))} : {}), ...(teles.length ? {tp:teles.map(t => [t.pos.x, t.pos.y, t.pos.z].map(r2).concat(t.id))} : {}), ...(P.turret ? {tu:[P.turret.pos.x, P.turret.pos.y, P.turret.pos.z, r2(P.turret.hp / (P.turret.maxHp || TURRET_HP)), r2(P.turret.ck || 0), P.turret.orbit ? 1 : 0].map(v => Math.round(v * 100) / 100), ...(P.turret.ch && P.turret.chEnd ? {tcb:[P.turret.chEnd.x, P.turret.chEnd.y, P.turret.chEnd.z].map(r2)} : {})} : {}), d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, ...(P.channeling && P.chEnds && P.chEnds.length ? {cb:P.chEnds} : {}), ...(S.nuke > 0 && P.casting && P.castT < castNow() ? {nk:r2(P.castT / castNow())} : {}), ...(S.hex > 0 && P.casting && castNow() > 0 ? {hc:r2(Math.min(1, P.castT / castNow()))} : {}), ...netNameField()});
+  NET.q = (NET.q || 0) + 1; netSend({t:'s', q:NET.q, ...(NET.host && NET.noPvp ? {npv:1} : {}), p:P.pos.map(v => Math.round(v * 100) / 100), ...(P.rolling ? {rg:[r2(P.rollDir[0]), r2(P.rollDir[1]), Math.round(P.rT2 / Math.max(0.05, S.rollDur) * 1000) / 1000, S.tackle2 > 0 ? 1 : 0]} : {}), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, ...(GAME.on ? {pt:Math.round(P.pitch * 1000) / 1000, am:P.ammo, mg:S.mag, rc:P.charges, rcm:S.charges, rk:r2(Math.min(1, P.cdT / Math.max(0.01, rollCdNow()))), ...(P.reloading ? {rl:1} : {})} : {}), ...((P.ruin || 0) > 0 ? {ru:Math.round(P.ruin)} : {}), ...(bodyK() !== 1 ? {gz:bodyK()} : {}), ...(noHat() ? {nh:1} : {}), ...(P.broom ? {bm:S.broom === 1 ? 1 : 2} : {}), ...(now() < (P.decoyHideUntil || 0) ? {dv:1} : {}), ...(S.akimbo > 0 ? {ak:1} : {}), ...(P.winged ? {wg:1} : {}), ...(glacierK() > 0.0125 ? {gk:r2(glacierK())} : {}), ...(stillZones.length ? {sz:stillZones.map(z => [r2(z.pos.x), r2(z.pos.y), r2(z.pos.z), z.type === 'ice' ? 1 : 2])} : {}), ...(Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK()) > 0.0125 ? {tb:r2(Math.min(1, Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK())))} : {}), ...(teles.length ? {tp:teles.map(t => [t.pos.x, t.pos.y, t.pos.z].map(r2).concat(t.id))} : {}), ...(P.turret ? {tu:[P.turret.pos.x, P.turret.pos.y, P.turret.pos.z, r2(P.turret.hp / (P.turret.maxHp || TURRET_HP)), r2(P.turret.ck || 0), P.turret.orbit ? 1 : 0].map(v => Math.round(v * 100) / 100), ...(P.turret.ch && P.turret.chEnd ? {tcb:[P.turret.chEnd.x, P.turret.chEnd.y, P.turret.chEnd.z].map(r2)} : {})} : {}), d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, ...(P.channeling && P.chEnds && P.chEnds.length ? {cb:P.chEnds} : {}), ...(S.nuke > 0 && P.casting && P.castT < castNow() ? {nk:r2(P.castT / castNow())} : {}), ...(S.hex > 0 && P.casting && castNow() > 0 ? {hc:r2(Math.min(1, P.castT / castNow()))} : {}), ...netNameField()});
 }, NET_RATE * 1000);
 // テスト用：一番近い相手の方を向く・1発撃つ（マウスを使わずに確認するため）
 function netAim(){ const r = [...NET.remotes.values()].find(x => !x.dead); if (!r) { note('相手がいません'); return; } const eye = new THREE.Vector3(P.pos[0], P.pos[1] + P.eye, P.pos[2]), to = r.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(eye); P.yaw = Math.atan2(-to.x, -to.z); P.pitch = Math.atan2(to.y, Math.hypot(to.x, to.z)); cam.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); note('相手の方を向きました'); }
@@ -5285,7 +5321,7 @@ function simStep(dt, t){ /* 動きと当たり判定だけ（描画なし） */
   if (started && !menuOpen) updatePlayer(dt, t);
   updateEnemies(dt, t); walkAnim(dt);
   for (let i = echoAreas.length - 1; i >= 0; i--) if (t >= echoAreas[i][0]) { rollArea(echoAreas[i][1], false, true); echoAreas.splice(i, 1); }
-  tutTick(); btTick(dt); gCountdown(); sndTick(); gZone(dt); netTick(dt); updateDoors(dt); updateShots(dt); updateLasers(dt); hitHandL = false; hitTur = false; hitBlood = null; updateEnemyShots(dt, t); updateHealZones(dt); updateMiasma(dt); updateBombs(dt); hitHandL = false; updateHexTraps(dt); hitHandL = false; updateDecoys(dt); updateFlashOrbs(); updateHexRicos(); stillTick(dt); teleTick(dt); turretTick(dt); sweepTurrets(); touchAssist(dt); updateFx(dt); if (P.broom && (P.downUntil || P.spec)) P.broom = false; /* 倒れたら・観戦になったらほうきから降りる */ if (P.broom) { myBroom.userData.glow.visible = S.broom !== 1; poseBroom(myBroom, P.pos[0], P.pos[1], P.pos[2], P.yaw, S.broom === 1 ? 0.85 : 1, now()); } else myBroom.visible = false; // 自分のほうき（下を向くと見える）
+  tutTick(); btTick(dt); gCountdown(); sndTick(); gZone(dt); netTick(dt); updateDoors(dt); updateShots(dt); updateLasers(dt); hitHandL = false; hitTur = false; hitBlood = null; updateEnemyShots(dt, t); updateHealZones(dt); updateMiasma(dt); updateBombs(dt); hitHandL = false; updateHexTraps(dt); hitHandL = false; updateDecoys(dt); updateFlashOrbs(); updateHexRicos(); stillTick(dt); teleTick(dt); teleFxTick(dt); turretTick(dt); sweepTurrets(); touchAssist(dt); updateFx(dt); if (P.broom && (P.downUntil || P.spec)) P.broom = false; /* 倒れたら・観戦になったらほうきから降りる */ if (P.broom) { myBroom.userData.glow.visible = S.broom !== 1; poseBroom(myBroom, P.pos[0], P.pos[1], P.pos[2], P.yaw, S.broom === 1 ? 0.85 : 1, now()); } else myBroom.visible = false; // 自分のほうき（下を向くと見える）
 }
 /* オンライン中にタブが裏に回ると描画（requestAnimationFrame）が止まるので、その間も動き（落下など）だけは進める。
    裏のタブはタイマーが1秒に1回ほどに間引かれることがあるため、経過時間を0.05秒ずつに分けてまとめて進める */
@@ -5415,7 +5451,7 @@ function updatePlayer(dt, t){
       }
     }
   } else {
-    const w = wishDir(), mv = S.move * (staggered() ? STAGGER_MOVE : 1) * (P.ground ? S.groundMove : S.airMove) * ((S.rapidHold2 > 0 && P.casting && !P.flying) ? TORRENT2_MOVE : P.flying ? FLY_MOVE : P.channeling ? CH_MOVE : (P.casting && P.castT < castNow() && (P.ground || !(S.harpy > 0))) ? CAST_MOVE * (1 - (S.castSlow || 0) / 100) : 1) * akLeftMove() * (P.casting && S.castGuard > 0 ? S.guardMove : 1) * (isLast() ? LAST_MOVE : 1) * (P.phantomInv && invisible() ? PHANTOM_MOVE : 1) * (now() < (P.slowUntil || 0) ? P.slowF : 1) * (now() < (P.stunUntil || 0) ? 0 : 1); vx = w ? w[0] * mv : 0; vz = w ? w[1] * mv : 0;
+    const w = wishDir(), mv = S.move * (now() < (P.tpLock || 0) ? 0 : 1) * (staggered() ? STAGGER_MOVE : 1) * (P.ground ? S.groundMove : S.airMove) * ((S.rapidHold2 > 0 && P.casting && !P.flying) ? TORRENT2_MOVE : P.flying ? FLY_MOVE : P.channeling ? CH_MOVE : (P.casting && P.castT < castNow() && (P.ground || !(S.harpy > 0))) ? CAST_MOVE * (1 - (S.castSlow || 0) / 100) : 1) * akLeftMove() * (P.casting && S.castGuard > 0 ? S.guardMove : 1) * (isLast() ? LAST_MOVE : 1) * (P.phantomInv && invisible() ? PHANTOM_MOVE : 1) * (now() < (P.slowUntil || 0) ? P.slowF : 1) * (now() < (P.stunUntil || 0) ? 0 : 1); vx = w ? w[0] * mv : 0; vz = w ? w[1] * mv : 0;
     // 壁走り
     if (P.ground) { P.wallT = 0; P.lastWall = null; }
     const side = isHeld('left') && !isHeld('right') ? -1 : isHeld('right') && !isHeld('left') ? 1 : 0;
