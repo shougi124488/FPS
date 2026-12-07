@@ -384,7 +384,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 01:26 · 43defc7</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 01:27 · 2293c6c</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -623,7 +623,7 @@ const KNOCK_ROLL_R = 4, KNOCK_ROLL_F = 12, KNOCK_ROLL_DELAY = 0.4; // 衝撃の�
 const TACKLE_WIND = 0.5, TACKLE_DIST = 1.5, TACKLE_GUARD = 0.5; // タックル：構え（予備動作）の秒数・ふつうのロールの何倍進むか・構えの間に受けるダメージの倍率（魔防貫通でも消えない）
 const KNOCKUP_H = 5.5, KNOCKUP_T = 3; // 体当たりロールのノックアップ：真上に飛ばす高さ（m）と、落ちてくるまでの秒数（この間は移動できない。撃つ・視点は自由）
 const KNOCKUP_V = 4 * KNOCKUP_H / KNOCKUP_T, KNOCKUP_G = 8 * KNOCKUP_H / (KNOCKUP_T * KNOCKUP_T); // ノックアップ中の打ち上げの速さと重力
-const STAGGER_TIME = 1.5, STAGGER_RATE = 0.5, STAGGER_CAST = 1.5, STAGGER_MOVE = 0.6; // スタッガー：射撃速度−50%・詠唱+50%・移動速度−40%
+const STAGGER_TIME = 2, STAGGER_RATE = 0.5, STAGGER_CAST = 1.5, STAGGER_MOVE = 0.6; // スタッガー：射撃速度−50%・詠唱+50%・移動速度−40%
 const staggered = () => now() < (P.staggerUntil || 0);
 const stunned = () => now() < (P.stunUntil || 0); // スタン中：視点・移動・ジャンプ・射撃・ロールができない
 const knockedUp = () => now() < (P.kuUntil || 0); // ノックアップ中：移動・ジャンプ・ロールができない（撃つ・視点は自由）
@@ -763,7 +763,7 @@ const CARDS = [
   {id:'refl3',c:'bullet',n:'ホーミングリコシェ',r:'R',fx:'反射誘導弾Ⅰの上位版。魔弾が最初に当たった壁で0.6秒 白と赤に光って止まってから1回だけ反射し、一番近い敵（壁越しの敵は狙わない。見える敵がいなければ普通に跳ね返る）へ飛ぶ。反射した後は、その敵へ少し曲がり続ける（終端誘導）。ダメージは下がらない。爆発弾・ノックバック弾は、反射した壁で1回、その後の着弾でもう1回発動する。跳ね返った後は弾速が35%になる。呪いも壁で止まってから跳ねる',m:[['reflect',3,'a',0],['speed',-20,'p'],['cast',0.3,'a'],['reload',1,'a'],['mag',-2,'a']]},
   {id:'flashshot',c:'bullet',n:'閃光弾',r:'E',fx:'撃った瞬間、自分の目の前に光の玉を置く。0.5秒後に炸裂し、その光を見ていた敵（こちらを向いていて、壁に隠れていない）は1秒間 画面がまっ白になる（自分は見えなくならない）。正面の撃ち合いにとても強い。代償として装弾数が3発に固定・補充時間+1.5秒・詠唱+0.5秒・連射速度−50%',m:[['flashShot',1,'a',null,'flashShot'],['magFix3',1,'a',null,'magFix3'],['reload',1.5,'a'],['cast',0.5,'a'],['rate',-50,'p']]},
   {id:'antiheal',c:'bullet',n:'回復阻害弾',fx:'魔弾や光線が当たった敵は、2秒間 受ける回復量が75%減る（回復ロール・ドレイン・味方撃ちなど）',m:[['curse',2,'a',0],['mag',-1,'a'],['reload',0.5,'a']]},
-  {id:'staggershot',c:'bullet',n:'スタッガー弾',r:'R',fx:'魔弾や光線が当たった敵は、1.5秒間 スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%）になる。撃ち合いの最中に当てると、相手の反撃が遅くなる。代償としてダメージ−15%・補充時間+0.5秒',m:[['staggerHit',1,'a',null,'staggerHit'],['dmg',-15,'p'],['reload',0.5,'a']]},
+  {id:'staggershot',c:'bullet',n:'スタッガー弾',r:'R',fx:'魔弾や光線が当たった敵は、2秒間 スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%）になる。撃ち合いの最中に当てると、相手の反撃が遅くなる。代償として装弾数−1（初期で4発）・補充時間+0.5秒',m:[['staggerHit',1,'a',null,'staggerHit'],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'heavyhit',c:'bullet',n:'重圧弾',fx:'魔弾や光線が当たった敵は、2秒間 重力が2.5倍になる（落ちるのが速くなり、ジャンプが低くなり、ホバリング・ジェットパック・浮遊詠唱・天使の羽で浮きにくくなる）。空中の敵を叩き落とせる',m:[['heavyHit',1,'a',null,'heavyHit'],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'reckless',c:'bullet',n:'捨て身の魔弾',r:'E',fx:'魔弾の基礎ダメージが「失った体力の割合×100」になる（満タンなら0、半分減っていれば50、9割減っていれば90）。最大体力が増えても割合で決まる。ほかのダメージを上げ下げするカードは、この数字に掛け算で乗る',m:[['reckless',1,'a',null,'reckless']]},
   {id:'blood1',c:'bullet',n:'ブラッドドロップ',fx:'撃つたびに、その魔弾のダメージの1/8だけ自分の体力が減る（これで倒れることはなく、体力1で止まる）。魔弾が敵に当たれば、その1発で減った体力は戻る',m:[['blood',12.5,'a',0],['mag',2,'a']]},
@@ -3697,6 +3697,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'スタッガー弾：スタッガーの時間を 1.5秒 → 2秒 に。代償を「ダメージ−15%」から「装弾数−1（初期で4発）」に（補充時間+0.5秒はそのまま）',
     '新カード「スタッガー弾」（レア・弾）：当てた敵を1.5秒スタッガー（射撃速度−50%・詠唱+50%・移動速度−40%）にする。代償としてダメージ−15%・補充時間+0.5秒',
     '新しい状態異常「スタッガー」を追加（射撃速度−50%・詠唱時間+50%・移動速度−40%）。付けるカードはこれから',
     'ロールで山なりに玉を投げるカードは「グラビティボム」に名前を変えた（範囲6m・ロールの待ち時間+100%）。新しい「ボルテックス」は、ロールが終わった場所に渦を置いて0.8秒後に半径7mの敵を吸い込む（ロールの待ち時間+50%）',
