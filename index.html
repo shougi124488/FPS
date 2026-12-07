@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 02:09 · ad51f08</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 02:22 · f123be7</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -2692,7 +2692,7 @@ function throwVortex(){ // グラビティボム：見ている方向へ山な�
   const f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation), p = cam.position.clone().addScaledVector(f, 0.6), v = f.clone().multiplyScalar(VORTEX_SPD); v.y += VORTEX_UP;
   spawnVortex(p, v, true, GRAVBOMB_R); sfx('grapple'); if (NET.on) netSend({t:'vg', p:[p.x, p.y, p.z].map(r2), v:[v.x, v.y, v.z].map(r2), r:GRAVBOMB_R}); }
 function placeVortex(at){ const p = at.clone(); p.y += 0.3; spawnVortex(p, new THREE.Vector3(), true, VORTEX_R, true); if (NET.on) netSend({t:'vg', p:[p.x, p.y, p.z].map(r2), v:[0, 0, 0], r:VORTEX_R, ld:1}); } // ボルテックス：ロールした場所にすぐ渦を置く
-function vortexRingAt(p, R){ const r = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48), vortexRingM); r.rotation.x = -Math.PI / 2; r.position.copy(p); r.position.y += 0.1; const a = new THREE.Mesh(new THREE.CircleGeometry(1, 48), vortexAreaM), e = new THREE.Mesh(new THREE.RingGeometry(0.95, 1, 64), vortexEdgeM); a.scale.setScalar(R); e.scale.setScalar(R); a.rotation.x = e.rotation.x = -Math.PI / 2; a.position.copy(r.position); e.position.copy(r.position); a.position.y -= 0.02; r.area = [a, e]; scene.add(r, a, e); return r; } // 吸い込む範囲：うすく塗った円と、はっきりした外側の輪
+function vortexRingAt(p, R){ const r = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48), vortexRingM); r.rotation.x = -Math.PI / 2; r.position.copy(p); r.position.y += 0.1; const a = new THREE.Mesh(new THREE.CircleGeometry(1, 48), vortexAreaM), e = new THREE.Mesh(new THREE.RingGeometry(0.95, 1, 64), vortexEdgeM); a.scale.setScalar(R); e.scale.setScalar(R); a.rotation.x = e.rotation.x = -Math.PI / 2; a.position.copy(r.position); e.position.copy(r.position); a.position.y -= 0.02; const n = new THREE.Mesh(zapGeo, vortexNetM); n.scale.setScalar(R); n.position.copy(p); r.area = [a, e, n]; scene.add(r, a, e, n); return r; } // 吸い込む範囲：うすく塗った円・はっきりした外側の輪・電磁弾のような網目の球
 function spawnVortex(p, v, mine, R, landed){ const m = new THREE.Mesh(orbGeo, vortexM); m.scale.setScalar(0.2); m.position.copy(p); scene.add(m); vortexes.push({m, p:p.clone(), v:v.clone(), mine, R:R || VORTEX_R, age:0, landAt:landed ? now() : 0, ring:landed ? vortexRingAt(p, R || VORTEX_R) : null, delay:landed ? VORTEX_DELAY : GRAVBOMB_DELAY}); } // 置いたボルテックスは0.8秒・投げたグラビティボムは着弾から0.4秒
 function dropVortex(g){ scene.remove(g.m); if (g.ring) { scene.remove(g.ring); if (g.ring.area) scene.remove(...g.ring.area); } }
 function updateVortex(dt){
@@ -2701,7 +2701,7 @@ function updateVortex(dt){
       if (len > 1e-6) { const o = [g.p.x, g.p.y, g.p.z], dd = [d.x / len, d.y / len, d.z / len]; let t = len; for (const b of boxesSeg(o, dd, len)) t = Math.min(t, segBox(o, dd, len, b.mn, b.mx, 0)); if (t < len) { np.copy(g.p).addScaledVector(d, Math.max(0, t - 0.1) / len); hit = true; } }
       g.p.copy(np); g.m.position.copy(np); g.m.rotation.y += dt * 10;
       if (hit || g.age > VORTEX_LIFE || np.y < -30) { g.landAt = now(); g.ring = vortexRingAt(np, g.R); } }
-    else { const k = (now() - g.landAt) / g.delay; g.ring.scale.setScalar(Math.max(0.2, g.R * (1 - k))); g.ring.rotation.z += dt * 8; g.m.scale.setScalar(0.2 + 0.25 * k);
+    else { const k = (now() - g.landAt) / g.delay; g.ring.scale.setScalar(Math.max(0.2, g.R * (1 - k))); g.ring.rotation.z += dt * 8; if (g.ring.area[2]) g.ring.area[2].rotation.y -= dt * 3; g.m.scale.setScalar(0.2 + 0.25 * k);
       if (k >= 1) { if (g.mine) vortexPull(g.p, g.R); spark(g.p.clone()); dropVortex(g); vortexes.splice(i, 1); } } }
 }
 function vortexPull(at, R){ // ボルテックス0.8秒後・グラビティボム0.4秒後：半径R（グラビティボム6m・ボルテックス7m）の敵をその場所へ吸い込む（途中で壁に当たると0.5秒スタン）
@@ -2714,7 +2714,7 @@ function vortexPull(at, R){ // ボルテックス0.8秒後・グラビティボ�
     n++; if (e.kind === 'remote' && NET.on && e.netId) netSend({t:'pl', to:e.netId, p:[to.x, to.y, to.z].map(r2), d:VORTEX_PULL_T, st:stun ? VORTEX_STUN : 0, vx:1});
     e.pull = {from:e.pos.clone(), to, t:0, dur:VORTEX_PULL_T, vx:1}; e.free = true; e.kv = [0, 0, 0]; if (stun) e.stunUntil = Math.max(e.stunUntil || 0, now() + VORTEX_PULL_T + VORTEX_STUN); }
   if (n) note('吸い込んだ：' + n + '人'); }
-const vortexM = new THREE.MeshBasicMaterial({color:'#c08cff'}), vortexRingM = new THREE.MeshBasicMaterial({color:'#d9a8ff', side:THREE.DoubleSide, transparent:true, opacity:0.95, depthWrite:false}), vortexAreaM = new THREE.MeshBasicMaterial({color:'#b06bff', side:THREE.DoubleSide, transparent:true, opacity:0.22, depthWrite:false}), vortexEdgeM = new THREE.MeshBasicMaterial({color:'#e8c8ff', side:THREE.DoubleSide, transparent:true, opacity:0.95, depthWrite:false});
+const vortexM = new THREE.MeshBasicMaterial({color:'#c08cff'}), vortexRingM = new THREE.MeshBasicMaterial({color:'#d9a8ff', side:THREE.DoubleSide, transparent:true, opacity:0.95, depthWrite:false}), vortexAreaM = new THREE.MeshBasicMaterial({color:'#b06bff', side:THREE.DoubleSide, transparent:true, opacity:0.22, depthWrite:false}), vortexEdgeM = new THREE.MeshBasicMaterial({color:'#e8c8ff', side:THREE.DoubleSide, transparent:true, opacity:0.95, depthWrite:false}), vortexNetM = new THREE.MeshBasicMaterial({color:'#c08cff', wireframe:true, transparent:true, opacity:0.35, depthWrite:false});
 function clearRoundObjs(){ for (const g of vortexes) dropVortex(g); vortexes.length = 0; removeRiya(false); removeDizzy(false); for (const [, r] of rRiyas) scene.remove(r.g); rRiyas.clear(); for (const [, d] of rDizzies) scene.remove(d.g); rDizzies.clear(); for (const s of dizzyShots) scene.remove(s.m); dizzyShots.length = 0; } // 次のラウンド・マップ移動・復活で、リーヤ・ディジーを残さない
 function updateEye(t){
   if (!watch) return;
@@ -3704,6 +3704,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'グラビティボム・ボルテックス：吸い込む範囲に、電磁弾のような紫の網目の球が出るように',
     'スタッガー：ボット（訓練場の的）にも効くように（動きが遅くなり、体がオレンジに光る）',
     'グラビティボム：着弾から吸い込みまでを0.8秒 → 0.4秒に。吸い込む範囲をうすい紫の円と明るい外側の輪で見やすく。吸い込んだ時に出ていた謎の線（グラップルの縄）を出ないように',
     'オービット：撃つ弾のダメージを −25% → −50% に',
