@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 02:03 · dddd959</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 02:09 · ad51f08</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -586,7 +586,7 @@ const IMBUE_TIME = 3;         // 魔力転写：ロール後この秒数以内�
 const DIZZY_UP = 5, DIZZY_RISE = 0.45, DIZZY_ARM = 1.5, DIZZY_ACTIVE = 1, DIZZY_R = 0.4, DIZZY_GAP = 0.4, DIZZY_RANGE = 35, DIZZY_FLASH = 3, DIZZY_SHOT_R = 0.56; // ディジー：浮かぶ高さ・浮かぶ時間・起動まで・起動している時間・玉の大きさ・撃つ間隔・届く距離・閃光の秒数・弾の太さ（ボルダーと同じ）
 const DIZZY_SHOT_SPD = BASE.speed * 1.5; // ディジーの弾速：初期の弾速の1.5倍で固定
 const vortexes = []; // ボルテックスの玉（toSpawn から消すので上のほうで作る）
-const VORTEX_SPD = 16, VORTEX_UP = 5, VORTEX_G = 20, VORTEX_LIFE = 4, VORTEX_DELAY = 0.8, VORTEX_R = 7, GRAVBOMB_R = 6, VORTEX_STOP = 0.8, VORTEX_PULL_T = 0.4, VORTEX_STUN = 0.5; // ボルテックス：投げる速さ・上向き・重力・最長の飛ぶ時間・着弾から吸い込みまで・範囲・中心からどこで止めるか・吸い込みにかかる秒・壁に当たった時のスタン
+const VORTEX_SPD = 16, VORTEX_UP = 5, VORTEX_G = 20, VORTEX_LIFE = 4, VORTEX_DELAY = 0.8, GRAVBOMB_DELAY = 0.4, VORTEX_R = 7, GRAVBOMB_R = 6, VORTEX_STOP = 0.8, VORTEX_PULL_T = 0.4, VORTEX_STUN = 0.5; // ボルテックス：投げる速さ・上向き・重力・最長の飛ぶ時間・着弾から吸い込みまで・範囲・中心からどこで止めるか・吸い込みにかかる秒・壁に当たった時のスタン
 let myRiya = null; const rRiyas = new Map(); // 自分のリーヤ・相手のリーヤ（id → {g, pos}）。toSpawn から消すので上のほうで作る
 let myDizzy = null; const rDizzies = new Map(), dizzyShots = []; // 自分のディジー・相手のディジー（id → {g, p0, t0}）・飛んでいる閃光の弾
 const RIYA_ARM = 0.5, RIYA_HP = 50, RIYA_LIFE = 12, RIYA_UP = 2.6, RIYA_RANGE = 40; // リーヤ：置いてから起動するまで（秒）・体力・消えるまで（秒）・置く高さ（m）・効く距離（m）
@@ -893,7 +893,7 @@ const CARDS = [
   {id:'decoy',c:'roll',n:'分身',fx:'ロールした瞬間、自分とまったく同じ見た目の分身（種族の大きさや名前も同じ）が出て、自分の向いている方向へ、自分の歩く速さでまっすぐ歩いていく（落ちる所では落ちる）。ロールしている間は自分が見えなくなる（透明化と違って音も出ず、撃つのも自由）。相手からは、ロールしたのか、歩き続けているのか分からない。分身は何もしなければ5秒で静かに消える。分身にダメージが入ると、その場で止まって金色に光り、0.4秒後に閃光で炸裂する（その時、分身の方を向いていた敵は2秒間画面が真っ白になる。すぐ目をそらせば避けられる）',m:[['decoy',1,'a',null,'decoy']]},
   {id:'cleanse',c:'roll',n:'浄化ロール',fx:'ロールした瞬間、自分にかかっている状態異常（目つぶし・閃光・毒・氷結・腐敗・衰弱・スタン・ルインなど）をすべて解除する',m:[['cleanse',1,'a',null,'cleanse'],['rollCd',30,'p']]},
   {id:'healroll',c:'roll',n:'ヒールロール',fx:'ロールすると自分の体力が回復する',m:[['rollHeal',10,'a'],['rollCd',80,'p']]},
-  {id:'gravbomb',c:'roll',n:'グラビティボム',r:'E',fx:'ロールした瞬間、見ている方向へ山なりに吸い込みの玉を投げる。壁や床に当たった0.8秒後、その場所の半径6m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+100%',m:[['gravBomb',1,'a',null,'gravBomb'],['rollCd',100,'p']]},
+  {id:'gravbomb',c:'roll',n:'グラビティボム',r:'E',fx:'ロールした瞬間、見ている方向へ山なりに吸い込みの玉を投げる。壁や床に当たった0.4秒後、その場所の半径6m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+100%',m:[['gravBomb',1,'a',null,'gravBomb'],['rollCd',100,'p']]},
   {id:'vortex',c:'roll',n:'ボルテックス',r:'E',fx:'ロールが終わった場所に紫の渦を置き、0.8秒後にその場所の半径7m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+50%',m:[['vortex',1,'a',null,'vortex'],['rollCd',50,'p']]},
   {id:'staggerroll',c:'roll',n:'スタッガーの魔法陣',r:'R',fx:'ロールが終わった場所にオレンジの魔法陣が出て、1.5秒後に周囲6.5mの敵を3秒間スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%・画面が白黒になり照準が揺れる）にする。代償としてロールの待ち時間+50%',m:[['staggerRoll',1,'a',null,'staggerRoll'],['rollCd',50,'p']]},
   {id:'knockroll',c:'roll',n:'衝撃の魔法陣',r:'R',fx:'ロールが終わった場所に橙色の魔法陣が広がり、0.4秒後に半径4m以内の敵を外へ吹き飛ばす（ダメージはなし）。魔力転写の着弾点・追いロールでも出る',m:[['rollKnock',1,'a',null,'rollKnock'],['rollCd',60,'p']]},
@@ -1901,7 +1901,7 @@ const ropeM = new THREE.MeshBasicMaterial({color:'#c79bff'}), rope = new THREE.M
 rope.visible = hook.visible = false; scene.add(rope, hook);
 function updateRope(dt){
   let to = null;
-  const pulled = enemies.find(e => e.pull);
+  const pulled = enemies.find(e => e.pull && !e.pull.vx); // 吸い込み（ボルテックス・グラビティボム）ではグラップルの縄を出さない
   if (P.grapple) to = P.grapple.pt;
   else if (pulled) to = pulled.pos.clone().add(new THREE.Vector3(0, 1.2, 0));
   else if (ropeMiss) { ropeMiss.t += dt; to = ropeMiss.to; if (ropeMiss.t > 0.15) ropeMiss = null; }
@@ -2692,19 +2692,19 @@ function throwVortex(){ // グラビティボム：見ている方向へ山な�
   const f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation), p = cam.position.clone().addScaledVector(f, 0.6), v = f.clone().multiplyScalar(VORTEX_SPD); v.y += VORTEX_UP;
   spawnVortex(p, v, true, GRAVBOMB_R); sfx('grapple'); if (NET.on) netSend({t:'vg', p:[p.x, p.y, p.z].map(r2), v:[v.x, v.y, v.z].map(r2), r:GRAVBOMB_R}); }
 function placeVortex(at){ const p = at.clone(); p.y += 0.3; spawnVortex(p, new THREE.Vector3(), true, VORTEX_R, true); if (NET.on) netSend({t:'vg', p:[p.x, p.y, p.z].map(r2), v:[0, 0, 0], r:VORTEX_R, ld:1}); } // ボルテックス：ロールした場所にすぐ渦を置く
-function vortexRingAt(p){ const r = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48), vortexRingM); r.rotation.x = -Math.PI / 2; r.position.copy(p); r.position.y += 0.1; scene.add(r); return r; }
-function spawnVortex(p, v, mine, R, landed){ const m = new THREE.Mesh(orbGeo, vortexM); m.scale.setScalar(0.2); m.position.copy(p); scene.add(m); vortexes.push({m, p:p.clone(), v:v.clone(), mine, R:R || VORTEX_R, age:0, landAt:landed ? now() : 0, ring:landed ? vortexRingAt(p) : null}); }
-function dropVortex(g){ scene.remove(g.m); if (g.ring) scene.remove(g.ring); }
+function vortexRingAt(p, R){ const r = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48), vortexRingM); r.rotation.x = -Math.PI / 2; r.position.copy(p); r.position.y += 0.1; const a = new THREE.Mesh(new THREE.CircleGeometry(1, 48), vortexAreaM), e = new THREE.Mesh(new THREE.RingGeometry(0.95, 1, 64), vortexEdgeM); a.scale.setScalar(R); e.scale.setScalar(R); a.rotation.x = e.rotation.x = -Math.PI / 2; a.position.copy(r.position); e.position.copy(r.position); a.position.y -= 0.02; r.area = [a, e]; scene.add(r, a, e); return r; } // 吸い込む範囲：うすく塗った円と、はっきりした外側の輪
+function spawnVortex(p, v, mine, R, landed){ const m = new THREE.Mesh(orbGeo, vortexM); m.scale.setScalar(0.2); m.position.copy(p); scene.add(m); vortexes.push({m, p:p.clone(), v:v.clone(), mine, R:R || VORTEX_R, age:0, landAt:landed ? now() : 0, ring:landed ? vortexRingAt(p, R || VORTEX_R) : null, delay:landed ? VORTEX_DELAY : GRAVBOMB_DELAY}); } // 置いたボルテックスは0.8秒・投げたグラビティボムは着弾から0.4秒
+function dropVortex(g){ scene.remove(g.m); if (g.ring) { scene.remove(g.ring); if (g.ring.area) scene.remove(...g.ring.area); } }
 function updateVortex(dt){
   for (let i = vortexes.length - 1; i >= 0; i--) { const g = vortexes[i]; g.age += dt;
     if (!g.landAt) { g.v.y -= VORTEX_G * dt; const np = g.p.clone().addScaledVector(g.v, dt), d = np.clone().sub(g.p), len = d.length(); let hit = false;
       if (len > 1e-6) { const o = [g.p.x, g.p.y, g.p.z], dd = [d.x / len, d.y / len, d.z / len]; let t = len; for (const b of boxesSeg(o, dd, len)) t = Math.min(t, segBox(o, dd, len, b.mn, b.mx, 0)); if (t < len) { np.copy(g.p).addScaledVector(d, Math.max(0, t - 0.1) / len); hit = true; } }
       g.p.copy(np); g.m.position.copy(np); g.m.rotation.y += dt * 10;
-      if (hit || g.age > VORTEX_LIFE || np.y < -30) { g.landAt = now(); g.ring = vortexRingAt(np); } }
-    else { const k = (now() - g.landAt) / VORTEX_DELAY; g.ring.scale.setScalar(Math.max(0.2, g.R * (1 - k))); g.ring.rotation.z += dt * 8; g.m.scale.setScalar(0.2 + 0.25 * k);
+      if (hit || g.age > VORTEX_LIFE || np.y < -30) { g.landAt = now(); g.ring = vortexRingAt(np, g.R); } }
+    else { const k = (now() - g.landAt) / g.delay; g.ring.scale.setScalar(Math.max(0.2, g.R * (1 - k))); g.ring.rotation.z += dt * 8; g.m.scale.setScalar(0.2 + 0.25 * k);
       if (k >= 1) { if (g.mine) vortexPull(g.p, g.R); spark(g.p.clone()); dropVortex(g); vortexes.splice(i, 1); } } }
 }
-function vortexPull(at, R){ // 0.8秒後：半径R（グラビティボム6m・ボルテックス7m）の敵をその場所へ吸い込む（途中で壁に当たると0.5秒スタン）
+function vortexPull(at, R){ // ボルテックス0.8秒後・グラビティボム0.4秒後：半径R（グラビティボム6m・ボルテックス7m）の敵をその場所へ吸い込む（途中で壁に当たると0.5秒スタン）
   let n = 0;
   for (const e of enemies) { if (!alive(e) || e.kind === 'turret' || e.kind === 'decoy') continue; if (e.kind === 'remote' && GAME.on && !gFoe(e.netId)) continue;
     const dx = e.pos.x - at.x, dz = e.pos.z - at.z, dh = Math.hypot(dx, dz); if (dh > R || Math.abs(e.pos.y - at.y) > 4) continue;
@@ -2712,9 +2712,9 @@ function vortexPull(at, R){ // 0.8秒後：半径R（グラビティボム6m・�
     const o = [e.pos.x, e.pos.y + 1, e.pos.z], L = Math.hypot(to.x - e.pos.x, to.z - e.pos.z); let stun = false;
     if (L > 0.05) { const dd = [(to.x - e.pos.x) / L, 0, (to.z - e.pos.z) / L]; let t = L; for (const b of boxesSeg(o, dd, L)) t = Math.min(t, segBox(o, dd, L, b.mn, b.mx, 0.35)); if (t < L - 0.05) { stun = true; to.set(e.pos.x + dd[0] * Math.max(0, t - 0.1), e.pos.y, e.pos.z + dd[2] * Math.max(0, t - 0.1)); } }
     n++; if (e.kind === 'remote' && NET.on && e.netId) netSend({t:'pl', to:e.netId, p:[to.x, to.y, to.z].map(r2), d:VORTEX_PULL_T, st:stun ? VORTEX_STUN : 0, vx:1});
-    e.pull = {from:e.pos.clone(), to, t:0, dur:VORTEX_PULL_T}; e.free = true; e.kv = [0, 0, 0]; if (stun) e.stunUntil = Math.max(e.stunUntil || 0, now() + VORTEX_PULL_T + VORTEX_STUN); }
+    e.pull = {from:e.pos.clone(), to, t:0, dur:VORTEX_PULL_T, vx:1}; e.free = true; e.kv = [0, 0, 0]; if (stun) e.stunUntil = Math.max(e.stunUntil || 0, now() + VORTEX_PULL_T + VORTEX_STUN); }
   if (n) note('吸い込んだ：' + n + '人'); }
-const vortexM = new THREE.MeshBasicMaterial({color:'#c08cff'}), vortexRingM = new THREE.MeshBasicMaterial({color:'#b06bff', side:THREE.DoubleSide, transparent:true, opacity:0.7, depthWrite:false});
+const vortexM = new THREE.MeshBasicMaterial({color:'#c08cff'}), vortexRingM = new THREE.MeshBasicMaterial({color:'#d9a8ff', side:THREE.DoubleSide, transparent:true, opacity:0.95, depthWrite:false}), vortexAreaM = new THREE.MeshBasicMaterial({color:'#b06bff', side:THREE.DoubleSide, transparent:true, opacity:0.22, depthWrite:false}), vortexEdgeM = new THREE.MeshBasicMaterial({color:'#e8c8ff', side:THREE.DoubleSide, transparent:true, opacity:0.95, depthWrite:false});
 function clearRoundObjs(){ for (const g of vortexes) dropVortex(g); vortexes.length = 0; removeRiya(false); removeDizzy(false); for (const [, r] of rRiyas) scene.remove(r.g); rRiyas.clear(); for (const [, d] of rDizzies) scene.remove(d.g); rDizzies.clear(); for (const s of dizzyShots) scene.remove(s.m); dizzyShots.length = 0; } // 次のラウンド・マップ移動・復活で、リーヤ・ディジーを残さない
 function updateEye(t){
   if (!watch) return;
@@ -3704,6 +3704,8 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'スタッガー：ボット（訓練場の的）にも効くように（動きが遅くなり、体がオレンジに光る）',
+    'グラビティボム：着弾から吸い込みまでを0.8秒 → 0.4秒に。吸い込む範囲をうすい紫の円と明るい外側の輪で見やすく。吸い込んだ時に出ていた謎の線（グラップルの縄）を出ないように',
     'オービット：撃つ弾のダメージを −25% → −50% に',
     'カラスの目：敵に照準を合わせている間、照準のまわりにカラスが飛ぶまでのゲージが出るように（外れると消えて数え直し）',
     'レリックの一覧（Tab の「レリック」と、対戦の最初の選ぶ画面）が出なくなっていたのを直した',
@@ -4866,7 +4868,7 @@ function mirRender(){ // three.js の Reflector と同じ考え方：鏡に映�
   R.setRenderTarget(MIR.rt); R.clear(); R.render(scene, vc); R.setRenderTarget(null);
   MIR.self.visible = false; m.visible = MIR.frame.visible = true;
 }
-function resetEnemy(e){ e.zkPend = 0; e.zkHex = []; e.ruin = 0; e.hexDots = []; e.weakMiasmaUntil = 0; e.weak = []; e.flashUntil = 0; e.blindUntil = 0; e.miasmaUntil = 0; e.rot = 0; e.rotUntil = 0; e.pull = null; e.stunUntil = 0; e.dots = []; e.slowUntil = 0; e.free = false; e.kv = [0,0,0]; e.hp = BOT_HP; e.dead = 0; e.curseUntil = 0; e.heavyUntil = 0; if (e.lane) { e.pos.set(e.lane.x, 1, (e.lane.z0 + e.lane.z1) / 2); e.dir = 1; e.jv = 0; e.rndT = 0; } }
+function resetEnemy(e){ e.staggerUntil = 0; e.zkPend = 0; e.zkHex = []; e.ruin = 0; e.hexDots = []; e.weakMiasmaUntil = 0; e.weak = []; e.flashUntil = 0; e.blindUntil = 0; e.miasmaUntil = 0; e.rot = 0; e.rotUntil = 0; e.pull = null; e.stunUntil = 0; e.dots = []; e.slowUntil = 0; e.free = false; e.kv = [0,0,0]; e.hp = BOT_HP; e.dead = 0; e.curseUntil = 0; e.heavyUntil = 0; if (e.lane) { e.pos.set(e.lane.x, 1, (e.lane.z0 + e.lane.z1) / 2); e.dir = 1; e.jv = 0; e.rndT = 0; } }
 function syncOpts(){
   for (const k of ['num','agg','dps','hb']) $('#o-' + k).setAttribute('aria-pressed', opt[k]);
   $('#hstate').textContent = opt.num ? 'ON' : 'OFF'; $('#dps').style.display = opt.dps ? '' : 'none';
@@ -5237,7 +5239,7 @@ function btStop(){
   note('射撃訓練場に戻りました');
 }
 window.bulletTutorial = {start:btStart, stop:btStop, get on(){ return BT.on; }, BT};
-window.mapDbg = {get myDizzy(){ return myDizzy; }, get dizzyShots(){ return dizzyShots; }, get stillZones(){ return stillZones; }, get lapMk(){ return lapMk; }, baseDmg:() => baseDmg(), P, enemies, GAME, NET, gStart, gHostPick, arZoneC, secWalls, loadArena, ARENAS, get boxes(){ return boxes; }, GRID, gStatPanel, statBadges, CARDS, myStatuses, setNameTag, loseMana, setHL:v => { hitHandL = v; }, refundAmmo, get shots(){ return shots; }, get S(){ return S; }, held, BIND, hitEnemy, get decoys(){ return decoys; }, netGotDecoy, netRemote, makeBroom, poseBroom, xferBounds, get hexTraps(){ return hexTraps; }, get xr(){ return xrays.filter(x => x.g.visible).length; }, get bombs(){ return bombs; }, get GAME(){ return GAME; }, gUi, get shots(){ return shots; }, addCard, netGotLaser, get rCircles(){ return rCircles; }, shoot:() => fire(), loadArena, setDoor, get net(){ return NET; }, get rEyes(){ return rEyes; }, get watch(){ return watch; }, roll, get circles(){ return circles; }, get beams(){ return beams; }, keys:held, get arena(){ return arena; }, get ramps(){ return ramps; }, get doors(){ return doors; }, pvOpen, PV, pvTick:sec => { for (let k = 0; k < sec * 60; k++) pvRun(1 / 60); pvDraw(); }}; /* テスト用 */
+window.mapDbg = {get vortexes(){ return vortexes; }, get rope(){ return rope; }, get myDizzy(){ return myDizzy; }, get dizzyShots(){ return dizzyShots; }, get stillZones(){ return stillZones; }, get lapMk(){ return lapMk; }, baseDmg:() => baseDmg(), P, enemies, GAME, NET, gStart, gHostPick, arZoneC, secWalls, loadArena, ARENAS, get boxes(){ return boxes; }, GRID, gStatPanel, statBadges, CARDS, myStatuses, setNameTag, loseMana, setHL:v => { hitHandL = v; }, refundAmmo, get shots(){ return shots; }, get S(){ return S; }, held, BIND, hitEnemy, get decoys(){ return decoys; }, netGotDecoy, netRemote, makeBroom, poseBroom, xferBounds, get hexTraps(){ return hexTraps; }, get xr(){ return xrays.filter(x => x.g.visible).length; }, get bombs(){ return bombs; }, get GAME(){ return GAME; }, gUi, get shots(){ return shots; }, addCard, netGotLaser, get rCircles(){ return rCircles; }, shoot:() => fire(), loadArena, setDoor, get net(){ return NET; }, get rEyes(){ return rEyes; }, get watch(){ return watch; }, roll, get circles(){ return circles; }, get beams(){ return beams; }, keys:held, get arena(){ return arena; }, get ramps(){ return ramps; }, get doors(){ return doors; }, pvOpen, PV, pvTick:sec => { for (let k = 0; k < sec * 60; k++) pvRun(1 / 60); pvDraw(); }}; /* テスト用 */
 Object.assign(window.mapDbg, {gTeamStart, gTeamMove, gTeamKick, gFoe, gAlly, gSees, gSendUp, gFollowList, gStCalc, allyObjs, gFollowCam, gSpawnOff, stMine:() => gStMine, stRx:() => gStRx, cam, aimAt(id, h){ const r = NET.remotes.get(id); if (!r) return; const dx = r.pos.x - P.pos[0], dy = r.pos.y + (h ?? 1) - (P.pos[1] + P.eye), dz = r.pos.z - P.pos[2]; P.yaw = Math.atan2(-dx, -dz); P.pitch = Math.atan2(dy, Math.hypot(dx, dz)); cam.position.set(P.pos[0], P.pos[1] + P.eye, P.pos[2]); cam.rotation.set(P.pitch, P.yaw, 0); cam.updateMatrixWorld(); }}); // テスト用：団体戦
 window.netDbg = (lift) => { if (lift) { P.pos[1] += lift; P.vel[1] = 0; P.ground = false; } return {y:+P.pos[1].toFixed(2), ground:P.ground, hidden:document.hidden, remotes:[...NET.remotes.values()].map(r => +r.pos.y.toFixed(2))}; }; /* テスト用 */
 function simStep(dt, t){ /* 動きと当たり判定だけ（描画なし） */
@@ -5503,7 +5505,7 @@ function updateEnemies(dt, t){
       if (ground) { const fr = Math.max(0, 1 - 8 * dt); e.kv[0] *= fr; e.kv[2] *= fr; }
       e.vel.set(e.kv[0], e.kv[1], e.kv[2]);
     } else if (e.kind === 'bot') {
-      let sp = t < e.stunUntil ? 0 : BOT_SPEEDS[e.spd] * (t < e.slowUntil ? e.slowF : 1);
+      let sp = t < e.stunUntil ? 0 : BOT_SPEEDS[e.spd] * (t < e.slowUntil ? e.slowF : 1) * (t < (e.staggerUntil || 0) ? STAGGER_MOVE : 1); // スタッガー中のボットも遅くなる
       if (botRand) { // ランダムに動く：時々、向き・速さを変えたり、立ち止まったり、ジャンプしたりする
         if (!(t < e.rndT)) { e.rndT = t + BOT_RND_T[0] + Math.random() * (BOT_RND_T[1] - BOT_RND_T[0]); e.rndMul = Math.random() < BOT_RND_STOP ? 0 : BOT_RND_SPD[0] + Math.random() * (BOT_RND_SPD[1] - BOT_RND_SPD[0]); if (Math.random() < BOT_RND_TURN) e.dir = -e.dir; if (e.spd > 0 && e.pos.y <= 1 && t >= e.stunUntil && Math.random() < BOT_RND_JUMP) e.jv = BOT_JUMP_V; }
         sp *= e.rndMul ?? 1;
@@ -5518,7 +5520,7 @@ function updateEnemies(dt, t){
     if (e.hexDots && e.hexDots.length) for (const d of e.hexDots.slice()) { if (t >= d.next) { d.next += HEX_TICK; d.left--; if (d.ruin) { zkAdd(e); e.ruin = (e.ruin || 0) + d.per; number(e, e.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), Math.round(d.per * 10) / 10, 'ruin'); total += d.per; hits.push([now(), d.per]); if (e.hp > 0 && e.ruin >= e.hp - weakOf(e)) { e.hp = 0; e.dead = now() + 0.9; e.g.visible = false; note('ルインで撃破'); } } else hurtEnemy(e, d.per, 'hex', e.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), true); if (d.left <= 0) e.hexDots.splice(e.hexDots.indexOf(d), 1); } } // 呪い
     zkFlush(e);
     if (!alive(e)) { e.dots = []; e.hexDots = []; e.zkPend = 0; continue; }
-    e.g.userData.mats[0].emissive.set(t < e.stunUntil ? '#5a4800' : (e.rot > 0 && t < e.rotUntil) ? '#3d1a4a' : e.dots.length ? '#1f5a14' : t < e.slowUntil ? '#1a4a70' : '#000000');
+    e.g.userData.mats[0].emissive.set(t < e.stunUntil ? '#5a4800' : t < (e.staggerUntil || 0) ? '#6a3000' : (e.rot > 0 && t < e.rotUntil) ? '#3d1a4a' : e.dots.length ? '#1f5a14' : t < e.slowUntil ? '#1a4a70' : '#000000');
     e.stunRing.visible = t < e.stunUntil; if (e.stunRing.visible) e.stunRing.rotation.z += dt * 6;
     // ボットの自動回復はなし（体力はリセットか、倒れて復活した時だけ戻る）
     e.g.position.copy(e.pos);
