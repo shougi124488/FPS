@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:51 · e65be92</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:57 · a15c245</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -3078,7 +3078,8 @@ const G_EXCLUDE = ['managive','ally1','ally2','revive','allyintel','revenge','ad
 function gPool(){ return CARDS.filter(c => !G_EXCLUDE.includes(c.id) || (GAME.kind === 'team' && G_TEAMOK.includes(c.id))); }
 const G_SET = {titan:'bighp', tank:'bighp', juggernaut:'bighp', golem:'race', sorc:'race', harpy:'race', elf:'race', dwarf:'race'}; // 名前に番号がないけれど同じ系統のもの（タイタン・タンク・ジャガーノート）
 const gStem = id => G_SET[id] || id.replace(/\d+w?$/, ''); // 同じ系統（Ⅰ・Ⅱ・Ⅲ）のカードは同じ「幹」になる：boom1/boom2/boom3 → boom
-const G_NEEDS = {boom4:['boom1','boom2','boom3']}, G_FREE = ['boom4']; // G_FREE：持っていなくても候補に出る（持っていれば入れ替わる） const G_RACE = ['elf', 'dwarf', 'golem', 'sorc', 'harpy']; // 種族は1つだけ // このカードは、ここに並んだカードを持っている時だけ候補に出て、取るとそれと入れ替わる
+const G_NEEDS = {boom4:['boom1','boom2','boom3']}, G_FREE = ['boom4']; // G_FREE：持っていなくても候補に出る（持っていれば入れ替わる）
+const G_RACE = ['elf', 'dwarf', 'golem', 'sorc', 'harpy']; // 種族は1つだけ // このカードは、ここに並んだカードを持っている時だけ候補に出て、取るとそれと入れ替わる
 function gSwapIn(cards, id){ if (G_RACE.includes(id)) { const i = cards.findIndex(x => G_RACE.includes(x)); if (i >= 0) cards.splice(i, 1); } const need = G_NEEDS[id]; if (need) { const i = cards.findIndex(x => need.includes(x)); if (i >= 0) cards.splice(i, 1); } cards.push(id); }
 function gOffer(streak, have, n){ // 1回の選択に、同じ系統のカード（例：爆発弾Ⅰ とⅢ）は並ばない
   const pre = n ? undefined : relicPreOffer(streak, have); if (pre !== undefined) return pre; // レリック（強欲の王冠・指名の羽根ペン・未来予知の水晶）
@@ -3851,6 +3852,8 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '対戦を開始するとエラーで始まらなくなっていた不具合を修正',
+    '相手がセントリーを置くと、こちらの画面でエラーが出続けていた不具合を修正',
     '3:47の版で画面が真っ暗になっていた不具合を直した',
     'ゾルトラーク：詠唱の魔法陣を、花びら・二重円・小円を組み合わせた白い幾何学模様に。段階が進むほど大きくなり、外周に魔法の文字が増えていく。相手からも見える',
     'ゾルトラーク：4段階目は自動で撃たず、溜めたままにできるように（離すと撃つ）',
@@ -4856,7 +4859,7 @@ function netUpdateLasers(dt){
     glacierPreview(r.netId, r.pos.x, r.pos.y, r.pos.z, vis && !r.rinvis ? r.gk : 0); // 相手の氷河期：描いている氷の結晶
     if (r.tb > 0 && vis && !r.rinvis) { r.tbM = r.tbM || makeBuildCircle(); r.tbM.visible = true; setBuildCircle(r.tbM, r.pos.x, r.pos.y, r.pos.z, r.tb); } else if (r.tbM) r.tbM.visible = false;
     if (r.tu && (r.on !== false || r.ally) && now() - (r.seen || 0) < 1) { let e = r.turE; if (e && !!e.isSentry !== !!r.tu[6]) { dropTurE(r); e = null; } if (!e || !e.on) { e = r.turE = makeEnemy('turret', netColor(r.netId)); e.owner = r.netId; while (e.g.children.length) e.g.remove(e.g.children[0]); e.tv = r.tu[6] ? makeSentryMesh(netColor(r.netId)) : makeTurretMesh(netColor(r.netId)); e.isSentry = !!r.tu[6]; e.g.add(e.tv); e.sz = 0.85; }
-      e.pos.set(r.tu[0], r.tu[1], r.tu[2]); e.hp = Math.max(0.01, r.tu[3]) * BOT_HP; e.on = !r.ally; /* 味方のタレットは見えるが撃てない */ e.dead = 0; e.g.visible = true; e.g.position.copy(e.pos); poseTurret(e.tv, r.tu[4]); if (r.tu[6]) poseSentry(e.tv, r.tu[7], r.tu[4], r.tu[8] || 0, r.tu[9] || 0); else e.tv.children[0].visible = e.tv.children[1].visible = !r.tu[5]; /* 相手のオービット：宝石だけ浮かぶ */
+      e.pos.set(r.tu[0], r.tu[1], r.tu[2]); e.hp = Math.max(0.01, r.tu[3]) * BOT_HP; e.on = !r.ally; /* 味方のタレットは見えるが撃てない */ e.dead = 0; e.g.visible = true; e.g.position.copy(e.pos); if (!r.tu[6]) poseTurret(e.tv, r.tu[4]); /* セントリーには宝石がない */ if (r.tu[6]) poseSentry(e.tv, r.tu[7], r.tu[4], r.tu[8] || 0, r.tu[9] || 0); else e.tv.children[0].visible = e.tv.children[1].visible = !r.tu[5]; /* 相手のオービット：宝石だけ浮かぶ */
       if (r.tcb) { tBeamInit(); e.bm = e.bm || [new THREE.Mesh(beamGeo, tBeam.material), new THREE.Mesh(beamGeo, tCore.material)]; if (!e.bm[0].parent) scene.add(...e.bm); drawTBeam(r.tu[6] ? sentryMuzzle(e.pos, r.tu[7] + (r.tu[8] || 0), r.tu[9] || 0) : e.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), new THREE.Vector3(...r.tcb), e.bm[0], e.bm[1], r.tu[6] ? 0.05 : 0.1); } else if (e.bm) e.bm.forEach(m => m.visible = false); }
     else if (r.turE) dropTurE(r);
     { const live = r.tp && (r.on !== false || r.ally) && !r.rspec && now() - (r.seen || 0) < 1 ? r.tp : []; r.tpE = r.tpE || new Map(); // 相手のテレポートの魔法陣（体力1・撃つと壊れる）
