@@ -386,7 +386,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:47 · 4cf29f1</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 03:49 · d6b88a1</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -1698,8 +1698,8 @@ function updateBook(dt, t){
   wingM.opacity += ((P.winged ? 0.35 : 0) - wingM.opacity) * Math.min(1, dt * 10); wingVM.visible = wingM.opacity > 0.01; wingVM.position.y = Math.sin(t * 3) * 0.02;
   areaRing.visible = S.areaGuard > 0 && P.casting; if (areaRing.visible) { areaRing.position.set(P.pos[0], P.pos[1] + 0.05, P.pos[2]); areaRing.rotation.z = t * 0.5; }
   ally.hb.classList.toggle('guarded', ally.on && inAreaGuard(ally.pos));
-  { const chg = S.chargeShot > 0 && P.holding, zl = S.zolt > 0 && P.casting && P.holding, on = chg || (S.rapidHold2 > 0 || S.laserSnipe > 0 || S.nuke > 0) && P.casting && P.castT < castNow(), k = !on ? 0 : chg ? Math.min(1, P.castT / CHARGE_SHOT_TIME) : Math.min(1, P.castT / castNow()); /* 散弾のチャージも輪で見せる */ torrentRing.visible = on; if (on) { torrentRing.rotation.z += dt * (1 + k * 5); torrentRing.scale.setScalar(0.5 + 0.7 * k); torrentM.opacity = 0.3 + 0.6 * k; } } // 大奔流のチャージ：前方の魔法陣
-  zoltRing.visible = zl; if (zl) { const k = zoltK(); poseZoltCircle(zoltRing, k, t); zoltRing.scale.setScalar(0.28 + 0.2 * k); zoltM.opacity = 0.55 + 0.1 * Math.min(4, k); } // ゾルトラーク：段階が進むほど大きくなる白い魔法陣
+  { const chg = S.chargeShot > 0 && P.holding, on = chg || (S.rapidHold2 > 0 || S.laserSnipe > 0 || S.nuke > 0) && P.casting && P.castT < castNow(), k = !on ? 0 : chg ? Math.min(1, P.castT / CHARGE_SHOT_TIME) : Math.min(1, P.castT / castNow()); /* 散弾のチャージも輪で見せる */ torrentRing.visible = on; if (on) { torrentRing.rotation.z += dt * (1 + k * 5); torrentRing.scale.setScalar(0.5 + 0.7 * k); torrentM.opacity = 0.3 + 0.6 * k; } } // 大奔流のチャージ：前方の魔法陣
+  { const zl = S.zolt > 0 && P.casting && P.holding; zoltRing.visible = zl; if (zl) { const k = zoltK(); poseZoltCircle(zoltRing, k, t); zoltRing.scale.setScalar(0.28 + 0.2 * k); zoltM.opacity = 0.55 + 0.1 * Math.min(4, k); } } // ゾルトラーク：段階が進むほど大きくなる白い魔法陣
   guardRing.visible = S.castGuard > 0 && P.casting; guardRing.rotation.z = t * 0.8; guardM.opacity = 0.35 + guardFlash * 0.6; guardFlash = Math.max(0, guardFlash - dt * 4);
   if (S.chargeMax > 0 && P.casting) { const c = Math.min(1, P.castT / CHARGE_TIME); chargeOrb.visible = true; chargeOrb.position.set(0, 0.12, 0); chargeOrb.scale.setScalar(0.02 + c * 0.06 + (c >= 1 ? Math.sin(t * 25) * 0.006 : 0)); chargeOrb.rotation.set(t * 3, t * 2, 0); chargeOrbM.color.set(c >= 1 ? '#ff4fd8' : '#c79bff'); }
   else chargeOrb.visible = false;
@@ -3851,6 +3851,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '3:47の版で画面が真っ暗になっていた不具合を直した',
     'ゾルトラーク：詠唱の魔法陣を、花びら・二重円・小円を組み合わせた白い幾何学模様に。段階が進むほど大きくなり、外周に魔法の文字が増えていく。相手からも見える',
     'ゾルトラーク：4段階目は自動で撃たず、溜めたままにできるように（離すと撃つ）',
     'ゾルトラーク：詠唱ゲージが段階ごとに溜まって0に戻るように（段階で色が変わる）。3段階目は魔力2つ、4段階目は魔力を全部使って強制リロード',
