@@ -388,7 +388,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 04:48 · 5012394</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 21:31 · 6f0e78d</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -559,8 +559,9 @@ const BOT_RND_JUMP = 0.2;      // 　〃　：変える時にジャンプする�
 const BOT_JUMP_V = 7;          // 　〃　：ジャンプの強さ（m/秒）
 let botRand = false;           // 訓練場のボットをランダムに動かすか（Tab の訓練場・ボットで切りかえ）
 const DEBUFF_GROW = 0.5;      // 同じカードを重ねるごとに代償が重くなる割合（2枚目は1.5倍、3枚目は2倍…）
+const ZOLT_FULL_MOVE = 0.9, ZOLT_MIN = 100; // ゾルトラーク4段階目：溜めきった後の詠唱中の移動速度（さらに-10%）・ダメージ低下があっても最低これだけ入る（魔防貫通つき）
 const ZOLT_LINGER = 0.2; // ゾルトラーク4段階目：光線の見た目が残る時間（秒）
-const ZOLT_T = [0.3, 1.0, 2.0, 5.0], ZOLT_DMG = [25, 40, 70, 140], ZOLT_MOVE = [0.85, 0.75, 0.65, 0.55], ZOLT_MAG = 4; // ゾルトラーク：各段階までの詠唱（積み上げ。0.3→+0.7→+1→+3秒）・その段階のダメージ・その段階へ向かう詠唱中の移動速度・魔力
+const ZOLT_T = [0.3, 1.0, 2.0, 6.0], ZOLT_DMG = [25, 40, 70, 100], ZOLT_MOVE = [0.85, 0.75, 0.65, 0.55], ZOLT_MAG = 4; // ゾルトラーク：各段階までの詠唱（積み上げ。0.3→+0.7→+1→+4秒）・その段階のダメージ・その段階へ向かう詠唱中の移動速度・魔力
 const CAST_MOVE = 0.7;        // 詠唱中の移動速度（倍率）。ハーピーは空中にいる間は落ちない
 const CAST_JUMP = 0.85;       // 詠唱中にジャンプした時のジャンプの高さ（倍率）
 function akLeftMove(){ /* アキンボ：左手も詠唱・照射していたら、その分も遅くなる（両手で詠唱すると 0.7×0.7＝0.49） */ if (!(S.akimbo > 0) || !P.L) return 1; const L = P.L; let cn = 0; handSwap(); try { cn = castNow(); } finally { handSwap(); } return L.channeling ? CH_MOVE : (L.casting && (L.castT || 0) < cn && (P.ground || !(S.harpy > 0))) ? CAST_MOVE * (1 - (S.castSlow || 0) / 100) : 1; }
@@ -759,7 +760,7 @@ const CARDS = [
   {id:'laserjudge3',c:'bullet',n:'エクセキューション',r:'E',fx:'【自分から撃つ光線】自分の位置から光線が出るタイプ。詠唱が溜まった瞬間に自動で、自分の位置から一瞬で届く光線を撃つ（離さなくてよい）。1.5秒の詠唱中は目の前に魔法陣が育つ。ダメージ2倍で、光線の当たり判定が太い（ふつうの光線の3倍）',m:[['laser',1,'a',null,'laser'],['laserSnipe',3,'a',0],['dmg',100,'p'],['cast',1.5,'a'],['laserDelay',-0.35,'a',0],['mag',-3,'a'],['reload',2,'a'],['rate',-60,'p']]},
   {id:'laserc',c:'bullet',n:'レイ',fx:'【置く光線】魔法陣を置いてから、そこから光線が出るタイプ。光線魔法の手軽な版。詠唱なしで、押した瞬間に目の前に魔法陣を置き、0.4秒後に光線が一瞬で届く（弾速なし）。光線が出るまで遅いので先読みして置く。威力は低め',m:[['laser',1,'a',null,'laser'],['laserDelay',0.05,'a',0],['dmg',-33,'p'],['reload',0.25,'a'],['rate',-40,'p']]},
   {id:'laserq',c:'bullet',n:'速射光線',r:'R',fx:'【置く光線】魔法陣を置いてから、そこから光線が出るタイプ。光線魔法の速い版。詠唱も魔法陣も短いが、威力は低い',m:[['laser',1,'a',null,'laser'],['cast',0.15,'a'],['laserDelay',-0.17,'a',0],['dmg',-35,'p'],['reload',0.5,'a'],['rate',-20,'p']]},
-  {id:'zolt',c:'bullet',n:'ゾルトラーク',r:'L',fx:'【自分から撃つ光線】光線の最上位。押している間、詠唱が4段階まで自動で進み、段階ごとに目の前の魔法陣が大きくなる。離すとその段階で、見ている所へ光線を撃つ（4段階目まで溜まったら、その状態のまま溜めておける）。1段階目0.3秒でダメージ25、2段階目さらに0.7秒で40、3段階目さらに1秒で70（当たり判定がエクセキューションより少し太い）、4段階目さらに3秒で140（当たり判定がジャイアントの魔弾ほどの太さの黒い光線）。3段階目からは敵をすべて貫通する（壁は貫通しない）。詠唱中の移動速度は、1段階目まで-15%、2段階目まで-25%、3段階目まで-35%、4段階目まで-45%。詠唱破棄・静止詠唱破棄・ロール詠唱破棄の時は2段階目から始まる。スペルステップならロール中も段階が残る。詠唱ゲージは段階ごとに溜まりきると0に戻り、色が変わる。3段階目で撃つと魔力を2つ使い、4段階目で撃つと魔力を全部使って強制リロード。魔力は4発に固定',m:[['zolt',1,'a',null,'zolt'],['laser',1,'a',null,'laser'],['laserSnipe',1,'a',0],['laserDelay',-0.35,'a',0],['reload',1,'a'],['rate',-50,'p']]},
+  {id:'zolt',c:'bullet',n:'ゾルトラーク',r:'L',fx:'【自分から撃つ光線】光線の最上位。押している間、詠唱が4段階まで自動で進み、段階ごとに目の前の魔法陣が大きくなる。離すとその段階で、見ている所へ光線を撃つ（4段階目まで溜まったら、その状態のまま溜めておける）。1段階目0.3秒でダメージ25、2段階目さらに0.7秒で40、3段階目さらに1秒で70（当たり判定がエクセキューションより少し太い）、4段階目さらに4秒で100（当たり判定がジャイアントの魔弾ほどの太さの黒い光線。魔防貫通つきで、ダメージ低下があっても最低100）。3段階目からは敵をすべて貫通する（壁は貫通しない）。詠唱中の移動速度は、1段階目まで-15%、2段階目まで-25%、3段階目まで-35%、4段階目まで-45%、4段階目まで溜めきった後はさらに-10%。詠唱破棄・静止詠唱破棄・ロール詠唱破棄の時は2段階目から始まる。スペルステップならロール中も段階が残る。詠唱ゲージは段階ごとに溜まりきると0に戻り、色が変わる。3段階目で撃つと魔力を2つ使い、4段階目で撃つと魔力を全部使って強制リロード。魔力は4発に固定',m:[['zolt',1,'a',null,'zolt'],['laser',1,'a',null,'laser'],['laserSnipe',1,'a',0],['laserDelay',-0.35,'a',0],['reload',1,'a'],['rate',-50,'p']]},
   {id:'channel',c:'bullet',n:'照射魔法',r:'E',fx:'【自分から撃つ光線】押して詠唱が終わると、押している間ずっと呪文書から光線を出し続ける（射程12m。弾速が上がると、上がった分の半分だけ射程も伸びる）。離すと止まり、次はまた詠唱から。0.1秒ごとにダメージ（初期で毎秒48）。魔力1つで0.5秒照射。照射中は移動速度60%。爆発弾・ノックバック弾は、光線が敵か壁で止まったところで0.5秒に1回（出し始めにすぐ1回）発動する。魔力循環は当て続けている間0.5秒に1つ戻る',m:[['channel',1,'a',null,'channel'],['cast',0.3,'a'],['dmg',-20,'p'],['reload',1,'a']]},
   {id:'conc1',c:'bullet',n:'コンデンス',fx:'長い詠唱で魔力を濃縮して、1発を強くする。この詠唱（0.5秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',60,'p'],['castLock',0.5,'a'],['reload',0.5,'a']]},
   {id:'conc2',c:'bullet',n:'クリスタライズ',fx:'長めの詠唱で魔力を極限まで濃縮する。この詠唱（1秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',100,'p'],['castLock',1,'a'],['reload',0.8,'a']]},
@@ -2028,7 +2029,7 @@ function fireBeam0(c){
   for (const [t, e, w] of hitsOn) {
     const at = c.pos.clone().addScaledVector(c.dir, t), behindGlass = glassT.some(g => g < t);
     const dmg = c.dmg * wingK(w) * (behindGlass ? S.drillDmg : 1) * (1 + S.fallDmg / 100 * Math.max(0, c.pos.y - at.y));
-    hitEnemy(e, dmg, behindGlass ? 'pen' : 'hit', at); /* 光線＋ニュークリアは直撃は普通のダメージで、爆発は魔法陣から遅れて起きる */
+    zoltAP = c.zst >= 4; try { hitEnemy(e, dmg, behindGlass ? 'pen' : 'hit', at); } finally { zoltAP = false; } /* ゾルトラーク4段階目：魔防貫通・最低100ダメージ */ /* 光線＋ニュークリアは直撃は普通のダメージで、爆発は魔法陣から遅れて起きる */
     if (S.knockR > 0) knock(at, S.knockR, S.knockF);
     if (S.boomR > 0) { if (S.nuke > 0) placeBomb(at, S.boomR, dmg * S.boomPct / 100); else explode(at, S.boomR, dmg * S.boomPct / 100, e, true); } // 直撃した敵には爆発は入らない（直撃と爆発は別々）。貫通する時は当たるたびに爆発
 
@@ -2517,7 +2518,8 @@ function hurtEnemy(e, dmg, kind, at, noRefund){
   if (S.backstab > 0 && kind !== 'poison') { const to = new THREE.Vector3(P.pos[0] - e.pos.x, 0, P.pos[2] - e.pos.z); if (to.lengthSq() > 1e-6 && to.normalize().dot(enemyFace(e)) < BACK_COS) { dmg *= 1 + S.backstab / 100; kind = 'strong'; } } // 背後の一撃
   if (S.stealth > 0 && P.unseenT >= UNSEEN_TIME) { dmg *= 1 + S.stealth / 100; kind = kind === 'poison' ? kind : 'strong'; } // 闇討ち
   if (S.execute > 0 && e.hp <= BOT_HP * EXECUTE_HP) { dmg *= EXECUTE_MUL; kind = kind === 'poison' ? kind : 'strong'; } // 介錯
-  if (e.armor > 0 && !(S.armorPierce > 0)) dmg *= 1 - e.armor; // 魔防（弾カード講座の的）：魔防貫通なら無視
+  if (e.armor > 0 && !(S.armorPierce > 0 || zoltAP)) dmg *= 1 - e.armor; // 魔防（弾カード講座の的）：魔防貫通なら無視
+  if (zoltAP && kind !== 'poison') dmg = Math.max(dmg, ZOLT_MIN); // ゾルトラーク4段階目：ダメージ低下があっても最低100
   dmg = Math.round(dmg * 10) / 10;
   if (S.sorc > 0) e.blindUntil = Math.max(e.blindUntil || 0, now() + BLIND_TIME); // 盲目の魔術師：どんなダメージでもパラノイア（目つぶし）を付ける
   if (e.kind === 'remote') { netHitOut(e, dmg, kind === 'boom', kind); zkAdd(e); lap = e; lapT = now(); /* ラプラスの予見は対人でも */ e.lastHit = now(); total += dmg; hits.push([now(), dmg]); number(e, at, dmg, kind); if (S.drain > 0) heal(dmg * S.drain / 100); /* リーチ・ヴァンパイアは対人でも回復 */ if (S.curse > 0) e.curseUntil = now() + S.curse; if (S.heavyHit > 0) e.heavyUntil = now() + HEAVY_TIME; if (S.staggerHit > 0) e.staggerUntil = now() + STAGGER_TIME; /* スタッガー弾 */ { const wr = Math.max(S.weaken, now() < e.weakMiasmaUntil ? 100 : 0); if (wr > 0 && kind !== 'poison') { e.weak = (e.weak || []).filter(w => w[0] > now()); e.weak.push([now() + WEAK_TIME, dmg * wr / 100]); } } /* 回復阻害・重圧・衰弱も相手に送る（netStatusSync） */ if (S.strikeGuard > 0) P.strikeUntil = now() + STRIKE_GUARD_TIME; return; } // 相手プレイヤー：当たったことを知らせる（体力は相手の画面で減る）
@@ -2546,7 +2548,7 @@ function heal(v){
   const el = document.createElement('div'); el.className = 'heal'; el.textContent = '+' + Math.round(v); el.style.marginLeft = (Math.random() * 60 - 30) + 'px';
   document.body.appendChild(el); setTimeout(() => el.remove(), 950);
 }
-function hurtSelf(v, blast, dir, ruin){
+function hurtSelf(v, blast, dir, ruin, ap){
   if (P.downUntil || P.spec || !gCanBeHurt()) return;
   if (now() < P.invulUntil) { note('無敵'); return; }
   const raw = v;
@@ -2568,6 +2570,7 @@ function hurtSelf(v, blast, dir, ruin){
   if (S.rollGuard > 0 && now() < (P.rollGuardUntil || 0)) v *= 1 - S.rollGuard / 100; // 無敵延長：ロール後2秒
   if (S.areaGuard > 0 && P.casting) v *= 1 - S.areaGuard / 100;              // 守護陣（自分は常に陣の中心にいる）
   v = Math.max(v, raw * (1 - MAX_REDUCTION)); // どんな組み合わせでも軽減は最大80%まで
+  if (ap) v = Math.max(v, raw); // 魔防貫通（ゾルトラーク4段階目）：受けるダメージの軽減をすべて無視（タックルの構えは別）
   if (P.tackleAt) v *= TACKLE_GUARD; // タックルの構え中：被ダメージ半分（ほかの軽減とは別。魔防貫通などでも消えない）
   if (ruin) { P.ruin = (P.ruin || 0) + v; note('ルイン +' + Math.round(v)); stTook(v); } else { const a = relicAbsorb(v); stTook(Math.min(a, Math.max(0, P.hp))); P.hp -= a; } P.lastHurt = now(); // ルイン：体力は減らず、右からたまる
   if ((P.ruin || 0) > 0 && P.hp > 0 && P.ruin >= P.hp - selfWeak()) { P.hp = 0; P.downUntil = now() + 1.2; note('ルインで倒れた… すぐに復帰します'); return; } // ルインが残り体力以上になったら即死（不屈なども効かない）
@@ -4009,6 +4012,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    'ゾルトラーク：4段階目までの詠唱を3秒→4秒に。溜めきった後は移動速度がさらに-10%。4段階目はダメージ100で魔防貫通つき（ダメージ低下があっても最低100）',
     '新レリック「秘匿のヴェール」（カード）：自分が選んだカードが相手には「？」に見える（味方には見える）。おまけで、壁越しに見える効果が0.5秒長く続く。代償なし',
     'ソルガニール：代償を追加（ダメージ−15%、リロード+0.5秒）',
     'ソルガニール：サイレンスを持っていると、相手に「見られている」警告が出なくなる（スタンはする）',
@@ -4960,8 +4964,9 @@ function netGotLock(){ // 自分が誘導弾に狙われている：警告音と
   if (P.spec) return;
   sfx('lock'); const el = $('#lockwarn'); if (!el) return; el.hidden = false; clearTimeout(netGotLock.tm); netGotLock.tm = setTimeout(() => el.hidden = true, 700);
 }
+let zoltAP = false; // ゾルトラーク4段階目の光線が当たっている最中（魔防貫通・最低100ダメージ）
 let netStatus = null; // 直撃で相手プレイヤーに付ける状態異常（氷結・毒）
-function netHitOut(e, dmg, blast, kind){ if (NET.on && e.netId) { netSend({t:'h', to:e.netId, dmg:Math.round(dmg * 10) / 10, bl:blast ? 1 : 0, ...(S.ruinHit > 0 ? {ru:1} : {}), ...(kind === 'zap' ? {zp:1} : {}),  o:[P.pos[0], P.pos[1], P.pos[2]], ...(netStatus || {})}); } netStatus = null; }
+function netHitOut(e, dmg, blast, kind){ if (NET.on && e.netId) { netSend({t:'h', to:e.netId, dmg:Math.round(dmg * 10) / 10, bl:blast ? 1 : 0, ...(S.ruinHit > 0 ? {ru:1} : {}), ...(kind === 'zap' ? {zp:1} : {}), ...(zoltAP ? {ap:1} : {}),  o:[P.pos[0], P.pos[1], P.pos[2]], ...(netStatus || {})}); } netStatus = null; }
 function loseMana(){ // 魔力を1つ消される。アキンボは両手とも1つずつ消える
   const one = () => { if (P.reloading || P.ammo <= 0) return; P.ammo--; if (P.ammo <= 0) { P.channeling = false; P.casting = false; P.holding = false; startReload(); } };
   one(); if (S.akimbo > 0 && P.L) { handSwap(); try { one(); } finally { handSwap(); } }
@@ -4970,7 +4975,7 @@ function netGotHit(m){
   if (!gCanBeHurt() || (GAME.on && !gFoe(m.id))) return;
   const dmg = +m.dmg; if (!(dmg > 0 && dmg < 1000)) return;
   let dir; if (Array.isArray(m.o) && m.o.length === 3) { dir = new THREE.Vector3(P.pos[0] - m.o[0], 0, P.pos[2] - m.o[2]); if (dir.lengthSq() > 1e-6) dir.normalize(); else dir = undefined; }
-  hurtSelf(dmg, !!m.bl, dir, !!m.ru);
+  hurtSelf(dmg, !!m.bl, dir, !!m.ru, m.ap === 1);
   if (m.tr === ZARKUJI) trueHurt(ZARKUJI, !!m.ru); // ザークジ：防御を貫通する+1
   // 氷結：しばらく移動が遅くなる／毒：あとからじわじわダメージ
   if (Array.isArray(m.sl) && m.sl.length === 2) { const f = +m.sl[0], d = +m.sl[1]; if (f > 0.2 && f < 1 && d > 0 && d < 5) { P.slowUntil = Math.max(P.slowUntil || 0, now() + d); P.slowF = Math.min(now() < (P.slowUntil0 || 0) ? P.slowF : 1, f); P.slowUntil0 = P.slowUntil; note('氷結：動きが遅くなった'); } }
@@ -5765,7 +5770,7 @@ function updatePlayer(dt, t){
       }
     }
   } else {
-    const w = wishDir(), mv = S.move * (now() < (P.tpLock || 0) || P.marCtl ? 0 : 1) * (now() < (P.tslowUntil || 0) ? SENTRY_SLOW : 1) * (staggered() ? STAGGER_MOVE : 1) * (P.ground ? S.groundMove : S.airMove) * ((S.rapidHold2 > 0 && P.casting && !P.flying) ? TORRENT2_MOVE : P.flying ? FLY_MOVE : P.channeling ? CH_MOVE : (P.casting && S.zolt > 0) ? ZOLT_MOVE[Math.min(3, zoltSt(P.castT))] : (P.holding && S.mar > 0) ? MAR_MOVE : (P.casting && P.castT < castNow() && (P.ground || !(S.harpy > 0))) ? CAST_MOVE * (1 - (S.castSlow || 0) / 100) : 1) * akLeftMove() * (P.casting && S.castGuard > 0 ? S.guardMove : 1) * (isLast() ? LAST_MOVE : 1) * (P.phantomInv && invisible() ? PHANTOM_MOVE : 1) * (now() < (P.slowUntil || 0) ? P.slowF : 1) * (now() < (P.stunUntil || 0) ? 0 : 1); vx = w ? w[0] * mv : 0; vz = w ? w[1] * mv : 0;
+    const w = wishDir(), mv = S.move * (now() < (P.tpLock || 0) || P.marCtl ? 0 : 1) * (now() < (P.tslowUntil || 0) ? SENTRY_SLOW : 1) * (staggered() ? STAGGER_MOVE : 1) * (P.ground ? S.groundMove : S.airMove) * ((S.rapidHold2 > 0 && P.casting && !P.flying) ? TORRENT2_MOVE : P.flying ? FLY_MOVE : P.channeling ? CH_MOVE : (P.casting && S.zolt > 0) ? ZOLT_MOVE[Math.min(3, zoltSt(P.castT))] * (zoltSt(P.castT) >= 4 ? ZOLT_FULL_MOVE : 1) : (P.holding && S.mar > 0) ? MAR_MOVE : (P.casting && P.castT < castNow() && (P.ground || !(S.harpy > 0))) ? CAST_MOVE * (1 - (S.castSlow || 0) / 100) : 1) * akLeftMove() * (P.casting && S.castGuard > 0 ? S.guardMove : 1) * (isLast() ? LAST_MOVE : 1) * (P.phantomInv && invisible() ? PHANTOM_MOVE : 1) * (now() < (P.slowUntil || 0) ? P.slowF : 1) * (now() < (P.stunUntil || 0) ? 0 : 1); vx = w ? w[0] * mv : 0; vz = w ? w[1] * mv : 0;
     // 壁走り
     if (P.ground) { P.wallT = 0; P.lastWall = null; }
     const side = isHeld('left') && !isHeld('right') ? -1 : isHeld('right') && !isHeld('left') ? 1 : 0;
