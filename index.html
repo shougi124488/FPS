@@ -390,7 +390,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 23:33 · c63de3e</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 23:52 · 96d238e</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -684,6 +684,28 @@ const WING_SPAN = 2.2, WING_TAKEN = 0.5, WING_AIR = 1.25; // 天使の羽：片�
 const STRIKE_GUARD_TIME = 0.3; // 攻勢の守り：ダメージを与えてから硬くなっている時間（秒）
 const EXECUTE_HP = 0.3, EXECUTE_MUL = 2; // 介錯：体力がこの割合以下の敵へのダメージ倍率
 const MAX_COPIES = 5;         // 同じカードを持てる上限（訓練場）
+/* 同じカードを重ねた時の伸び方：2枚目から1枚ごとに、カードの系統で決まった分だけ伸びる。
+   r=範囲 t=効果時間 d=距離 n=数 hp=体力 p=代償が軽くなる（効果が1回きりで伸ばしようがないカード。STACK_KIND に無くても自動で p になる） */
+const STACK_UP = {r:0.3, t:0.3, d:0.25, n:1, hp:0.3, p:0.25}, STACK_PEN_MIN = 0.25; // 代償は最大75%まで軽くなる（4枚）
+const STACK_TXT = {r:'範囲が30%広がる', t:'効果時間が30%のびる', d:'距離が25%のびる', n:'数が1つ増える', hp:'体力が30%増える', p:'代償が25%軽くなる（4枚まで）'};
+const STACK_KIND = {
+  miasma:'r', weakmiasma:'r', cursemiasma:'r', heavymiasma:'r', icemiasma:'r', staggerroll:'r', knockroll:'r', blindroll:'r', healroll2:'r', gravbomb:'r', vortex:'r', // 瘴気・魔法陣・雲
+  poison:'t', rot:'t', blind:'t', ice:'t', ice2:'t', staggershot:'t', heavyhit:'t', flashshot:'t', // 状態異常の弾
+  scan1:'r', scan2:'r', watcheye:'t', riya:'t', dizzy:'r', // 索敵・見張り
+  decoy:'n', decoy2:'n', turret:'hp', sentry:'hp', orbit:'hp', // 置く・呼ぶもの
+  blink:'d', leap:'d', grapple:'d', teleport:'d', broom:'d', // 移動が変わるロール
+  invis:'t', phantom:'t', // 透明になる
+  hex1:'r', hex2:'r', hex3:'r', // カース系（射程）
+  elf:'p', golem:'p', harpy:'p', titan:'p', // 種族：数値も少し伸びるが、主な効果は1回きりなので代償も軽くする
+};
+function stackKind(c){ // このカードを重ねた時の伸び方（null＝今までどおり、数値がそのまま足される）
+  if (STACK_KIND[c.id]) return STACK_KIND[c.id];
+  if (c.flat || !c.m || !c.m.length) return null;
+  let pen = false; for (const [k, v, md, vn, grp] of c.m) { const b = (STAT[k] || [])[1]; if (b && v * b < 0) { pen = true; continue; } if (!grp || vn != null) return null; }
+  return pen ? 'p' : null; // 良い効果が全部「1回きり」で、代償があるカード
+}
+const stkN = (...ids) => ids.reduce((a, id) => a + Math.max(0, ((S.cn || {})[id] || 0) - 1), 0); // 重ねた枚数（2枚目から数える）
+const stkK = (kind, ...ids) => 1 + STACK_UP[kind] * stkN(...ids); // 重ねた分の倍率
 // 表示名, 良い方向(1=増えると良い,-1=減ると良い), 加算の単位
 const STAT = {
   dmg:['ダメージ',1], speed:['弾速',1], rate:['連射速度',1], mag:['装弾数',1,'発'], reload:['補充時間',-1,'秒'],
@@ -961,6 +983,7 @@ const CARDS = [
   {id:'allyintel',c:'special',n:'連携索敵',fx:'味方の攻撃が敵に当たると、その敵のだいたいの位置（半径3mほどの範囲）が、壁越しに1.5秒表示される。ゴーストを持つ敵には効かない',m:[['allyIntel',1,'a',null,'allyIntel'],['reload',0.2,'a'],['maxHp',-5,'p']],na:1},
   {id:'revenge',c:'special',n:'復讐',fx:'味方が倒されると、倒した敵が一瞬見える',m:[],na:1}
 ];
+for (const c of CARDS) { const k = stackKind(c); if (k) c.fx = (c.fx || '') + `（重ねると1枚ごとに${STACK_TXT[k]}）`; } // カードの説明に、重ねた時の伸び方を書き足す
 /* ============================================================ */
 
 const $ = s => document.querySelector(s);
@@ -1225,7 +1248,7 @@ function teleRemove(){ while (teles.length) teleDrop(teles[0]); }
 function teleHurt(from, id){ const t = teles.find(v => v.id === id) || (teles.length === 1 ? teles[0] : null); if (!t || (GAME.on && !gFoe(from))) return; teleDrop(t); P.tpCool = now() + TELE_COOL; note('テレポートの魔法陣が壊された（4秒は描けない）'); }
 function teleAim(){ // 照準の先が魔法陣そのもの（半径0.9mの円）に重なっているか（壁越しでもよい。レアは20mまで）
   const f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation); let best = null, bt = Infinity; if (f.y > -1e-4) return null;
-  for (const t of teles) { const L = t.pos.distanceTo(cam.position); if (L < 0.8 || (!(S.teleFar > 0) && L > TELE_RANGE)) continue; const k = (t.pos.y + 0.05 - cam.position.y) / f.y; if (!(k > 0)) continue;
+  for (const t of teles) { const L = t.pos.distanceTo(cam.position); if (L < 0.8 || (!(S.teleFar > 0) && L > TELE_RANGE * stkK('d', 'teleport'))) continue; const k = (t.pos.y + 0.05 - cam.position.y) / f.y; if (!(k > 0)) continue;
     if (Math.hypot(cam.position.x + f.x * k - t.pos.x, cam.position.z + f.z * k - t.pos.z) <= TELE_R && k < bt) { bt = k; best = t; } }
   return best; }
 function teleTick(dt){
@@ -1270,7 +1293,7 @@ function makeSentryMesh(color){ const g = new THREE.Group(), body = new THREE.Me
 function poseSentry(g, yaw, ck, hd, hp){ g.userData.head.rotation.order = 'YXZ'; g.userData.head.rotation.set(hp || 0, hd || 0, 0); /* 首振り：上の本体だけ回る（下の三角の脚は固定） */ g.rotation.y = yaw; const mc = g.userData.mc, k = Math.max(0, Math.min(1, ck || 0)); mc.scale.setScalar(1 + k * 1.6); mc.rotation.z += 0.03 + k * 0.35; g.userData.mm.color.set(k > 0 ? (k >= 1 ? '#ffffff' : '#ff6a2a') : '#ff9b3d'); g.userData.mm.opacity = 0.6 + 0.4 * k; }
 function sentryMuzzle(pos, yaw, pt){ const c = Math.cos(pt || 0); return new THREE.Vector3(pos.x - Math.sin(yaw) * 0.7 * c, pos.y + 1.3 + Math.sin(pt || 0) * 0.7, pos.z - Math.cos(yaw) * 0.7 * c); }
 function sentryPlace(){ const g = makeSentryMesh('#e7b941'), pos = new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]), yaw = P.yaw; g.position.copy(pos); scene.add(g); poseSentry(g, yaw, 0);
-  P.turret = {on:!!NET.on, g, pos, sentry:true, yaw, maxHp:SENTRY_HP, hp:SENTRY_HP, cd:0, seeT:0, burst:0, ck:0}; sfx('circle'); note('セントリーを置いた（見ていた方向の120度・30mを守る）'); }
+  P.turret = {on:!!NET.on, g, pos, sentry:true, yaw, maxHp:SENTRY_HP * stkK('hp', 'sentry'), hp:SENTRY_HP * stkK('hp', 'sentry'), cd:0, seeT:0, burst:0, ck:0}; sfx('circle'); note('セントリーを置いた（見ていた方向の120度・30mを守る）'); }
 function sentryTick(t, dt){
   const muz = sentryMuzzle(t.pos, t.yaw + (t.hd || 0), t.hpt), eye = t.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), fx = -Math.sin(t.yaw), fz = -Math.cos(t.yaw);
   if (now() < (t.beamUntil || 0) && t.chEnd) { t.ch = true; drawTBeam(muz, t.chEnd, tBeam, tCore, 0.05); } else { t.ch = false; tBeam.visible = tCore.visible = false; }
@@ -1328,7 +1351,7 @@ function turretTick(dt){
   if (ok && !P.turret && now() >= (P.tCool || 0)) { if (moved || P.rolling || P.broom) P.tb = 0; else P.tb = (P.tb || 0) + dt;
     if (P.tb >= TURRET_BUILD && !(S.orbit > 0) && !(S.turret > 0)) { P.tb = 0; sentryPlace(); } // セントリー
     if (P.tb >= TURRET_BUILD) { P.tb = 0; const orb = S.orbit > 0, g = makeTurretMesh('#e7b941'); const pos = orb ? orbitSpot() : new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]); g.position.copy(pos); scene.add(g); if (orb) g.children[0].visible = g.children[1].visible = false; /* オービット：台と足元の輪はなし（宝石だけ浮かぶ） */
-      P.turret = {on:!!NET.on, g, pos, orbit:orb, maxHp:orb ? ORBIT_HP : TURRET_HP, hp:orb ? ORBIT_HP : TURRET_HP, ammo:S.mag, rel:0, cd:0, castT:0, ck:0}; sfx('circle'); note(orb ? 'オービットを呼び出した（頭の上についてくる）' : 'タレットを置いた'); } } else P.tb = 0;
+      P.turret = {on:!!NET.on, g, pos, orbit:orb, maxHp:orb ? ORBIT_HP * stkK('hp', 'orbit') : TURRET_HP * stkK('hp', 'turret'), hp:orb ? ORBIT_HP * stkK('hp', 'orbit') : TURRET_HP * stkK('hp', 'turret'), ammo:S.mag, rel:0, cd:0, castT:0, ck:0}; sfx('circle'); note(orb ? 'オービットを呼び出した（頭の上についてくる）' : 'タレットを置いた'); } } else P.tb = 0;
   glacierPreview('me', P.pos[0], P.pos[1], P.pos[2], glacierK());
   if (!myBuildM) myBuildM = makeBuildCircle(); const bk = Math.max((P.tb || 0) / TURRET_BUILD, stillK(), teleK()); myBuildM.visible = bk > 0.0125; if (myBuildM.visible) setBuildCircle(myBuildM, P.pos[0], P.pos[1], P.pos[2], Math.min(1, bk));
   const t = P.turret; if (!t) return;
@@ -1543,7 +1566,7 @@ const P = {pos:[MAP.spawn[0], MAP.spawn[1], MAP.spawn[2]], vel:[0,0,0], yaw:Math
 function computeStats(act){ // カードの組み合わせから能力値を計算する（訓練場とカードの動画で共通）
   const S0 = {...BASE}; const mul = {}, addp = {}, once = new Set(); let magUp = 1; const magCaps = []; // 装弾数を減らすカードは「その数に固定」：一番低い固定値が効く
   const penA = {}, penP = {}, penPct = {}; // 代償（悪くなる効果）は、同じ能力の中で一番重いものだけ効く（重ならない） // 装弾数を何倍にもするカードは重ならない（一番大きい倍率だけ効く）
-  for (const [id,n] of act) { const cd = CARDS.find(c => c.id === id); for (let c = 1; c <= n; c++) for (const [k,v0,md,vn,grp] of cd.m) { if (grp) { if (once.has(grp)) continue; once.add(grp); } const better = (STAT[k] || [])[1]; if (better && v0 * better < 0 && !(k === 'mag' && md === 'a') && !MAX_STATS.includes(k)) { /* 代償：一番重いものだけ記録 */ if (md === 'a') penA[k] = penA[k] === undefined ? v0 : (better > 0 ? Math.min(penA[k], v0) : Math.max(penA[k], v0)); else if (ADDITIVE_PCT.includes(k)) penPct[k] = Math.min(penPct[k] ?? 0, v0); else { const f = 1 + v0 / 100; penP[k] = penP[k] === undefined ? f : (better > 0 ? Math.min(penP[k], f) : Math.max(penP[k], f)); } continue; }
+  for (const [id,n] of act) { const cd = CARDS.find(c => c.id === id), pk = n > 1 && stackKind(cd) === 'p' ? Math.max(STACK_PEN_MIN, 1 - STACK_UP.p * (n - 1)) : 1; /* 重ねると代償が軽くなるカード */ for (let c = 1; c <= n; c++) for (let [k,v0,md,vn,grp] of cd.m) { if (pk < 1 && v0 * ((STAT[k] || [])[1] || 0) < 0) v0 *= pk; if (grp) { if (once.has(grp)) continue; once.add(grp); } const better = (STAT[k] || [])[1]; if (better && v0 * better < 0 && !(k === 'mag' && md === 'a') && !MAX_STATS.includes(k)) { /* 代償：一番重いものだけ記録 */ if (md === 'a') penA[k] = penA[k] === undefined ? v0 : (better > 0 ? Math.min(penA[k], v0) : Math.max(penA[k], v0)); else if (ADDITIVE_PCT.includes(k)) penPct[k] = Math.min(penPct[k] ?? 0, v0); else { const f = 1 + v0 / 100; penP[k] = penP[k] === undefined ? f : (better > 0 ? Math.min(penP[k], f) : Math.max(penP[k], f)); } continue; }
     const v = relicAmp(k, md, modVal(k, v0, md, vn, grp || cd.flat ? 1 : c)); /* 増幅の聖杯（レリック）：バフ1.3倍 */ /* flat のカードは何枚重ねても効果も代償も同じ量ずつ */ if (md === 'a') { if (k === 'mag' && v0 < 0) magCaps.push(BASE.mag + v0); else if (MAX_STATS.includes(k)) S0[k] = Math.max(S0[k], v); else S0[k] += v; } else if (ADDITIVE_PCT.includes(k)) addp[k] = (addp[k] || 0) + v; else if (k === 'mag' && v > 0) magUp = Math.max(magUp, 1 + v / 100); else mul[k] = (mul[k] || 1) * (1 + v / 100); } }
   for (const k in penA) S0[k] += penA[k]; for (const k in penP) mul[k] = (mul[k] || 1) * penP[k]; for (const k in penPct) addp[k] = (addp[k] || 0) + penPct[k];
   if (magCaps.length) S0.mag += Math.min(...magCaps) - BASE.mag; // 固定の装弾数（増やすカードの分はその上に足す）
@@ -1553,6 +1576,7 @@ function computeStats(act){ // カードの組み合わせから能力値を計�
   for (const k in addp) S0[k] *= Math.max(0.1, 1 + addp[k] / 100); // 最大体力の％は掛け算ではなく足し算で合計する
   S0.reload = Math.max(0.1, S0.reload); S0.laserDelay = Math.max(0.02, S0.laserDelay);
   S0.mag = S0.magFix > 0 ? 1 : S0.magFix3 > 0 ? 3 : Math.max(1, Math.round(S0.mag)); /* 閃光弾：装弾数3に固定 */ S0.pellets = Math.min(PELLET_MAX, Math.max(1, Math.round(S0.pellets))); S0.charges = Math.max(1, Math.round(S0.charges));
+  S0.cn = Object.fromEntries(act); { const sk = (...ids) => 1 + STACK_UP.r * ids.reduce((a, id) => a + Math.max(0, (act.get(id) || 0) - 1), 0); if (S0.scanR > 0) S0.scanR *= sk('scan1', 'scan2'); if (S0.hexRange > 0) S0.hexRange *= sk('hex1', 'hex2', 'hex3'); } // 重ねた枚数（重ねた時の伸び方で使う）・索敵弾の輪とカースの射程は重ねると広がる
   S0.invul = Math.max(0, S0.invul); if (S0.drill2 > 0) { S0.drill = 99; S0.drillDmg = DRILL2_DMG; } if (S0.akimbo > 0) S0.dmg *= AKIMBO_DMG; /* アキンボ：両手の弾は、どんなカードより先にまず55%になる（ほかの効果ではごまかせない） */
   if (S0.castZero > 0) { S0.cast = 0; S0.castLock = 0; } else S0.cast += S0.castLock + S0.castAdd; /* 千里眼の詠唱は上乗せ */ if (S0.castSpd) S0.cast *= 1 - S0.castSpd / 100; /* エルフ：詠唱が速い／ゴーレム：詠唱が遅い（マイナス） */ /* コンデンス・クリスタライズの詠唱は上乗せ。詠唱破棄だけは問答無用で全部0 */ S0.homing = Math.min(HOMING_MAX, S0.homing); S0.maxHp = Math.round(S0.maxHp); if (S0.rollFix > 0) S0.rollCd = S0.rollFix; // 悪魔との契約：ロールの再使用時間を固定
   return S0;
@@ -1792,7 +1816,7 @@ function fire(aimDir, mul){
   P.imbueShot = now() < P.imbueUntil; if (P.imbueShot) P.imbueUntil = 0;
   P.bloodTag = S.blood > 0 ? {c:0, back:false} : null; // 血の魔弾：この1発が敵に当たったら、削った体力を戻す
   volley(dmg, aimDir);
-  if (S.flashShot > 0 && !TFIRE) placeFlashOrb(cam.position.clone().add(new THREE.Vector3(0, 0, -0.8).applyEuler(cam.rotation)), FLASH_SHOT_FUSE, FLASH_SHOT_TIME); // 閃光弾：撃った場所に光の玉
+  if (S.flashShot > 0 && !TFIRE) placeFlashOrb(cam.position.clone().add(new THREE.Vector3(0, 0, -0.8).applyEuler(cam.rotation)), FLASH_SHOT_FUSE, FLASH_SHOT_TIME * stkK('t', 'flashshot')); // 閃光弾：撃った場所に光の玉
   if (S.blood > 0) { const cost = dmg * S.blood / 100, hp0 = P.hp; P.hp = Math.max(1, P.hp - cost); P.bloodTag.c = hp0 - P.hp; P.lastHurt = now(); } // 血の魔弾：撃つたびに自分の体力を削る（これでは倒れない）
   P.imbueShot = false; P.bloodTag = null;
   if (S.burst > 0) { P.burstLeft = Math.min(BURST_MAX - 1, S.burst); P.burstDmg = dmg; P.burstT = BURST_GAP; }
@@ -2500,14 +2524,14 @@ function hitEnemy(e, dmg, kind, at, noRefund){ // 直撃（魔弾・光線・照
   if (e.kind === 'decoy') { hurtEnemy(e, dmg, kind, at, noRefund); return; }
   if (S.rollOnHit > 0 && !hitTur && !TFIRE) { P.charges = S.charges; P.cdT = 0; } // 悪魔との契約：直撃した瞬間にロールが全部たまる
   if (S.manaBurn > 0 && !noRefund && opt.num) { const el = document.createElement('div'); el.className = 'dn'; el.textContent = '-1魔力'; el.style.color = '#ff2fd6'; $('#nums').appendChild(el); nums.push({el, pos:at.clone().add(new THREE.Vector3(0, .7, 0)), life:1, val:1, t0:now(), pop:1}); } // 魔力奪取：敵の魔力を1つ消す（対戦では相手の装弾が1減る）
-  if (S.blind > 0) e.blindUntil = now() + BLIND_TIME;
+  if (S.blind > 0) e.blindUntil = now() + BLIND_TIME * stkK('t', 'blind');
   netStatus = null;
   if (S.manaBurn > 0 && !noRefund && e.kind === 'remote') (netStatus = netStatus || {}).mb = 1; // マナリーチ：対戦の相手にも魔力を1つ消させる
-  if (S.ice > 0) { const ic = CARDS.find(c => c.id === (active.has('ice2') ? 'ice2' : 'ice')); e.slowUntil = now() + ic.it; e.slowF = ic.is; if (e.kind === 'remote') (netStatus = netStatus || {}).sl = [ic.is, ic.it]; }
-  if (S.poison > 0) { const pc = CARDS.find(c => c.id === 'poison'), rest = dmg * pc.ps; if (e.dots.length >= POISON_MAX) e.dots.shift(); e.dots.push({akL:handL(), per:rest / pc.pt, left:pc.pt, next:now() + POISON_TICK}); dmg *= POISON_DIRECT; if (e.kind === 'remote') (netStatus = netStatus || {}).po = [Math.round(rest / pc.pt * 100) / 100, pc.pt].concat(S.ruinHit > 0 ? [1] : []); }
+  if (S.ice > 0) { const ic = CARDS.find(c => c.id === (active.has('ice2') ? 'ice2' : 'ice')); const it = ic.it * stkK('t', 'ice', 'ice2'); e.slowUntil = now() + it; e.slowF = ic.is; if (e.kind === 'remote') (netStatus = netStatus || {}).sl = [ic.is, r2(it)]; }
+  if (S.poison > 0) { const pc0 = CARDS.find(c => c.id === 'poison'), pc = {...pc0, pt:Math.round(pc0.pt * stkK('t', 'poison'))}, rest = dmg * pc0.ps * pc.pt / pc0.pt; /* 重ねると毒が長く続く（1回あたりのダメージは同じ） */ if (e.dots.length >= POISON_MAX) e.dots.shift(); e.dots.push({akL:handL(), per:rest / pc.pt, left:pc.pt, next:now() + POISON_TICK}); dmg *= POISON_DIRECT; if (e.kind === 'remote') (netStatus = netStatus || {}).po = [Math.round(rest / pc.pt * 100) / 100, pc.pt].concat(S.ruinHit > 0 ? [1] : []); }
   hurtEnemy(e, dmg, kind, at, noRefund);
-  if (S.phantom > 0 && !invisible()) { P.invisUntil = now() + GHOST_TIME; P.ghostInv = true; } // 幽霊化：直撃の直後に少しだけ消える
-  if ((S.rot > 0 || now() < e.miasmaUntil) && alive(e)) { if (now() >= e.rotUntil) e.rot = 0; e.rot = Math.min(ROT_MAX, e.rot + 1); e.rotUntil = now() + ROT_TIME; }
+  if (S.phantom > 0 && !invisible()) { P.invisUntil = now() + GHOST_TIME * stkK('t', 'phantom'); P.ghostInv = true; } // 幽霊化：直撃の直後に少しだけ消える
+  if ((S.rot > 0 || now() < e.miasmaUntil) && alive(e)) { if (now() >= e.rotUntil) e.rot = 0; e.rot = Math.min(ROT_MAX, e.rot + 1); e.rotUntil = now() + ROT_TIME * (S.rot > 0 ? stkK('t', 'rot') : 1); }
 }
 function weakOf(e){ const t = now(); e.weak = e.weak.filter(w => w[0] > t); return e.weak.reduce((a, w) => a + w[1], 0); }
 function hurtEnemy(e, dmg, kind, at, noRefund){
@@ -2525,7 +2549,7 @@ function hurtEnemy(e, dmg, kind, at, noRefund){
   if (zoltAP && kind !== 'poison') dmg = Math.max(dmg, ZOLT_MIN); // ゾルトラーク4段階目：ダメージ低下があっても最低100
   dmg = Math.round(dmg * 10) / 10;
   if (S.sorc > 0) e.blindUntil = Math.max(e.blindUntil || 0, now() + BLIND_TIME); // 盲目の魔術師：どんなダメージでもパラノイア（目つぶし）を付ける
-  if (e.kind === 'remote') { netHitOut(e, dmg, kind === 'boom', kind); zkAdd(e); lap = e; lapT = now(); /* ラプラスの予見は対人でも */ e.lastHit = now(); total += dmg; hits.push([now(), dmg]); number(e, at, dmg, kind); if (S.drain > 0) heal(dmg * S.drain / 100); /* リーチ・ヴァンパイアは対人でも回復 */ if (S.curse > 0) e.curseUntil = now() + S.curse; if (S.heavyHit > 0) e.heavyUntil = now() + HEAVY_TIME; if (S.staggerHit > 0) e.staggerUntil = now() + STAGGER_TIME; /* スタッガー弾 */ { const wr = Math.max(S.weaken, now() < e.weakMiasmaUntil ? 100 : 0); if (wr > 0 && kind !== 'poison') { e.weak = (e.weak || []).filter(w => w[0] > now()); e.weak.push([now() + WEAK_TIME, dmg * wr / 100]); } } /* 回復阻害・重圧・衰弱も相手に送る（netStatusSync） */ if (S.strikeGuard > 0) P.strikeUntil = now() + STRIKE_GUARD_TIME; return; } // 相手プレイヤー：当たったことを知らせる（体力は相手の画面で減る）
+  if (e.kind === 'remote') { netHitOut(e, dmg, kind === 'boom', kind); zkAdd(e); lap = e; lapT = now(); /* ラプラスの予見は対人でも */ e.lastHit = now(); total += dmg; hits.push([now(), dmg]); number(e, at, dmg, kind); if (S.drain > 0) heal(dmg * S.drain / 100); /* リーチ・ヴァンパイアは対人でも回復 */ if (S.curse > 0) e.curseUntil = now() + S.curse; if (S.heavyHit > 0) e.heavyUntil = now() + HEAVY_TIME * stkK('t', 'heavyhit'); if (S.staggerHit > 0) e.staggerUntil = now() + STAGGER_TIME * stkK('t', 'staggershot'); /* スタッガー弾 */ { const wr = Math.max(S.weaken, now() < e.weakMiasmaUntil ? 100 : 0); if (wr > 0 && kind !== 'poison') { e.weak = (e.weak || []).filter(w => w[0] > now()); e.weak.push([now() + WEAK_TIME, dmg * wr / 100]); } } /* 回復阻害・重圧・衰弱も相手に送る（netStatusSync） */ if (S.strikeGuard > 0) P.strikeUntil = now() + STRIKE_GUARD_TIME; return; } // 相手プレイヤー：当たったことを知らせる（体力は相手の画面で減る）
   if (S.ruinHit > 0) { e.ruin = (e.ruin || 0) + dmg; kind = 'ruin'; } else e.hp -= dmg; /* ルイン付与：ダメージは体力ではなくルインになる */ e.lastHit = now(); total += dmg; hits.push([now(), dmg]);
   if ((e.ruin || 0) > 0 && e.hp > 0 && e.ruin >= e.hp - weakOf(e)) { e.hp = 0; note('ルインで撃破'); } // 衰弱の分も削れている扱い // ルインが残り体力以上になったら即死
   if (S.strikeGuard > 0) P.strikeUntil = now() + STRIKE_GUARD_TIME;
@@ -2534,7 +2558,7 @@ function hurtEnemy(e, dmg, kind, at, noRefund){
   const wr = Math.max(S.weaken, now() < e.weakMiasmaUntil ? 100 : 0); // 衰弱弾か、衰弱の瘴気
   if (wr > 0 && e.hp > 0 && kind !== 'poison') e.weak.push([now() + WEAK_TIME, dmg * wr / 100]);
   if (S.curse > 0) e.curseUntil = now() + S.curse;
-  if (S.heavyHit > 0) e.heavyUntil = now() + HEAVY_TIME; if (S.staggerHit > 0) e.staggerUntil = now() + STAGGER_TIME; /* スタッガー弾 */ // 重圧弾
+  if (S.heavyHit > 0) e.heavyUntil = now() + HEAVY_TIME * stkK('t', 'heavyhit'); if (S.staggerHit > 0) e.staggerUntil = now() + STAGGER_TIME * stkK('t', 'staggershot'); /* スタッガー弾 */ // 重圧弾
   if (S.drain > 0) heal(dmg * S.drain / 100);
   lap = e; lapT = now();
   if (S.afterimage > 0) pending.push([now() + 0.5, e, 1]);
@@ -2641,11 +2665,11 @@ function updateNums(dt){
 const decoys = []; // 分身（自分の分身も、相手の分身も）
 function decoyGround(x, z, y){ let g = -50; for (const b of boxesAABB(x - .1, y - 60, z - .1, x + .1, y + .7, z + .1)) { if (b.t === 1) continue; if (x >= b.mn[0] && x <= b.mx[0] && z >= b.mn[2] && z <= b.mx[2] && b.mx[1] <= y + 0.6) g = Math.max(g, b.mx[1]); } return g; }
 function decoyBlocked(x, z, y){ for (const b of boxesAABB(x - .4, y + .5, z - .4, x + .4, y + 1.9, z + .4)) { if (b.t === 1) continue; if (x + 0.3 > b.mn[0] && x - 0.3 < b.mx[0] && z + 0.3 > b.mn[2] && z - 0.3 < b.mx[2] && b.mx[1] > y + 0.6 && b.mn[1] < y + 1.8) return true; } return false; }
-function spawnMyDecoy(start){ // 自分の分身：自分の画面にも出して、相手にも知らせる
-  const d = {mine:true, g:human(NET.on ? netColor(NET.id) : '#5aa0ff'), pos:new THREE.Vector3(start.x, start.y, start.z), yaw:P.yaw, sp:S.move, vy:0, born:now(), sz:bodyK()};
+function spawnMyDecoy(start, yaw = P.yaw){ // 自分の分身：自分の画面にも出して、相手にも知らせる（重ねた分は少し斜めに走る）
+  const d = {mine:true, g:human(NET.on ? netColor(NET.id) : '#5aa0ff'), pos:new THREE.Vector3(start.x, start.y, start.z), yaw, sp:S.move, vy:0, born:now(), sz:bodyK()};
   d.g.scale.setScalar(d.sz); hatOn(d.g, !noHat()); scene.add(d.g); decoys.push(d);
   P.decoyHideUntil = now() + S.rollDur + 0.05; // ロールしている間は自分が見えない（音なし）
-  d.ty = S.decoy >= 2 ? 2 : 1; if (NET.on) netSend({t:'dc', p:[start.x, start.y, start.z].map(r2), y:r2(P.yaw), s:r2(S.move), g:bodyK(), ...(noHat() ? {nh:1} : {}), ty:d.ty});
+  d.ty = S.decoy >= 2 ? 2 : 1; if (NET.on) netSend({t:'dc', p:[start.x, start.y, start.z].map(r2), y:r2(yaw), s:r2(S.move), g:bodyK(), ...(noHat() ? {nh:1} : {}), ty:d.ty});
 }
 function netGotDecoy(m){ // 相手の分身：相手そっくりの「敵」として出す（撃てる）
   if (!Array.isArray(m.p) || m.p.length !== 3 || m.p.some(v => typeof v !== 'number' || !isFinite(v))) return;
@@ -2709,9 +2733,9 @@ function roll(forced){
     P.forcedRoll = !!forced; rollStartFx(); P.forcedRoll = false; rollEndFx(); flash = 1; return;
   }
   if (S.grapple > 0 && !P.rolling && P.charges > 0 && !P.downUntil) { // グラップル：照準の先の壁へ
-    const f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation), o = [cam.position.x, cam.position.y, cam.position.z], d = [f.x, f.y, f.z];
-    let t = Infinity; for (const b of boxesSeg(o, d, GRAPPLE_RANGE)) t = Math.min(t, segBox(o, d, GRAPPLE_RANGE, b.mn, b.mx, 0));
-    let te = Infinity, eh = null; for (const e of enemies) { if (!alive(e)) continue; const [mn,mx] = enemyBox(e); const tt = Math.min(segBox(o, d, Math.min(t, GRAPPLE_RANGE), mn, mx, 0.1), limbT(e, o, d, Math.min(t, GRAPPLE_RANGE), 0.1)); if (tt < te) { te = tt; eh = e; } }
+    const GR = GRAPPLE_RANGE * stkK('d', 'grapple'), f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation), o = [cam.position.x, cam.position.y, cam.position.z], d = [f.x, f.y, f.z];
+    let t = Infinity; for (const b of boxesSeg(o, d, GR)) t = Math.min(t, segBox(o, d, GR, b.mn, b.mx, 0));
+    let te = Infinity, eh = null; for (const e of enemies) { if (!alive(e)) continue; const [mn,mx] = enemyBox(e); const tt = Math.min(segBox(o, d, Math.min(t, GR), mn, mx, 0.1), limbT(e, o, d, Math.min(t, GR), 0.1)); if (tt < te) { te = tt; eh = e; } }
     if (eh) { // 敵を引き寄せる
       P.charges--; rollStartFx(); flash = 1; sfx('grapple');
       const fl = new THREE.Vector3(f.x, 0, f.z).normalize(), to = new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]).addScaledVector(fl, 1.8);
@@ -2720,7 +2744,7 @@ function roll(forced){
       return;
     }
     if (S.titan > 0) { note('タイタンは飛べない'); return; }
-    if (t > GRAPPLE_RANGE) { note('届かない'); ropeMiss = {t:0, to:cam.position.clone().addScaledVector(f, GRAPPLE_RANGE)}; P.charges--; P.cdT += rollCdNow() * (1 - 1 / GRAPPLE_CD_K); return; } // 外れた時：ロールを1回使うが、待ち時間は通常の長さ
+    if (t > GR) { note('届かない'); ropeMiss = {t:0, to:cam.position.clone().addScaledVector(f, GR)}; P.charges--; P.cdT += rollCdNow() * (1 - 1 / GRAPPLE_CD_K); return; } // 外れた時：ロールを1回使うが、待ち時間は通常の長さ
     P.charges--; P.grapple = {pt:cam.position.clone().addScaledVector(f, t - 0.05), t:0};
     rollStartFx(); flash = 1; sfx('grapple'); return;
   }
@@ -2729,9 +2753,9 @@ function roll(forced){
   if (!forced) P.charges--;
   P.forcedRoll = !!forced; rollStartFx(); P.forcedRoll = false;
   sfx(S.leap > 0 && !(S.titan > 0) ? 'leap' : S.blink > 0 ? 'blink' : S.tackle2 > 0 ? 'tackle' : 'roll');
-  if (S.leap > 0 && !(S.titan > 0)) { P.vel[1] = LEAP_V; P.ground = false; endRoll(); flash = 1; return; }
+  if (S.leap > 0 && !(S.titan > 0)) { P.vel[1] = LEAP_V * Math.sqrt(stkK('d', 'leap')); /* 重ねると高く飛ぶ */ P.ground = false; endRoll(); flash = 1; return; }
   if (S.blink > 0) {
-    const dist = BLINK_DIST * S.rollDur / BASE.rollDur; // ロールの距離のカードに合わせて伸び縮みする
+    const dist = BLINK_DIST * S.rollDur / BASE.rollDur * stkK('d', 'blink'); // 重ねると遠くまで // ロールの距離のカードに合わせて伸び縮みする
     let k = 0; for (; k < dist; k += 0.2) if (hitAny(P.pos[0] + d[0] * Math.min(dist, k + .2), P.pos[1], P.pos[2] + d[1] * Math.min(dist, k + .2))) break;
     k = Math.min(k, dist);
     const from = new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]);
@@ -2765,11 +2789,11 @@ function blinkFx(from, to){
 const HEAL_DELAY = 1;
 const healZones = [], healCircleM = new THREE.MeshBasicMaterial({color:'#6ff0a0', side:THREE.DoubleSide, transparent:true, depthWrite:false});
 function placeHealZone(at, v){
-  const g = new THREE.Group(), m = healCircleM.clone();
-  g.add(new THREE.Mesh(new THREE.RingGeometry(HEAL_AREA_R - 0.15, HEAL_AREA_R, 48), m), new THREE.Mesh(new THREE.RingGeometry(HEAL_AREA_R * 0.55, HEAL_AREA_R * 0.55 + 0.1, 6), m), new THREE.Mesh(new THREE.RingGeometry(0.6, 0.8, 24), m));
-  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, bar = new THREE.Mesh(new THREE.PlaneGeometry(0.08, HEAL_AREA_R * 0.45), m); bar.position.set(Math.cos(a) * HEAL_AREA_R * 0.77, Math.sin(a) * HEAL_AREA_R * 0.77, 0); bar.rotation.z = a + Math.PI / 2; g.add(bar); }
+  const g = new THREE.Group(), m = healCircleM.clone(), HR = HEAL_AREA_R * stkK('r', 'healroll2'); // ヒールサークルは重ねると広がる
+  g.add(new THREE.Mesh(new THREE.RingGeometry(HR - 0.15, HR, 48), m), new THREE.Mesh(new THREE.RingGeometry(HR * 0.55, HR * 0.55 + 0.1, 6), m), new THREE.Mesh(new THREE.RingGeometry(0.6, 0.8, 24), m));
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, bar = new THREE.Mesh(new THREE.PlaneGeometry(0.08, HR * 0.45), m); bar.position.set(Math.cos(a) * HR * 0.77, Math.sin(a) * HR * 0.77, 0); bar.rotation.z = a + Math.PI / 2; g.add(bar); }
   g.rotation.x = -Math.PI / 2; g.position.copy(at).add(new THREE.Vector3(0, 0.06, 0)); g.scale.setScalar(0.05); scene.add(g);
-  healZones.push({g, m, at:at.clone(), v, t:0, done:false});
+  healZones.push({g, m, at:at.clone(), v, t:0, done:false, r:HR});
 }
 function updateHealZones(dt){
   for (const z of healZones.slice()) {
@@ -2777,7 +2801,7 @@ function updateHealZones(dt){
     if (!z.done) { const k = Math.min(1, z.t / 0.25); z.g.scale.setScalar(0.05 + 0.95 * k); z.m.opacity = 0.45 + 0.35 * Math.sin(z.t * 12) * (z.t / HEAL_DELAY); }
     if (!z.done && z.t >= HEAL_DELAY) {
       z.done = true; z.m.opacity = 1; z.m.color.set('#e8fff2');
-      const at = z.at, v = z.v;
+      const at = z.at, v = z.v, HEAL_AREA_R = z.r;
       if (new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]).distanceTo(at) < HEAL_AREA_R) heal(v);
       if (ally.on && ally.pos.distanceTo(at) < HEAL_AREA_R) healAlly(v, ally.pos.clone().add(new THREE.Vector3(0, 1.6, 0)));
       for (const a of allyObjs()) if (a !== ally && a.pos.distanceTo(at) < HEAL_AREA_R) healAlly(v, a.pos.clone().add(new THREE.Vector3(0, 1.8, 0)), a); // 団体戦の味方
@@ -2792,7 +2816,7 @@ function imbueArea(at){ rollArea(at); if (S.echo > 0) echoAreas.push([now() + EC
 const MIASMA_DELAY = 1.5; // 瘴気・魔法陣・目つぶし：置いてから効くまでの猶予（秒）
 const miasmaZones = [];
 function placeMiasma(at, type){
-  const r = type === 'weak' ? WEAK_MIASMA_R : type === 'blind' ? BLIND_ROLL_R : MIASMA_R, mat = new THREE.MeshBasicMaterial({color:{stagger:'#ff9f43', blind:'#2a2440', weak:'#8a6aa8', curse:'#3fa070', heavy:'#6b7fa8', ice:'#9fe4ff'}[type] || '#b46bff', wireframe:true, transparent:true, opacity:0.25, depthWrite:false});
+  const r = (type === 'weak' ? WEAK_MIASMA_R : type === 'blind' ? BLIND_ROLL_R : MIASMA_R) * stkK('r', {rot:'miasma', weak:'weakmiasma', curse:'cursemiasma', heavy:'heavymiasma', ice:'icemiasma', stagger:'staggerroll', blind:'blindroll'}[type] || ''), mat = new THREE.MeshBasicMaterial({color:{stagger:'#ff9f43', blind:'#2a2440', weak:'#8a6aa8', curse:'#3fa070', heavy:'#6b7fa8', ice:'#9fe4ff'}[type] || '#b46bff', wireframe:true, transparent:true, opacity:0.25, depthWrite:false});
   const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), mat); m.position.copy(at).add(new THREE.Vector3(0, 0.9, 0)); m.scale.setScalar(0.1); scene.add(m);
   miasmaZones.push({m, mat, at:at.clone(), r, type, t:0, done:false});
 }
@@ -2832,8 +2856,8 @@ function rollArea(at, atRollStart, isEcho, noEye){ // ロールで周りに付�
   if (S.riya > 0 && !atRollStart && !isEcho) placeRiya(at.clone().add(new THREE.Vector3(0, RIYA_UP, 0))); // リーヤ：ロールが終わった場所の少し上
   if (S.rollKnock > 0 && !atRollStart) { // 衝撃の魔法陣：魔法陣が広がり、少し後に周りの敵を吹き飛ばす
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), new THREE.MeshBasicMaterial({color:'#ff9b3d', side:THREE.DoubleSide, transparent:true, depthWrite:false}));
-    ring.rotation.x = -Math.PI / 2; ring.position.copy(at).add(new THREE.Vector3(0, 0.05, 0)); scene.add(ring); fx.push({kind:'scan', m:ring, t:0, r:KNOCK_ROLL_R, parts:[], dur:KNOCK_ROLL_DELAY});
-    const p = at.clone().add(new THREE.Vector3(0, 0.3, 0)); setTimeout(() => knock(p, KNOCK_ROLL_R, KNOCK_ROLL_F), KNOCK_ROLL_DELAY * 1000);
+    ring.rotation.x = -Math.PI / 2; ring.position.copy(at).add(new THREE.Vector3(0, 0.05, 0)); scene.add(ring); fx.push({kind:'scan', m:ring, t:0, r:KNOCK_ROLL_R * stkK('r', 'knockroll'), parts:[], dur:KNOCK_ROLL_DELAY});
+    const p = at.clone().add(new THREE.Vector3(0, 0.3, 0)), kr = KNOCK_ROLL_R * stkK('r', 'knockroll'); setTimeout(() => knock(p, kr, KNOCK_ROLL_F), KNOCK_ROLL_DELAY * 1000);
   }
   if (S.watchEye > 0 && !atRollStart && !isEcho && !noEye) placeEye(at.clone().add(new THREE.Vector3(0, 0.4, 0))); // 魔力転写：着弾点に目を置く // 範囲回復はロールの終わりに出す
   if (S.scan > 0) {
@@ -2885,9 +2909,9 @@ function rollStartFx(isEcho){
   if (S.cleanse > 0) cleanseSelf();
   if (S.echo > 0 && !isEcho) P.echoAt = now() + ECHO_DELAY;
   if (S.imbue > 0 && (S.miasma > 0 || S.weakMiasma > 0 || S.curseMiasma > 0 || S.heavyMiasma > 0 || S.iceMiasma > 0 || S.watchEye > 0 || S.blindRoll > 0 || S.scan > 0 || S.sense > 0 || S.healArea > 0 || S.rollKnock > 0)) P.imbueUntil = now() + IMBUE_TIME;
-  if (S.invis > 0) { P.invisUntil = now() + INVIS_TIME; note('透明化'); }
+  if (S.invis > 0) { P.invisUntil = now() + INVIS_TIME * stkK('t', 'invis'); note('透明化'); }
   const start = new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]);
-  if (S.decoy > 0 && !isEcho) spawnMyDecoy(start);
+  if (S.decoy > 0 && !isEcho) { spawnMyDecoy(start); for (let i = 1; i <= stkN('decoy', 'decoy2'); i++) spawnMyDecoy(start, P.yaw + (i % 2 ? 1 : -1) * 0.5 * Math.ceil(i / 2)); } // 分身は重ねると数が増える
   if (S.rollHeal > 0 && !isEcho) heal(S.rollHeal);
   if (S.reloadRoll > 0 || (S.emptyRoll > 0 && P.ammo <= 0)) { P.ammo = S.mag; P.reloading = false; }
 }
@@ -2932,7 +2956,7 @@ function placeRiya(pos){ removeRiya(false); myRiya = {g:riyaMesh(pos, P.yaw, fal
 function lookingAt(eye, look, pos){ const d = pos.clone().sub(eye), l = d.length(); return l < RIYA_RANGE && look.dot(d.normalize()) > 0.8 && sightClear(eye, pos); } // 画面のまん中あたりに映っていて、壁に隠れていない
 function updateRiya(t){
   if (myRiya) {
-    if (t - myRiya.t >= RIYA_LIFE) removeRiya(false);
+    if (t - myRiya.t >= RIYA_LIFE * stkK('t', 'riya')) removeRiya(false);
     else { myRiya.g.position.y = myRiya.pos.y + Math.sin(t * 2) * 0.05;
       if (!myRiya.on && t - myRiya.t >= RIYA_ARM) { myRiya.on = true; myRiya.g.children[1].material = riyaIris; netSend({t:'ry', on:1, p:[myRiya.pos.x, myRiya.pos.y, myRiya.pos.z].map(r2), y:r2(myRiya.yaw)}); } // 起動：相手にも見えるようになる
       if (myRiya.on) for (const e of enemies) { if (!alive(e) || e.netId) continue; // 訓練場のボット：見ていたらパラノイア（対戦の相手は本人の画面で決める）
@@ -2963,7 +2987,7 @@ function updateDizzy(dt, t){
   if (myDizzy) { const age = t - myDizzy.t0, p = dizzyPos(myDizzy.p0, age, myDizzy.up); myDizzy.g.position.copy(p); const on = age >= DIZZY_ARM; myDizzy.g.material = on ? dizzyOnM : dizzyM;
     if (age >= DIZZY_ARM + DIZZY_ACTIVE) removeDizzy(false);
     else if (on && t >= myDizzy.nextShot) { let fired = false; const done = myDizzy.shot || (myDizzy.shot = new Set()); // 起動中：見えている敵みんなへ1発ずつ撃つ（1度撃った敵にはもう撃たない）
-      for (const e of enemies) { if (!alive(e) || done.has(e)) continue; const c = e.pos.clone().add(new THREE.Vector3(0, 1.2, 0)); if (c.distanceTo(p) < DIZZY_RANGE && sightClear(p, c)) { fired = true; done.add(e); dizzyShot(p, c, true); if (NET.on) netSend({t:'dzs', p:[p.x, p.y, p.z].map(r2), q:[c.x, c.y, c.z].map(r2)}); } }
+      for (const e of enemies) { if (!alive(e) || done.has(e)) continue; const c = e.pos.clone().add(new THREE.Vector3(0, 1.2, 0)); if (c.distanceTo(p) < DIZZY_RANGE * stkK('r', 'dizzy') && sightClear(p, c)) { fired = true; done.add(e); dizzyShot(p, c, true); if (NET.on) netSend({t:'dzs', p:[p.x, p.y, p.z].map(r2), q:[c.x, c.y, c.z].map(r2)}); } }
       if (fired) { myDizzy.nextShot = t + DIZZY_GAP; sfx('lock', 0); } } }
   for (const [id, d] of rDizzies) { const age = t - d.t0; if (age >= DIZZY_ARM + DIZZY_ACTIVE + 0.5) { scene.remove(d.g); rDizzies.delete(id); continue; } d.g.position.copy(dizzyPos(d.p0, age, d.up)); d.g.material = age >= DIZZY_ARM ? dizzyOnM : dizzyM; }
   for (let i = dizzyShots.length - 1; i >= 0; i--) { const s = dizzyShots[i], np = s.pos.clone().addScaledVector(s.v, dt); s.age += dt; let done = s.age > 1.5 || !sightClear(s.pos, np);
@@ -2977,8 +3001,8 @@ function hitRemoteDizzy(a, b, r){ for (const [id, d] of rDizzies) { if (GAME.on 
     if (a.clone().addScaledVector(ab, k).distanceTo(c) <= DIZZY_R + r) { spark(c.clone()); scene.remove(d.g); rDizzies.delete(id); note('相手のディジーを壊した'); netSend({t:'dzhit', to:id}); return true; } } return false; }
 function throwVortex(){ // グラビティボム：見ている方向へ山なりに吸い込みの玉を投げる
   const f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation), p = cam.position.clone().addScaledVector(f, 0.6), v = f.clone().multiplyScalar(VORTEX_SPD); v.y += VORTEX_UP;
-  spawnVortex(p, v, true, GRAVBOMB_R); sfx('grapple'); if (NET.on) netSend({t:'vg', p:[p.x, p.y, p.z].map(r2), v:[v.x, v.y, v.z].map(r2), r:GRAVBOMB_R}); }
-function placeVortex(at){ const p = at.clone(); p.y += 0.3; spawnVortex(p, new THREE.Vector3(), true, VORTEX_R, true); if (NET.on) netSend({t:'vg', p:[p.x, p.y, p.z].map(r2), v:[0, 0, 0], r:VORTEX_R, ld:1}); } // ボルテックス：ロールした場所にすぐ渦を置く
+  const R = GRAVBOMB_R * stkK('r', 'gravbomb'); spawnVortex(p, v, true, R); sfx('grapple'); if (NET.on) netSend({t:'vg', p:[p.x, p.y, p.z].map(r2), v:[v.x, v.y, v.z].map(r2), r:r2(R)}); }
+function placeVortex(at){ const p = at.clone(), R = VORTEX_R * stkK('r', 'vortex'); p.y += 0.3; spawnVortex(p, new THREE.Vector3(), true, R, true); if (NET.on) netSend({t:'vg', p:[p.x, p.y, p.z].map(r2), v:[0, 0, 0], r:r2(R), ld:1}); } // ボルテックス：ロールした場所にすぐ渦を置く
 function vortexRingAt(p, R){ const r = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48), vortexRingM); r.rotation.x = -Math.PI / 2; r.position.copy(p); r.position.y += 0.1; const a = new THREE.Mesh(new THREE.CircleGeometry(1, 48), vortexAreaM), e = new THREE.Mesh(new THREE.RingGeometry(0.95, 1, 64), vortexEdgeM); a.scale.setScalar(R); e.scale.setScalar(R); a.rotation.x = e.rotation.x = -Math.PI / 2; a.position.copy(r.position); e.position.copy(r.position); a.position.y -= 0.02; const n = new THREE.Mesh(zapGeo, vortexNetM); n.scale.setScalar(R); n.position.copy(p); r.area = [a, e, n]; scene.add(r, a, e, n); return r; } // 吸い込む範囲：うすく塗った円・はっきりした外側の輪・電磁弾のような網目の球
 function spawnVortex(p, v, mine, R, landed){ const m = new THREE.Mesh(orbGeo, vortexM); m.scale.setScalar(0.2); m.position.copy(p); scene.add(m); vortexes.push({m, p:p.clone(), v:v.clone(), mine, R:R || VORTEX_R, age:0, landAt:landed ? now() : 0, ring:landed ? vortexRingAt(p, R || VORTEX_R) : null, delay:landed ? VORTEX_DELAY : GRAVBOMB_DELAY}); } // 置いたボルテックスは0.8秒・投げたグラビティボムは着弾から0.4秒
 function dropVortex(g){ scene.remove(g.m); if (g.ring) { scene.remove(g.ring); if (g.ring.area) scene.remove(...g.ring.area); } }
@@ -3005,7 +3029,7 @@ const vortexM = new THREE.MeshBasicMaterial({color:'#c08cff'}), vortexRingM = ne
 function clearRoundObjs(){ teleRemove(); for (const g of vortexes) dropVortex(g); vortexes.length = 0; removeRiya(false); removeDizzy(false); for (const [, r] of rRiyas) scene.remove(r.g); rRiyas.clear(); for (const [, d] of rDizzies) scene.remove(d.g); rDizzies.clear(); for (const s of dizzyShots) scene.remove(s.m); dizzyShots.length = 0; } // 次のラウンド・マップ移動・復活で、リーヤ・ディジーを残さない
 function updateEye(t){
   if (!watch) return;
-  if (t - watch.t >= EYE_LIFE) { removeEye(false); note('監視の目が消えた'); return; } // 時間で消える（ずっと残らない）
+  if (t - watch.t >= EYE_LIFE * stkK('t', 'watcheye')) { removeEye(false); note('監視の目が消えた'); return; } // 時間で消える（ずっと残らない）
   watch.g.position.y = watch.pos.y + Math.sin(t * 2) * 0.05;
   const active = t - watch.t >= EYE_DELAY; watch.g.children[1].material = active ? eyeIris : eyePupil;
   for (const e of enemies) {
@@ -4015,6 +4039,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '同じカードを2枚以上取った時の強くなり方を、カードごとに変更：瘴気・魔法陣は範囲+30%、状態異常の弾・透明化・監視の目・リーヤは効果時間+30%、移動系ロールは距離+25%、分身は数+1、タレット・セントリー・オービットは体力+30%、カースは射程+30%、ソナー・サーチライトは輪+30%（1枚ごと）。効果が1回きりのカード（種族・アキンボ・詠唱破棄など）は、重ねると代償が1枚ごとに25%軽くなる（4枚まで）。カードの説明にも書いてある',
     '相手のカードを見るキーを追加（初期は Q、キー設定で変えられる）：押している間、相手のカードとレリックが出る（秘匿のヴェールの相手は「？」）。倒れた時は倒した相手のカードが5秒出て、カードを選ぶ画面の下にも相手のカードが並ぶ。上の帯のカードのアイコンと、タイマンの休憩画面で、ヴェールの相手のカードが見えていたのも直した',
     '反射弾を少し弱く：リバウンド・ホーミングリコシェが壁で光って止まる時間を0.6→0.7秒、アンブッシュの一斉射撃前の点滅を0.8→1秒に。ホーミングリコシェの曲がる力を25%弱く',
     '光線の発動を少し遅く：光線魔法 0.3→0.37秒、レイ 0.4→0.47秒、速射光線 0.18→0.23秒（魔法陣から光線まで）。ジャッジ 0.6→0.7秒、ヴァーディクト 1→1.15秒、エクセキューション 1.5→1.7秒（詠唱）',
@@ -4845,7 +4870,7 @@ function netRecv(m, c){
   else if (m.t === 'eyehit' && m.to === NET.id) removeEye(true);
   else if (m.t === 'ry') netGotRiya(m);
   else if (m.t === 'dz') netGotDizzy(m);
-  else if (m.t === 'vg' && okV(m.p) && okV(m.v) && vortexes.length < 12) spawnVortex(new THREE.Vector3(...m.p), new THREE.Vector3(...m.v), false, Math.min(10, Math.max(1, +m.r || VORTEX_R)), !!m.ld); // 相手のボルテックス（見た目だけ。吸い込みは投げた人が決めて送る）
+  else if (m.t === 'vg' && okV(m.p) && okV(m.v) && vortexes.length < 12) spawnVortex(new THREE.Vector3(...m.p), new THREE.Vector3(...m.v), false, Math.min(20, Math.max(1, +m.r || VORTEX_R)), !!m.ld); // 相手のボルテックス（見た目だけ。吸い込みは投げた人が決めて送る）
   else if (m.t === 'dzs' && okV(m.p) && okV(m.q)) dizzyShot(new THREE.Vector3(...m.p), new THREE.Vector3(...m.q), false); // 相手のディジーの弾（見た目だけ。当たったかは撃った人が決める）
   else if (m.t === 'dzhit' && m.to === NET.id && myDizzy && (!GAME.on || gFoe(m.id))) removeDizzy(true);
   else if (m.t === 'ryhit' && m.to === NET.id && myRiya && myRiya.on && (!GAME.on || gFoe(m.id))) { myRiya.hp -= +m.d || 0; if (myRiya.hp <= 0) removeRiya(true); }
@@ -5100,7 +5125,7 @@ function hitRemoteEye(a, b, r){ // 線分 a→b（太さ r）が相手の目に�
 function netKnockOut(e){ if (NET.on && e.netId) netSend({t:'kb', to:e.netId, v:e.kv.map(r2)}); } // ノックバック・タックルで吹き飛ばした
 function netGotPull(m){ // グラップルで引き寄せられた（0.25秒でその場所へ）
   if (!gCanBeHurt() || (GAME.on && !gFoe(m.id)) || !okV(m.p)) return;
-  const to = m.p; if (Math.hypot(to[0] - P.pos[0], to[1] - P.pos[1], to[2] - P.pos[2]) > GRAPPLE_RANGE + 3) return;
+  const to = m.p; if (Math.hypot(to[0] - P.pos[0], to[1] - P.pos[1], to[2] - P.pos[2]) > GRAPPLE_RANGE * 3 + 3) return; // グラップルは重ねると届く距離が伸びる
   if (P.rolling) endRoll(); if (P.broom) P.broom = false;
   P.pull = {from:[P.pos[0], P.pos[1], P.pos[2]], to, t0:now(), d:Math.min(1, Math.max(0.1, +m.d || 0.25)), st:Math.min(1, Math.max(0, +m.st || 0))}; P.vel = [0, 0, 0]; note(m.vx ? '吸い込まれた！' : '引き寄せられた！');
 }
@@ -5831,7 +5856,7 @@ function updatePlayer(dt, t){
   if (P.broom && !(S.titan > 0)) { // 魔法使いのほうき：W で見ている方向（水平）へ進む・Space で上昇・ロールのキーで下降（視点の上下では高さは変わらない）・A/D で鋭く曲がる・S で急ブレーキ・何も押さなければその高さでふわっと止まる・地面に着くと降りる
     const f = [-Math.sin(P.yaw), 0, -Math.cos(P.yaw)];
     const brake = isHeld('back'), w = isHeld('fwd') && !brake ? 1 : 0, a = brake ? 0 : (isHeld('right') ? 1 : 0) - (isHeld('left') ? 1 : 0); // S は急ブレーキ、A/D は減速しながら左右へ鋭く曲がる
-    const lite = S.broom === 1, sp = (lite ? BROOM_LITE.speed : BROOM_SPEED) * S.move / BASE.move;
+    const lite = S.broom === 1, sp = (lite ? BROOM_LITE.speed : BROOM_SPEED) * S.move / BASE.move * stkK('d', 'broom'); // 重ねると速く（遠くまで）飛ぶ
     P.bv = P.bv || [0, 0, 0];
     const hv = [P.bv[0], 0, P.bv[2]], h0 = Math.hypot(hv[0], hv[2]), yaw0 = h0 > 0.3 ? Math.atan2(-hv[0], -hv[2]) : null;
     let t = [f[0] * w, 0, f[2] * w];
