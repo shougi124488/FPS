@@ -389,7 +389,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 21:32 · fab28ca</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 23:25 · 48758b2</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -1776,6 +1776,7 @@ const shots = [];
 const orbMatZ = new THREE.MeshBasicMaterial({color:'#f2ff5a'}), orbMatB = new THREE.MeshBasicMaterial({color:'#ff2fd6'}), orbMatP = new THREE.MeshBasicMaterial({color:'#86ff6a'}), orbMatI = new THREE.MeshBasicMaterial({color:'#e2f6ff'});
 const orbMat = new THREE.MeshBasicMaterial({color:'#7ff3ff'}), orbMat2 = new THREE.MeshBasicMaterial({color:'#ffb35c'});
 function fire(aimDir, mul){
+  if (!TFIRE) relicCastFire(); // 詠唱の耳飾り（レリック）：詠唱が終わった1発を数える
   sfx(S.hex > 0 ? 'circle' : S.laser > 0 && !(S.mar > 0) ? 'circle' : 'shot'); // 光線魔法は魔法陣が出る音（光線が出る瞬間は別の音）
   let dmg = baseDmg() * (mul || 1);
   if (P.ammo === 1) dmg *= S.lastMul;
@@ -4013,6 +4014,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '新レリック「詠唱の耳飾り」（戦い）：相手が詠唱を終えると0.2秒だけ壁越しに見えて音が鳴る。1発40を超える詠唱中の相手は1秒ごとに0.2秒見える。代償は最大体力−10',
     '新レリック「一転攻勢」（カード）：カードを選ぶ時、弾強化（攻撃）のカードだけが並ぶ',
     '新レリック「強化の金床」（カード）：カードを選ぶ時、新しいカードの代わりに持っているカード1枚を1段階上にアップグレードできる（分かれ道は選べる）。レジェンドにすると次のカードはランダム。最後のライフではレジェンドにできない',
     'ゾルトラーク：4段階目までの詠唱を3秒→4秒に。溜めきった後は移動速度がさらに-10%。4段階目はダメージ100で魔防貫通つき（ダメージ低下があっても最低100）',
@@ -4871,7 +4873,7 @@ function netRemote(id){
 function netState(m){
   if (!Array.isArray(m.p) || m.p.length !== 3 || m.p.some(v => typeof v !== 'number' || !isFinite(v))) return;
   if (!NET.host && m.id === NET_PREFIX + NET.code && !!m.npv !== !!NET.noPvp) { NET.noPvp = !!m.npv; note(NET.noPvp ? '部屋主が撃ち合いをオフにしました（人には当たりません）' : '部屋主が撃ち合いをオンにしました'); if (zone && typeof renderZone === 'function') try { renderZone(); } catch (e) {} } // 部屋主の設定（位置と一緒に届く）
-  const r = netRemote(m.id); if (typeof m.q === 'number') { if (r.lastQ != null && m.q <= r.lastQ && r.lastQ - m.q < 1e6) return; r.lastQ = m.q; } /* 順番待ちしないので、古い位置が後から届いたら捨てる */ r.seen = now();
+  const r = netRemote(m.id); if (typeof m.q === 'number') { if (r.lastQ != null && m.q <= r.lastQ && r.lastQ - m.q < 1e6) return; r.lastQ = m.q; } /* 順番待ちしないので、古い位置が後から届いたら捨てる */ r.seen = now(); relicNetIn(m, r); /* 詠唱の耳飾り（レリック） */
   { const t = now(); // 受け取った位置の変化から速さを出しておき、次が届くまでの間は先読みして動かす
     if (r.tgt && r.tgtT && t - r.tgtT > 0.004) { const k = 1 / (t - r.tgtT); let v = [(m.p[0] - r.tgt[0]) * k, (m.p[1] - r.tgt[1]) * k, (m.p[2] - r.tgt[2]) * k]; const sp = Math.hypot(...v); if (sp > 25) v = [0, 0, 0]; r.nv = r.nv ? r.nv.map((o, i) => o * 0.4 + v[i] * 0.6) : v; }
     r.tgtT = t; }
@@ -5146,7 +5148,7 @@ function netNameField(){ // 名前は変わった時と、途中で入ってき�
   const n = myName(), t = now(); if (n !== netNameSent || t > netNameT) { netNameSent = n; netNameT = t + 2; return {n}; } return {};
 }
 setInterval(() => { if (!NET.on) return; netFlushShots(); netShotUpdates(); netStatusSync(); // タブが裏に回って描画が止まっても、位置は送り続ける
-  NET.q = (NET.q || 0) + 1; netSend({t:'s', q:NET.q, ...(NET.host && NET.noPvp ? {npv:1} : {}), p:P.pos.map(v => Math.round(v * 100) / 100), ...(P.rolling ? {rg:[r2(P.rollDir[0]), r2(P.rollDir[1]), Math.round(P.rT2 / Math.max(0.05, S.rollDur) * 1000) / 1000, S.tackle2 > 0 ? 1 : 0]} : {}), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, ...(GAME.on ? {pt:Math.round(P.pitch * 1000) / 1000, am:P.ammo, mg:S.mag, rc:P.charges, rcm:S.charges, rk:r2(Math.min(1, P.cdT / Math.max(0.01, rollCdNow()))), ...(P.reloading ? {rl:1} : {})} : {}), ...((P.ruin || 0) > 0 ? {ru:Math.round(P.ruin)} : {}), ...(bodyK() !== 1 ? {gz:bodyK()} : {}), ...(noHat() ? {nh:1} : {}), ...(P.broom ? {bm:S.broom === 1 ? 1 : 2} : {}), ...(now() < (P.decoyHideUntil || 0) ? {dv:1} : {}), ...(S.akimbo > 0 ? {ak:1} : {}), ...(P.winged ? {wg:1} : {}), ...(glacierK() > 0.0125 ? {gk:r2(glacierK())} : {}), ...(stillZones.length ? {sz:stillZones.map(z => [r2(z.pos.x), r2(z.pos.y), r2(z.pos.z), z.type === 'ice' ? 1 : 2])} : {}), ...(Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK()) > 0.0125 ? {tb:r2(Math.min(1, Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK())))} : {}), ...(teles.length ? {tp:teles.map(t => [t.pos.x, t.pos.y, t.pos.z].map(r2).concat(t.id))} : {}), ...(P.turret ? {tu:[P.turret.pos.x, P.turret.pos.y, P.turret.pos.z, r2(P.turret.hp / (P.turret.maxHp || TURRET_HP)), r2(P.turret.ck || 0), P.turret.orbit ? 1 : 0, P.turret.sentry ? 1 : 0, P.turret.yaw || 0, P.turret.hd || 0, P.turret.hpt || 0].map(v => Math.round(v * 100) / 100), ...(P.turret.ch && P.turret.chEnd ? {tcb:[P.turret.chEnd.x, P.turret.chEnd.y, P.turret.chEnd.z].map(r2)} : {})} : {}), d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, ...(P.channeling && P.chEnds && P.chEnds.length ? {cb:P.chEnds} : {}), ...(S.nuke > 0 && P.casting && P.castT < castNow() ? {nk:r2(P.castT / castNow())} : {}), ...(S.zolt > 0 && P.casting && P.holding ? {zk:r2(zoltK())} : {}), ...(S.hex > 0 && P.casting && castNow() > 0 ? {hc:r2(Math.min(1, P.castT / castNow()))} : {}), ...netNameField()});
+  NET.q = (NET.q || 0) + 1; netSend({t:'s', q:NET.q, ...relicNetOut(), ...(NET.host && NET.noPvp ? {npv:1} : {}), p:P.pos.map(v => Math.round(v * 100) / 100), ...(P.rolling ? {rg:[r2(P.rollDir[0]), r2(P.rollDir[1]), Math.round(P.rT2 / Math.max(0.05, S.rollDur) * 1000) / 1000, S.tackle2 > 0 ? 1 : 0]} : {}), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, ...(GAME.on ? {pt:Math.round(P.pitch * 1000) / 1000, am:P.ammo, mg:S.mag, rc:P.charges, rcm:S.charges, rk:r2(Math.min(1, P.cdT / Math.max(0.01, rollCdNow()))), ...(P.reloading ? {rl:1} : {})} : {}), ...((P.ruin || 0) > 0 ? {ru:Math.round(P.ruin)} : {}), ...(bodyK() !== 1 ? {gz:bodyK()} : {}), ...(noHat() ? {nh:1} : {}), ...(P.broom ? {bm:S.broom === 1 ? 1 : 2} : {}), ...(now() < (P.decoyHideUntil || 0) ? {dv:1} : {}), ...(S.akimbo > 0 ? {ak:1} : {}), ...(P.winged ? {wg:1} : {}), ...(glacierK() > 0.0125 ? {gk:r2(glacierK())} : {}), ...(stillZones.length ? {sz:stillZones.map(z => [r2(z.pos.x), r2(z.pos.y), r2(z.pos.z), z.type === 'ice' ? 1 : 2])} : {}), ...(Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK()) > 0.0125 ? {tb:r2(Math.min(1, Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK())))} : {}), ...(teles.length ? {tp:teles.map(t => [t.pos.x, t.pos.y, t.pos.z].map(r2).concat(t.id))} : {}), ...(P.turret ? {tu:[P.turret.pos.x, P.turret.pos.y, P.turret.pos.z, r2(P.turret.hp / (P.turret.maxHp || TURRET_HP)), r2(P.turret.ck || 0), P.turret.orbit ? 1 : 0, P.turret.sentry ? 1 : 0, P.turret.yaw || 0, P.turret.hd || 0, P.turret.hpt || 0].map(v => Math.round(v * 100) / 100), ...(P.turret.ch && P.turret.chEnd ? {tcb:[P.turret.chEnd.x, P.turret.chEnd.y, P.turret.chEnd.z].map(r2)} : {})} : {}), d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, ...(P.channeling && P.chEnds && P.chEnds.length ? {cb:P.chEnds} : {}), ...(S.nuke > 0 && P.casting && P.castT < castNow() ? {nk:r2(P.castT / castNow())} : {}), ...(S.zolt > 0 && P.casting && P.holding ? {zk:r2(zoltK())} : {}), ...(S.hex > 0 && P.casting && castNow() > 0 ? {hc:r2(Math.min(1, P.castT / castNow()))} : {}), ...netNameField()});
 }, NET_RATE * 1000);
 // テスト用：一番近い相手の方を向く・1発撃つ（マウスを使わずに確認するため）
 function netAim(){ const r = [...NET.remotes.values()].find(x => !x.dead); if (!r) { note('相手がいません'); return; } const eye = new THREE.Vector3(P.pos[0], P.pos[1] + P.eye, P.pos[2]), to = r.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(eye); P.yaw = Math.atan2(-to.x, -to.z); P.pitch = Math.atan2(to.y, Math.hypot(to.x, to.z)); cam.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); note('相手の方を向きました'); }
@@ -6048,6 +6050,7 @@ requestAnimationFrame(step);
    ※ main.js の途中（初期化中）からも呼ばれるので、状態は var にして、入口は try で守る */
 var RELIC_TIME = 30;                 // レリックを選ぶ時間（秒・部屋主が変えられる）
 var RELIC_CALM_HP = -10, RELIC_CALM_WAIT = 5, RELIC_CALM_TICK = 0.25; // 瞑想の香炉：最大体力−10・5秒動かず（ダメージも受けず）にいると、0.25秒ごとに体力+1
+var RELIC_EAR_HP = -10, RELIC_EAR_SEE = 0.2, RELIC_EAR_DMG = 40, RELIC_EAR_GAP = 1; // 詠唱の耳飾り：最大体力−10・見える時間0.2秒・1発40を超える詠唱は1秒ごと
 var CROW = {HP:30, MAXHP:-20, SEE:2, R:6, H:7, LAPS:1, FLY:14, ORBIT:3.7, COOL:5, RITUAL:3}; // カラスの目：体力30・持ち主の最大体力−20・敵を2秒見たら飛ぶ・敵の上7m・半径6mを1周・飛ぶ速さ14m/秒・回る速さ3.7m/秒（1周で約10秒）・やられたら5秒後に3秒止まって呼び直し
 var RELIC_AMP = 1.3;                 // 増幅の聖杯：バフの倍率
 var RELIC_BERRY_HP = 30;             // 森いちご：最大体力 +30
@@ -6076,6 +6079,8 @@ var RELICS = [
     svg:'<path d="M8 20h34c8 0 14 3 16 8-6 0-10 1-12 4v4H22v-4c-4-3-10-4-14-4z" fill="#5a5f6e" stroke="#20232b" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 20h34c6 0 11 2 13 5" fill="none" stroke="#9aa1b4" stroke-width="2" stroke-linecap="round"/><path d="M22 36h24l4 10H18z" fill="#3d414c" stroke="#20232b" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 46h40v8H14z" fill="#4a4f5c" stroke="#20232b" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 4l3 6 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1z" fill="#ffd45a" stroke="#a5700a" stroke-width="1.5" stroke-linejoin="round"/>'},
   {id:'assault', k:'card', n:'一転攻勢', fx:'カードを選ぶ時、弾強化（攻撃）のカードだけが並ぶ。', dr:'体力・ロール・特殊効果のカードは出なくなる',
     svg:'<path d="M6 40l22-22 6 6 14-14" fill="none" stroke="#ff5a5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 8h14v14z" fill="#ff5a5a" stroke="#7a1010" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="48" r="8" fill="#7ff3ff" stroke="#1d6b7a" stroke-width="2.5"/><path d="M28 48h18" stroke="#7ff3ff" stroke-width="3" stroke-linecap="round"/><path d="M34 44l6 4-6 4" fill="none" stroke="#7ff3ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'},
+  {id:'ear', k:'battle', n:'詠唱の耳飾り', fx:'相手が詠唱を終えた瞬間、0.2秒だけ相手の姿が壁越しに見えて、特別な音が鳴る。さらに、1発の攻撃力が40を超える詠唱をしている相手は、詠唱を始めた時と、その後1秒ごとに0.2秒ずつ見える（拡散の合計ではなく、弾1発の攻撃力で数える）。', dr:'最大体力 −' + (-RELIC_EAR_HP),
+    svg:'<path d="M40 10c-12-6-26 2-26 18 0 8 4 12 8 16s4 10 10 12c6 2 10-2 10-6" fill="#e8c6a8" stroke="#6b4a32" stroke-width="2.5" stroke-linecap="round"/><path d="M24 28c0-8 8-12 14-8" fill="none" stroke="#6b4a32" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="50" r="5" fill="#7fe0ff" stroke="#1d6b7a" stroke-width="2"/><path d="M48 18q6 6 0 14M53 13q10 11 0 24" fill="none" stroke="#c9b8ff" stroke-width="2.5" stroke-linecap="round"/>'},
   {id:'berry', k:'hp', n:'森いちご', fx:'最大体力 +' + RELIC_BERRY_HP + '。', dr:'',
     svg:'<path d="M32 58C17 50 11 38 13 28c2-8 10-10 19-8 9-2 17 0 19 8 2 10-4 22-19 30z" fill="#e8344e" stroke="#7a0f22" stroke-width="2.5"/><path d="M20 31q2-6 8-7" stroke="#ff9aa8" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ffe08a"><ellipse cx="25" cy="38" rx="1.3" ry="2"/><ellipse cx="33" cy="33" rx="1.3" ry="2"/><ellipse cx="41" cy="38" rx="1.3" ry="2"/><ellipse cx="29" cy="46" rx="1.3" ry="2"/><ellipse cx="37" cy="45" rx="1.3" ry="2"/><ellipse cx="33" cy="52" rx="1.3" ry="2"/><ellipse cx="44" cy="30" rx="1.3" ry="2"/><ellipse cx="21" cy="44" rx="1.3" ry="2"/></g><path d="M32 22l-10-6 7 0-2-8 5 6 5-6-2 8 7 0z" fill="#3fbf5a" stroke="#1d5e2b" stroke-width="2" stroke-linejoin="round"/>'},
   {id:'calm', k:'hp', n:'瞑想の香炉', fx:'5秒動かずにいると、0.25秒ごとに体力が1ずつじわじわ回復する（動くか、ダメージを受けると止まり、また5秒から数え直し）。', dr:'最大体力 −10',
@@ -6105,6 +6110,7 @@ function relicStats(S0){ // recalc から：最大体力
   try { const r = myRelic();
     if (r === 'berry') S0.maxHp += RELIC_BERRY_HP;
     if (r === 'crow') S0.maxHp = Math.max(1, S0.maxHp + CROW.MAXHP);
+    if (r === 'ear') S0.maxHp = Math.max(1, S0.maxHp + RELIC_EAR_HP);
     if (r === 'calm') S0.maxHp = Math.max(1, S0.maxHp + RELIC_CALM_HP);
     if (r === 'shield') S0.maxHp = Math.max(1, S0.maxHp + RELIC_SHIELD_HP - RELIC_SHIELD); // 盾の15は体力の中から（体力バーは75、盾15）
   } catch (e) {}
@@ -6463,7 +6469,7 @@ function crowRemoteTick(dt){
   for (const [id, c] of rCrows) { if (now() - (c.last || 0) > 0.5 || !NET.on || !NET.remotes.get(id)) { crowDrop(id); continue; } // 0.5秒届かなければ消す（ラウンドの終わり・抜けた時に残らない）
     const e = c.e; e.pos.lerp(c.to, Math.min(1, dt * 12)); e.g.position.copy(e.pos); e.g.visible = !GAME.on || gFoe(id) || P.spec; crowPose(e.cv, c.yaw, now()); }
 }
-function crowFrame(){ try { const t = now(), dt = Math.min(0.1, Math.max(0, t - (crowLastT || t))); crowLastT = t; crowTick(dt); crowRemoteTick(dt); } catch (e) { console.error(e); } }
+function crowFrame(){ try { const t = now(), dt = Math.min(0.1, Math.max(0, t - (crowLastT || t))); crowLastT = t; relicCastFrame(); crowTick(dt); crowRemoteTick(dt); } catch (e) { console.error(e); } }
 (function crowLoop(){ requestAnimationFrame(crowLoop); crowFrame(); })();
 setInterval(() => { if (document.hidden) crowFrame(); }, 100); // 裏のタブでも動かす
 setInterval(() => { try { if (NET.on && CR && CR.st !== 'dead') netSend({t:'cw', p:[CR.pos.x, CR.pos.y, CR.pos.z].map(r2), y:r2(CR.yaw), h:r2(CR.hp / CROW.HP)}); } catch (e) {} }, 100); // 自分のカラスの位置を相手へ
@@ -6474,6 +6480,20 @@ function relicHid(id){ try { if (!GAME.on || id === NET.id) return false; const 
 function relicCards(id, cards){ cards = cards || []; if (!relicHid(id)) return cards.map(gCardLine).join(''); return cards.length ? `<span class="rlhid" title="秘匿のヴェール：カードはわからない">${'<b>？</b>'.repeat(cards.length)}</span>` : ''; }
 const relicXrayAdd = () => myRelic() === 'hide' ? 0.5 : 0;
 function relicPoolOk(x, have){ try { const p = relicOwner(have); return !(p && p.relic && p.relic.id === 'assault') || x.c === 'bullet'; } catch (e) { return true; } } // 一転攻勢：弾強化のカードだけ
+// 詠唱の耳飾り：自分の詠唱の様子を相手へ（全員が送る）。cn＝詠唱が終わった回数、c4＝1発40を超える詠唱の最中
+function relicCastFull(){ try { return P.casting && castNow() > 0 && P.castT >= castNow(); } catch (e) { return false; } }
+function relicCastFrame(){ if (relicCastFull()) { if (!P.rlFull) { P.rlFull = true; P.rlCastN = (P.rlCastN || 0) + 1; } } else P.rlFull = false; } // 詠唱が溜まりきった瞬間に1回
+function relicCastFire(){ try { if (castNow() > 0 && P.castT >= castNow() && !P.rlFull) { P.rlFull = true; P.rlCastN = (P.rlCastN || 0) + 1; } } catch (e) {} } // 溜まった瞬間に撃つ詠唱（同じフレームで0に戻る）も数える
+function relicNetOut(){ const o = {}; try { if (P.rlCastN) o.cn = P.rlCastN; if (!P.spec && P.casting && castNow() > 0 && baseDmg() > RELIC_EAR_DMG) o.c4 = 1; } catch (e) {} return o; }
+const earSt = new Map();
+function relicEarSnd(){ try { if (!actx || actx.state !== 'running') return; const t = actx.currentTime, v = SND.vLock / 100 * 0.3; if (v <= 0.001) return; sndOsc('sine', 1600, 700, 0.18, v, t); sndOsc('sine', 2400, 1100, 0.12, v * 0.5, t + 0.05); sndOsc('triangle', 330, 330, 0.25, v * 0.6, t + 0.02); } catch (e) {} } // ヒュイン（高い音が下がる）
+function relicEarSee(e){ if (e && alive(e)) showXray(e.pos, '#7fe0ff', RELIC_EAR_SEE, e); }
+function relicNetIn(m, e){ try {
+  const st = earSt.get(m.id) || {}; earSt.set(m.id, st);
+  const mine = myRelic() === 'ear' && !P.spec && (!GAME.on || gFoe(m.id));
+  if (typeof m.cn === 'number') { if (mine && st.cn != null && m.cn > st.cn) { relicEarSee(e); relicEarSnd(); } st.cn = m.cn; } // 詠唱が終わった：0.2秒＋音
+  if (m.c4) { const t = now(); if (!st.c4) { st.c4 = true; st.next = t; } if (mine && t >= st.next) { relicEarSee(e); st.next = t + RELIC_EAR_GAP; } } else st.c4 = false; // 1発40超えの詠唱中：始めた時と1秒ごと
+} catch (e2) {} }
 function renderMenu(){
   $('#tabs').innerHTML = CATS.map(([id,n,c]) => `<button class="tab" role="tab" data-t="${id}" aria-selected="${tab === id}" style="--cc:${c}">${n}<em>${CARDS.filter(x => x.c === id).reduce((a,x) => a + (active.get(x.id) || 0), 0)}枚</em></button>`).join('');
   const col = CATS.find(c => c[0] === tab)[2];
