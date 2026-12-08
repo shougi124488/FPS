@@ -389,7 +389,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 21:32 · 3640aee</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 21:32 · fab28ca</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -3223,7 +3223,7 @@ const gMarClash = (id, have) => (have || []).some(h => (id === 'marionette' && g
 function gSwapIn(cards, id){ if (G_RACE.includes(id)) { const i = cards.findIndex(x => G_RACE.includes(x)); if (i >= 0) cards.splice(i, 1); } const need = G_NEEDS[id]; if (need) { const i = cards.findIndex(x => need.includes(x)); if (i >= 0) cards.splice(i, 1); } cards.push(id); }
 function gOffer(streak, have, n){ // 1回の選択に、同じ系統のカード（例：爆発弾Ⅰ とⅢ）は並ばない
   const pre = n ? undefined : relicPreOffer(streak, have); if (pre !== undefined) return pre; // レリック（強欲の王冠・指名の羽根ペン・未来予知の水晶）
-  const w = relicW(have, G_RARW[Math.min(4, streak)]), pool = gPool().filter(x => !gMarClash(x.id, have) && (!G_NEEDS[x.id] || G_FREE.includes(x.id) || (have || []).some(h => G_NEEDS[x.id].includes(h))) && !(G_RACE.includes(x.id) && (have || []).some(h => G_RACE.includes(h))) && !(x.c === 'roll' && (have || []).includes('akimbo')) && !(x.id === 'zoneguard' && GAME.mode === 'area')), out = []; /* エリア争奪には中央エリアがないので、エリアの守護者は出ない */ // アキンボを持っていると、ロールのカードは出ない // 持てないカード（種族を持っている時のほかの種族）は出さない
+  const w = relicW(have, G_RARW[Math.min(4, streak)]), pool = gPool().filter(x => relicPoolOk(x, have) && !gMarClash(x.id, have) && (!G_NEEDS[x.id] || G_FREE.includes(x.id) || (have || []).some(h => G_NEEDS[x.id].includes(h))) && !(G_RACE.includes(x.id) && (have || []).some(h => G_RACE.includes(h))) && !(x.c === 'roll' && (have || []).includes('akimbo')) && !(x.id === 'zoneguard' && GAME.mode === 'area')), out = []; /* エリア争奪には中央エリアがないので、エリアの守護者は出ない */ // アキンボを持っていると、ロールのカードは出ない // 持てないカード（種族を持っている時のほかの種族）は出さない
   const ok = (x, skip) => !out.some((id, i) => i !== skip && (id === x.id || gStem(id) === gStem(x.id)));
   const N = n || Math.max(1, Math.min(9, Math.round(+(GAME.settings && GAME.settings.offerN) || 5) + relicExtra(have))); // 負けた時に並ぶカードの枚数（設定）＋バックパック
   for (let k = 0; k < Math.min(N, pool.length); k++) {
@@ -4013,6 +4013,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '新レリック「一転攻勢」（カード）：カードを選ぶ時、弾強化（攻撃）のカードだけが並ぶ',
     '新レリック「強化の金床」（カード）：カードを選ぶ時、新しいカードの代わりに持っているカード1枚を1段階上にアップグレードできる（分かれ道は選べる）。レジェンドにすると次のカードはランダム。最後のライフではレジェンドにできない',
     'ゾルトラーク：4段階目までの詠唱を3秒→4秒に。溜めきった後は移動速度がさらに-10%。4段階目はダメージ100で魔防貫通つき（ダメージ低下があっても最低100）',
     '新レリック「秘匿のヴェール」（カード）：自分が選んだカードが相手には「？」に見える（味方には見える）。おまけで、壁越しに見える効果が0.5秒長く続く。代償なし',
@@ -6073,6 +6074,8 @@ var RELICS = [
     svg:'<path d="M32 6C18 6 10 18 10 32c0 10 2 18 4 24l6-6 6 6 6-6 6 6 6-6 6 6c2-6 4-14 4-24C54 18 46 6 32 6z" fill="#3a2a6a" stroke="#c9b8ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 30q14-10 28 0" fill="none" stroke="#c9b8ff" stroke-width="2.5" stroke-linecap="round"/><path d="M20 30q12 8 24 0" fill="none" stroke="#c9b8ff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M14 22L50 40" stroke="#ff6b8a" stroke-width="3" stroke-linecap="round"/><text x="32" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#e7b941" font-family="sans-serif">?</text>'},
   {id:'anvil', k:'card', n:'強化の金床', fx:'カードを選ぶ時、新しいカードを取る代わりに、持っているカード1枚を1段階上にアップグレードできる（ゲイル→ボルト→メテオ など）。行き先が分かれているカードは、どちらにするか選べる。', dr:'レジェンドにアップグレードすると、次のカードは選べずランダムで決まる。最後のライフの時はレジェンドにできない',
     svg:'<path d="M8 20h34c8 0 14 3 16 8-6 0-10 1-12 4v4H22v-4c-4-3-10-4-14-4z" fill="#5a5f6e" stroke="#20232b" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 20h34c6 0 11 2 13 5" fill="none" stroke="#9aa1b4" stroke-width="2" stroke-linecap="round"/><path d="M22 36h24l4 10H18z" fill="#3d414c" stroke="#20232b" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 46h40v8H14z" fill="#4a4f5c" stroke="#20232b" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 4l3 6 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1z" fill="#ffd45a" stroke="#a5700a" stroke-width="1.5" stroke-linejoin="round"/>'},
+  {id:'assault', k:'card', n:'一転攻勢', fx:'カードを選ぶ時、弾強化（攻撃）のカードだけが並ぶ。', dr:'体力・ロール・特殊効果のカードは出なくなる',
+    svg:'<path d="M6 40l22-22 6 6 14-14" fill="none" stroke="#ff5a5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 8h14v14z" fill="#ff5a5a" stroke="#7a1010" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="48" r="8" fill="#7ff3ff" stroke="#1d6b7a" stroke-width="2.5"/><path d="M28 48h18" stroke="#7ff3ff" stroke-width="3" stroke-linecap="round"/><path d="M34 44l6 4-6 4" fill="none" stroke="#7ff3ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'},
   {id:'berry', k:'hp', n:'森いちご', fx:'最大体力 +' + RELIC_BERRY_HP + '。', dr:'',
     svg:'<path d="M32 58C17 50 11 38 13 28c2-8 10-10 19-8 9-2 17 0 19 8 2 10-4 22-19 30z" fill="#e8344e" stroke="#7a0f22" stroke-width="2.5"/><path d="M20 31q2-6 8-7" stroke="#ff9aa8" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ffe08a"><ellipse cx="25" cy="38" rx="1.3" ry="2"/><ellipse cx="33" cy="33" rx="1.3" ry="2"/><ellipse cx="41" cy="38" rx="1.3" ry="2"/><ellipse cx="29" cy="46" rx="1.3" ry="2"/><ellipse cx="37" cy="45" rx="1.3" ry="2"/><ellipse cx="33" cy="52" rx="1.3" ry="2"/><ellipse cx="44" cy="30" rx="1.3" ry="2"/><ellipse cx="21" cy="44" rx="1.3" ry="2"/></g><path d="M32 22l-10-6 7 0-2-8 5 6 5-6-2 8 7 0z" fill="#3fbf5a" stroke="#1d5e2b" stroke-width="2" stroke-linejoin="round"/>'},
   {id:'calm', k:'hp', n:'瞑想の香炉', fx:'5秒動かずにいると、0.25秒ごとに体力が1ずつじわじわ回復する（動くか、ダメージを受けると止まり、また5秒から数え直し）。', dr:'最大体力 −10',
@@ -6470,6 +6473,7 @@ relicMenus();
 function relicHid(id){ try { if (!GAME.on || id === NET.id) return false; const p = GAME.players[id]; if (!(p && p.relic && p.relic.id === 'hide')) return false; return !(GAME.kind === 'team' && gTm(id) && gTm(id) === gTm(NET.id)); } catch (e) { return false; } }
 function relicCards(id, cards){ cards = cards || []; if (!relicHid(id)) return cards.map(gCardLine).join(''); return cards.length ? `<span class="rlhid" title="秘匿のヴェール：カードはわからない">${'<b>？</b>'.repeat(cards.length)}</span>` : ''; }
 const relicXrayAdd = () => myRelic() === 'hide' ? 0.5 : 0;
+function relicPoolOk(x, have){ try { const p = relicOwner(have); return !(p && p.relic && p.relic.id === 'assault') || x.c === 'bullet'; } catch (e) { return true; } } // 一転攻勢：弾強化のカードだけ
 function renderMenu(){
   $('#tabs').innerHTML = CATS.map(([id,n,c]) => `<button class="tab" role="tab" data-t="${id}" aria-selected="${tab === id}" style="--cc:${c}">${n}<em>${CARDS.filter(x => x.c === id).reduce((a,x) => a + (active.get(x.id) || 0), 0)}枚</em></button>`).join('');
   const col = CATS.find(c => c[0] === tab)[2];
