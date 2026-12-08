@@ -366,6 +366,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 #crowg{position:fixed;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);pointer-events:none;z-index:6}#crowg svg{width:100%;height:100%;transform:rotate(-90deg)}#crowg circle{fill:none;stroke-width:4}#crowg .bg{stroke:rgba(0,0,0,.35)}#crowg .fg{stroke:#c9a0ff;stroke-linecap:round;filter:drop-shadow(0 0 3px #a070ff)}#crowg span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:11px;color:#e3d0ff;text-shadow:0 0 3px #000;white-space:nowrap}
 .rlhid{display:inline-flex;flex-wrap:wrap;gap:4px}.rlhid b{display:inline-block;min-width:22px;padding:2px 6px;border:1px dashed #8a7ab8;border-radius:6px;color:#c9b8ff;text-align:center;background:rgba(58,42,106,.5)}
 .rlwarn{display:block;font-size:10px;color:#ffb347;margin-top:2px}
+#gpeek{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(18,14,36,.86);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:360px;max-width:min(760px,94vw);max-height:70vh;overflow-y:auto;pointer-events:none;z-index:5}#gpeek .gh{text-align:center;font-weight:900;color:var(--gold);font-size:18px;margin-bottom:4px}#gpeek .gpl{padding:4px 6px;border-radius:8px}#gpeek .gpl.cur{background:rgba(255,255,255,.06)}.gph{color:#ff7d8f}.gpr{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:12px;opacity:.9;vertical-align:-3px}.rlq{font-weight:900;opacity:.8;margin:0 1px}#gpick .gfoe{width:100%;border-top:1px solid var(--line);padding-top:6px;font-size:13px}#gpick .gfoe:empty{display:none}#gpick .gfoe .gpl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:3px 0}#gpick .gfoe .gcs{margin:0}#gpick .gfoe .gsub,#gpeek .gsub{font-weight:900;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -379,7 +380,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
   <div id="dps"><b class="mono" id="dpsv">0</b><span>DPS（直近3秒）　合計 <span id="tot" class="mono">0</span></span></div>
   <div id="note"></div>
   <div id="news" hidden></div><div id="zvig"></div><div id="flashL"></div><div id="gcount" hidden></div><div id="touchui" hidden></div><div id="tedit" hidden><div class="tebar"><b>ボタンをドラッグで移動。押して選ぶと大きさを変えられる</b><span>大きさ <input type="range" id="tesize" min="40" max="240" step="2"></span><button class="btn" id="tedone">完了</button></div></div><div id="arhud" hidden></div><div id="arpin" hidden><i></i><span></span></div><div id="lockwarn" hidden>⚠ 誘導弾に狙われている</div><div id="rvwarn" hidden>👁 位置を知られている</div><canvas id="mmap" hidden></canvas><div id="zwarn" hidden></div><div id="tut" hidden></div>
-  <div id="ghud" hidden></div><div id="specui" hidden></div><div id="gpick" hidden></div><div id="gbreak" hidden></div>
+  <div id="ghud" hidden></div><div id="specui" hidden></div><div id="gpick" hidden></div><div id="gbreak" hidden></div><div id="gpeek" hidden></div>
   <!-- 下のHUD：灰＝体力の数字、黒＝体力バー、赤＝状態異常、オレンジ＝ロール、青＝残弾 -->
   <div id="hp"><div id="hpn" class="mono">100<small> / 100</small></div><div id="hpbar"><div id="hpfill"></div><div id="ruinfill"></div></div>
     <div id="stbar"></div>
@@ -389,7 +390,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 23:32 · 64a0582</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 23:33 · c63de3e</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -3029,7 +3030,7 @@ function rollEndFx(isEcho){
 
 /* ---------- 入力（キー設定） ---------- */
 const ACTIONS = [['fwd','前進','KeyW'],['back','後退','KeyS'],['left','左','KeyA'],['right','右','KeyD'],['jump','ジャンプ','Space'],['roll','ドッジロール','Mouse2'],
-  ['fire','魔弾を撃つ','Mouse0'],['reload','魔力を補充','KeyR'],['dmg','ダメージ表示の切り替え','KeyH'],['full','全画面の切り替え','KeyF'],['rec','録画の開始・停止（止めると保存）','F9'],
+  ['fire','魔弾を撃つ','Mouse0'],['reload','魔力を補充','KeyR'],['dmg','ダメージ表示の切り替え','KeyH'],['full','全画面の切り替え','KeyF'],['rec','録画の開始・停止（止めると保存）','F9'],['peek','相手のカードを見る（押している間）','KeyQ'],
   ['btMain','弾カード講座：次へ・取らずに試す','Enter'],['btSkip','弾カード講座：スキップ','KeyN'],['btPrev','弾カード講座：前へ','KeyB'],['btExit','弾カード講座：やめて訓練場に戻る','KeyX']];
 const BIND = {}; ACTIONS.forEach(a => BIND[a[0]] = a[2]);
 try { const sv = JSON.parse(localStorage.getItem('mdbind') || '{}'); if (!sv.v2 && sv.roll === 'ShiftLeft') delete sv.roll; for (const k in BIND) if (k in sv) BIND[k] = sv[k]; } catch (e) {} // v2：ロールの初期キーを右クリックに変更（前の初期設定のままの人だけ移す）
@@ -3600,7 +3601,7 @@ function gApply(g, fromHost){
 function gDied(){ // 自分が倒れた（updatePlayer から）
   if (!gFighting()) return false;
   if (GAME.mode === 'area') { arRespawn(); return true; } // エリア争奪：ライフは減らず、すぐ湧き直す
-  gSendUp({t:'gd', ...(P.lastBy && now() - (P.lastByT || 0) < 10 ? {k:P.lastBy} : {})}); gSpec(true); note('倒れた…');
+  gSendUp({t:'gd', ...(P.lastBy && now() - (P.lastByT || 0) < 10 ? {k:P.lastBy} : {})}); gSpec(true); note('倒れた…'); if (P.lastBy && now() - (P.lastByT || 0) < 10) peekAuto(P.lastBy, 5); // 倒した相手のカードを少しの間見せる
   return true;
 }
 /* ---------- エリア争奪（各プレイヤー側） ---------- */
@@ -4014,6 +4015,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '相手のカードを見るキーを追加（初期は Q、キー設定で変えられる）：押している間、相手のカードとレリックが出る（秘匿のヴェールの相手は「？」）。倒れた時は倒した相手のカードが5秒出て、カードを選ぶ画面の下にも相手のカードが並ぶ。上の帯のカードのアイコンと、タイマンの休憩画面で、ヴェールの相手のカードが見えていたのも直した',
     '反射弾を少し弱く：リバウンド・ホーミングリコシェが壁で光って止まる時間を0.6→0.7秒、アンブッシュの一斉射撃前の点滅を0.8→1秒に。ホーミングリコシェの曲がる力を25%弱く',
     '光線の発動を少し遅く：光線魔法 0.3→0.37秒、レイ 0.4→0.47秒、速射光線 0.18→0.23秒（魔法陣から光線まで）。ジャッジ 0.6→0.7秒、ヴァーディクト 1→1.15秒、エクセキューション 1.5→1.7秒（詠唱）',
     '新レリック「詠唱の耳飾り」（戦い）：相手が詠唱を終えると0.2秒だけ壁越しに見えて音が鳴る。1発40を超える詠唱中の相手は1秒ごとに0.2秒見える。代償は最大体力−10',
@@ -6735,7 +6737,7 @@ function gUi(){
   if (GAME.phase === 'pick' || GAME.phase === 'break' || GAME.phase === 'relic') tm = Math.ceil(Math.max(0, GAME.endsAt - now())) + '秒';
   else if (GAME.phase === 'fight' && GAME.mode === 'area') tm = 'エリア争奪（2つ確保で勝ち）';
   else if (GAME.phase === 'fight') { const el = now() - gStartAt(), s = GAME.settings; tm = (GAME.mode === 'sec' ? '区画戦' + ((gMyMatch() || {}).h2 ? '・後半' : '・前半') + '・' : '') + (el < s.zoneStart ? `縮小まで ${Math.ceil(s.zoneStart - el)}秒` : el < s.zoneEnd ? `縮小中・閉じるまで ${Math.ceil(s.zoneEnd - el)}秒` : 'エリア消滅'); }
-  const lv = Object.entries(GAME.players).map(([id, p]) => `<span class="gp${id === NET.id ? ' me' : ''}${p.lives <= 0 ? ' out' : ''}"><span class="gpn"><i style="background:${p.tm ? TEAM_COL[p.tm] : id === NET.id ? '#e7b941' : netColor(id)}"></i>${escH(gName(id))}${p.tm ? '' : ` <b>${'♥'.repeat(Math.max(0, p.lives))}</b>${p.lives <= 0 ? ' 脱落' : ''}`}${relicTag(p)}</span><span class="gpi">${(p.cards || []).map(cid => { const c = CARDS.find(x => x.id === cid); return c ? `<span title="${c.n}" style="color:${RARITY[c.r || 'C'][1]}">${cardIcon(cid, 18)}</span>` : ''; }).join('')}</span></span>`).join(''); /* みんなの取ったカードのアイコン（色はレアリティ） */
+  const lv = Object.entries(GAME.players).map(([id, p]) => `<span class="gp${id === NET.id ? ' me' : ''}${p.lives <= 0 ? ' out' : ''}"><span class="gpn"><i style="background:${p.tm ? TEAM_COL[p.tm] : id === NET.id ? '#e7b941' : netColor(id)}"></i>${escH(gName(id))}${p.tm ? '' : ` <b>${'♥'.repeat(Math.max(0, p.lives))}</b>${p.lives <= 0 ? ' 脱落' : ''}`}${relicTag(p)}</span><span class="gpi">${relicHid(id) ? (p.cards || []).map(() => '<b class="rlq" title="秘匿のヴェール">？</b>').join('') : (p.cards || []).map(cid => { const c = CARDS.find(x => x.id === cid); return c ? `<span title="${c.n}" style="color:${RARITY[c.r || 'C'][1]}">${cardIcon(cid, 18)}</span>` : ''; }).join('')}</span></span>`).join(''); /* みんなの取ったカードのアイコン（色はレアリティ） */
   const lvT = GAME.kind === 'team' ? ['A', 'B'].map(t => { const ps = Object.values(GAME.players).filter(p => p.tm === t), lv = ps.length ? Math.max(0, ...ps.map(p => p.lives)) : 0; return `<span class="gp gtm" style="color:${TEAM_COL[t]}"><span class="gpn">${TEAM_NM[t]}${gMe() && gMe().tm === t ? '（味方）' : ''} <b>${'♥'.repeat(lv)}</b></span></span>`; }).join('') : '';
   const hh = `<div class="gt">ラウンド${GAME.round || '-'} · ${ph}${tm ? ' · ' + tm : ''}${P.spec ? ' · 観戦中' : ''}</div><div class="gl">${lvT}${lv}</div>`; if (hud.__h !== hh) { hud.__h = hh; hud.innerHTML = hh; }
   // カード選択（数字キー 1〜5 かクリック）
@@ -6758,6 +6760,8 @@ function gUi(){
       const rk = tp ? me.tm + ':' + tp.k : key; // 同じ山は2回めくらない（味方が取って作り直した時）
       if (pk.dataset.rv === rk) pk.querySelectorAll('[data-pick]').forEach(b => b.classList.remove('back')); else { pk.dataset.rv = rk; gReveal(pk, key); }
     }
+    const fh = peekFoeRow(); let fe = pk.querySelector('.gfoe'); if (!fe) { fe = document.createElement('div'); fe.className = 'gfoe'; pk.appendChild(fe); } // 相手のカード（選ぶ時の参考に）
+    if (fe.__h !== fh) { fe.innerHTML = fh; fe.__h = fh; }
     pk.hidden = false;
   } else { pk.hidden = true; pk.dataset.k = ''; }
   // 休憩：相手とカード、準備OK
@@ -6770,7 +6774,7 @@ function gUi(){
       if (GAME.kind === 'team' && me) { const foes = Object.keys(GAME.players).filter(id => gTm(id) !== me.tm), mates = Object.keys(GAME.players).filter(id => gTm(id) === me.tm && id !== NET.id), ll = GAME.ll;
         bh = `<div class="gh" style="color:${TEAM_COL[me.tm]}">ラウンド${GAME.round}：あなたは${TEAM_NM[me.tm]}（${ARENAS[GAME.map] ? ARENAS[GAME.map].name : ''}）</div>${ll && ll.length ? `<p class="sub">前のラウンド：${ll.includes(me.tm) ? (ll.length > 1 ? '相打ち' : '負け') : '勝ち'}</p>` : ''}<p class="sub">味方：${mates.map(x => escH(gName(x))).join('、') || 'なし'}</p><div class="gsub">相手のカード</div>${foes.map(id => `<div class="gpl"><b>${escH(gName(id))}</b><div class="gcs">${relicCards(id, GAME.players[id].cards) || '<span class="sub">カードなし</span>'}</div></div>`).join('')}<button class="big" id="gskip"${ok ? ' disabled' : ''}>${ok ? '準備OK（みんなを待っています）' : '準備OK（Enter）'}</button>`; }
       else
-      bh = !me ? `<div class="gh">観戦中</div><p class="sub">対戦の途中で入ったので、この対戦が終わるまで観戦です。次の対戦から参加できます。</p>` : o ? `<div class="gh">次の相手：${gName(o)}（${ARENAS[GAME.map] ? ARENAS[GAME.map].name : ''}）</div><div class="gcs">${(GAME.players[o].cards || []).map(gCardLine).join('') || '<span class="sub">カードなし</span>'}</div>
+      bh = !me ? `<div class="gh">観戦中</div><p class="sub">対戦の途中で入ったので、この対戦が終わるまで観戦です。次の対戦から参加できます。</p>` : o ? `<div class="gh">次の相手：${gName(o)}（${ARENAS[GAME.map] ? ARENAS[GAME.map].name : ''}）</div>${relicTag(GAME.players[o])}<div class="gcs">${relicCards(o, GAME.players[o].cards) || '<span class="sub">カードなし</span>'}</div>
         <button class="big" id="gskip"${ok ? ' disabled' : ''}>${ok ? '準備OK（相手待ち）' : '準備OK（Enter）'}</button>`
         : `<div class="gh">今回はお休みです（観戦）</div><button class="big" id="gskip"${ok ? ' disabled' : ''}>${ok ? '準備OK' : '準備OK（Enter）'}</button>`;
     }
@@ -6934,6 +6938,38 @@ function renderStatsMenu(){
   const h = show ? `<h2>スタッツ</h2><p class="sub">${GAME.on ? '今の対戦の記録（1秒ごとに更新）。' : '最後の対戦の記録。'}名前を押すと、右にその人のカードが出ます。総ダメージは相手が軽減した後の本当の量（毒・呪いも含む）。${GAME.kind === 'team' ? 'MVP は ダメージ＋回復×0.8＋キル×30−デス×10 が一番高い人。' : ''}</p>${GAME.mvp && st[GAME.mvp] && GAME.phase === 'end' ? gResultHtml().split('<table')[0] : ''}<div class="stwrap"><div class="stl">${gStatsTable(statSel)}</div><div class="stc">${cards}</div></div>` : '';
   if (el.__h !== h) { el.__h = h; el.innerHTML = h; el.querySelectorAll('tr[data-sp]').forEach(tr => tr.onclick = () => { statSel = tr.dataset.sp; renderStatsMenu(); }); }
 }
+
+// ── 相手のカードを見る（キー設定の「相手のカードを見る」、初期は Q。押している間だけ出る） ──
+// 秘匿のヴェールを持つ相手のカードは「？」（relicCards）。倒れた時は倒した相手を5秒出す（peekAuto）。カード選択の画面の下にも出す（peekFoeRow）
+const PEEK = {held:false, until:0, focus:null};
+function peekFoes(){ // 見る相手：団体戦は相手チーム、タイマンは自分以外（いまの相手が先頭）。観戦者は全員
+  if (!GAME.on) return []; const me = gMe(), o = gOpp();
+  const ids = Object.keys(GAME.players).filter(id => id !== NET.id && (!me || GAME.kind !== 'team' || gTm(id) !== me.tm));
+  ids.sort((a, b) => (b === PEEK.focus) - (a === PEEK.focus) || (b === o) - (a === o)); return ids;
+}
+function peekRelic(p){ const r = p && p.relic && GAME.phase !== 'relic' && relicById(p.relic.id); return r ? `<span class="gpr">${relicIcon(r.id, 16)}${r.n}</span>` : ''; }
+function peekHtml(){
+  if (!GAME.on) return `<div class="gh">相手のカード</div><p class="sub">対人モードの対戦中に使えます</p>`;
+  const ids = peekFoes(), o = gOpp(), auto = !PEEK.held && PEEK.focus;
+  return `<div class="gh">${auto ? `倒した相手：${escH(gName(PEEK.focus))}` : '相手のカード'}</div>` + (ids.length ? ids.map(id => { const p = GAME.players[id];
+    return `<div class="gpl${id === PEEK.focus || id === o ? ' cur' : ''}"><b>${escH(gName(id))}</b>${p.tm ? '' : ` <span class="gph">${'♥'.repeat(Math.max(0, p.lives))}</span>`}${id === o ? ' <span class="sub">（いまの相手）</span>' : ''}${peekRelic(p)}<div class="gcs">${relicCards(id, p.cards) || '<span class="sub">カードなし</span>'}</div></div>`; }).join('') : '<p class="sub">相手がいません</p>');
+}
+function peekFoeRow(){ const ids = peekFoes(); if (!ids.length) return '';
+  return `<div class="gsub">相手のカード</div>` + ids.map(id => { const p = GAME.players[id]; return `<div class="gpl"><b>${escH(gName(id))}</b>${peekRelic(p)}<div class="gcs">${relicCards(id, p.cards) || '<span class="sub">カードなし</span>'}</div></div>`; }).join(''); }
+function peekDraw(){
+  const el = document.getElementById('gpeek'); if (!el) return;
+  const t = performance.now() / 1000, show = started && !menuOpen && !newsOpen() && !(GAME.on && gPicking) && (PEEK.held || t < PEEK.until);
+  if (!show) { if (!el.hidden) el.hidden = true; if (t >= PEEK.until) PEEK.focus = null; return; }
+  const h = peekHtml(); if (el.__h !== h) { el.innerHTML = h; el.__h = h; } el.hidden = false;
+}
+function peekSet(on){ if (PEEK.held === on) return; PEEK.held = on; if (on) { PEEK.until = 0; PEEK.focus = null; } peekDraw(); }
+function peekAuto(id, sec){ PEEK.focus = id; PEEK.until = performance.now() / 1000 + sec; peekDraw(); }
+document.addEventListener('keydown', e => { if (BIND.peek && e.code === BIND.peek && !capturing && !e.repeat) peekSet(true); });
+document.addEventListener('keyup', e => { if (e.code === BIND.peek) peekSet(false); });
+document.addEventListener('mousedown', e => { if (BIND.peek === 'Mouse' + e.button && !capturing) peekSet(true); });
+document.addEventListener('mouseup', e => { if (BIND.peek === 'Mouse' + e.button) peekSet(false); });
+addEventListener('blur', () => peekSet(false));
+setInterval(peekDraw, 200);
 /* ================= 録画とハイライト（src/replay.js） =================
    ・録画：キー（初期 F9）で開始・停止。止めると .webm を保存する。
    ・ハイライト：チーム戦の間だけ、自分の画面を数秒ごとに区切って録っておき、
