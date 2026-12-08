@@ -365,6 +365,7 @@ table.gst .lv{color:#ff6b8a;letter-spacing:-1px}
 body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation:stagShake .45s ease-in-out infinite}@keyframes stagShake{0%{transform:translate(0,0)}25%{transform:translate(3px,-2px)}50%{transform:translate(-2px,3px)}75%{transform:translate(-3px,-1px)}100%{transform:translate(0,0)}} /* スタッガー：画面が白黒・照準が少し揺れる */
 #crowg{position:fixed;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);pointer-events:none;z-index:6}#crowg svg{width:100%;height:100%;transform:rotate(-90deg)}#crowg circle{fill:none;stroke-width:4}#crowg .bg{stroke:rgba(0,0,0,.35)}#crowg .fg{stroke:#c9a0ff;stroke-linecap:round;filter:drop-shadow(0 0 3px #a070ff)}#crowg span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:11px;color:#e3d0ff;text-shadow:0 0 3px #000;white-space:nowrap}
 .rlhid{display:inline-flex;flex-wrap:wrap;gap:4px}.rlhid b{display:inline-block;min-width:22px;padding:2px 6px;border:1px dashed #8a7ab8;border-radius:6px;color:#c9b8ff;text-align:center;background:rgba(58,42,106,.5)}
+.rlwarn{display:block;font-size:10px;color:#ffb347;margin-top:2px}
 </style>
 </head>
 <body>
@@ -388,7 +389,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 21:31 · 6f0e78d</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-08 21:32 · 3640aee</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -4012,6 +4013,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-08a', d:'12月8日', items:[
+    '新レリック「強化の金床」（カード）：カードを選ぶ時、新しいカードの代わりに持っているカード1枚を1段階上にアップグレードできる（分かれ道は選べる）。レジェンドにすると次のカードはランダム。最後のライフではレジェンドにできない',
     'ゾルトラーク：4段階目までの詠唱を3秒→4秒に。溜めきった後は移動速度がさらに-10%。4段階目はダメージ100で魔防貫通つき（ダメージ低下があっても最低100）',
     '新レリック「秘匿のヴェール」（カード）：自分が選んだカードが相手には「？」に見える（味方には見える）。おまけで、壁越しに見える効果が0.5秒長く続く。代償なし',
     'ソルガニール：代償を追加（ダメージ−15%、リロード+0.5秒）',
@@ -6069,6 +6071,8 @@ var RELICS = [
     svg:'<path d="M14 10h36c0 16-6 26-18 28C20 36 14 26 14 10z" fill="#e7b941" stroke="#6b4a08" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 14h28c-1 10-5 17-14 19-9-2-13-9-14-19z" fill="#c77dff"/><path d="M32 38v10M20 56h24l-3-8H23z" fill="#e7b941" stroke="#6b4a08" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 22l6-6 6 6M32 16v12" stroke="#ffe08a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6l2 4M56 6l-2 4M4 20h4M56 20h4" stroke="#ffe08a" stroke-width="2" stroke-linecap="round"/>'},
   {id:'hide', k:'card', n:'秘匿のヴェール', fx:'自分が選んだカードが相手にわからなくなる（「みんなのカード」・スタッツ・休憩の画面で「？」になる。味方には見える）。おまけで、壁越しに見える効果（索敵・気配察知・悪魔の目など）が0.5秒長く続く。', dr:'',
     svg:'<path d="M32 6C18 6 10 18 10 32c0 10 2 18 4 24l6-6 6 6 6-6 6 6 6-6 6 6c2-6 4-14 4-24C54 18 46 6 32 6z" fill="#3a2a6a" stroke="#c9b8ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 30q14-10 28 0" fill="none" stroke="#c9b8ff" stroke-width="2.5" stroke-linecap="round"/><path d="M20 30q12 8 24 0" fill="none" stroke="#c9b8ff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M14 22L50 40" stroke="#ff6b8a" stroke-width="3" stroke-linecap="round"/><text x="32" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#e7b941" font-family="sans-serif">?</text>'},
+  {id:'anvil', k:'card', n:'強化の金床', fx:'カードを選ぶ時、新しいカードを取る代わりに、持っているカード1枚を1段階上にアップグレードできる（ゲイル→ボルト→メテオ など）。行き先が分かれているカードは、どちらにするか選べる。', dr:'レジェンドにアップグレードすると、次のカードは選べずランダムで決まる。最後のライフの時はレジェンドにできない',
+    svg:'<path d="M8 20h34c8 0 14 3 16 8-6 0-10 1-12 4v4H22v-4c-4-3-10-4-14-4z" fill="#5a5f6e" stroke="#20232b" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 20h34c6 0 11 2 13 5" fill="none" stroke="#9aa1b4" stroke-width="2" stroke-linecap="round"/><path d="M22 36h24l4 10H18z" fill="#3d414c" stroke="#20232b" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 46h40v8H14z" fill="#4a4f5c" stroke="#20232b" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 4l3 6 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1z" fill="#ffd45a" stroke="#a5700a" stroke-width="1.5" stroke-linejoin="round"/>'},
   {id:'berry', k:'hp', n:'森いちご', fx:'最大体力 +' + RELIC_BERRY_HP + '。', dr:'',
     svg:'<path d="M32 58C17 50 11 38 13 28c2-8 10-10 19-8 9-2 17 0 19 8 2 10-4 22-19 30z" fill="#e8344e" stroke="#7a0f22" stroke-width="2.5"/><path d="M20 31q2-6 8-7" stroke="#ff9aa8" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ffe08a"><ellipse cx="25" cy="38" rx="1.3" ry="2"/><ellipse cx="33" cy="33" rx="1.3" ry="2"/><ellipse cx="41" cy="38" rx="1.3" ry="2"/><ellipse cx="29" cy="46" rx="1.3" ry="2"/><ellipse cx="37" cy="45" rx="1.3" ry="2"/><ellipse cx="33" cy="52" rx="1.3" ry="2"/><ellipse cx="44" cy="30" rx="1.3" ry="2"/><ellipse cx="21" cy="44" rx="1.3" ry="2"/></g><path d="M32 22l-10-6 7 0-2-8 5 6 5-6-2 8 7 0z" fill="#3fbf5a" stroke="#1d5e2b" stroke-width="2" stroke-linejoin="round"/>'},
   {id:'calm', k:'hp', n:'瞑想の香炉', fx:'5秒動かずにいると、0.25秒ごとに体力が1ずつじわじわ回復する（動くか、ダメージを受けると止まり、また5秒から数え直し）。', dr:'最大体力 −10',
@@ -6162,10 +6166,36 @@ function relicPreOffer(streak, have){ // gOffer から：レリックで並び�
       if (o && o.length) { const id = o[Math.floor(Math.random() * o.length)]; gSwapIn(have, id); p.qUsed = id; }
       return null;
     }
+    if (r === 'anvil' && p.anvRand) { // 強化の金床：レジェンドにした次のカードはランダム
+      p.anvRand = false; relicGuard = true; let o; try { o = gOffer(streak, have); } finally { relicGuard = false; }
+      if (o && o.length) { const id = o[Math.floor(Math.random() * o.length)]; gSwapIn(have, id); p.anvUsed = id; }
+      return null;
+    }
     if (r === 'amp' && p.lives === 1 && p.cards.length) return null; // 増幅の聖杯：最後のライフになった時のカードはもらえない
     if (r === 'sight' && p.next) { const o = p.next; p.next = null; return o; } // 未来予知の水晶：見えていた並びがそのまま来る
   } catch (e) {}
   return undefined;
+}
+// 強化の金床：アップグレードの行き先（1段階上。配列が2つ以上なら分かれ道）。レジェンドへは最後の段階からだけ
+const RELIC_UP = {fast1:['fast2'], fast2:['fast3'], accel:['accel2'], accel2:['accel3'], split1:['split2'], split2:['split3', 'split3w'], big1:['big2'], big2:['big3'],
+  homing1:['homing2'], homing2:['homing3'], seek1:['seek2'], laserc:['laser', 'laserq'], laserjudge:['laserjudge2'], laserjudge2:['laserjudge3'], laserjudge3:['zolt'],
+  rapidmagic:['rapidmagic2'], rapidmagic2:['rapidmagic3'], rapidmagic3:['rapidmagic4'], qreload1:['qreload2'], guide1:['guide2'], guide2:['marionette'], boomerang:['boomerang2'],
+  refl1:['refl2'], refl2:['refl3'], boom1:['boom2'], boom2:['boom3'], boom3:['boom4'], ice:['ice2'], burn1:['burn2'], zap1:['zap2'], zap2:['zap3'], scan1:['scan2'],
+  hex1:['hex2'], hex2:['hex3'], burst1:['burst2'], ally1:['ally2'], blood1:['blood2'], blood2:['blood3'], bounce1:['bounce2'], conc1:['conc2'], drill:['drill2'],
+  drain:['drain2'], guard:['guard2'], guard2:['guard3'], healroll:['healroll2'], decoy:['decoy2'], after:['after2'], teleport:['teleport2'], laplace:['laplace2']};
+const relicIsL = id => { const c = CARDS.find(x => x.id === id); return !!c && c.r === 'L'; };
+function relicUpOk(p, from, to){ // その行き先にできるか（できない時は理由の文字、できる時は ''）
+  if (!p || !p.cards.includes(from) || !(RELIC_UP[from] || []).includes(to) || !CARDS.some(c => c.id === to)) return 'できない';
+  if (!gPool().some(c => c.id === to)) return 'このカードは対戦に出ない';
+  if (p.cards.includes(to)) return 'もう持っている';
+  if (relicIsL(to) && p.lives <= 1) return '最後のライフではレジェンドにできない';
+  if (gMarClash(to, p.cards.filter(x => x !== from))) return 'パペットマスターと光線・呪いは一緒に持てない';
+  return '';
+}
+function relicHostUpgrade(p, m){
+  if (!p.relic || p.relic.id !== 'anvil' || !p.offer || GAME.kind === 'team' || relicUpOk(p, m.from, m.to)) return;
+  p.cards[p.cards.indexOf(m.from)] = m.to; p.offer = null; if (relicIsL(m.to)) p.anvRand = true; // レジェンド：次のカードはランダム
+  gBroadcast();
 }
 function relicHostReroll(p){ // 運命のサイコロ：並びを振り直して、必ず3枚にする（1回の選択で1回）
   if (!p.relic || p.relic.id !== 'dice' || !p.offer || p.rr) return;
@@ -6174,7 +6204,7 @@ function relicHostReroll(p){ // 運命のサイコロ：並びを振り直して
   if (out.length) { p.offer = out; p.rr = true; gBroadcast(); }
 }
 function relicHostChange(id, m){ // チェンジの天秤：並んだカード take と、持っているカード give を入れ替える
-  const p = GAME.players[id]; if (p && m.rr) { relicHostReroll(p); return; } if (!p || !p.relic || p.relic.id !== 'change' || !p.offer || p.chg) return;
+  const p = GAME.players[id]; if (p && m.up) { relicHostUpgrade(p, m); return; } if (p && m.rr) { relicHostReroll(p); return; } if (!p || !p.relic || p.relic.id !== 'change' || !p.offer || p.chg) return;
   if (!p.offer.includes(m.take) || !p.cards.includes(m.give)) return;
   p.cards.splice(p.cards.indexOf(m.give), 1); gSwapIn(p.cards, m.take); p.offer = p.offer.filter(x => x !== m.take); p.chg = true;
   if (!p.offer.length) p.offer = null; gBroadcast();
@@ -6308,7 +6338,7 @@ function relicHud(){ // 体力バーの上に盾（水色）
 }
 function relicReroll(){ const me = gMe(); if (!me || !me.offer || me.rr || !me.relic || me.relic.id !== 'dice') return false; const m = {t:'gx', rr:1}; if (NET.host) relicHostChange(NET.id, m); else { netSend(m); me.rr = true; } sfx('cardR', 1, true); return true; }
 // 未来予知の水晶（次に並ぶカード）・チェンジの天秤（入れ替え）・指名の羽根ペン（ランダムで決まったカード）
-var relicChgGive = null;
+var relicChgGive = null, relicAnvFrom = null;
 function relicPanels(){
   const me = (() => { try { return GAME.on ? gMe() : null; } catch (e) { return null; } })(), r = me && me.relic && me.relic.id;
   let nx = $('#rlnext'); if (!nx) { nx = document.createElement('div'); nx.id = 'rlnext'; nx.hidden = true; document.body.appendChild(nx); }
@@ -6321,6 +6351,15 @@ function relicPanels(){
   // 指名の羽根ペン：ランダムで決まったことを知らせる
   if (me && me.qUsed && RS.qSeen !== me.qUsed) { RS.qSeen = me.qUsed; const c = CARDS.find(x => x.id === me.qUsed); note('指名の羽根ペンの代償：カードはランダムで「' + (c ? c.n : '?') + '」に決まりました'); }
   if (!GAME.on) RS.qSeen = null;
+  if (me && me.anvUsed && RS.aSeen !== me.anvUsed) { RS.aSeen = me.anvUsed; const c = CARDS.find(x => x.id === me.anvUsed); note('強化の金床の代償：カードはランダムで「' + (c ? c.n : '?') + '」に決まりました'); }
+  if (!GAME.on) RS.aSeen = null;
+  // 強化の金床
+  const ups = r === 'anvil' && me.offer && GAME.kind !== 'team' ? me.cards.filter(id => (RELIC_UP[id] || []).length) : [];
+  if (!ups.includes(relicAnvFrom)) relicAnvFrom = null;
+  const showA = ups.length > 0;
+  const ah = showA ? `<div class="rlch">${relicIcon('anvil', 22)}<b>強化の金床</b>：新しいカードの代わりに、①上げるカード → ②行き先 の順に押す（この選択で1回）</div>
+    <div class="rlrow"><span class="sub">① 上げる：</span>${ups.map(id => `<button class="rlcard${relicAnvFrom === id ? ' on' : ''}" data-afrom="${id}">${line(id)}</button>`).join('')}</div>
+    <div class="rlrow"><span class="sub">② 行き先：</span>${relicAnvFrom ? RELIC_UP[relicAnvFrom].map(id => { const why = relicUpOk(me, relicAnvFrom, id); return `<button class="rlcard" data-ato="${id}"${why ? ` disabled title="${why}"` : ''}>${line(id)}${relicIsL(id) ? `<small class="rlwarn">${why || '次のカードはランダム'}</small>` : why ? `<small class="rlwarn">${why}</small>` : ''}</button>`; }).join('') : '<span class="sub">先に①を選ぶ</span>'}</div>` : '';
   // チェンジ
   const showD = r === 'dice' && me.offer && !me.rr;
   const showC = showD || (r === 'change' && me.offer && !me.chg && me.cards.length > 0);
@@ -6328,12 +6367,16 @@ function relicPanels(){
   const ch = showD ? `<div class="rlch">${relicIcon('dice', 22)}<b>運命のサイコロ</b>：並びが気に入らなければ1回だけ振り直せる（必ず3枚になる）　<button class="btn" id="rlroll">振り直す（R）</button></div>` : showC ? `<div class="rlch">${relicIcon('change', 22)}<b>チェンジの天秤</b>：①捨てる持ちカード → ②もらう並んだカード の順に押す（この選択で1回）</div>
     <div class="rlrow"><span class="sub">① 捨てる：</span>${me.cards.map(id => `<button class="rlcard${relicChgGive === id ? ' on' : ''}" data-cgive="${id}">${line(id)}</button>`).join('')}</div>
     <div class="rlrow"><span class="sub">② もらう：</span>${me.offer.map(id => `<button class="rlcard" data-ctake="${id}"${relicChgGive ? '' : ' disabled'}>${line(id)}</button>`).join('')}</div>` : '';
-  if (cg.__h !== ch) { cg.__h = ch; cg.innerHTML = ch;
+  const chA = showA ? ah : ch;
+  if (cg.__h !== chA) { cg.__h = chA; cg.innerHTML = chA;
+    cg.querySelectorAll('[data-afrom]').forEach(b => b.onclick = e => { e.stopPropagation(); relicAnvFrom = relicAnvFrom === b.dataset.afrom ? null : b.dataset.afrom; relicPanels(); });
+    cg.querySelectorAll('[data-ato]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!relicAnvFrom || b.disabled) return; const m = {t:'gx', up:1, from:relicAnvFrom, to:b.dataset.ato}, c = CARDS.find(x => x.id === m.to);
+      if (NET.host) relicHostChange(NET.id, m); else { netSend(m); me.offer = null; } relicAnvFrom = null; note('強化の金床：「' + (c ? c.n : '?') + '」にアップグレードしました' + (relicIsL(m.to) ? '（次のカードはランダム）' : '')); relicPanels(); });
     const rb = $('#rlroll'); if (rb) rb.onclick = e => { e.stopPropagation(); relicReroll(); };
     cg.querySelectorAll('[data-cgive]').forEach(b => b.onclick = e => { e.stopPropagation(); relicChgGive = relicChgGive === b.dataset.cgive ? null : b.dataset.cgive; relicPanels(); });
     cg.querySelectorAll('[data-ctake]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!relicChgGive) return; const m = {t:'gx', give:relicChgGive, take:b.dataset.ctake};
       if (NET.host) relicHostChange(NET.id, m); else { netSend(m); me.chg = true; } relicChgGive = null; note('チェンジ：入れ替えました。続けて1枚選んでください'); relicPanels(); }); }
-  cg.hidden = !showC;
+  cg.hidden = !(showC || showA);
 }
 /* ---------- カラスの目 ---------- */
 function crowMesh(eyeCol){ // 黒いカラス（体・頭・くちばし・羽2枚・赤い目）。羽は userData で羽ばたかせる
