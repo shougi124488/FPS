@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 12:43 · 4b363af</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 21:52 · 50623fc</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -609,7 +609,7 @@ const FREEZE_TIME = 3.5, FREEZE_FIRST = 0.15, FREEZE_STEP = 0.1, FREEZE_MAX = 0.
 const freezeHit = e => { const t0 = now(); if (t0 >= (e.frzUntil || 0)) e.frz = 0; e.frz = (e.frz || 0) + 1; const f = 1 - Math.min(FREEZE_MAX, FREEZE_FIRST + FREEZE_STEP * (e.frz - 1)), t = FREEZE_TIME * stkK('t', 'ice3'); e.frzUntil = t0 + t; e.slowF = t0 < (e.slowUntil || 0) ? Math.min(e.slowF || 1, f) : f; e.slowUntil = Math.max(e.slowUntil || 0, t0 + t); return [f, t]; }; // フリーズ：当てるたびに凍結がたまって遅くなる（腐敗と同じたまり方）
 const ROT_TIME = 2, ROT_STEP = 0.1, ROT_MAX = 10; // 腐敗：最後に当たってから2秒で消える・1回当たるごとに被ダメージ+10%・最大10回分
 const MIASMA_R = 6.5, MIASMA_TIME = 5; // 腐敗の瘴気：範囲（m）と続く時間（秒）
-const BLIND_TIME = 3, BLIND_SIGHT = 4, BLIND_ROLL_R = 8;
+const BLIND_TIME = 2.5, BLIND_SIGHT = 4, BLIND_ROLL_R = 8;
 const GOLEM_SIZE = 1.45, DWARF_SIZE = 0.72; /* 小人：当たり判定の高さ約1.35m */ const bodyK = () => S.golem > 0 ? GOLEM_SIZE : S.dwarf > 0 ? DWARF_SIZE : 1; /* 種族ゴーレム：体の大きさ（アイアンゴーレムくらい） */ const SORC_SIGHT = 15; /* 盲目の魔術師：いつも見える距離 */ // 目つぶし：時間（秒）・見える距離（m）・ロール版の範囲（m）
 const SCAN_R = 30, SCAN_TIME = 1; // エリアスキャン：範囲（m）・見える時間（秒）
 const JET_ACC = 32, JET_UP = 6.5, JET_REGEN = 1.3, JET_REGEN_DELAY = 0.4; // ジェットパック：上向きの加速・最大上昇速度・燃料の回復（1秒あたり）・回復が始まるまで
@@ -813,7 +813,7 @@ const CARDS = [
   {id:'zolt',c:'bullet',n:'ゾルトラーク',r:'L',fx:'【自分から撃つ光線】光線の最上位。押している間、詠唱が4段階まで自動で進み、段階ごとに目の前の魔法陣が大きくなる。離すとその段階で、見ている所へ光線を撃つ（4段階目まで溜まったら、その状態のまま溜めておける）。1段階目0.3秒でダメージ25、2段階目さらに0.7秒で40、3段階目さらに1秒で70（当たり判定がエクセキューションより少し太い）、4段階目さらに4秒で100（当たり判定がジャイアントの魔弾ほどの太さの黒い光線。魔防貫通つきで、ダメージ低下があっても最低100）。3段階目からは敵をすべて貫通する（壁は貫通しない）。詠唱中の移動速度は、1段階目まで-15%、2段階目まで-25%、3段階目まで-35%、4段階目まで-45%、4段階目まで溜めきった後はさらに-10%。詠唱破棄・静止詠唱破棄・ロール詠唱破棄の時は2段階目から始まる。スペルステップならロール中も段階が残る。詠唱ゲージは段階ごとに溜まりきると0に戻り、色が変わる。3段階目で撃つと魔力を2つ使い、4段階目で撃つと魔力を全部使って強制リロード。魔力は4発に固定',m:[['zolt',1,'a',null,'zolt'],['laser',1,'a',null,'laser'],['laserSnipe',1,'a',0],['laserDelay',-0.35,'a',0],['reload',1,'a'],['rate',-50,'p']]},
   {id:'channel',c:'bullet',n:'照射魔法',r:'E',fx:'【自分から撃つ光線】押して詠唱が終わると、押している間ずっと呪文書から光線を出し続ける（射程12m。弾速が上がると、上がった分の半分だけ射程も伸びる）。離すと止まり、次はまた詠唱から。0.1秒ごとにダメージ（初期で毎秒48）。魔力1つで0.5秒照射。照射中は移動速度60%。爆発弾・ノックバック弾は、光線が敵か壁で止まったところで0.5秒に1回（出し始めにすぐ1回）発動する。魔力循環は当て続けている間0.5秒に1つ戻る',m:[['channel',1,'a',null,'channel'],['cast',0.3,'a'],['dmg',-20,'p'],['reload',1,'a']]},
   {id:'conc1',c:'bullet',n:'コンデンス',fx:'長い詠唱で魔力を濃縮して、1発を強くする。この詠唱（0.5秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',60,'p'],['castLock',0.5,'a'],['reload',0.5,'a']]},
-  {id:'conc2',c:'bullet',n:'クリスタライズ',fx:'長めの詠唱で魔力を極限まで濃縮する。この詠唱（1秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',100,'p'],['castLock',1,'a'],['reload',0.8,'a']]},
+  {id:'conc2',c:'bullet',n:'クリスタライズ',r:'R',fx:'長めの詠唱で魔力を極限まで濃縮する。この詠唱（1秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',100,'p'],['castLock',1,'a'],['reload',0.8,'a']]},
   {id:'charge',c:'bullet',n:'チャージ弾',fx:'押している間チャージし、離すと発射。1秒で最大チャージ。チャージ中は足が遅くならない（ほかのカードの詠唱がある場合は、その詠唱の間だけ遅くなる）。詠唱と同時に進む。チャージ中は呪文書の上に光る球が育ち、相手からも見える',m:[['chargeMax',30,'a',15],['reload',0.4,'a']]},
   {id:'single',c:'bullet',n:'一点集中',fx:'装弾数が1発に固定される代わりに、1発の威力が大きく上がる（弾速などは変わらない）',m:[['magFix',1,'a',null,'magFix'],['dmg',100,'p',50]]},
   {id:'rapidmagic',c:'bullet',n:'ラピッド',fx:'魔力（装弾数）が2倍になり、撃ちまくれる。装弾数の代償を受けている時は、その後の数が2倍になる',m:[['mag',100,'p'],['rate',40,'p'],['dmg',-40,'p'],['reload',0.5,'a']]},
@@ -869,7 +869,7 @@ const CARDS = [
   {id:'scatter',c:'bullet',n:'ピースキーパー',r:'R',fx:'4発が四角形（上下2発ずつ）に大きめに広がる（ふつうの散らばりの2.1倍）。魔弾は初期の弾速で15m飛ぶと消える。押しっぱなしでチャージでき、離すと撃つ。チャージするほど広がりが狭くなり（最大で45%まで）、射程が伸びる（最大で2倍の30m）。2秒で最大チャージ。1発のダメージ10（初期）。魔力は3発に固定',m:[['rows',1,'a',null,'rows'],['spread',2.1,'a',0],['lifeLimit',0.375,'a',null,'life'],['chargeShot',1,'a',null,'chargeShot'],['pellets',3,'a'],['dmg',-200/3,'p'],['mag',-2,'a'],['rate',-30,'p'],['reload',0.5,'a']]},
   {id:'poison',c:'bullet',n:'毒弾',r:'R',ps:0.5,pt:10,fx:'当てた瞬間はダメージの半分だけ入り、残り半分は毒で2.5秒かけてじわじわ入る（0.25秒ごとに10回）。毒のダメージでも魔力循環が発動する（対戦でも）。毒のダメージは守りの効果を貫通する。毒のダメージでも透明化は解ける',m:[['poison',1,'a',null,'poison'],['dmg',10,'p'],['mag',-1,'a'],['reload',1,'a']]},
   {id:'rot',c:'bullet',n:'腐敗弾',fx:'魔弾を直接当てるたびに敵が「腐敗」していき、1回ごとに受けるダメージが10%ずつ増える（最大+100%）。最後に当ててから2秒で腐敗は消える。爆発の巻き込みでは溜まらない',m:[['rot',1,'a',null,'rot'],['dmg',-20,'p'],['reload',0.4,'a']]},
-  {id:'blind',c:'bullet',n:'目つぶし弾',fx:'魔弾を直接当てた敵は、3秒間4mより先が見えなくなる（パラノイア）',m:[['blind',1,'a',null,'blind'],['dmg',-20,'p'],['mag',-1,'a'],['rate',-15,'p'],['reload',0.5,'a']]},
+  {id:'blind',c:'bullet',n:'目つぶし弾',fx:'魔弾を直接当てた敵は、2.5秒間4mより先が見えなくなる（パラノイア）',m:[['blind',1,'a',null,'blind'],['dmg',-20,'p'],['mag',-1,'a'],['rate',-15,'p'],['reload',0.5,'a']]},
   {id:'weaken',c:'bullet',n:'衰弱弾',fx:'実際のダメージは下がるが、同じ量の「衰弱」（仮のダメージ）を3秒間付ける。衰弱中は、その分も削れているのと同じ扱いで、次にダメージが入った時に倒しやすくなる。衰弱だけで倒れることはない',m:[['weaken',100,'a',50],['dmg',-33.34,'p'],['reload',0.5,'a']]},
   {id:'ice',c:'bullet',n:'フロスト',is:0.75,it:1.5,fx:'当てた敵の移動速度を1.5秒間75%に下げる',m:[['ice',1,'a',null,'ice'],['mag',-1,'a'],['reload',1,'a']]},
   {id:'ice3',c:'bullet',n:'フリーズ',r:'E',fx:'詠唱型。魔弾を当てるたびに敵が「凍結」していき、移動速度が下がる（1回目で−15%、そのあと当てるたびに−10%ずつ上乗せ。上限なし。ただし完全には止まらない）。最後に当ててから3.5秒で凍結は消える。代償として詠唱時間+0.6秒・補充時間+1秒（装弾数は減らない）',m:[['freeze',1,'a',null,'freeze'],['cast',0.6,'a'],['reload',1,'a']]},
@@ -946,7 +946,7 @@ const CARDS = [
   {id:'icemiasma',c:'roll',n:'氷結の魔法陣',fx:'ロールが終わった場所に氷の魔法陣が出て、1.5秒後に周囲6.5mの敵を「氷結」させる（移動速度が2.5秒間50%）',m:[['iceMiasma',1,'a',null,'iceMiasma'],['rollCd',30,'p']]},
   {id:'heavymiasma',c:'roll',n:'重圧の瘴気',fx:'ロールした場所に青灰色の瘴気の雲が出て、1.5秒後に周囲6.5mの敵に「重圧」を3秒付ける（重力が2.5倍。空中の敵は落ちる）',m:[['heavyMiasma',1,'a',null,'heavyMiasma'],['rollCd',30,'p']]},
   {id:'weakmiasma',c:'roll',n:'衰弱の瘴気',fx:'ロールした場所に瘴気の雲が出て、1.5秒後に周囲8.5mの敵に「衰弱の瘴気」を5秒付ける。その間は、誰のどの攻撃が当たっても、実際のダメージと同じ量の衰弱が付く（衰弱弾を持っていなくても）',m:[['weakMiasma',1,'a',null,'weakMiasma'],['rollCd',30,'p']]},
-  {id:'blindroll',c:'roll',n:'目つぶしロール',fx:'ロールした場所に黒い雲が出て、1.5秒後に周囲8mの敵の視界を3秒間奪う（4mより先が見えなくなる）',m:[['blindRoll',1,'a',null,'blindRoll'],['rollCd',25,'p']]},
+  {id:'blindroll',c:'roll',n:'目つぶしロール',fx:'ロールした場所に黒い雲が出て、1.5秒後に周囲8mの敵の視界を2.5秒間奪う（4mより先が見えなくなる）',m:[['blindRoll',1,'a',null,'blindRoll'],['rollCd',25,'p']]},
   {id:'riya',c:'roll',n:'リーヤ',r:'E',fx:'ロールが終わった場所の少し上（約2.6m）に、紫色の監視の目「リーヤ」を置く（1つだけ。12秒で消える）。0.5秒後に起動して相手にも見えるようになり、起動中のリーヤを見た敵は、見ている間だけパラノイア（15mより先が見えない）になる。リーヤは体力50で、相手に撃たれると壊れる。代償としてロールの待ち時間+80%',m:[['riya',1,'a',null,'riya'],['rollCd',80,'p']]},
   {id:'dizzy',c:'roll',n:'ディジー',r:'E',fx:'ロールが終わった場所から、青い玉「ディジー」が5m上へ浮かぶ（天井や障害物があればその下で止まり、すり抜けない）。ふんわり浮かび、2.25秒後に1秒だけ起動し、その間ゆっくりロールした場所へ下りながら、見えている敵みんなへ1発ずつ閃光の弾を撃つ（1度撃った敵にはもう撃たない。弾速は初期の弾速の1.5倍で固定、ボルダーくらいの太さ）。弾にダメージはなく、当たった敵は3秒間 画面がまっ白になる（閃光）。下り切ると消える。相手の魔弾が1発でも当たると壊れる。代償としてロールの待ち時間+80%',m:[['dizzy',1,'a',null,'dizzy'],['rollCd',80,'p']]},
   {id:'watcheye',c:'roll',n:'監視の目',r:'R',fx:'ロールが終わった場所の目の高さに「目」を置く。3秒後から（置いてから12秒で消える）、その目から見えている敵が、壁越しでも自分に見え続ける。目は攻撃を1回受けると消える。置けるのは1つだけ（新しく置くと古い目は消える）。急上昇なら一番高い所に、魔力転写なら着弾点に置く',m:[['watchEye',1,'a',null,'watchEye'],['rollCd',50,'p']]},
@@ -2145,19 +2145,35 @@ function broomTrail(at){ const m = new THREE.Mesh(orbGeo, broomDotM.clone()); m.
 function updateBroomTrail(dt){ for (let i = broomDots.length - 1; i >= 0; i--) { const o = broomDots[i]; o.t += dt; o.m.material.opacity = Math.max(0, 1 - o.t / 0.6); o.m.position.y += dt * 0.3; if (o.t >= 0.6) { scene.remove(o.m); o.m.material.dispose(); broomDots.splice(i, 1); } } } // ほうきの光の粒：0.6秒で消える
 const BROOM_SPEED = 7.5, BROOM_WALK = 0.8, BROOM_BRAKE = 14, BROOM_AD_TURN = 2.4, BROOM_AD_SLOW = 1.2, BROOM_TURN = 1.6, BROOM_LITE = {speed:6, turn:1.2, time:5, walk:0.9}; /* 見習いのほうき（レア）：遅め・さらに小回りが利かない・5秒で降りる・歩く速さ−10% */ const BROOM_ACC = 3, BROOM_STOP = 0.6; /* 何も押さない時は慣性で流れ、ゆっくり止まる（Sで急ブレーキ） */ // ほうき：最高速度（m/秒）・加速の速さ・止まる速さ
 const XFER_TIME = 2; // 転送弾が使える時間（撃ってから）
-function xferBounds(){ // 転送の行ける範囲：マップの床の広がりの内側、高さは床から20mまで
-  if (xferBounds.c && xferBounds.k === boxes) return xferBounds.c; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9;
-  for (const b of boxes) { x0 = Math.min(x0, b.mn[0]); x1 = Math.max(x1, b.mx[0]); z0 = Math.min(z0, b.mn[2]); z1 = Math.max(z1, b.mx[2]); y0 = Math.min(y0, b.mx[1]); }
-  xferBounds.k = boxes; return xferBounds.c = {x0:x0 + 1.2, x1:x1 - 1.2, z0:z0 + 1.2, z1:z1 - 1.2, y1:Math.max(1, y0) + 20};
+const XFER_EDGE = 2.5, XFER_BACK = 1.0; // 転送：外周からこの距離（m）で手前に転移する／着いた所からこの距離だけ自分の側へ戻る
+function xferBounds(){ // 転送の行ける範囲：マップの床の広がりの内側（区画戦は区画の内側）、高さは床から20mまで
+  const key = arena + ':' + boxes.length + (secOnNow ? 's' : ''); /* マップを変えても boxes は同じ配列のまま中身が入れ替わるので、マップと箱の数で覚え直す */ if (xferBounds.c && xferBounds.k === key) return xferBounds.c; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9;
+  for (const b of boxes) { if (b.sec) continue; x0 = Math.min(x0, b.mn[0]); x1 = Math.max(x1, b.mx[0]); z0 = Math.min(z0, b.mn[2]); z1 = Math.max(z1, b.mx[2]); y0 = Math.min(y0, b.mx[1]); }
+  if (secOnNow) { const r = ARENAS[BIG].section.rect; x0 = Math.max(x0, r[0]); z0 = Math.max(z0, r[1]); x1 = Math.min(x1, r[2]); z1 = Math.min(z1, r[3]); }
+  xferBounds.k = key; return xferBounds.c = {x0:x0 + XFER_EDGE, x1:x1 - XFER_EDGE, z0:z0 + XFER_EDGE, z1:z1 - XFER_EDGE, y1:Math.max(1, y0) + 20};
 }
 function xferWatch(s, dt){ // 転送弾：時間切れ、またはマップの外・高すぎる所へ出そうになったら、一歩手前で転移
   const b = xferBounds(), n = s.pos.clone().addScaledVector(s.vel, dt * 2);
   if (now() >= P.xferUntil || n.x < b.x0 || n.x > b.x1 || n.z < b.z0 || n.z > b.z1 || n.y > b.y1) xferJump();
 }
 function xferJump(){ const s = P.xferShot; if (!s) return; P.xferShot = null; P.xferUntil = 0; xferTo(s.pos, s.vel); }
+function xferClear(o, c){ // 自分の目からその点まで、壁や床を通り抜けずに見通せるか
+  const d = [c.x - o.x, c.y - o.y, c.z - o.z], len = Math.hypot(d[0], d[1], d[2]); if (len < 1e-6) return true; for (let i = 0; i < 3; i++) d[i] /= len;
+  for (const b of boxesSeg([o.x, o.y, o.z], d, len)) if (b.t !== 9 && !b.ramp && segBox([o.x, o.y, o.z], d, len, b.mn, b.mx, 0) < len) return false; return true;
+}
+function xferFloor(x, y, z){ // 足元（60m以内）に床があるか
+  for (const b of boxesAABB(x - 0.05, y - 60, z - 0.05, x + 0.05, y + 0.1, z + 0.05)) if (!b.sec && x >= b.mn[0] && x <= b.mx[0] && z >= b.mn[2] && z <= b.mx[2] && b.mx[1] <= y + 0.1 && b.mx[1] > y - 60) return true; return false;
+}
 function xferTo(at, dir){ if (P.spec || P.downUntil) return;
-  const back = dir.clone().normalize().multiplyScalar(-0.5), to = at.clone().add(back), b = xferBounds(); to.x = Math.max(b.x0, Math.min(b.x1, to.x)); to.z = Math.max(b.z0, Math.min(b.z1, to.z)); to.y = Math.min(b.y1, to.y);
-  P.pos = [to.x, Math.max(to.y - P.eye + 0.2, to.y - 1.6), to.z]; P.vel = [0, 0, 0]; P.ground = false; flash = 1; sfx('blink'); note('転送！');
+  // 当たった所から自分の側へ少し戻し、範囲の内側に収める。そこから自分の方へ少しずつ戻りながら、体が壁や床に埋まらず、見通せて、足元に床がある所を探す（床に撃った時は床の上に立つ）
+  const b = xferBounds(), eye = new THREE.Vector3(P.pos[0], P.pos[1] + P.eye, P.pos[2]), clampB = v => { v.x = Math.max(b.x0, Math.min(b.x1, v.x)); v.z = Math.max(b.z0, Math.min(b.z1, v.z)); v.y = Math.min(b.y1, v.y); return v; };
+  const t = clampB(at.clone().addScaledVector(dir.clone().normalize(), -XFER_BACK)), back = eye.clone().sub(t), dist = back.length(); let to = null;
+  for (let k = 0; k <= 80 && !to; k++) { const f = Math.min(1, k * 0.25 / Math.max(dist, 1e-6)), p = clampB(t.clone().addScaledVector(back, f));
+    for (const fy of [p.y - PH / 2, p.y + 0.05, p.y - PH + 0.1]) { const c = new THREE.Vector3(p.x, fy + PH / 2, p.z);
+      if (!hitAny(p.x, fy, p.z) && xferClear(eye, c) && xferFloor(p.x, fy, p.z)) { to = [p.x, fy, p.z]; break; } }
+    if (f >= 1) break; }
+  if (!to) { note('転送できる場所がない'); return; }
+  P.pos = to; P.vel = [0, 0, 0]; P.ground = false; flash = 1; sfx('blink'); note('転送！');
 }
 function launchCircles(){ for (const c of circles) if (c.wait && !c.launchAt) c.launchAt = P.volleyAt; for (const h of hexTraps) if (!h.launchAt) h.launchAt = P.volleyAt; } /* アンブッシュ：撃ち切ったら0.5秒点滅して一斉に光線を撃つ */
 const ZAP_BEAM = 1 / 8; /* 電磁弾を光線に乗せたとき：光線の通り道で一瞬だけ放電（光線のダメージの1/8） */
@@ -4325,6 +4341,9 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-11a', d:'12月11日', items:[
+    '転送：大きいマップ（区画戦など）で、着地点が別のマップの範囲で決まってしまい場外や床の下へ飛んでいたのを直した。外周の2.5m手前で転移し、着地点は当たった所から1m自分側に。床に撃った時は床の上に立ち、壁や床に埋まる・床の下に出る所へは転移しない',
+    'パラノイア（目つぶし）：効果時間を3秒→2.5秒に（目つぶし弾・目つぶしロール・盲目の魔術師など）',
+    'クリスタライズ：レア度をコモン→レアに',
     'フリーズ：上限（−50%）をなくし、2発目からの上乗せを1回−5%→−10%に（−15%→−25%→−35%→…。9発目で−95%になり、それ以上は下がらない＝完全には止まらない）',
     '閃光弾：魔弾の奔流など装弾数を増やすカードと合わせても3発しかなかったのを直した。アキンボと同じく、3発を元にして増やすカードの分が足される（奔流なら15発）',
     'アキンボ：カードの効果に火力低下（ダメージ−45%、元の55%）をはっきり書いた。効果の一覧にも「ダメージ −45%」と出る（数値は変わっていない）',
