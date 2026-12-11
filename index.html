@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 20:58 · 37e4434</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 21:23 · be35510</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -972,7 +972,7 @@ const CARDS = [
   {id:'broom',c:'roll',n:'魔法使いのほうき',r:'E',fx:'ロールの代わりに、ロールボタンでほうきに乗る（ロールの回数を使う）。乗った直後は少し浮き上がる。乗っている間は空を飛べる：Wで見ている方向（水平）へ進み、Spaceで上昇、ロールのキーで下降（視点を上下に向けても高さは変わらない）。A/Dで減速しながら左右へ素早く曲がり、Sで急ブレーキ。何も押さなければ少し流れてから、その高さでふわっと止まる。地面に着くと自動で降りる。乗っている間はロールもしないし、ほうきの出し直しもしない。ほうきの最高速度は歩く速さの1.5倍。曲がる時は体ごと傾き、ほうきの後ろに光の粒の軌跡が残る。乗っている間も魔法は撃てる。代償としてロールの再使用時間+200%・最大体力−10%・ほうきから降りて歩いている間は移動速度−20%',m:[['broom',2,'a',null,'broom'],['rollCd',200,'p'],['maxHp',-10,'p']]},
   {id:'xfer',c:'roll',n:'転送',r:'L',fx:'ロールした後の1発目が「転送弾」になる（見た目は普通の魔弾と同じ）。転送弾が着弾すると（壁・床・敵に当たると）、自動でその場所へ転移する。撃ってから2秒たった時、マップの外（外周の壁の外）や高すぎる所（床から20m以上）へ出そうになった時も、その一歩手前で転移する。散らばって何発も出る時は、真ん中（元の向き）の弾が転送弾になる。光線魔法では、真ん中の光線が届いた所（壁・床・敵、何もなければ射程の端）へ転移する。呪いには乗らない。代償として補充時間+0.5秒・ロールの再使用時間+150%',m:[['xfer',1,'a',null,'xfer'],['reload',0.5,'a'],['rollCd',150,'p']]},
   {id:'spellstep',c:'roll',n:'スペルステップ',fx:'ロールしても、詠唱・チャージ・奔流の連射が途切れない（撃つボタンを押したままロールすると、ロールが終わったら続きから撃てる）。代償としてロールの再使用時間+20%',m:[['castKeep',1,'a',null,'castKeep'],['rollCd',20,'p']]},
-  {id:'akimbo',c:'special',n:'アキンボ',r:'E',fx:'呪文書を両手に持つ。ロールがなくなり、ロールボタンが左手の射撃になる（撃つボタンは右手）。右手の魔弾は右寄り、左手の魔弾は左寄りから出る。魔力は両手で別々（左手の魔力は画面の左下に出る）で、どちらも3発に固定（ほかのカードでもっと少なくなる時はそちら）。補充ボタンは効かず、撃ち切った手だけ自動で補充する。両手の魔弾のダメージは、ほかのどんな効果よりも先にまず55%になる（そこからほかの効果がかかる）。ロールで起きる効果（ロールのカード）は発動しなくなり、対戦ではロールのカードがカード候補に出なくなる。左手も右手とまったく同じように撃てる（詠唱・チャージ・照射・奔流なども、左手は左手の分だけ別々に動く）。両手のタイミングをずらして使えるのが強み',m:[['akimbo',1,'a',null,'akimbo'],['mag',-2,'a']]},
+  {id:'akimbo',c:'special',n:'アキンボ',r:'E',fx:'呪文書を両手に持つ。代わりに火力が下がり、両手とも魔弾のダメージが45%減る（元の55%）。ロールがなくなり、ロールボタンが左手の射撃になる（撃つボタンは右手）。右手の魔弾は右寄り、左手の魔弾は左寄りから出る。魔力は両手で別々（左手の魔力は画面の左下に出る）で、どちらも3発に固定（ほかのカードでもっと少なくなる時はそちら）。補充ボタンは効かず、撃ち切った手だけ自動で補充する。両手の魔弾のダメージは、ほかのどんな効果よりも先にまず55%になる（そこからほかの効果がかかる）。ロールで起きる効果（ロールのカード）は発動しなくなり、対戦ではロールのカードがカード候補に出なくなる。左手も右手とまったく同じように撃てる（詠唱・チャージ・照射・奔流なども、左手は左手の分だけ別々に動く）。両手のタイミングをずらして使えるのが強み',m:[['akimbo',1,'a',null,'akimbo'],['mag',-2,'a']]},
   {id:'laplace',c:'special',n:'ラプラスの予見',r:'E',fx:'最後にダメージを与えた敵に、「今撃てば当たる場所」の印（輪）と、その時の敵の位置が9秒間出る。距離・敵の動き・今の弾速から計算する（加速弾・重力弾・狙撃の構えも。光線は魔法陣から発射までの時間で計算）。弾が0.6秒以内に届く時だけ出る。敵が向きを変えると外れる',m:[['predict',1,'a'],['reload',1,'a'],['dmg',-12,'p']]},
   {id:'laplace2',c:'special',n:'ラプラスの悪魔',r:'L',fx:'敵を4秒間 見続けると（画面に映っていて、壁に隠れていない）、その敵に「今撃てば当たる場所」の印が出る（見続けている間ずっと）。目を離すとやり直し。遅い弾でも3秒先まで読める。敵が向きを変えると外れる',m:[['laplaceL',1,'a'],['dmg',-20,'p']]},
   {id:'after',c:'special',n:'トレース',fx:'当てて0.5秒後、その敵の位置が壁越しに一瞬見える（その瞬間の位置だけ）',m:[['afterimage',1,'a']]},
@@ -996,7 +996,7 @@ const CARDS = [
   {id:'laststand',c:'special',n:'最後の一人',fx:'自分のチームで生き残りが自分だけになると、移動速度+20%、ロールの再使用時間-30%。最後の一人になった瞬間だけ、敵全員の位置が壁越しに0.5秒見える。訓練場では「味方の的」がオフの時が最後の一人の扱い',m:[['lastStand',1,'a',null,'lastStand']]},
   {id:'glacier',c:'special',n:'氷河期',r:'E',fx:'8秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径10mの氷のエリアを7秒間広げる（描いている様子は相手にも見える）。エリアに入った敵は氷結する（移動速度50%）。エリアが消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['glacier',1,'a',null,'glacier'],['dmg',-15,'p']]},
   {id:'powercircle',c:'special',n:'力の魔法陣',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径6mの赤い魔法陣を7秒間置く（描いている様子は相手にも見える）。その上に立っている間、自分の与えるダメージが2倍。魔法陣が消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['powerCircle',1,'a',null,'powerCircle'],['reload',0.5,'a']]},
-  {id:'orbit',c:'special',n:'オービット',r:'L',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分の頭の少し上に浮かぶ宝石「オービット」（体力40）を呼び出す（描いている様子は相手にも見える）。オービットは自分についてくるタレットで、頭の上が天井などでふさがっている時は少し後ろに下がる。20m以内で見えている一番近い敵に、姿が見えてから1秒後から、自分と同じ魔弾をダメージ−50%・詠唱1.2倍で撃つ（装弾数・補充も自分と同じ）。目つぶし・閃光はタレットと同じように効く。呼べるのは1つまで（タレットとは同時に持てず、オービットが優先）。壊されたら8秒は呼べない。自分が倒れた時・ラウンドが終わった時に消える',m:[['orbit',1,'a',null,'orbit'],['maxHp',-20,'a']]},
+  {id:'orbit',c:'special',n:'オービット',r:'L',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分の右肩の少し上（視界の右上）に浮かぶ宝石「オービット」（体力40）を呼び出す（描いている様子は相手にも見える）。オービットは自分についてくるタレットで、壁や天井が近い時はその手前に寄る。20m以内で見えている一番近い敵に、姿が見えてから1秒後から、自分と同じ魔弾をダメージ−50%・詠唱1.2倍で撃つ（装弾数・補充も自分と同じ）。目つぶし・閃光はタレットと同じように効く。呼べるのは1つまで（タレットとは同時に持てず、オービットが優先）。壊されたら8秒は呼べない。自分が倒れた時・ラウンドが終わった時に消える',m:[['orbit',1,'a',null,'orbit'],['maxHp',-20,'a']]},
   {id:'sorg',c:'special',n:'ソルガニール',r:'L',fx:'敵を画面の中央（照準のまわり約9度）に捉えている間、その敵へのゲージが溜まる。1対1では7秒、チーム戦では5秒溜まりきると、その敵は自分が目を離すまでスタンする（中央から外れるか、見えなくなると解ける）。中央から外れても画面のどこかに見えていれば溜まった分は残り、画面から完全に見えなくなると0に戻る。溜めている間も撃てる。溜まっている間、相手の状態異常の欄に警告が出る。代償としてダメージ−15%、リロード+0.5秒',m:[['sorg',1,'a',null,'sorg'],['dmg',-15,'p'],['reload',0.5,'a']]},
   {id:'teleport',c:'special',n:'テレポーテーション',r:'R',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（2つまで。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣の上には光の柱が立ち（相手にも見える）、柱は体力1で、相手に撃たれると魔法陣ごと壊れ、4秒は描けない。飛べるのは20m以内の魔法陣だけで、飛ぶと音がする（相手にも聞こえる）。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['rollCd',40,'p']]},
   {id:'teleport2',c:'special',n:'サイレントテレポート',r:'E',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（1つだけ。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣の上には光の柱が立ち（相手にも見える）、柱は体力1で、相手に撃たれると魔法陣ごと壊れ、4秒は描けない。どれだけ離れていても飛べて、飛んでも音がしない。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['teleFar',1,'a',null,'teleFar'],['rollCd',40,'p']]},
@@ -1381,7 +1381,7 @@ function spawnPoint(){
   const A = ARENAS[arena]; return [...(NET.on && !NET.host ? A.spawnB : A.spawnA)];
 }
 /* ---------- タレット（エピック）：6秒動かずにいると置ける。自分と同じ魔弾を、弱めて撃つ ---------- */
-const ORBIT_HP = 40, ORBIT_UP = 1.1, ORBIT_BACK = 1.2, ORBIT_FOLLOW = 10; // オービット：体力・頭の上の高さ（足元から宝石まで約2.4m）・頭の上が天井の時は後ろへ何m・ついてくる速さ
+const ORBIT_HP = 40, ORBIT_UP = 0.45, ORBIT_SIDE = 0.7, ORBIT_FWD = 0.9, ORBIT_FOLLOW = 10, ORBIT_MY_SIZE = 0.45; // オービット：体力・宝石は目の高さより何m上・右へ何m・前へ何m（自分の視界の右上に入るように）・ついてくる速さ・自分の画面での宝石の大きさ（相手からは元の大きさ）
 const TURRET_REACT = 1, TURRET_BUILD = 5, TURRET_HP = 80, TURRET_RANGE = 20, TURRET_BLIND_R = 4, TURRET_DMG = 0.75, TURRET_SPD = 1, TURRET_CAST = 1.2, TURRET_COOL = 8;
 const ORBIT_DMG = 0.5; const turDmg = t => t && t.orbit ? ORBIT_DMG : TURRET_DMG; // オービットの弾は −50%（タレットは −25%）
 function makeBuildCircle(){ const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color:'#c9a0ff', side:THREE.DoubleSide, transparent:true, opacity:0.85, depthWrite:false});
@@ -1456,10 +1456,11 @@ function stillTick(dt){
     if (z.type === 'ice') for (const e of enemies) { if (!alive(e) || e.kind === 'turret' || e.kind === 'decoy') continue; if (Math.hypot(e.pos.x - z.pos.x, e.pos.z - z.pos.z) > GLACIER_R || Math.abs(e.pos.y - z.pos.y) > 6) continue;
       const t = now(); if ((e.slowUntil || 0) - t < 0.3) { const was = t < (e.slowUntil || 0); e.slowF = was ? Math.min(e.slowF || 1, GLACIER_SLOW) : GLACIER_SLOW; e.slowUntil = t + 0.7; } } } // 中にいる間は氷結（抜けても少しだけ残る）
 }
-function orbitSpot(){ // オービットの居場所：頭の少し上。天井などで出せない時は少し後ろ（台の足元を返す。宝石はその1.3m上）
-  const x = P.pos[0], y = P.pos[1], z = P.pos[2], o = [x, y + 1.7, z], up = [0, 1, 0], need = ORBIT_UP + 1.3 + 0.4 - 1.7; let t = need; for (const b of boxesSeg(o, up, need)) t = Math.min(t, segBox(o, up, need, b.mn, b.mx, 0));
-  if (t >= need) return new THREE.Vector3(x, y + ORBIT_UP, z);
-  const bx = Math.sin(P.yaw) * ORBIT_BACK, bz = Math.cos(P.yaw) * ORBIT_BACK; return new THREE.Vector3(x + bx, y + 0.5, z + bz); }
+function orbitSpot(){ // オービットの居場所：右肩の少し上・少し前（自分の視界の右上に見える）。壁や天井があればその手前まで（台の足元を返す。宝石はその1.3m上）
+  const x = P.pos[0], y = P.pos[1], z = P.pos[2], e = P.eye || 1.6, o = [x, y + e, z], s = Math.sin(P.yaw), c = Math.cos(P.yaw);
+  const d = [c * ORBIT_SIDE - s * ORBIT_FWD, ORBIT_UP, -s * ORBIT_SIDE - c * ORBIT_FWD], len = Math.hypot(d[0], d[1], d[2]), u = d.map(v => v / len); let t = len + 0.3;
+  for (const b of boxesSeg(o, u, len + 0.3)) t = Math.min(t, segBox(o, u, len + 0.3, b.mn, b.mx, 0)); t = Math.max(0, Math.min(len, t - 0.3));
+  return new THREE.Vector3(x + u[0] * t, y + e + u[1] * t - 1.3, z + u[2] * t); }
 const TELE_PH = 2.2, TELE_PR = 0.45; // テレポートの魔法陣の当たり判定：魔法陣の上に立つ光の柱（高さ・半径）。平たい円だと足元を狙わないと当たらなかった
 const TELE_AIM_R = 1.3; // 照準で魔法陣を選ぶ判定の半径（見た目の円 TELE_R より少し広い。2026-12-11 に 0.9→1.3）
 const TELE_BUILD = 4, TELE_R = 0.9, TELE_COOL = 4, TELE_MAX = 2, TELE_RANGE = 20; // テレポーテーション：4秒動かずにいると足元に魔法陣（2つまで・相手にも見え、体力1で壊せる）。照準を向けてロールでそこへ瞬間移動（レアは20mまで）・壊されたら4秒は描けない
@@ -1577,8 +1578,8 @@ function turretTick(dt){
   const lp = P.tbLast || [0, 0, 0], moved = Math.hypot(P.pos[0] - lp[0], P.pos[1] - lp[1], P.pos[2] - lp[2]) > 0.01; P.tbLast = [P.pos[0], P.pos[1], P.pos[2]];
   if (ok && !P.turret && now() >= (P.tCool || 0)) { if (moved || P.rolling || P.broom) P.tb = 0; else P.tb = (P.tb || 0) + dt;
     if (P.tb >= TURRET_BUILD && !(S.orbit > 0) && !(S.turret > 0)) { P.tb = 0; sentryPlace(); } // セントリー
-    if (P.tb >= TURRET_BUILD) { P.tb = 0; const orb = S.orbit > 0, g = makeTurretMesh('#e7b941'); const pos = orb ? orbitSpot() : new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]); g.position.copy(pos); scene.add(g); if (orb) g.children[0].visible = g.children[1].visible = false; /* オービット：台と足元の輪はなし（宝石だけ浮かぶ） */
-      P.turret = {on:!!NET.on, g, pos, orbit:orb, maxHp:orb ? ORBIT_HP * stkK('hp', 'orbit') : TURRET_HP * stkK('hp', 'turret'), hp:orb ? ORBIT_HP * stkK('hp', 'orbit') : TURRET_HP * stkK('hp', 'turret'), ammo:S.mag, rel:0, cd:0, castT:0, ck:0}; sfx('circle'); note(orb ? 'オービットを呼び出した（頭の上についてくる）' : 'タレットを置いた'); } } else P.tb = 0;
+    if (P.tb >= TURRET_BUILD) { P.tb = 0; const orb = S.orbit > 0, g = makeTurretMesh('#e7b941'); const pos = orb ? orbitSpot() : new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]); g.position.copy(pos); scene.add(g); if (orb) { g.children[0].visible = g.children[1].visible = false; g.userData.gem.scale.setScalar(ORBIT_MY_SIZE); g.userData.cr.scale.setScalar(ORBIT_MY_SIZE); } /* オービット：台と足元の輪はなし（宝石だけ浮かぶ）。自分の画面では目の前なので小さめに */
+      P.turret = {on:!!NET.on, g, pos, orbit:orb, maxHp:orb ? ORBIT_HP * stkK('hp', 'orbit') : TURRET_HP * stkK('hp', 'turret'), hp:orb ? ORBIT_HP * stkK('hp', 'orbit') : TURRET_HP * stkK('hp', 'turret'), ammo:S.mag, rel:0, cd:0, castT:0, ck:0}; sfx('circle'); note(orb ? 'オービットを呼び出した（右肩の上についてくる）' : 'タレットを置いた'); } } else P.tb = 0;
   glacierPreview('me', P.pos[0], P.pos[1], P.pos[2], glacierK());
   if (!myBuildM) myBuildM = makeBuildCircle(); const bk = Math.max((P.tb || 0) / TURRET_BUILD, stillK(), teleK()); myBuildM.visible = bk > 0.0125; if (myBuildM.visible) setBuildCircle(myBuildM, P.pos[0], P.pos[1], P.pos[2], Math.min(1, bk));
   const t = P.turret; if (!t) return;
@@ -4323,6 +4324,8 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-11a', d:'12月11日', items:[
+    'アキンボ：カードの効果に火力低下（ダメージ−45%、元の55%）をはっきり書いた。効果の一覧にも「ダメージ −45%」と出る（数値は変わっていない）',
+    'オービット：宝石が頭の真上にあって自分の画面ではまったく見えなかったので、右肩の少し上・少し前（視界の右上）に浮かぶようにした。相手の画面でも名前の札に隠れなくなる',
     'レリック「魔晶の盾」：盾のバーを体力バーのすぐ上の青いバーにして見やすくした。盾が壊れると「盾 復活まで ○秒」と出て、白い線が減っていく。戻っている間は満タンまでの秒数',
     '新カード「フリーズ」（弾・エピック。アイスファングの上位）：当てるたびに凍結がたまり、移動速度が下がる（1回目−15%、そのあと1回ごとに−5%上乗せ、最大−50%）。最後に当ててから3.5秒で消える。詠唱時間+0.6秒・補充時間+1秒',
     'その場弾を削除した',
@@ -4799,7 +4802,7 @@ const SICO = {dmg:'sword', speed:'speed', rate:'rate', reload:'reload', mag:'mag
   boomR:'boom', boomPct:'boom', knockR:'knock', knockF:'knock', homing:'curve', guide:'curve', seekRange:'curve', pierce:'pierce', scanR:'eye', sense:'eye', predict:'eye', hexRange:'moon', curse:'noheal', weaken:'weak', burst:'multi', chargeMax:'charge',
   statusRes:'clock', slowField:'bubble', undying:'heart', phoenix:'heart', lastMul:'sword', lowHp:'sword', stealth:'sword', backstab:'sword', adversity:'sword', ampMax:'sword', ampSize:'size', counter:'sword', fallDmg:'sword'};
 function modLines(cd, k){
-  return cd.m.filter(([st]) => STAT[st][0]).map(([st,v0,md,vn,grp]) => { const v = modVal(st, v0, md, vn, grp ? 1 : k); const [name, better, unit] = STAT[st];
+  return cd.m.filter(([st]) => STAT[st][0] || st === 'akimbo').map(([st,v0,md,vn,grp]) => { if (st === 'akimbo') return `<li class="b">ダメージ −${fmt(Math.round((1 - AKIMBO_DMG) * 100))}%（両手とも。ほかの効果より先にかかる）</li>`; /* アキンボ：火力低下も効果の一覧に出す */ const v = modVal(st, v0, md, vn, grp ? 1 : k); const [name, better, unit] = STAT[st];
     const good = v * better > 0, sign = v > 0 ? '+' : '−';
     const val = md === 'p' ? fmt(Math.abs(v)) + '%' : fmt(Math.abs(v)) + (unit || '');
     if (st === 'mag' && md === 'a' && v0 < 0) return `<li class="b">装弾数を ${BASE.mag + v0}発に固定（固定するカードが複数あれば一番少ない数）</li>`;
