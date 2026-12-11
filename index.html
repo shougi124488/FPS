@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 21:42 · 32128c5</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 12:43 · 4b363af</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -605,7 +605,7 @@ const CH_RANGE = 12;          // 照射魔法の射程（m）。弾速が上が�
 const chRange = (st = S) => CH_RANGE * (1 + Math.max(0, st.speed / BASE.speed - 1) / 2); // 実弾のない魔法は、弾速が上がった分の半分だけ射程が伸びる
 const LASER_RANGE = 80;
 const POISON_DIRECT = 0.5;    // 毒弾：当たった瞬間に入る割合（残りは毒でじわじわ）
-const FREEZE_TIME = 3.5, FREEZE_FIRST = 0.15, FREEZE_STEP = 0.05, FREEZE_MAX = 0.5; // フリーズ：最後に当たってから3.5秒で消える・1回目で移動速度−15%・そのあと1回ごとに−5%・最大−50%
+const FREEZE_TIME = 3.5, FREEZE_FIRST = 0.15, FREEZE_STEP = 0.1, FREEZE_MAX = 0.95; // フリーズ：最後に当たってから3.5秒で消える・1回目で移動速度−15%・そのあと1回ごとに−10%（上限なし。ただし完全には止まらないよう−95%で止める）
 const freezeHit = e => { const t0 = now(); if (t0 >= (e.frzUntil || 0)) e.frz = 0; e.frz = (e.frz || 0) + 1; const f = 1 - Math.min(FREEZE_MAX, FREEZE_FIRST + FREEZE_STEP * (e.frz - 1)), t = FREEZE_TIME * stkK('t', 'ice3'); e.frzUntil = t0 + t; e.slowF = t0 < (e.slowUntil || 0) ? Math.min(e.slowF || 1, f) : f; e.slowUntil = Math.max(e.slowUntil || 0, t0 + t); return [f, t]; }; // フリーズ：当てるたびに凍結がたまって遅くなる（腐敗と同じたまり方）
 const ROT_TIME = 2, ROT_STEP = 0.1, ROT_MAX = 10; // 腐敗：最後に当たってから2秒で消える・1回当たるごとに被ダメージ+10%・最大10回分
 const MIASMA_R = 6.5, MIASMA_TIME = 5; // 腐敗の瘴気：範囲（m）と続く時間（秒）
@@ -872,7 +872,7 @@ const CARDS = [
   {id:'blind',c:'bullet',n:'目つぶし弾',fx:'魔弾を直接当てた敵は、3秒間4mより先が見えなくなる（パラノイア）',m:[['blind',1,'a',null,'blind'],['dmg',-20,'p'],['mag',-1,'a'],['rate',-15,'p'],['reload',0.5,'a']]},
   {id:'weaken',c:'bullet',n:'衰弱弾',fx:'実際のダメージは下がるが、同じ量の「衰弱」（仮のダメージ）を3秒間付ける。衰弱中は、その分も削れているのと同じ扱いで、次にダメージが入った時に倒しやすくなる。衰弱だけで倒れることはない',m:[['weaken',100,'a',50],['dmg',-33.34,'p'],['reload',0.5,'a']]},
   {id:'ice',c:'bullet',n:'フロスト',is:0.75,it:1.5,fx:'当てた敵の移動速度を1.5秒間75%に下げる',m:[['ice',1,'a',null,'ice'],['mag',-1,'a'],['reload',1,'a']]},
-  {id:'ice3',c:'bullet',n:'フリーズ',r:'E',fx:'詠唱型。魔弾を当てるたびに敵が「凍結」していき、移動速度が下がる（1回目で−15%、そのあと当てるたびに−5%ずつ上乗せ。最大−50%）。最後に当ててから3.5秒で凍結は消える。代償として詠唱時間+0.6秒・補充時間+1秒（装弾数は減らない）',m:[['freeze',1,'a',null,'freeze'],['cast',0.6,'a'],['reload',1,'a']]},
+  {id:'ice3',c:'bullet',n:'フリーズ',r:'E',fx:'詠唱型。魔弾を当てるたびに敵が「凍結」していき、移動速度が下がる（1回目で−15%、そのあと当てるたびに−10%ずつ上乗せ。上限なし。ただし完全には止まらない）。最後に当ててから3.5秒で凍結は消える。代償として詠唱時間+0.6秒・補充時間+1秒（装弾数は減らない）',m:[['freeze',1,'a',null,'freeze'],['cast',0.6,'a'],['reload',1,'a']]},
   {id:'ice2',c:'bullet',n:'アイスファング',r:'R',is:0.6,it:2,fx:'詠唱型。当てた敵の移動速度を2秒間60%に下げる。装弾数は減らない',m:[['ice',1,'a',null,'ice'],['cast',0.4,'a'],['reload',1.5,'a']]},
   {id:'burst1',c:'bullet',n:'ダブルタップ',fx:'1回撃つと魔弾が2発連続で出る（魔力は1つ）。2発とも当てれば得',m:[['burst',1,'a'],['dmg',-45,'p'],['rate',-40,'p'],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'burst2',c:'bullet',n:'トリプルタップ',r:'R',fx:'1回撃つと魔弾が3発連続で出る（魔力は1つ）。全弾当てれば得',m:[['burst',2,'a'],['dmg',-60,'p'],['rate',-50,'p'],['mag',-2,'a'],['reload',0.8,'a']]},
@@ -4325,6 +4325,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-11a', d:'12月11日', items:[
+    'フリーズ：上限（−50%）をなくし、2発目からの上乗せを1回−5%→−10%に（−15%→−25%→−35%→…。9発目で−95%になり、それ以上は下がらない＝完全には止まらない）',
     '閃光弾：魔弾の奔流など装弾数を増やすカードと合わせても3発しかなかったのを直した。アキンボと同じく、3発を元にして増やすカードの分が足される（奔流なら15発）',
     'アキンボ：カードの効果に火力低下（ダメージ−45%、元の55%）をはっきり書いた。効果の一覧にも「ダメージ −45%」と出る（数値は変わっていない）',
     'オービット：宝石が頭の真上にあって自分の画面ではまったく見えなかったので、右肩の少し上・少し前（視界の右上）に浮かぶようにした。相手の画面でも名前の札に隠れなくなる',
@@ -5342,7 +5343,7 @@ function netGotHit(m){
   hurtSelf(dmg, !!m.bl, dir, !!m.ru, m.ap === 1);
   if (m.tr === ZARKUJI) trueHurt(ZARKUJI, !!m.ru); // ザークジ：防御を貫通する+1
   // 氷結：しばらく移動が遅くなる／毒：あとからじわじわダメージ
-  if (Array.isArray(m.sl) && m.sl.length === 2) { const f = +m.sl[0], d = +m.sl[1]; if (f > 0.2 && f < 1 && d > 0 && d < 5) { P.slowUntil = Math.max(P.slowUntil || 0, now() + d); P.slowF = Math.min(now() < (P.slowUntil0 || 0) ? P.slowF : 1, f); P.slowUntil0 = P.slowUntil; note('氷結：動きが遅くなった'); } }
+  if (Array.isArray(m.sl) && m.sl.length === 2) { const f = +m.sl[0], d = +m.sl[1]; if (f >= 0.05 && f < 1 && d > 0 && d < 5) { P.slowUntil = Math.max(P.slowUntil || 0, now() + d); P.slowF = Math.min(now() < (P.slowUntil0 || 0) ? P.slowF : 1, f); P.slowUntil0 = P.slowUntil; note('氷結：動きが遅くなった'); } }
   if (m.ts) P.tslowUntil = Math.max(P.tslowUntil || 0, now() + SENTRY_SLOW_T); // セントリーの光線：デバフ「タレット」（移動速度−25%）
   if (m.mb) loseMana(); // マナリーチ・マナブレイクに当たった
   if (Array.isArray(m.po) && (m.po.length === 2 || m.po.length === 3)) { const per = +m.po[0], n = Math.round(+m.po[1]); if (per > 0 && per < 100 && n > 0 && n <= 10) { P.dots = P.dots || []; if (P.dots.length >= POISON_MAX) P.dots.shift(); P.dots.push({per, tr:m.pt === 1, from:m.id, left:n, next:now() + POISON_TICK, ruin:m.po[2] === 1}); } } /* pt：ザークジの毒（1回ごとに、撃った相手が10m以内なら+2） */ /* 3つ目が1なら、毒のダメージもルインになる（ルイン付与） */
@@ -5489,7 +5490,7 @@ function netGotStatus(m){ // 相手から状態異常を受けた（状態異常
   if (m.sg) { P.staggerUntil = Math.max(P.staggerUntil || 0, t + dur(m.sg)); got.push('スタッガー'); }
   if (m.cu) { P.curseUntil = Math.max(P.curseUntil || 0, t + dur(m.cu)); got.push('回復阻害'); }
   if (m.hv) { P.heavyUntil = Math.max(P.heavyUntil || 0, t + dur(m.hv)); got.push('重圧'); }
-  if (Array.isArray(m.sl) && m.sl.length === 2) { const f = +m.sl[0], d = dur(m.sl[1]); if (f > 0.2 && f < 1 && d > 0) { if (t >= (P.slowUntil || 0)) P.slowF = f; else P.slowF = Math.min(P.slowF, f); P.slowUntil = Math.max(P.slowUntil || 0, t + d); got.push('氷結'); } }
+  if (Array.isArray(m.sl) && m.sl.length === 2) { const f = +m.sl[0], d = dur(m.sl[1]); if (f >= 0.05 && f < 1 && d > 0) { if (t >= (P.slowUntil || 0)) P.slowF = f; else P.slowF = Math.min(P.slowF, f); P.slowUntil = Math.max(P.slowUntil || 0, t + d); got.push('氷結'); } }
   if (Array.isArray(m.wk)) { P.weak = (P.weak || []).filter(w => w[0] > t); for (const w of m.wk.slice(0, 10)) if (Array.isArray(w) && w[0] > 0 && w[0] < 10 && w[1] > 0 && w[1] < 300) P.weak.push([t + w[0] * res, +w[1]]); got.push('衰弱'); }
   if (Array.isArray(m.ro) && m.ro.length === 2) { const n = Math.round(+m.ro[0]), d = dur(m.ro[1]); if (n > 0 && n <= 10 && d > 0) { P.rot = n; P.rotUntil = t + d; got.push('腐敗'); } }
   if (got.length) note(got.join('・') + 'を受けた');
@@ -8472,7 +8473,7 @@ function dexList(){
     ['weak', `実際のダメージの代わりに、同じ量の「衰弱」（仮のダメージ）が${WEAK_TIME}秒残る。その間は、その分も体力が削れているものとして扱われる。`, ['weaken', 'weakmiasma']],
     ['curse', `受ける回復の量が${pct(1 - CURSE_HEAL)}減る（回復ロール・ドレイン・味方の回復など）。弾は2秒、瘴気は${CURSE_ZONE_TIME}秒。`, ['antiheal', 'cursemiasma']],
     ['heavy', `重力が${HEAVY_G}倍になる（ジャンプが低く、落ちるのが速くなる）。弾は${HEAVY_TIME}秒、瘴気は${HEAVY_ZONE_TIME}秒。`, ['heavyhit', 'heavymiasma']],
-    ['slow', `移動速度が下がる。フロストは75%・1.5秒、アイスファングは60%・2秒、フリーズは当てるたびに−15%→−20%→…（最大−50%）・最後に当ててから3.5秒、氷結の魔法陣と氷河期は${pct(ICE_ZONE_SLOW)}。`, ['ice', 'ice2', 'ice3', 'icemiasma', 'glacier']],
+    ['slow', `移動速度が下がる。フロストは75%・1.5秒、アイスファングは60%・2秒、フリーズは当てるたびに−15%→−25%→−35%→…（上限なし。完全には止まらない）・最後に当ててから3.5秒、氷結の魔法陣と氷河期は${pct(ICE_ZONE_SLOW)}。`, ['ice', 'ice2', 'ice3', 'icemiasma', 'glacier']],
     ['blind', `パラノイア。${BLIND_TIME}秒間、${BLIND_SIGHT}mより先が見えなくなる（敵の体力バーも見えない）。`, ['blind', 'blindroll', 'riya']],
     ['flash', `炸裂した光を見ていると、${FLASH_TIME}秒間 画面が真っ白になる（閃光弾は${FLASH_SHOT_TIME}秒）。光の方を見ていなければ効かない。`, ['flash', 'flashshot', 'dizzy', 'decoy', 'decoy2']],
     ['stun', `動けなくなる。スタン中は視点・移動・ジャンプ・射撃・ロールがすべてできない。タックルは${TACKLE_STUN}秒。`, ['tackle2', 'grapple']],
