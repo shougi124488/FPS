@@ -402,7 +402,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 20:02 · 1c12af1</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 11:38 · 6182800</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -989,8 +989,8 @@ const CARDS = [
   {id:'powercircle',c:'special',n:'力の魔法陣',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径6mの赤い魔法陣を7秒間置く（描いている様子は相手にも見える）。その上に立っている間、自分の与えるダメージが2倍。魔法陣が消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['powerCircle',1,'a',null,'powerCircle'],['reload',0.5,'a']]},
   {id:'orbit',c:'special',n:'オービット',r:'L',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分の頭の少し上に浮かぶ宝石「オービット」（体力40）を呼び出す（描いている様子は相手にも見える）。オービットは自分についてくるタレットで、頭の上が天井などでふさがっている時は少し後ろに下がる。20m以内で見えている一番近い敵に、姿が見えてから1秒後から、自分と同じ魔弾をダメージ−50%・詠唱1.2倍で撃つ（装弾数・補充も自分と同じ）。目つぶし・閃光はタレットと同じように効く。呼べるのは1つまで（タレットとは同時に持てず、オービットが優先）。壊されたら8秒は呼べない。自分が倒れた時・ラウンドが終わった時に消える',m:[['orbit',1,'a',null,'orbit'],['maxHp',-20,'a']]},
   {id:'sorg',c:'special',n:'ソルガニール',r:'L',fx:'敵を画面の中央（照準のまわり約9度）に捉えている間、その敵へのゲージが溜まる。1対1では7秒、チーム戦では5秒溜まりきると、その敵は自分が目を離すまでスタンする（中央から外れるか、見えなくなると解ける）。中央から外れても画面のどこかに見えていれば溜まった分は残り、画面から完全に見えなくなると0に戻る。溜めている間も撃てる。溜まっている間、相手の状態異常の欄に警告が出る。代償としてダメージ−15%、リロード+0.5秒',m:[['sorg',1,'a',null,'sorg'],['dmg',-15,'p'],['reload',0.5,'a']]},
-  {id:'teleport',c:'special',n:'テレポーテーション',r:'R',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（2つまで。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣は体力1で、相手に撃たれると壊れ、4秒は描けない。飛べるのは20m以内の魔法陣だけで、飛ぶと音がする（相手にも聞こえる）。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['rollCd',40,'p']]},
-  {id:'teleport2',c:'special',n:'サイレントテレポート',r:'E',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（1つだけ。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣は体力1で、相手に撃たれると壊れ、4秒は描けない。どれだけ離れていても飛べて、飛んでも音がしない。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['teleFar',1,'a',null,'teleFar'],['rollCd',40,'p']]},
+  {id:'teleport',c:'special',n:'テレポーテーション',r:'R',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（2つまで。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣の上には光の柱が立ち（相手にも見える）、柱は体力1で、相手に撃たれると魔法陣ごと壊れ、4秒は描けない。飛べるのは20m以内の魔法陣だけで、飛ぶと音がする（相手にも聞こえる）。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['rollCd',40,'p']]},
+  {id:'teleport2',c:'special',n:'サイレントテレポート',r:'E',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（1つだけ。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣の上には光の柱が立ち（相手にも見える）、柱は体力1で、相手に撃たれると魔法陣ごと壊れ、4秒は描けない。どれだけ離れていても飛べて、飛んでも音がしない。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['teleFar',1,'a',null,'teleFar'],['rollCd',40,'p']]},
   {id:'turret',c:'special',n:'タレット',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、タレット（体力80）を置く（一度でも動くと最初から。描いている様子は相手にも見える）。タレットは20m以内で見えている一番近い敵に、姿が見えてから1秒後から（隠れてまた出てきたらまた1秒）、自分とまったく同じ魔弾（光線魔法・照射魔法・呪いなども。連続で撃つ・多重詠唱はまねない）を撃つ。ただし最後にダメージ−25%・詠唱1.2倍（弾速は自分と同じ）。装弾数と補充も自分と同じ。目つぶしを受けると、見える距離が4mになる。閃光が見える所で光ると2秒止まる。置けるのは1台まで。壊されたら8秒は置けない。自分が倒れた時・ラウンドが終わった時に消える。タレットの弾では魔力循環は起きない（ザークジは自分の近くの敵なら入る）',m:[['turret',1,'a',null,'turret'],['dmg',-10,'p'],['reload',1,'a']]},
   {id:'sentry',c:'special',n:'セントリー',r:'R',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、銃口に魔法陣のついた小さな砲台「セントリー」（体力40）を置く（1台だけ。描いている様子は相手にも見える）。置いた時に見ていた方向の120度・30m以内の敵を見つけると、銃口の魔法陣が広がって0.6秒後に光線を3連射（0.15秒間隔・1発1ダメージ）する。3秒ごとに撃ち、補充はない。光線に当たった敵はデバフ「タレット」で1秒間 移動速度−25%。試合が終わると消える。代償として体力の最大値−10',m:[['sentry',1,'a',null,'sentry'],['maxHp',-10,'a']]},
   {id:'zarkuji',c:'special',n:'ザークジ',r:'L',fx:'どんなダメージでも（魔弾・光線・照射・爆発・電気・毒・呪いなど）、相手にダメージを与えた瞬間に、その相手が自分から15m以内にいて、射線が通っていれば（自分から相手まで、弾がそのまま通る＝ガラスも含めて間に何もない）、追加で+2ダメージが入る。この+2は、ダメージ軽減などの防御をすべて貫通する（ロールの無敵中は入らない）。毒・呪い・電気などの1回ごとにも、その時の距離と射線で判定する',m:[['zarkuji',1,'a',null,'zarkuji'],['reload',20,'p'],['speed',-30,'p'],['maxHp',-20,'p']]},
@@ -1024,6 +1024,7 @@ R.setPixelRatio(Math.min(devicePixelRatio, 2));
 R.autoClear = false;
 $('#stage').appendChild(R.domElement);
 const scene = new THREE.Scene();
+const blindBg = new THREE.Color('#0b0914'); let blindBgKeep = null;
 const blindFog = new THREE.Fog('#0b0914', 3, 7), sorcFog = new THREE.Fog('#0b0914', 9, SORC_SIGHT);
 scene.background = new THREE.Color('#15122a');
 const cam = new THREE.PerspectiveCamera(80, 1, 0.05, 200);
@@ -1450,11 +1451,13 @@ function orbitSpot(){ // オービットの居場所：頭の少し上。天井�
   const x = P.pos[0], y = P.pos[1], z = P.pos[2], o = [x, y + 1.7, z], up = [0, 1, 0], need = ORBIT_UP + 1.3 + 0.4 - 1.7; let t = need; for (const b of boxesSeg(o, up, need)) t = Math.min(t, segBox(o, up, need, b.mn, b.mx, 0));
   if (t >= need) return new THREE.Vector3(x, y + ORBIT_UP, z);
   const bx = Math.sin(P.yaw) * ORBIT_BACK, bz = Math.cos(P.yaw) * ORBIT_BACK; return new THREE.Vector3(x + bx, y + 0.5, z + bz); }
+const TELE_PH = 2.2, TELE_PR = 0.45; // テレポートの魔法陣の当たり判定：魔法陣の上に立つ光の柱（高さ・半径）。平たい円だと足元を狙わないと当たらなかった
 const TELE_AIM_R = 1.3; // 照準で魔法陣を選ぶ判定の半径（見た目の円 TELE_R より少し広い。2026-12-11 に 0.9→1.3）
 const TELE_BUILD = 4, TELE_R = 0.9, TELE_COOL = 4, TELE_MAX = 2, TELE_RANGE = 20; // テレポーテーション：4秒動かずにいると足元に魔法陣（2つまで・相手にも見え、体力1で壊せる）。照準を向けてロールでそこへ瞬間移動（レアは20mまで）・壊されたら4秒は描けない
 function makeTeleMesh(color, mine){ const g = new THREE.Group(), o = {color, side:THREE.DoubleSide, transparent:true, depthWrite:false, ...(mine ? {depthTest:false} : {})}, mt = new THREE.MeshBasicMaterial({...o, opacity:0.9}), mf = new THREE.MeshBasicMaterial({...o, opacity:0.2});
   const ring = new THREE.Mesh(new THREE.RingGeometry(TELE_R - 0.1, TELE_R, 48), mt), disc = new THREE.Mesh(new THREE.CircleGeometry(TELE_R, 48), mf), in1 = new THREE.Mesh(new THREE.RingGeometry(TELE_R * 0.55, TELE_R * 0.55 + 0.06, 4), mt), in2 = new THREE.Mesh(new THREE.RingGeometry(TELE_R * 0.55, TELE_R * 0.55 + 0.06, 4), mt);
-  in2.rotation.z = Math.PI / 4; const spin = new THREE.Group(); spin.add(in1, in2); for (const m of [ring, disc, spin]) { m.rotation.x = -Math.PI / 2; g.add(m); } g.userData.spin = spin; g.userData.mt = mt; if (mine) g.traverse(m => m.renderOrder = 5); /* 自分の魔法陣は壁越しでも見える */ /* 自分の魔法陣は壁越しでも見える */ return g; }
+  in2.rotation.z = Math.PI / 4; const spin = new THREE.Group(); spin.add(in1, in2); for (const m of [ring, disc, spin]) { m.rotation.x = -Math.PI / 2; g.add(m); }
+  const pil = new THREE.Mesh(new THREE.CylinderGeometry(TELE_PR, TELE_PR, TELE_PH, 24, 1, true), new THREE.MeshBasicMaterial({...o, opacity:mine ? 0.1 : 0.22})); pil.position.y = TELE_PH / 2; g.add(pil); /* 当たり判定の光の柱（撃つとここに当たって壊れる） */ g.userData.spin = spin; g.userData.mt = mt; if (mine) g.traverse(m => m.renderOrder = 5); /* 自分の魔法陣は壁越しでも見える */ /* 自分の魔法陣は壁越しでも見える */ return g; }
 const teles = []; // 自分のテレポートの魔法陣 {id, pos, g}
 const teleMax = () => S.teleFar > 0 ? 1 : TELE_MAX; // サイレントテレポート（エピック）は1つだけ
 function teleK(){ return teles.length >= teleMax() ? 0 : (P.tpb || 0) / TELE_BUILD; } // 描いているテレポートの魔法陣の進み
@@ -1826,7 +1829,7 @@ function foeT(o, d, len, e, pad){ // 敵の体（＋相手が広げている天�
   return t;
 }
 const wingK = w => w ? WING_TAKEN : 1; // 羽に当たったらダメージ50%
-const enemyBox = e => { if (e.tele) return [[e.pos.x - TELE_R, e.pos.y, e.pos.z - TELE_R], [e.pos.x + TELE_R, e.pos.y + 0.3, e.pos.z + TELE_R]]; /* 相手のテレポートの魔法陣：地面の平たい円 */ const k = e.sz || 1; return [[e.pos.x-.32*k, e.pos.y, e.pos.z-.32*k], [e.pos.x+.32*k, e.pos.y+1.88*k, e.pos.z+.32*k]]; }; // 種族ゴーレムは体が大きい（当たり判定も）
+const enemyBox = e => { if (e.tele) return [[e.pos.x - TELE_PR, e.pos.y, e.pos.z - TELE_PR], [e.pos.x + TELE_PR, e.pos.y + TELE_PH, e.pos.z + TELE_PR]]; /* 相手のテレポートの魔法陣：上に立つ光の柱 */ const k = e.sz || 1; return [[e.pos.x-.32*k, e.pos.y, e.pos.z-.32*k], [e.pos.x+.32*k, e.pos.y+1.88*k, e.pos.z+.32*k]]; }; // 種族ゴーレムは体が大きい（当たり判定も）
 const alive = e => e.on && !e.dead;
 const PH = 1.8, PR = 0.3;
 /* 大きいマップ用：箱を区画（6m）ごとに分けて、近くの箱だけを調べる。小さいマップでは今までどおり全部を調べる */
@@ -2682,10 +2685,12 @@ function placeBomb(at, r, dmg){ // 光線が当たった所に爆発の範囲を
 function tickBomb(b, dt){ b.t += dt; const k = Math.min(1, b.t / NUKE_FUSE), fast = 4 + k * 20;
   b.shell.rotation.y += dt * (1 + k * 4); b.shell.material.color.set(Math.floor(b.t * fast) % 2 ? '#ff3b1f' : '#ffd166'); b.core.scale.setScalar(0.2 + k * b.r * 0.5); return k >= 1; }
 function updateBombs(dt){
-  for (let i = bombs.length - 1; i >= 0; i--) { const b = bombs[i]; hitHandL = !!b.akL; hitBlood = null; if (!tickBomb(b, dt)) continue; scene.remove(b.g); b.shell.material.dispose(); b.core.material.dispose(); bombs.splice(i, 1); explode(b.at, b.r, b.dmg, null, !b.remote ? true : false, b.remote); }
+  for (let i = bombs.length - 1; i >= 0; i--) { const b = bombs[i]; hitHandL = !!b.akL; hitBlood = null; if (!tickBomb(b, dt)) continue; scene.remove(b.g); b.shell.material.dispose(); b.core.material.dispose(); bombs.splice(i, 1); bxMute = true; try { explode(b.at, b.r, b.dmg, null, !b.remote ? true : false, b.remote); } finally { bxMute = false; } } /* 光線ニュークリアの爆発は、相手も予告（nb）から自分で爆発させるので送らない */
 }
+let bxMute = false;
 function explode(at, r, dmg, skip, fromShot, visualOnly){
   sfx('boom', sndDist(at));
+  if (fromShot && !visualOnly && !bxMute && NET.on) netSend({t:'bom', p:[at.x, at.y, at.z].map(r2), r:r2(r)}); // 相手の画面にも爆発を見せる（今までは相手の弾は消えるだけで、ニュークリアの大爆発も見えなかった）
   if (fromShot && S.nuke > 0 && dmg > 0) { const sd = new THREE.Vector3(P.pos[0], P.pos[1] + 1, P.pos[2]).distanceTo(at); if (sd < r + 0.4) hurtSelf(dmg * (1 - 0.5 * Math.min(1, sd / r)), true); } // ニュークリア：自分も巻き込まれる
   const m = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({color:'#ffffff'})); m.position.copy(at); scene.add(m);
   const parts = [];
@@ -4277,7 +4282,7 @@ function gCountdown(){
   if (!GAME.on || GAME.phase !== 'fight' || !gInMatch()) { el.hidden = true; return; }
   const left = gStartAt() - now();
   if (left > 1000) { el.hidden = false; el.textContent = 'カード選択中…'; el.className = 'go'; } // 区画戦：前半の後のカード選び
-  if (left > 0) { el.hidden = false; el.textContent = Math.ceil(left); el.className = ''; }
+  else if (left > 0) { el.hidden = false; el.textContent = Math.ceil(left); el.className = ''; }
   else if (left > -0.8) { el.hidden = false; el.textContent = 'スタート！'; el.className = 'go'; }
   else el.hidden = true;
 }
@@ -4306,6 +4311,10 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-11a', d:'12月11日', items:[
+    'パラノイア（目つぶし・盲目の魔術師）：見えない距離の敵が、空を背にすると黒い影としてうっすら見えていたのを修正。背景も霧と同じ色にした。',
+    '対戦：相手の爆発弾（ニュークリアの大爆発も）の爆発が、こちらの画面に出ていなかったのを修正。弾が消えるだけだった。',
+    '区画戦：前半が終わって後半のカードを選んでいる間、画面の真ん中に「99947」のような大きな数字、上に「縮小まで 99967秒」と出ていたのを修正。「カード選択中…」と出るように。',
+    'テレポーテーション・サイレントテレポート：魔法陣の当たり判定を、上に立つ光の柱にした（相手にも見える）。今までは地面の平たい円だけで、足元を撃たないと当たらず、なかなか壊せなかった。',
     'Q（相手のカードを見る）で、カードの説明と能力の変化も出るように（同じカードは ×枚数。秘匿のヴェールの相手は「？」のまま）',
     'パペットマスター：置いた魔弾が消えずに自分のまわりに浮かび続けることがある不具合を直した（メニューを開いた・やられた時などは、置いた弾がその向きへ飛んで消えるように）',
     'パペットマスター：火力を少し上げた。ダメージの代償を-20%→-5%に（1発 24→28.5ほど、約1.2倍）',
@@ -5152,6 +5161,7 @@ function netRecv(m, c){
   if (m.t === 's') netState(m);
   else if (m.t === 'b') netShots(m);
   else if (m.t === 'lc' || m.t === 'lcl' || m.t === 'lb') netGotLaser(m);
+  else if (m.t === 'bom' && okV(m.p) && fx.length < 60) { if (!GAME.on || gSees(m.id, NET.remotes.get(m.id)) || gAlly(m.id)) explode(new THREE.Vector3(...m.p), Math.max(0.3, Math.min(8, +m.r || 1)), 0, null, false, true); } // 相手の爆発（見た目と音だけ。ダメージは撃った人の画面で決まる）
   else if (m.t === 'nb' && okV(m.p) && bombs.length < 20) { const r = Math.max(0.5, Math.min(8, +m.r || 1)); bombs.push({at:new THREE.Vector3(...m.p), r, dmg:0, t:0, remote:true, ...bombMesh(new THREE.Vector3(...m.p), r)}); sfx('lock', sndDist(new THREE.Vector3(...m.p)), true); } // 相手の光線ニュークリアの爆発予告（ダメージは撃った人の画面で決まる）
   else if (m.t === 'u') netShotUpd(m);
   else if (m.t === 'bx') netShotGone(m);
@@ -7234,6 +7244,7 @@ function step(){
   const sgOn = staggered() && !P.spec; cam.rotation.set(P.pitch, P.yaw, P.tilt); staggerFx(sgOn); // スタッガー中は画面が白黒になり、照準が少し揺れる（見た目だけ。狙う向きは変わらない）
   gFollowCam(); // 団体戦：倒れた後は味方の目線
   scene.fog = now() < (P.blindUntil || 0) ? blindFog : S.sorc > 0 ? sorcFog : arena >= 0 && ARENAS[arena].big ? bigFog : null; // 盲目の魔術師はいつも15mより先が見えない // 目つぶしを受けている間は7mより先が見えない
+  { const dark = scene.fog === blindFog || scene.fog === sorcFog; if (dark && scene.background !== blindBg) { blindBgKeep = scene.background; scene.background = blindBg; } else if (!dark && scene.background === blindBg) { scene.background = blindBgKeep; blindBgKeep = null; } } // パラノイア中は背景も霧の色に（背景だけ霧がかからず、遠くの敵が霧の色の影として浮き出て見えていた）
   updateBook(dt, t);
   updateChannelBeam(t);
   updateRope(dt);
@@ -8310,7 +8321,7 @@ function gUi(){
   let tm = '';
   if (GAME.phase === 'pick' || GAME.phase === 'break' || GAME.phase === 'relic') tm = Math.ceil(Math.max(0, GAME.endsAt - now())) + '秒';
   else if (GAME.phase === 'fight' && GAME.mode === 'area') tm = 'エリア争奪（2つ確保で勝ち）';
-  else if (GAME.phase === 'fight') { const el = now() - gStartAt(), s = GAME.settings; tm = (GAME.mode === 'sec' ? '区画戦' + ((gMyMatch() || {}).h2 ? '・後半' : '・前半') + '・' : '') + (el < s.zoneStart ? `縮小まで ${Math.ceil(s.zoneStart - el)}秒` : el < s.zoneEnd ? `縮小中・閉じるまで ${Math.ceil(s.zoneEnd - el)}秒` : 'エリア消滅'); }
+  else if (GAME.phase === 'fight') { const el = now() - gStartAt(), s = GAME.settings; tm = (GAME.mode === 'sec' ? '区画戦' + ((gMyMatch() || {}).h2 ? '・後半' : '・前半') + '・' : '') + (el < -1000 ? '後半のカード選択中…' : el < s.zoneStart ? `縮小まで ${Math.ceil(s.zoneStart - el)}秒` : el < s.zoneEnd ? `縮小中・閉じるまで ${Math.ceil(s.zoneEnd - el)}秒` : 'エリア消滅'); }
   const lv = Object.entries(GAME.players).map(([id, p]) => `<span class="gp${id === NET.id ? ' me' : ''}${p.lives <= 0 ? ' out' : ''}"><span class="gpn"><i style="background:${p.tm ? TEAM_COL[p.tm] : id === NET.id ? '#e7b941' : netColor(id)}"></i>${escH(gName(id))}${p.tm ? '' : ` <b>${'♥'.repeat(Math.max(0, p.lives))}</b>${p.lives <= 0 ? ' 脱落' : ''}`}${relicTag(p)}</span><span class="gpi">${relicHid(id) ? (p.cards || []).map(() => '<b class="rlq" title="秘匿のヴェール">？</b>').join('') : (p.cards || []).map(cid => { const c = CARDS.find(x => x.id === cid); return c ? `<span title="${c.n}" style="color:${RARITY[c.r || 'C'][1]}">${cardIcon(cid, 18)}</span>` : ''; }).join('')}</span></span>`).join(''); /* みんなの取ったカードのアイコン（色はレアリティ） */
   const lvT = GAME.kind === 'team' ? ['A', 'B'].map(t => { const ps = Object.values(GAME.players).filter(p => p.tm === t), lv = ps.length ? Math.max(0, ...ps.map(p => p.lives)) : 0; return `<span class="gp gtm" style="color:${TEAM_COL[t]}"><span class="gpn">${TEAM_NM[t]}${gMe() && gMe().tm === t ? '（味方）' : ''} <b>${'♥'.repeat(lv)}</b></span></span>`; }).join('') : '';
   const hh = `<div class="gt">ラウンド${GAME.round || '-'} · ${ph}${tm ? ' · ' + tm : ''}${P.spec ? ' · 観戦中' : ''}</div><div class="gl">${lvT}${lv}</div>`; if (hud.__h !== hh) { hud.__h = hh; hud.innerHTML = hh; }
