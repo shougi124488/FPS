@@ -146,6 +146,7 @@ body.touch #tl{display:none}
 .tc.on{background:rgba(255,255,255,.3)}.tc.fire{border-color:#ff9bb0;background:rgba(160,30,60,.42);font-size:20px}.tc.fire.on{background:rgba(255,90,120,.6)}
 .tc.joy{background:rgba(20,16,40,.28)}.tc.joy i{position:absolute;width:42%;height:42%;border-radius:50%;background:rgba(255,255,255,.5);left:29%;top:29%}
 .tc.menu{border-radius:12px;font-size:20px}
+#tback{display:none}body.touch #tback{display:block;position:fixed;right:14px;bottom:14px;z-index:31;font-size:18px;font-weight:900;padding:14px 24px;touch-action:manipulation} /* スマホ：メニューから戻るボタン */
 #tedit{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.25);pointer-events:auto}#tedit .tebar{position:absolute;left:50%;top:6px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center;background:rgba(14,11,30,.9);padding:6px 10px;border-radius:10px;color:#fff;font-size:12px;max-width:94vw;z-index:2}#tedit .tebar b{font-weight:700}#tedone{font-size:16px;padding:10px 22px;background:#e7b941;color:#1a1530;font-weight:900}
 #tedit .tc{pointer-events:auto}#tedit .tc.sel{outline:3px solid #ffd166}
 #ruinfill{position:absolute;right:0;top:0;height:100%;width:0;background:repeating-linear-gradient(-45deg,#7a2bd1 0 4px,#3d1170 4px 8px)}#hpbar{position:relative}
@@ -393,7 +394,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 15:46 · ecd3cb0</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 16:04 · d5cb567</p>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
     <div class="keys">
@@ -427,6 +428,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 </div>
 
 <div id="menu" hidden>
+  <button class="btn" id="tback">ゲームに戻る</button>
   <div class="book">
   <nav id="mtabs" role="tablist" aria-label="設定の書">
     <button class="mtab" data-mt="cards" role="tab">カード</button>
@@ -506,7 +508,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
   </section></div>
   <div class="mpage" data-mp="cross" hidden><section class="pg"><h2>クロスヘア</h2><div id="chpg"></div></section></div>
   <div class="mpage" data-mp="touch" hidden><section class="pg" id="touchset"><h2>スマホ（タッチ操作）</h2>
-        <div class="btns"><button class="btn" id="t-on">タッチ操作：オフ</button><button class="btn" id="t-edit">ボタンの場所・大きさを変える</button><button class="btn" id="t-reset">配置を最初に戻す</button></div>
+        <div class="btns"><button class="btn" id="t-on">タッチ操作：オフ</button><button class="btn" id="t-edit">ボタンの場所・大きさを変える</button><button class="btn" id="t-reset">配置を最初に戻す</button><button class="btn" id="t-aa">エイムアシスト：オン</button></div>
         <p class="sub">タッチ操作の間は、キーボードとマウスは使えない（弱いエイムアシストが付くため）。ボタン以外の所をなぞると視点が動く。</p>
         <div class="row">視点の感度 <input type="range" id="tsens" min="0.1" max="3" step="0.05" value="1" style="flex:1"><span id="tsensn">1.00</span></div>
         
@@ -3309,13 +3311,16 @@ for (const [ev, f] of [['touchstart', tStart], ['touchmove', tMove], ['touchend'
 //  ・照準を敵の真ん中へ引っぱる「吸い付き」はしない
 //  ・スローダウン：照準が敵の体の近くにある間、視点の動きを少しゆっくりにする（真ん中ほど強く、縁で0に）
 //  ・回転アシスト：指で視点を動かしている間だけ、敵の横移動（自分の動きによる分も）を一部（AIM_ROT）だけ追いかける
-//  ・判定の広さは角度ではなく敵の体の幅で決める（遠い敵ほど狭い）。AIM_NEAR m までは全部、AIM_FAR m で0になる
-const AIM_SLOW = 0.85, AIM_ROT = 0.35, AIM_W = 0.9, AIM_NEAR = 12, AIM_FAR = 35;
-function touchAssist(dt){ TOUCH.slow = 1; if (!TOUCH.on || !locked() || P.downUntil || P.spec) { TOUCH.aaE = null; return; }
+//  ・判定の広さは角度ではなく敵の体の幅で決める（遠い敵ほど狭い）。距離では弱めない（作者の希望）。AIM_FAR m より遠い敵にはかからない
+//  ・直接見えている敵だけ：透明化中・分身ロール中（e.g.visible が false）、壁越し（胴の中心への視線が壁で切れる）、盲目の魔術師で見えない距離の敵にはかからない
+//  ・自分がパラノイア（P.blindUntil）・閃光（P.flashUntil）を受けている間は完全に切る
+//  ・メニューの「エイムアシスト：オン/オフ」（TOUCH.aa・localStorage 'mdaa'、初期はオン）でオフにすると何もしない
+const AIM_SLOW = 0.78, AIM_ROT = 0.45, AIM_W = 0.9, AIM_FAR = 50;
+function touchAssist(dt){ TOUCH.slow = 1; if (!TOUCH.on || !TOUCH.aa || !locked() || P.downUntil || P.spec || now() < (P.blindUntil || 0) || now() < (P.flashUntil || 0)) { TOUCH.aaE = null; return; }
   const eye = cam.position, fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion); let best = null, bk = 0, bc = null;
-  for (const e of enemies) { if (!alive(e) || !e.g.visible) continue; const c = e.pos.clone().add(new THREE.Vector3(0, 1.25 * (e.sz || 1), 0)), d = c.clone().sub(eye), dist = d.length(); if (dist > AIM_FAR || dist < 0.5) continue;
+  for (const e of enemies) { if (!alive(e) || !e.g.visible) continue; const c = e.pos.clone().add(new THREE.Vector3(0, 1.25 * (e.sz || 1), 0)), d = c.clone().sub(eye), dist = d.length(); if (dist > AIM_FAR || dist < 0.5 || S.sorc > 0 && dist > SORC_SIGHT) continue;
     const cone = Math.atan(AIM_W * (e.sz || 1) / dist), a = fwd.angleTo(d.normalize()); if (a >= cone) continue;
-    const k = (1 - a / cone) * Math.min(1, (AIM_FAR - dist) / (AIM_FAR - AIM_NEAR)); // 照準が真ん中に近いほど・近い敵ほど強い
+    const k = 1 - a / cone; // 照準が真ん中に近いほど強い（距離では弱めない）
     if (k > bk && sightClear(eye, c)) { bk = k; best = e; bc = c; } }
   if (!best) { TOUCH.aaE = null; return; }
   TOUCH.slow = 1 - (1 - AIM_SLOW) * bk;
@@ -3349,6 +3354,10 @@ $('#tutgo').onclick = () => { if (!window.THREE) return; tutStart(); lock(); };
 $('#go').onclick = () => { if (!window.THREE) return; started = true; $('#start').hidden = true; $('#hud').hidden = false; if (TOUCH.on) tSetOn(false); /* 「クリックで開始」はパソコン用：前にタッチ操作をオンにしていても切る（タッチは「スマホ・タブレットで開始」から） */ lock(); };
 $('#fullgo').onclick = () => toggleFull();
 tLoad(); try { const v = localStorage.getItem('mdtouch'); TOUCH.on = v ? v === '1' : false; } catch (e) {}
+TOUCH.aa = true; try { TOUCH.aa = localStorage.getItem('mdaa') !== '0'; } catch (e) {} // エイムアシスト（タッチ操作だけ）：初期はオン
+function tSetAa(v){ TOUCH.aa = !!v; try { localStorage.setItem('mdaa', TOUCH.aa ? '1' : '0'); } catch (e) {} const b = $('#t-aa'); if (b) { b.textContent = 'エイムアシスト：' + (TOUCH.aa ? 'オン' : 'オフ'); b.classList.toggle('on', TOUCH.aa); } if (!TOUCH.aa) { TOUCH.slow = 1; TOUCH.aaE = null; } }
+$('#t-aa').onclick = () => tSetAa(!TOUCH.aa); tSetAa(TOUCH.aa);
+{ const b = $('#tback'), f = e => { if (e) { e.preventDefault(); e.stopPropagation(); } if (menuOpen) toggleMenu(); }; b.addEventListener('pointerup', f); b.onclick = f; } // スマホ：メニューの「ゲームに戻る」。≡ は #hud の中にあってメニューの下に隠れるので、これが無いと戻れなかった（指でも確実に押せるように pointerup でも）
 $('#gotouch').onclick = () => { tSetOn(true); started = true; $('#start').hidden = true; $('#hud').hidden = false; $('#touchui').hidden = false; tBuild($('#touchui')); tFull(true); };
 // スマホの全画面：通知・戻るジェスチャー・アプリ切り替えなどで全画面が外れても、次に画面を触った時に自動で戻す。
 // 全画面にできるのは「指を離した時」などの操作の中だけなので、touchend で頼む（失敗しても1.5秒は頼み直さない）。iPad などの古い Safari は webkit 版で頼む
@@ -4259,6 +4268,8 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-11a', d:'12月11日', items:[
+    'スマホ：≡ のメニューを開くとゲームに戻れなくなっていたのを修正。（≡ がメニューの下に隠れて押せなかった）。メニューの右下に「ゲームに戻る」ボタンを置いた',
+    'スマホ：エイムアシストを少し強く（照準が敵に重なった時の遅くなり方・横移動を追う量を上げた）。距離による弱まりをなくし、届く距離を35→50mに。壁越しの敵・透明な敵にはかからず、パラノイア・閃光を受けている間は止まる。メニューの「タッチ操作」の所で「エイムアシスト：オン/オフ」を切り替えられる',
     'スマホ：エイムアシストを Apex などに近い形に。照準を敵へ引っぱるのをやめ、照準が敵の体に重なっている間だけ少しゆっくりになり、指で狙っている間は敵の横移動を少しだけ追う。遠い敵（35m〜）にはかからない',
     'スマホ：全画面が通知や戻る操作で外れても、次に画面を触ると全画面に戻るように（メニューの全画面ボタンで自分で戻した時は戻さない。iPhone の Safari は全画面にできません）',
     'スマホ：ロールのゲージを画面の真ん中から体力バーのすぐ上に下げた',
@@ -4650,7 +4661,7 @@ let tab = 'bullet', zone = '';
 function toggleMenu(){
   menuOpen = !menuOpen; $('#menu').hidden = !menuOpen; held.clear(); capturing = null; P.channeling = false; P.holding = false; P.castT = 0; P.grapple = null;
   if (menuOpen) { $('#paused').hidden = true; if (locked()) document.exitPointerLock(); zone = ''; renderMenu(); renderKeys(); renderMaps(); renderGameMenu(); renderSound(); renderCrossMenu(); }
-  else { if (!gPicking) lock(); setTimeout(() => { if (!locked() && !menuOpen && !gPicking) $('#paused').hidden = false; }, 300); }
+  else { if (!gPicking) lock(); setTimeout(() => { if (!TOUCH.on && !locked() && !menuOpen && !gPicking) $('#paused').hidden = false; }, 300); } // タッチ操作には一時停止画面はいらない（ボタンの配置変更から戻った時に出ていた）
 }
 { const c = $('#close'); if (c) c.onclick = toggleMenu; } // 「訓練に戻る」ボタンは無くした（Tab キーで閉じる）
 const fmt = v => (Math.round(v * 100) / 100).toString();
