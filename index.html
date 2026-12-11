@@ -205,7 +205,7 @@ details.set>summary::before{content:"▶ ";font-size:10px;color:var(--mute)}deta
 .seg button{background:transparent;border:0;padding:6px 9px;min-height:34px;font-size:13px;font-weight:700}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--gold);color:#1d1606}
-.kb{min-width:7.5em}.kb.wait{background:var(--gold);color:#1d1606}
+.kb{min-width:7.5em}.kbs{display:flex;gap:6px;align-items:center}.kb.kadd{opacity:.55;font-weight:400}.kx{min-width:0;padding:8px 10px}.kb.wait{background:var(--gold);color:#1d1606}
 .btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;font-weight:700}
 .btn.on{background:#e7b941;color:#1a1530;border-color:#e7b941}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -371,6 +371,13 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 .rlhid{display:inline-flex;flex-wrap:wrap;gap:4px}.rlhid b{display:inline-block;min-width:22px;padding:2px 6px;border:1px dashed #8a7ab8;border-radius:6px;color:#c9b8ff;text-align:center;background:rgba(58,42,106,.5)}
 .rlwarn{display:block;font-size:10px;color:#ffb347;margin-top:2px}
 #gpeek{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(18,14,36,.86);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:360px;max-width:min(760px,94vw);max-height:70vh;overflow-y:auto;pointer-events:none;z-index:5}#gpeek .gh{text-align:center;font-weight:900;color:var(--gold);font-size:18px;margin-bottom:4px}#gpeek .gpl{padding:4px 6px;border-radius:8px}#gpeek .gpl.cur{background:rgba(255,255,255,.06)}.gph{color:#ff7d8f}.gpr{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:12px;opacity:.9;vertical-align:-3px}.rlq{font-weight:900;opacity:.8;margin:0 1px}#gpick .gfoe{width:100%;border-top:1px solid var(--line);padding-top:6px;font-size:13px}#gpick .gfoe:empty{display:none}#gpick .gfoe .gpl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:3px 0}#gpick .gfoe .gcs{margin:0}#gpick .gfoe .gsub,#gpeek .gsub{font-weight:900;color:var(--gold)}
+#gpick .gtime{width:100%;display:flex;align-items:center;gap:14px;padding:4px 6px 2px}
+#gpick .gtn{flex:none;font-weight:900;font-size:18px;color:#cfe9ff;white-space:nowrap}#gpick .gtn b{font-size:38px;display:inline-block;min-width:1.3em;text-align:center;font-variant-numeric:tabular-nums;color:#fff;vertical-align:-4px}
+#gpick .gtb{flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.15)}#gpick .gtb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#46c3ff,#6fe3a0);border-radius:7px;transition:width .1s linear}
+#gpick.gwarn .gtn b,#gpick.gwarn .gtn{color:#ffd24a}#gpick.gwarn .gtb i{background:linear-gradient(90deg,#ff9b2e,#ffd24a)}
+#gpick.gcrit .gtn,#gpick.gcrit .gtn b{color:#ff5d6c}#gpick.gcrit .gtb i{background:linear-gradient(90deg,#ff2d4a,#ff7d8f)}#gpick.gcrit{border-color:#ff5d6c;animation:gcritP .5s ease-in-out infinite alternate}#gpick.gcrit .gtn b{animation:gcritN 1s ease-out infinite}
+@keyframes gcritP{from{box-shadow:0 0 0 2px rgba(255,60,80,.35),0 0 18px rgba(255,60,80,.25)}to{box-shadow:0 0 0 3px rgba(255,60,80,.9),0 0 40px rgba(255,60,80,.6)}}
+@keyframes gcritN{0%{transform:scale(1.35)}40%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -394,7 +401,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 08:27 · 51e1f61</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 19:29 · dc8da5d</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -439,7 +446,6 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
     <button class="mtab" data-mt="host" role="tab" hidden>部屋主</button>
     <button class="mtab tteam" data-mt="team" role="tab" hidden>団体戦</button>
     <button class="mtab" data-mt="stats" role="tab" hidden>スタッツ</button>
-    <button class="mtab" data-mt="duel1" role="tab" hidden>タイマン</button>
     <button class="mtab" data-mt="relic" role="tab">レリック</button>
     <button class="mtab" data-mt="train" role="tab">訓練場・ボット</button>
     <button class="mtab" data-mt="map" role="tab">マップ</button>
@@ -468,10 +474,9 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
   </div>
   <div class="mpage" data-mp="dex" hidden><section class="pg" id="dexpg"></section></div>
   <div class="mpage" data-mp="game" hidden><section class="pg" id="gamepg"></section></div>
-  <div class="mpage" data-mp="host" hidden><section class="pg" id="hostpg"></section></div>
+  <div class="mpage" data-mp="host" hidden><section class="pg" id="hostpg"></section><section class="pg" id="duelpg" style="margin-top:14px"></section></div>
   <div class="mpage" data-mp="team" hidden><section class="pg" id="teampg"></section></div>
   <div class="mpage" data-mp="stats" hidden><section class="pg" id="statspg"></section></div>
-  <div class="mpage" data-mp="duel1" hidden><section class="pg" id="duelpg"></section></div>
   <div class="mpage" data-mp="relic" hidden><section class="pg" id="relicpg"></section></div>
   <div class="mpage mcols" data-mp="train" hidden>
     <section class="pg" id="zonepg"></section>
@@ -517,7 +522,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
   </section></div>
   <div class="mpage" data-mp="sound" hidden><section class="pg"><h2>音</h2><div id="sndpg"></div></section></div>
   <div class="mpage" data-mp="keys" hidden><section class="pg"><h2>キー設定</h2>
-        <p class="sub">ボタンを押してから、割り当てたいキーかマウスボタンを押してください（Esc で取り消し）。Tab は設定画面用に固定です。</p>
+        <p class="sub">ボタンを押してから、割り当てたいキーかマウスボタンを押してください（Esc で取り消し）。Tab は設定画面用に固定です。1つの操作に2つまでキーを割り当てられます（右のボタンで2つ目を追加、× で外す）。</p>
         <div id="keys"></div>
         <div class="btns" style="margin-top:6px"><button class="btn" id="kreset">初期設定に戻す</button></div>
         
@@ -808,7 +813,7 @@ const CARDS = [
   {id:'quick',c:'bullet',n:'高速詠唱',m:[['reload',-50,'p']]},
   {id:'qreload1',c:'bullet',n:'クイックロード',fx:'補充（リロード）が30%速くなる',m:[['reload',-30,'p'],['dmg',-10,'p']]},
   {id:'qreload2',c:'bullet',n:'インスタロード',fx:'補充（リロード）が50%速くなる',m:[['reload',-50,'p'],['maxHp',-10,'p'],['dmg',-15,'p']]},
-  {id:'marionette',c:'bullet',n:'パペットマスター',r:'L',fx:'【操る弾】パペット・リモートの最上位。押している間、1秒に1発ずつ（押した瞬間に1発目）自分の前のまわりへ魔弾を置いていく。置けるのは4回まで。置いた魔弾は少しずつ違う方向へ散らばり、少し進んだ所で止まって、自分のまわりに浮かんでついてくる（その間は当たり判定なし。分裂・散弾の弾もいっしょに置かれる。光線にはならない）。光線系・呪い系のカードを持っている時はカード候補に出ない（持っている時も、光線系・呪い系は出ない）。置いている間と操っている間はリロードできない。離すと置いた魔弾が一斉に飛び、先頭の魔弾の視点になって、向いている方へ操れる（ほかの魔弾は先頭についてくる）。先頭が消えたら次の魔弾へ移る。操っている間は体が動かず、撃てない。ロールを押すと自分の視点に戻る（その時はロールを使わず、ロールで起きる効果も起きない。続けてもう一度押すと普通のロール）。操れるのは9秒まで。魔弾を置いている間は移動速度-40%。魔力は4発に固定',m:[['mar',1,'a',null,'mar'],['speed',-80,'p'],['dmg',-20,'p'],['reload',1,'a']]},
+  {id:'marionette',c:'bullet',n:'パペットマスター',r:'L',fx:'【操る弾】パペット・リモートの最上位。押している間、1秒に1発ずつ（押した瞬間に1発目）自分の前のまわりへ魔弾を置いていく。置けるのは4回まで。置いた魔弾は少しずつ違う方向へ散らばり、少し進んだ所で止まって、自分のまわりに浮かんでついてくる（その間は当たり判定なし。分裂・散弾の弾もいっしょに置かれる。光線にはならない）。光線系・呪い系のカードを持っている時はカード候補に出ない（持っている時も、光線系・呪い系は出ない）。置いている間と操っている間はリロードできない。離すと置いた魔弾が一斉に飛び、先頭の魔弾の視点になって、向いている方へ操れる（ほかの魔弾は先頭についてくる）。先頭が消えたら次の魔弾へ移る。操っている間は体が動かず、撃てない。ロールを押すと自分の視点に戻る（その時はロールを使わず、ロールで起きる効果も起きない。続けてもう一度押すと普通のロール）。操れるのは9秒まで。魔弾を置いている間は移動速度-40%。魔力は4発に固定',m:[['mar',1,'a',null,'mar'],['speed',-80,'p'],['dmg',-5,'p'],['reload',1,'a']]},
   {id:'boomerang',c:'bullet',n:'リターン',fx:'魔弾が0.6秒飛ぶと折り返して、自分のところへ戻ってくる（弾速が速いほど遠くまで行く）。行きの間は壁に当たっても消えず、その場で折り返す。帰りは折り返した瞬間の自分の位置へまっすぐ飛ぶ。帰りの魔弾も敵に当たるが、ダメージは60%になり、壁に当たると消える。戻ってきた魔弾で魔力は回復しない。光線系に乗せると、光線は折り返す距離で止まり、そこに魔法陣がもう一度開いて自分のところへ光線を撃ち返す（ダメージ60%）',m:[['boomerang',1,'a',0],['reload',1,'a'],['mag',-1,'a'],['speed',-15,'p']]},
   {id:'boomerang2',c:'bullet',n:'ホーミングピジョン',r:'R',fx:'ブーメラン弾Ⅰの強化版。戻ってきた魔弾に自分が触れると、魔力が1つ戻る（装弾数まで）。ただし行きでも帰りでも敵に一度も当たらなかった魔弾だけ。補充中に拾った時は、補充は止まらず、魔力1つ分だけ補充が早く進む。帰りの魔弾は自分に向かって少しだけ曲がる。折り返し・壁・帰りのダメージ60%はⅠと同じ。光線系に乗せると、光線は折り返す距離で止まり、そこに魔法陣がもう一度開いて自分のところへ光線を撃ち返す（ダメージ60%）',m:[['boomerang',2,'a',0],['cast',0.4,'a'],['reload',1.5,'a'],['mag',-2,'a'],['rate',-15,'p'],['speed',-15,'p']]},
   {id:'managive',c:'bullet',n:'魔力供給',r:'R',fx:'魔弾や光線が味方に当たると、ダメージの代わりにその味方の魔力が1つ増える（装弾数まで。照射魔法では増えない）。この魔弾は味方で止まる',m:[['manaGive',1,'a',null,'manaGive'],['rate',-15,'p'],['dmg',-10,'p']]},
@@ -827,9 +832,9 @@ const CARDS = [
   {id:'blood3',c:'bullet',n:'ブラッドストーム',r:'E',fx:'撃つたびに、その魔弾のダメージの1/4だけ自分の体力が減る（これで倒れることはなく、体力1で止まる）。魔弾が敵に当たれば、その1発で減った体力は戻る。魔弾が当たった場所（敵でも壁でも）に半径3mの血の波動が広がり、範囲内の敵に魔弾のダメージと同じ量の衰弱を3秒付ける。直撃した敵には衰弱は付かず、その周りの敵だけに付く（波動そのものにダメージはない）',m:[['blood',25,'a',0],['bloodBurst',1,'a',null,'bloodBurst'],['mag',2,'a']]},
   {id:'scan1',c:'bullet',n:'ソナー',fx:'魔弾が青緑の索敵の輪をまとう。飛んでいる間、魔弾から3m以内に入った敵を光らせて、壁越しでも見えるようにする（範囲から出ても0.5秒見え続ける）。詠唱なし。光線系に乗せると、光線が出た瞬間にその通り道のまわり（同じ大きさ）の敵を光らせる（照射魔法は0.5秒ごと）',m:[['scanR',3,'a',null,'scanR'],['dmg',-20,'p'],['speed',-20,'p']]},
   {id:'scan2',c:'bullet',n:'サーチライト',r:'R',fx:'魔弾が大きな索敵の輪をまとう。飛んでいる間、魔弾から5m以内に入った敵を光らせて、壁越しでも見えるようにする（範囲から出ても0.5秒見え続ける）。詠唱型。光線系に乗せると、光線が出た瞬間にその通り道のまわり（同じ大きさ）の敵を光らせる（照射魔法は0.5秒ごと）',m:[['scanR',5,'a',null,'scanR'],['dmg',-15,'p'],['speed',-30,'p'],['cast',0.4,'a']]},
-  {id:'hex1',c:'bullet',n:'カース',fx:'魔弾の代わりに「呪い」を撃つ。詠唱が終わった瞬間に、狙った先の敵へ届く（弾は飛ばない。射程は初期で12m。弾速が上がると、上がった分の半分だけ伸びる）。相手には弾道が見えず、どこから来たかもわからない（相手にわかるのは、こちらの体の前に出る紫の魔法陣だけ）。呪われた敵は、6秒かけてダメージを受ける（1秒に4回、じわじわ。何回でも重なる）。代償としてダメージ−17%（初期で1発合計24.9。体力100の相手は5発で倒せる。4発だとわずかに足りない）・連射速度−40%。誘導は乗らない。貫通・壁抜けもしない（1人に当たったらそこで終わり）。跳弾（スキップ・ミラー）を持つと、壁に当たった所に魔法陣が開いて、反射した向きへもう一度呪いが飛ぶ。アンブッシュを持つと、壁や床に当たった所に呪いの魔法陣が残って待ち、撃ち切ると一番近い見える敵へ一斉に呪いを飛ばす。光線系と一緒に持つと呪いが優先される。爆発弾・ノックバック弾は届いた所（何にも当たらなければ射程の端の空中）で発動し、電磁・索敵は通り道に乗る（光線と同じ）。直撃すると魔力循環も働く',m:[['hex',1,'a',null,'hex'],['hexRange',12,'a',null,'hexRange'],['cast',0.6,'a'],['dmg',-17,'p'],['rate',-40,'p'],['mag',-1,'a'],['reload',0.2,'a']]},
-  {id:'hex2',c:'bullet',n:'マレディクト',r:'R',fx:'カースの上位版。魔弾の代わりに「呪い」を撃つ。射程が長い（初期で20m。弾速が上がると、上がった分の半分だけ伸びる）。詠唱が終わった瞬間に届き、相手には弾道が見えない（わかるのは紫の魔法陣だけ）。呪われた敵は6秒かけてダメージを受ける（1秒に4回、何回でも重なる。ダメージは下がらない：初期で1発合計30。体力100の相手は4発で倒せる）。誘導・貫通・壁抜けは乗らない。跳弾・アンブッシュはカースと同じように使える。代償として詠唱0.9秒・連射速度−40%・魔力3発に固定・補充時間+0.5秒。爆発弾・ノックバック弾は届いた所（何にも当たらなければ射程の端の空中）で発動し、電磁・索敵は通り道に乗る（光線と同じ）。直撃すると魔力循環も働く',m:[['hex',1,'a',null,'hex'],['hexRange',20,'a',null,'hexRange'],['cast',0.9,'a'],['rate',-40,'p'],['mag',-2,'a'],['reload',0.5,'a']]},
-  {id:'hex3',c:'bullet',n:'アナテマ',r:'E',fx:'呪いの最上位。魔弾の代わりに「呪い」を撃つ（射程は初期で16m。弾速が上がると、上がった分の半分だけ伸びる）。詠唱が終わった瞬間に届き、相手には弾道が見えない（わかるのは紫の魔法陣だけ）。呪われた敵は、6秒かけてじわじわ「ルイン」がたまっていく（1秒に4回、何回でも重なる。初期で1発合計30）。ルインは回復しても消えず、今の体力以上になると即死する（浄化ロールで消せる）。誘導・貫通・壁抜けは乗らない。跳弾・アンブッシュは使える。代償として詠唱1.2秒・連射速度−40%・魔力3発に固定・補充時間+0.5秒。爆発弾・ノックバック弾は届いた所（何にも当たらなければ射程の端の空中）で発動し、電磁・索敵は通り道に乗る（光線と同じ）。直撃すると魔力循環も働く',m:[['hex',1,'a',null,'hex'],['hexRuin',1,'a',null,'hexRuin'],['hexRange',16,'a',null,'hexRange'],['cast',1.2,'a'],['rate',-40,'p'],['mag',-2,'a'],['reload',0.5,'a']]},
+  {id:'hex1',c:'bullet',n:'カース',fx:'魔弾の代わりに「呪い」を撃つ。詠唱が終わった瞬間に、狙った先の敵へ届く（弾は飛ばない。射程は初期で12m。弾速が上がると、上がった分の半分だけ伸びる）。相手には弾道が見えず、どこから来たかもわからない（相手にわかるのは、こちらの体の前に出る紫の魔法陣だけ）。呪われた敵は、6秒かけてダメージを受ける（1秒に4回、じわじわ。何回でも重なる）。代償としてダメージ−17%（初期で1発合計24.9。体力100の相手は5発で倒せる。4発だとわずかに足りない）・連射速度−40%。誘導は乗らない。貫通・壁抜けもしない（1人に当たったらそこで終わり）。跳弾（スキップ・ミラー）を持つと、壁に当たった所に魔法陣が開いて、反射した向きへもう一度呪いが飛ぶ。アンブッシュを持つと、壁や床に当たった所に呪いの魔法陣が残って待ち、撃ち切ると一番近い見える敵へ一斉に呪いを飛ばす。光線系と一緒に持つと呪いが優先される。爆発弾・ノックバック弾は届いた所（何にも当たらなければ射程の端の空中）で発動し、電磁・索敵は通り道に乗る（光線と同じ）。直撃すると魔力循環も働く。目つぶし弾・腐敗弾・フロスト・回復阻害弾・重圧弾・スタッガー弾の効果は、呪いが届いた瞬間に1回だけ付く（6秒のじわじわの1回ごとには付かない）',m:[['hex',1,'a',null,'hex'],['hexRange',12,'a',null,'hexRange'],['cast',0.6,'a'],['dmg',-17,'p'],['rate',-40,'p'],['mag',-1,'a'],['reload',0.2,'a']]},
+  {id:'hex2',c:'bullet',n:'マレディクト',r:'R',fx:'カースの上位版。魔弾の代わりに「呪い」を撃つ。射程が長い（初期で20m。弾速が上がると、上がった分の半分だけ伸びる）。詠唱が終わった瞬間に届き、相手には弾道が見えない（わかるのは紫の魔法陣だけ）。呪われた敵は6秒かけてダメージを受ける（1秒に4回、何回でも重なる。ダメージは下がらない：初期で1発合計30。体力100の相手は4発で倒せる）。誘導・貫通・壁抜けは乗らない。跳弾・アンブッシュはカースと同じように使える。代償として詠唱0.9秒・連射速度−40%・魔力3発に固定・補充時間+0.5秒。爆発弾・ノックバック弾は届いた所（何にも当たらなければ射程の端の空中）で発動し、電磁・索敵は通り道に乗る（光線と同じ）。直撃すると魔力循環も働く。目つぶし弾・腐敗弾・フロスト・回復阻害弾・重圧弾・スタッガー弾の効果は、呪いが届いた瞬間に1回だけ付く（6秒のじわじわの1回ごとには付かない）',m:[['hex',1,'a',null,'hex'],['hexRange',20,'a',null,'hexRange'],['cast',0.9,'a'],['rate',-40,'p'],['mag',-2,'a'],['reload',0.5,'a']]},
+  {id:'hex3',c:'bullet',n:'アナテマ',r:'E',fx:'呪いの最上位。魔弾の代わりに「呪い」を撃つ（射程は初期で16m。弾速が上がると、上がった分の半分だけ伸びる）。詠唱が終わった瞬間に届き、相手には弾道が見えない（わかるのは紫の魔法陣だけ）。呪われた敵は、6秒かけてじわじわ「ルイン」がたまっていく（1秒に4回、何回でも重なる。初期で1発合計30）。ルインは回復しても消えず、今の体力以上になると即死する（浄化ロールで消せる）。誘導・貫通・壁抜けは乗らない。跳弾・アンブッシュは使える。代償として詠唱1.2秒・連射速度−40%・魔力3発に固定・補充時間+0.5秒。爆発弾・ノックバック弾は届いた所（何にも当たらなければ射程の端の空中）で発動し、電磁・索敵は通り道に乗る（光線と同じ）。直撃すると魔力循環も働く。目つぶし弾・腐敗弾・フロスト・回復阻害弾・重圧弾・スタッガー弾の効果は、呪いが届いた瞬間に1回だけ付く（6秒のじわじわの1回ごとには付かない）',m:[['hex',1,'a',null,'hex'],['hexRuin',1,'a',null,'hexRuin'],['hexRange',16,'a',null,'hexRange'],['cast',1.2,'a'],['rate',-40,'p'],['mag',-2,'a'],['reload',0.5,'a']]},
   {id:'ruin',c:'bullet',n:'ルイン付与',r:'R',fx:'与えるダメージがすべて「ルイン」になる。ルインは体力を減らさず、体力バーの反対側（右）からたまっていき、ずっと残る（回復しても消えない。浄化ロールでだけ消せる。倒れて復帰すると消える）。ルインが相手の今の体力以上になると、その場で即死する（衰弱がある時は、衰弱で削れる分を引いた体力で比べる）。代償としてダメージ−15%・補充時間+0.5秒・魔力−1',m:[['ruinHit',1,'a',null,'ruinHit'],['dmg',-15,'p'],['reload',0.5,'a'],['mag',-1,'a']]},
   {id:'zap1',c:'bullet',n:'スタティック',fx:'魔弾が黄色の電気をまとう。飛んでいる間、0.25秒ごとに、魔弾から1.5m以内の敵へ 魔弾のダメージの1/8 を与える（直撃のダメージは別に入るが、直撃は30%下がる。電気のダメージは下がらない）。光線系に乗せると、光線が出た瞬間にその通り道のまわり（同じ範囲）へ一気に放電して 光線のダメージの1/8 を与える（照射魔法は出し始めの1回だけ）',m:[['zap',1,'a',0],['speed',-60,'p'],['mag',-2,'a'],['reload',1,'a']]},
   {id:'zap2',c:'bullet',n:'ボールライトニング',r:'R',fx:'魔弾が黄色の電気をまとう。飛んでいる間、0.25秒ごとに、魔弾から2m以内の敵へ 魔弾のダメージの5/16 を与える（直撃のダメージは別に入るが、直撃は30%下がる。電気のダメージは下がらない）。光線系に乗せると、光線が出た瞬間にその通り道のまわり（同じ範囲）へ一気に放電して 光線のダメージの1/8 を与える（照射魔法は出し始めの1回だけ）',m:[['zap',2,'a',0],['speed',-70,'p'],['cast',0.4,'a'],['mag',-2,'a'],['reload',1,'a']]},
@@ -869,7 +874,7 @@ const CARDS = [
   {id:'homing1',c:'bullet',n:'スニッフ',fx:'前方の敵へ弱く曲がる。弾速が32m/秒より速いほど追尾が弱まる。追尾の強さは全カード合計で2.5まで',m:[['homing',0.5,'a',0.25],['speed',-30,'p'],['dmg',-20,'p'],['reload',0.5,'a']]},
   {id:'homing2',c:'bullet',n:'ハウンド',fx:'前方の敵へ曲がる。弾速が32m/秒より速いほど追尾が弱まる。追尾の強さは全カード合計で2.5まで',m:[['homing',1,'a',0.4],['speed',-35,'p'],['dmg',-30,'p'],['reload',0.5,'a']]},
   {id:'seek1',c:'bullet',n:'ウィスプ',fx:'とても遅い魔弾。見えた敵を一度ロックすると、壁の向こうに隠れてもその敵へゆっくり飛んでいく。障害物を少しだけよけて回り込む（よけるのはあまりうまくない）（よけている間と、よけた後0.6秒は弾速が60%に落ちる）。4秒飛ぶと消える（弾速は毎秒8mほどで、歩くより少し速い程度。約32m）。詠唱なし。魔力は3発に固定',m:[['seek',1,'a',null,'seek'],['seekRange',4,'a',null,'seekRange'],['speed',-80,'p'],['dmg',-35,'p'],['mag',-2,'a'],['reload',0.5,'a']]},
-  {id:'seek2',c:'bullet',n:'ファミリア',r:'R',fx:'追尾系でいちばん遅い魔弾。見えた敵を一度ロックすると、壁の向こうに隠れてもその敵へ飛んでいき、障害物をしっかりよけて回り込む（よけている間と、よけた後0.6秒は弾速が60%に落ちる）。6秒飛ぶと消える（弾速は毎秒7mほどで、歩くより少し速い程度。約43m）。詠唱型。魔力は3発に固定',m:[['seek',2,'a',null,'seek'],['seekRange',6,'a',null,'seekRange'],['speed',-82,'p'],['dmg',-30,'p'],['cast',0.4,'a'],['mag',-2,'a'],['reload',0.8,'a']]},
+  {id:'seek2',c:'bullet',n:'ファミリア',r:'R',fx:'追尾系でいちばん遅い魔弾。見えた敵を一度ロックすると、壁の向こうに隠れてもその敵へ飛んでいき、障害物をしっかりよけて回り込む（よけている間と、よけた後0.6秒は弾速が60%に落ちる）。6秒飛ぶと消える（弾速は毎秒6mほどで、歩くのと同じくらい。約35m）。詠唱型。魔力は3発に固定',m:[['seek',2,'a',null,'seek'],['seekRange',6,'a',null,'seekRange'],['speed',-85,'p'],['dmg',-30,'p'],['cast',0.4,'a'],['mag',-2,'a'],['reload',0.8,'a']]},
   {id:'homing3',c:'bullet',n:'リーパー',r:'R',fx:'詠唱型。前方の敵へ強く曲がる。弾速が32m/秒より速いほど追尾が弱まる。追尾の強さは全カード合計で2.5まで',m:[['homing',1.8,'a',0.5],['speed',-40,'p'],['dmg',-30,'p'],['cast',0.3,'a'],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'boom4',c:'bullet',n:'ニュークリア',r:'L',fx:'爆発弾の最上位。爆発弾を持っていなくてもカード候補に出る。爆発弾（スパーク・バースト・インフェルノ）を持っている時に取ると、その爆発弾と入れ替わる。4秒の詠唱で撃つ超巨大爆発（範囲6.5m）。詠唱中は頭の上に赤い光の玉が育ち、特殊な唸る音がして、相手にも見えて聞こえる。ダメージ+150%、爆発は弾のダメージの200%（初期で中心150）。魔力は1発に固定。自分も爆発に巻き込まれるとダメージを受ける。直撃した敵には、直撃のダメージの代わりに爆発の中心のダメージ（初期で150）が入る。光線系に乗せた場合は、光線が当たった所に爆発の範囲を示す赤い魔法陣が出て、1.5秒後に爆発する（その間に逃げられる。直撃は普通のダメージ）',m:[['boomR',6.5,'a',1],['boomPct',200,'a',25],['dmg',150,'p'],['mag',-4,'a'],['rate',-50,'p'],['reload',2.5,'a'],['speed',-80,'p'],['cast',4,'a'],['nuke',1,'a',null,'nuke']]},
   {id:'elf',c:'body',n:'エルフ',r:'R',fx:'種族。詠唱が25%速くなる（どの詠唱にも効く）。移動速度+10%。代償として最大体力−20%。種族は1つしか持てない（種族を持っている間は、ほかの種族はカード候補に出ない）',m:[['elf',1,'a',null,'elf'],['castSpd',25,'a',null,'castSpd'],['move',10,'p'],['maxHp',-20,'p']]},
@@ -943,12 +948,12 @@ const CARDS = [
   {id:'decoy2',c:'roll',n:'写し身',r:'R',fx:'分身の仲間。ロールした瞬間、自分とまったく同じ見た目の分身が、向いている方向へ自分の歩く速さでまっすぐ歩いていく（落ちる所では落ちる）。ロールしている間は自分が見えなくなる（音なし・撃つのも自由）。何もしなければ5秒で静かに消える。分身にダメージが入ると、すぐにその場で炸裂し（閃光はなし）、撃った敵に3秒間スキャン（位置バレ）を付ける（壁越しに光って見え、追尾・誘導弾の狙いにもなる。撃った相手の画面には「位置を知られた」警告が出る）',m:[['decoy',2,'a',null,'decoy']]},
   {id:'decoy',c:'roll',n:'分身',fx:'ロールした瞬間、自分とまったく同じ見た目の分身（種族の大きさや名前も同じ）が出て、自分の向いている方向へ、自分の歩く速さでまっすぐ歩いていく（落ちる所では落ちる）。ロールしている間は自分が見えなくなる（透明化と違って音も出ず、撃つのも自由）。相手からは、ロールしたのか、歩き続けているのか分からない。分身は何もしなければ5秒で静かに消える。分身にダメージが入ると、その場で止まって金色に光り、0.4秒後に閃光で炸裂する（その時、分身の方を向いていた敵は2秒間画面が真っ白になる。すぐ目をそらせば避けられる）',m:[['decoy',1,'a',null,'decoy']]},
   {id:'cleanse',c:'roll',n:'浄化ロール',fx:'ロールした瞬間、自分にかかっている状態異常（目つぶし・閃光・毒・氷結・腐敗・衰弱・スタン・ルインなど）をすべて解除する',m:[['cleanse',1,'a',null,'cleanse'],['rollCd',30,'p']]},
-  {id:'healroll',c:'roll',n:'ヒールロール',fx:'ロールすると自分の体力が回復する',m:[['rollHeal',10,'a'],['rollCd',80,'p']]},
+  {id:'healroll',c:'roll',n:'ヒールロール',r:'R',fx:'ロールすると自分の体力が回復する',m:[['rollHeal',10,'a'],['rollCd',80,'p']]},
   {id:'gravbomb',c:'roll',n:'グラビティボム',r:'E',fx:'ロールした瞬間、見ている方向へ山なりに吸い込みの玉を投げる。壁や床に当たった0.4秒後、その場所の半径6m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+100%',m:[['gravBomb',1,'a',null,'gravBomb'],['rollCd',100,'p']]},
   {id:'vortex',c:'roll',n:'ボルテックス',r:'E',fx:'ロールが終わった場所に紫の渦を置き、0.8秒後にその場所の半径7m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+50%',m:[['vortex',1,'a',null,'vortex'],['rollCd',50,'p']]},
   {id:'staggerroll',c:'roll',n:'スタッガーの魔法陣',r:'R',fx:'ロールが終わった場所にオレンジの魔法陣が出て、1.5秒後に周囲6.5mの敵を3秒間スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%・画面が白黒になり照準が揺れる）にする。代償としてロールの待ち時間+50%',m:[['staggerRoll',1,'a',null,'staggerRoll'],['rollCd',50,'p']]},
   {id:'knockroll',c:'roll',n:'衝撃の魔法陣',r:'R',fx:'ロールが終わった場所に橙色の魔法陣が広がり、0.2秒後に半径4m以内の敵を外へ吹き飛ばす（ダメージはなし）。魔力転写の着弾点・追いロールでも出る',m:[['rollKnock',1,'a',null,'rollKnock'],['rollCd',60,'p']]},
-  {id:'healroll2',c:'roll',n:'ヒールサークル',fx:'ロールが終わった場所に回復の魔法陣（半径7.5m）が出て、1秒後にその中にいる全員（自分・味方・敵も）の体力を10回復する。魔力転写で着弾点にも出せる',m:[['healArea',10,'a'],['rollCd',80,'p']]},
+  {id:'healroll2',c:'roll',n:'ヒールサークル',r:'R',fx:'ロールが終わった場所に回復の魔法陣（半径7.5m）が出て、1秒後にその中にいる全員（自分・味方・敵も）の体力を10回復する。魔力転写で着弾点にも出せる',m:[['healArea',10,'a'],['rollCd',80,'p']]},
   {id:'devilpact',c:'roll',n:'悪魔との契約',r:'E',fx:'ロールが時間ではたまらなくなる代わりに、魔弾や光線を敵に直接当てた瞬間（タックルが当たった時も）、ロールがすぐに全部たまる（爆発・毒・タレットなどでは たまらない）。ロールはふつうに転がる。代償として最大体力が半分になり、受ける回復量も半分になる',m:[['rollOnHit',1,'a',null,'rollOnHit'],['maxHp',-50,'p'],['healRecv',-50,'p']]},
   {id:'forceroll',c:'roll',n:'弾切れ回避',fx:'自分でロールできなくなる。代わりに、魔力を撃ち切った瞬間に自動でロールする（ロールの再使用時間に関係なく必ず出る。向きは移動キーの方向、押していなければ前）。装填ロール・撃ち切りロールと組み合わせると、撃ち切るたびに自動ロールで即補充される',m:[['forceRoll',1,'a',null,'forceRoll']]},
   {id:'emptyroll',c:'roll',n:'撃ち切りロール',r:'R',fx:'魔力を撃ち切った（0になった）状態でロールすると、即座に補充完了。弾が残っている時のロールでは補充されない',m:[['emptyRoll',1,'a',null,'emptyRoll'],['reload',1,'a'],['rollCd',1,'a'],['rate',-30,'p']]},
@@ -980,7 +985,7 @@ const CARDS = [
   {id:'adversity',c:'special',n:'逆境',fx:'生きている味方（自分を含む）が、生きている敵より少ない間、与えるダメージが20%上がる',m:[['adversity',20,'a',null,'adversity']]},
   {id:'laststand',c:'special',n:'最後の一人',fx:'自分のチームで生き残りが自分だけになると、移動速度+20%、ロールの再使用時間-30%。最後の一人になった瞬間だけ、敵全員の位置が壁越しに0.5秒見える。訓練場では「味方の的」がオフの時が最後の一人の扱い',m:[['lastStand',1,'a',null,'lastStand']]},
   {id:'glacier',c:'special',n:'氷河期',r:'E',fx:'8秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径10mの氷のエリアを7秒間広げる（描いている様子は相手にも見える）。エリアに入った敵は氷結する（移動速度50%）。エリアが消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['glacier',1,'a',null,'glacier'],['dmg',-15,'p']]},
-  {id:'powercircle',c:'special',n:'力の魔法陣',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径2mの赤い魔法陣を7秒間置く（描いている様子は相手にも見える）。その上に立っている間、自分の与えるダメージが2倍。魔法陣が消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['powerCircle',1,'a',null,'powerCircle'],['reload',0.5,'a']]},
+  {id:'powercircle',c:'special',n:'力の魔法陣',r:'E',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分を中心に半径6mの赤い魔法陣を7秒間置く（描いている様子は相手にも見える）。その上に立っている間、自分の与えるダメージが2倍。魔法陣が消えてから6秒は描けない。自分が倒れた時・ラウンドが終わった時に消える',m:[['powerCircle',1,'a',null,'powerCircle'],['reload',0.5,'a']]},
   {id:'orbit',c:'special',n:'オービット',r:'L',fx:'5秒間まったく動かずにいると、足元に魔法陣を描き終わり、自分の頭の少し上に浮かぶ宝石「オービット」（体力40）を呼び出す（描いている様子は相手にも見える）。オービットは自分についてくるタレットで、頭の上が天井などでふさがっている時は少し後ろに下がる。20m以内で見えている一番近い敵に、姿が見えてから1秒後から、自分と同じ魔弾をダメージ−50%・詠唱1.2倍で撃つ（装弾数・補充も自分と同じ）。目つぶし・閃光はタレットと同じように効く。呼べるのは1つまで（タレットとは同時に持てず、オービットが優先）。壊されたら8秒は呼べない。自分が倒れた時・ラウンドが終わった時に消える',m:[['orbit',1,'a',null,'orbit'],['maxHp',-20,'a']]},
   {id:'sorg',c:'special',n:'ソルガニール',r:'L',fx:'敵を画面の中央（照準のまわり約9度）に捉えている間、その敵へのゲージが溜まる。1対1では7秒、チーム戦では5秒溜まりきると、その敵は自分が目を離すまでスタンする（中央から外れるか、見えなくなると解ける）。中央から外れても画面のどこかに見えていれば溜まった分は残り、画面から完全に見えなくなると0に戻る。溜めている間も撃てる。溜まっている間、相手の状態異常の欄に警告が出る。代償としてダメージ−15%、リロード+0.5秒',m:[['sorg',1,'a',null,'sorg'],['dmg',-15,'p'],['reload',0.5,'a']]},
   {id:'teleport',c:'special',n:'テレポーテーション',r:'R',fx:'4秒間まったく動かずにいると、足元にテレポートの魔法陣を描く（2つまで。描いている様子も魔法陣も相手に見える）。自分には魔法陣が壁越しでも見え、照準を向けてロールのキーを押すと、ロールの代わりにその魔法陣へ瞬間移動する（ロールを1回使い、その魔法陣は消える）。魔法陣は体力1で、相手に撃たれると壊れ、4秒は描けない。飛べるのは20m以内の魔法陣だけで、飛ぶと音がする（相手にも聞こえる）。代償としてロールの待ち時間+40%',m:[['teleport',1,'a',null,'teleport'],['rollCd',40,'p']]},
@@ -1405,7 +1410,7 @@ function turretFlash(at){ const t = P.turret; if (!t) return; const eye = t.pos.
   if (eye.distanceTo(at) < FLASH_R && sightClear(eye, at)) { t.flashUntil = now() + FLASH_TIME; t.castT = 0; t.ck = 0; note('タレットが閃光で止まった'); } }
 function turretHurt(d, bl, from){ const t = P.turret; if (!t || !(d > 0 && d < 1000)) return; if (GAME.on && !gFoe(from)) return;
   t.hp -= d; t.hitAt = now(); if (bl) t.blindUntil = now() + BLIND_TIME; if (t.hp <= 0) turretRemove(t.orbit ? 'オービットが壊された（8秒は呼べない）' : 'タレットが壊された（8秒は置けない）'); }
-const STILL_BUILD = 5, GLACIER_BUILD = 8, STILL_COOL = 6, GLACIER_R = 10, GLACIER_TIME = 7, GLACIER_SLOW = 0.5, POWER_R = 2, POWER_TIME = 7, POWER_MUL = 2; // 静止時の魔法陣（氷河期・力の魔法陣）
+const STILL_BUILD = 5, GLACIER_BUILD = 8, STILL_COOL = 6, GLACIER_R = 10, GLACIER_TIME = 7, GLACIER_SLOW = 0.5, POWER_R = 6, POWER_TIME = 7, POWER_MUL = 2; // 静止時の魔法陣（氷河期・力の魔法陣）
 const stillZones = [];
 function stillK(){ const sb = P.sb || 0; if (sb <= 0) return 0; const T = S.powerCircle > 0 && !stillZones.some(z => z.type === 'pow') && sb < STILL_BUILD ? STILL_BUILD : GLACIER_BUILD; return Math.min(1, sb / T); } // 描いている魔法陣の進み（次に出るものまで）
 function onPowerCircle(){ for (const z of stillZones) if (z.type === 'pow' && Math.hypot(P.pos[0] - z.pos.x, P.pos[2] - z.pos.z) <= POWER_R && Math.abs(P.pos[1] - z.pos.y) < 1.5) return true; return false; }
@@ -1444,6 +1449,7 @@ function orbitSpot(){ // オービットの居場所：頭の少し上。天井�
   const x = P.pos[0], y = P.pos[1], z = P.pos[2], o = [x, y + 1.7, z], up = [0, 1, 0], need = ORBIT_UP + 1.3 + 0.4 - 1.7; let t = need; for (const b of boxesSeg(o, up, need)) t = Math.min(t, segBox(o, up, need, b.mn, b.mx, 0));
   if (t >= need) return new THREE.Vector3(x, y + ORBIT_UP, z);
   const bx = Math.sin(P.yaw) * ORBIT_BACK, bz = Math.cos(P.yaw) * ORBIT_BACK; return new THREE.Vector3(x + bx, y + 0.5, z + bz); }
+const TELE_AIM_R = 1.3; // 照準で魔法陣を選ぶ判定の半径（見た目の円 TELE_R より少し広い。2026-12-11 に 0.9→1.3）
 const TELE_BUILD = 4, TELE_R = 0.9, TELE_COOL = 4, TELE_MAX = 2, TELE_RANGE = 20; // テレポーテーション：4秒動かずにいると足元に魔法陣（2つまで・相手にも見え、体力1で壊せる）。照準を向けてロールでそこへ瞬間移動（レアは20mまで）・壊されたら4秒は描けない
 function makeTeleMesh(color, mine){ const g = new THREE.Group(), o = {color, side:THREE.DoubleSide, transparent:true, depthWrite:false, ...(mine ? {depthTest:false} : {})}, mt = new THREE.MeshBasicMaterial({...o, opacity:0.9}), mf = new THREE.MeshBasicMaterial({...o, opacity:0.2});
   const ring = new THREE.Mesh(new THREE.RingGeometry(TELE_R - 0.1, TELE_R, 48), mt), disc = new THREE.Mesh(new THREE.CircleGeometry(TELE_R, 48), mf), in1 = new THREE.Mesh(new THREE.RingGeometry(TELE_R * 0.55, TELE_R * 0.55 + 0.06, 4), mt), in2 = new THREE.Mesh(new THREE.RingGeometry(TELE_R * 0.55, TELE_R * 0.55 + 0.06, 4), mt);
@@ -1454,10 +1460,10 @@ function teleK(){ return teles.length >= teleMax() ? 0 : (P.tpb || 0) / TELE_BUI
 function teleDrop(t){ const i = teles.indexOf(t); if (i >= 0) teles.splice(i, 1); scene.remove(t.g); }
 function teleRemove(){ while (teles.length) teleDrop(teles[0]); }
 function teleHurt(from, id){ const t = teles.find(v => v.id === id) || (teles.length === 1 ? teles[0] : null); if (!t || (GAME.on && !gFoe(from))) return; teleDrop(t); P.tpCool = now() + TELE_COOL; note('テレポートの魔法陣が壊された（4秒は描けない）'); }
-function teleAim(){ // 照準の先が魔法陣そのもの（半径0.9mの円）に重なっているか（壁越しでもよい。レアは20mまで）
+function teleAim(){ // 照準の先が魔法陣の周り（半径 TELE_AIM_R の円）に重なっているか（壁越しでもよい。レアは20mまで）
   const f = new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation); let best = null, bt = Infinity; if (f.y > -1e-4) return null;
   for (const t of teles) { const L = t.pos.distanceTo(cam.position); if (L < 0.8 || (!(S.teleFar > 0) && L > TELE_RANGE * stkK('d', 'teleport'))) continue; const k = (t.pos.y + 0.05 - cam.position.y) / f.y; if (!(k > 0)) continue;
-    if (Math.hypot(cam.position.x + f.x * k - t.pos.x, cam.position.z + f.z * k - t.pos.z) <= TELE_R && k < bt) { bt = k; best = t; } }
+    if (Math.hypot(cam.position.x + f.x * k - t.pos.x, cam.position.z + f.z * k - t.pos.z) <= TELE_AIM_R && k < bt) { bt = k; best = t; } }
   return best; }
 function teleTick(dt){
   const want = S.teleport > 0, ok = want && !P.spec && !P.downUntil && !gFrozen() && arena !== -2;
@@ -1865,7 +1871,7 @@ function moveAxis(i, d){
   if (ramps.length) rampAxis(i, d, prev);
 }
 const SEEK_AVOID_SLOW = 0.6, SEEK_AVOID_TIME = 0.6; // ロック弾：障害物をよけた時は、0.6秒間 弾速が60%に
-const SEEK = [null, {turn:1.3, look:3, offs:[0.6, -0.6, 1.2, -1.2]}, {turn:2.4, look:6, offs:[0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6]}]; // ロック弾：曲がる速さ（ラジアン/秒）・前をどれだけ先まで見てよけるか（m）・よける向きの候補
+const SEEK = [null, {turn:1.8, look:3, offs:[0.6, -0.6, 1.2, -1.2]}, {turn:2.4, look:6, offs:[0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6]}]; // ロック弾：曲がる速さ（ラジアン/秒）・前をどれだけ先まで見てよけるか（m）・よける向きの候補
 function seekBlocked(o, d, len, r){ const oo = [o.x, o.y, o.z], dd = [d.x, d.y, d.z]; for (const b of boxesSeg(oo, dd, len)) if (b.t !== 1 && segBox(oo, dd, len, b.mn, b.mx, r) < len) return true; return false; }
 function seekSteer(s, dt){ // 見えた敵を一度ロックしたら、壁の向こうに隠れてもその敵へ向かう。前に障害物があれば、よけられる向きへ回り込む
   const T = SEEK[Math.min(2, s.seek)], dir = s.vel.clone().normalize(); if (!s.seekSp) s.seekSp = s.vel.length(); // もとの弾速を覚えておく
@@ -2179,7 +2185,7 @@ function fireHex(d, dmg, from, left){ // 呪い：詠唱が終わった瞬間に
   { const a = from ? start.clone() : cam.position.clone().add(new THREE.Vector3(0.28, -0.22, -0.5).applyEuler(cam.rotation)), len = a.distanceTo(end), m = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({color:'#9b4dff', transparent:true, opacity:0.35, depthWrite:false})); m.position.copy(a).add(end).multiplyScalar(0.5); m.lookAt(end); m.scale.set(0.03, 0.03, len); scene.add(m); beams.push({m, t:0, w:0.03}); } // 自分にだけ見える細い線
   { const len = start.distanceTo(end); zapBeam(start, d, len, dmg); scanBeam(start, d, len); } // 電磁・索敵は光線と同じく通り道に乗る
   const fx = () => { if (S.boomR > 0) { if (S.nuke > 0) placeBomb(end, S.boomR, dmg * S.boomPct / 100); else explode(end, S.boomR, dmg * S.boomPct / 100, best, true); } if (S.knockR > 0) knock(end, S.knockR, S.knockF); }; // 爆発・ノックバックは届いた所で起きる（何にも当たらなければ射程の端＝空中で）
-  if (best) { applyHex(best, dmg * wingK(bw), end); fx(); refundAmmo(); return; } // 1人に当たったらそこで終わり（貫通しない）。直撃で魔力循環も働く
+  if (best) { hexStatus(best); applyHex(best, dmg * wingK(bw), end); fx(); refundAmmo(); return; } // 1人に当たったらそこで終わり（貫通しない）。直撃で魔力循環も働く
   if ((S.reflect === 1 || S.reflect === 3) && wb && wall < R && !from) { // リバウンド・ホーミングリコシェ：壁に魔法陣が開いて光り、少し待ってから一番近い見える敵へ呪いを飛ばす（いなければ普通に跳ね返る）
     const q = end, fd = [[q.x - wb.mn[0], 0, -1], [wb.mx[0] - q.x, 0, 1], [q.y - wb.mn[1], 1, -1], [wb.mx[1] - q.y, 1, 1], [q.z - wb.mn[2], 2, -1], [wb.mx[2] - q.z, 2, 1]].sort((a, b) => a[0] - b[0])[0], n = new THREE.Vector3(); n.setComponent(fd[1], fd[2]);
     const rd = d.clone().addScaledVector(n, -2 * d.dot(n)).normalize(), at = q.clone().addScaledVector(n, 0.12), akl = handL();
@@ -2210,6 +2216,15 @@ function updateHexTraps(dt){
     if (h.launchAt) { h.mt.color.set(Math.floor(now() * 16) % 2 ? '#ffffff' : '#9b4dff'); h.g.scale.setScalar(0.5 * (1.3 + 0.2 * Math.sin(now() * 40))); }
     if (h.launchAt && now() >= h.launchAt) { scene.remove(h.g); h.mt.dispose(); hexTraps.splice(i, 1); const f = nearestFoe(h.at, true); const dir = f ? f.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(h.at).normalize() : h.rd; if (f && f.netId) netLockOut(f.netId); fireHex(dir, h.dmg, h.at, 0); }
   }
+}
+function hexStatus(e){ // 呪いが届いた瞬間に1回だけ、弾の状態異常（目つぶし・氷結・腐敗・回復阻害・重圧・スタッガー）を付ける。6秒のじわじわの1回ごとには付かない
+  if (!alive(e) || e.kind === 'decoy' || e.kind === 'turret') return;
+  if (S.blind > 0) e.blindUntil = Math.max(e.blindUntil || 0, now() + BLIND_TIME * stkK('t', 'blind'));
+  if (S.ice > 0) { const ic = CARDS.find(c => c.id === (active.has('ice2') ? 'ice2' : 'ice')); e.slowUntil = now() + ic.it * stkK('t', 'ice', 'ice2'); e.slowF = ic.is; }
+  if (S.rot > 0 || now() < e.miasmaUntil) { if (now() >= e.rotUntil) e.rot = 0; e.rot = Math.min(ROT_MAX, e.rot + 1); e.rotUntil = now() + ROT_TIME * (S.rot > 0 ? stkK('t', 'rot') : 1); }
+  if (S.curse > 0) e.curseUntil = now() + S.curse;
+  if (S.heavyHit > 0) e.heavyUntil = now() + HEAVY_TIME * stkK('t', 'heavyhit');
+  if (S.staggerHit > 0) e.staggerUntil = now() + STAGGER_TIME * stkK('t', 'staggershot');
 }
 function applyHex(e, total, at){
   const ru = S.hexRuin > 0; // 呪いのダメージがルインになる（アナテマ）
@@ -2355,10 +2370,10 @@ const ropeM = new THREE.MeshBasicMaterial({color:'#c79bff'}), rope = new THREE.M
 rope.visible = hook.visible = false; scene.add(rope, hook);
 function updateRope(dt){
   let to = null;
-  const pulled = enemies.find(e => e.pull && !e.pull.vx); // 吸い込み（ボルテックス・グラビティボム）ではグラップルの縄を出さない
   if (P.grapple) to = P.grapple.pt;
-  else if (pulled) to = pulled.pos.clone().add(new THREE.Vector3(0, 1.2, 0));
+  else if (ropeE) { ropeE.t += dt; if (ropeE.t > 0.3 || !alive(ropeE.e)) ropeE = null; else to = ropeE.e.pos.clone().add(new THREE.Vector3(0, 1.2 * (ropeE.e.sz || 1), 0)); } // 敵に刺さった縄：引き寄せの間（0.3秒）だけ
   else if (ropeMiss) { ropeMiss.t += dt; to = ropeMiss.to; if (ropeMiss.t > 0.15) ropeMiss = null; }
+  P.ropeTo = to; P.ropeAt = now(); // 相手の画面にも縄を出す（位置と一緒に送る）
   if (!to) { rope.visible = hook.visible = false; return; }
   const start = cam.position.clone().add(new THREE.Vector3(0.28, -0.22, -0.5).applyEuler(cam.rotation)), len = start.distanceTo(to);
   rope.visible = hook.visible = true; rope.position.copy(start).add(to).multiplyScalar(0.5); rope.lookAt(to); rope.scale.set(0.05, 0.05, len);
@@ -2542,6 +2557,7 @@ function updateShots(dt){
     aimPt.copy(cam.position).addScaledVector(f, t);
   }
   for (const s of shots.slice()) { hitHandL = !!s.akL; hitTur = !!s.tur; hitBlood = s.bl || null;
+    if (s.mar === 1 && (!P.holding || !(S.mar > 0) || P.hp <= 0 || P.spec || !(P.marShots || []).includes(s))) { s.mar = 3; s.vel.copy(s.marV); s.life = Math.min(s.life, SHOT_SAFETY_LIFE); } // パペットマスター：離す以外の理由（メニュー・魔力切れ・やられた・カードが外れた など）で置くのが止まった時、置いた弾がずっと浮かんで残らないよう、置いた時の向きへ飛ばす
     if (s.mar === 1) { // パペットマスター：少し進んだ所で止まって、離すまで浮かぶ
       s.marK = Math.min(1, s.marK + dt / 0.3); const e = 1 - (1 - s.marK) * (1 - s.marK), off = s.marFrom.clone().lerp(s.marOff, e).applyAxisAngle(new THREE.Vector3(0, 1, 0), P.yaw - s.marYaw); // 少し進んで止まり、そのあとは自分の向き・移動についてくる（当たり判定なし）
       s.pos.copy(marCenter()).add(off); s.m.position.copy(s.pos); s.vel.set(0, 0, 0); s.life = SHOT_SAFETY_LIFE;
@@ -2766,8 +2782,8 @@ function hurtEnemy(e, dmg, kind, at, noRefund){
   if (e.hp > 0 && e.hp - weakNow <= 0) { e.hp = 0; note('衰弱で撃破'); }
   const wr = Math.max(S.weaken, now() < e.weakMiasmaUntil ? 100 : 0); // 衰弱弾か、衰弱の瘴気
   if (wr > 0 && e.hp > 0 && kind !== 'poison') e.weak.push([now() + WEAK_TIME, dmg * wr / 100 / (e.hpK || 1)]);
-  if (S.curse > 0) e.curseUntil = now() + S.curse;
-  if (S.heavyHit > 0) e.heavyUntil = now() + HEAVY_TIME * stkK('t', 'heavyhit'); if (S.staggerHit > 0) e.staggerUntil = now() + STAGGER_TIME * stkK('t', 'staggershot'); /* スタッガー弾 */ // 重圧弾
+  if (kind !== 'hex') { if (S.curse > 0) e.curseUntil = now() + S.curse;
+  if (S.heavyHit > 0) e.heavyUntil = now() + HEAVY_TIME * stkK('t', 'heavyhit'); if (S.staggerHit > 0) e.staggerUntil = now() + STAGGER_TIME * stkK('t', 'staggershot'); } /* 呪いのじわじわでは付けない（届いた瞬間に hexStatus で1回だけ） */ /* スタッガー弾 */ // 重圧弾
   if (S.drain > 0) heal(dmg * S.drain / 100);
   lap = e; lapT = now();
   if (S.afterimage > 0) pending.push([now() + 0.5, e, 1]);
@@ -2949,7 +2965,7 @@ function roll(forced){
       P.charges--; rollStartFx(); flash = 1; sfx('grapple');
       const fl = new THREE.Vector3(f.x, 0, f.z).normalize(), to = new THREE.Vector3(P.pos[0], P.pos[1], P.pos[2]).addScaledVector(fl, 1.8);
       if (bodyHit(to.x, to.y, to.z, .32, 1.88)) to.set(P.pos[0], P.pos[1], P.pos[2]).addScaledVector(fl, 1.0);
-      if (eh.kind === 'remote' && NET.on && eh.netId) netSend({t:'pl', to:eh.netId, p:[to.x, to.y, to.z].map(r2)}); /* 対戦の相手：本人の画面で引き寄せる */ eh.pull = {from:eh.pos.clone(), to, t:0}; eh.free = true; eh.kv = [0,0,0]; eh.stunUntil = now() + 0.25 + GRAPPLE_STUN; note('引き寄せ！');
+      if (eh.kind === 'remote' && NET.on && eh.netId) netSend({t:'pl', to:eh.netId, p:[to.x, to.y, to.z].map(r2)}); /* 対戦の相手：本人の画面で引き寄せる */ if (eh.kind !== 'remote' && eh.kind !== 'decoy' && eh.kind !== 'turret') eh.pull = {from:eh.pos.clone(), to, t:0}; /* 対戦の相手・分身・タレットは引き寄せの処理がないので、pull を残さない（残すと縄が刺さったままになる） */ ropeE = {e:eh, t:0}; eh.free = true; eh.kv = [0,0,0]; eh.stunUntil = now() + 0.25 + GRAPPLE_STUN; note('引き寄せ！');
       return;
     }
     if (S.titan > 0) { note('タイタンは飛べない'); return; }
@@ -3127,7 +3143,7 @@ function rollStartFx(isEcho){
 function breakInvis(){ if (P.ghostInv) return; /* 幽霊化の1秒は何があっても切れない */ P.phT = 0; P.phantomInv = false; if (now() < P.invisUntil) { P.invisUntil = 0; P.fireLockUntil = now() + INVIS_LOCK; P.rollLockUntil = now() + INVIS_LOCK; note('透明化 解除'); } }
 const invisible = () => now() < P.invisUntil;
 function releaseGrapple(){ if (!P.grapple) return; const f = P.grapple; P.grapple = null; P.vel[1] = Math.max(P.vel[1], 4); endRoll(); }
-let ropeMiss = null;
+let ropeMiss = null, ropeE = null; // ropeE：グラップルが刺さった敵（縄を見せる間だけ）
 const RP = {q:new THREE.Quaternion(), a:new THREE.Vector3(), v:new THREE.Vector3(), up:new THREE.Vector3(0, 1, 0)};
 function rollPose(g, rg, k){ if (g.userData.walk) g.userData.walk.rollT = now(); // 相手のロールの見た目：転がる向きへ体の真ん中を軸に前転で1回転し、途中は体を縮めて丸くなる（床にめりこまない）。タックルは転がらずに前かがみ（見た目だけ。当たり判定はそのまま）
   const [dx, dz, ph, tk] = rg, n = Math.hypot(dx, dz); if (n < 0.01) return;
@@ -3230,7 +3246,7 @@ function vortexPull(at, R){ // ボルテックス0.8秒後・グラビティボ�
     const dx = e.pos.x - at.x, dz = e.pos.z - at.z, dh = Math.hypot(dx, dz); if (dh > R || Math.abs(e.pos.y - at.y) > 4) continue;
     const to = dh > VORTEX_STOP ? new THREE.Vector3(at.x + dx / dh * VORTEX_STOP, e.pos.y, at.z + dz / dh * VORTEX_STOP) : e.pos.clone();
     const o = [e.pos.x, e.pos.y + 1, e.pos.z], L = Math.hypot(to.x - e.pos.x, to.z - e.pos.z); let stun = false;
-    if (L > 0.05) { const dd = [(to.x - e.pos.x) / L, 0, (to.z - e.pos.z) / L]; let t = L; for (const b of boxesSeg(o, dd, L)) t = Math.min(t, segBox(o, dd, L, b.mn, b.mx, 0.35)); if (t < L - 0.05) { stun = true; to.set(e.pos.x + dd[0] * Math.max(0, t - 0.1), e.pos.y, e.pos.z + dd[2] * Math.max(0, t - 0.1)); } }
+    if (L > 0.05) { const dd = [(to.x - e.pos.x) / L, 0, (to.z - e.pos.z) / L]; let t = L; for (const hy of [0.7, 1, 1.6]) { const oh = [o[0], e.pos.y + hy, o[2]]; for (const b of boxesSeg(oh, dd, L)) if (!b.ramp) t = Math.min(t, segBox(oh, dd, L, b.mn, b.mx, 0.35)); } /* 腰の高さだけでなく足元・頭の高さの障害物でも止める */ if (t < L - 0.05) { stun = true; to.set(e.pos.x + dd[0] * Math.max(0, t - 0.1), e.pos.y, e.pos.z + dd[2] * Math.max(0, t - 0.1)); } }
     n++; if (e.kind === 'remote' && NET.on && e.netId) netSend({t:'pl', to:e.netId, p:[to.x, to.y, to.z].map(r2), d:VORTEX_PULL_T, st:stun ? VORTEX_STUN : 0, vx:1});
     e.pull = {from:e.pos.clone(), to, t:0, dur:VORTEX_PULL_T, vx:1}; e.free = true; e.kv = [0, 0, 0]; if (stun) e.stunUntil = Math.max(e.stunUntil || 0, now() + VORTEX_PULL_T + VORTEX_STUN); }
   if (n) note('吸い込んだ：' + n + '人'); }
@@ -3267,7 +3283,11 @@ const ACTIONS = [['fwd','前進','KeyW'],['back','後退','KeyS'],['left','左',
   ['btMain','弾カード講座：次へ・取らずに試す','Enter'],['btSkip','弾カード講座：スキップ','KeyN'],['btPrev','弾カード講座：前へ','KeyB'],['btExit','弾カード講座：やめて訓練場に戻る','KeyX']];
 const BIND = {}; ACTIONS.forEach(a => BIND[a[0]] = a[2]);
 try { const sv = JSON.parse(localStorage.getItem('mdbind') || '{}'); if (!sv.v2 && sv.roll === 'ShiftLeft') delete sv.roll; for (const k in BIND) if (k in sv) BIND[k] = sv[k]; } catch (e) {} // v2：ロールの初期キーを右クリックに変更（前の初期設定のままの人だけ移す）
-const saveBind = () => { try { localStorage.setItem('mdbind', JSON.stringify({...BIND, v2:1})); } catch (e) {} };
+const BIND2 = {}; ACTIONS.forEach(a => BIND2[a[0]] = ''); // 2つ目のキー（1つの操作に2つまで割り当てられる。2026-12-11）
+try { const sv = JSON.parse(localStorage.getItem('mdbind2') || '{}'); for (const k in BIND2) if (typeof sv[k] === 'string') BIND2[k] = sv[k]; } catch (e) {}
+const saveBind = () => { try { localStorage.setItem('mdbind', JSON.stringify({...BIND, v2:1})); localStorage.setItem('mdbind2', JSON.stringify(BIND2)); } catch (e) {} };
+const bound = (a, code) => !!code && (BIND[a] === code || BIND2[a] === code); // その操作に割り当てたキーか（1つ目・2つ目のどちらでも）
+const bindName = a => BIND2[a] ? keyName(BIND[a]) + ' / ' + keyName(BIND2[a]) : keyName(BIND[a]); // 表示用（2つあれば両方）
 const MOUSEN = ['左クリック','ホイールクリック','右クリック','マウス4','マウス5'];
 function keyName(c){
   if (!c) return '未設定';
@@ -3278,7 +3298,7 @@ function keyName(c){
 }
 const held = new Set();
 let gPicking = false; // 対人モードでカードを選んでいる間は操作を止める
-const isHeld = a => !gPicking && !(typeof GAME !== 'undefined' && gFrozen()) && held.has(BIND[a]);
+const isHeld = a => !gPicking && !(typeof GAME !== 'undefined' && gFrozen()) && (held.has(BIND[a]) || (!!BIND2[a] && held.has(BIND2[a])));
 const VAL_YAW = 0.07 * Math.PI / 180; // VALORANT の感度の基準
 let sens = 1, started = false, menuOpen = false, capturing = null;
 const opt = {num:true, agg:false, dps:true, hb:true};
@@ -3389,7 +3409,7 @@ document.addEventListener('mousemove', e => {
 });
 function press(code){
   if (held.has(code)) return; held.add(code);
-  for (const [a] of ACTIONS) if (BIND[a] === code) {
+  for (const [a] of ACTIONS) if (bound(a, code)) {
     if (a === 'dmg') { opt.num = !opt.num; syncOpts(); }
     if (a === 'full' && !(code === 'KeyF' && P.spec && GAME.on && GAME.phase === 'fight' && !gSpecTeam())) toggleFull(); // 観戦中の F は「目線に入る・出る」に使うので、全画面は切り替えない（全画面のまま F が押せるように）
     if (a === 'rec') recToggle(); // 録画（src/replay.js）
@@ -3419,27 +3439,32 @@ document.addEventListener('keydown', e => {
   if (!started || menuOpen || TOUCH.on) return; // タッチ操作ではキーボードは使えない
   if (gKey(e.code)) { e.preventDefault(); return; }
   if (TUT.on && (e.code === 'Enter' || e.code === 'NumpadEnter')) { e.preventDefault(); tutNext(); return; } // 対人モード：1〜5でカード選択、Enterで準備OK
-  if (Object.values(BIND).includes(e.code)) e.preventDefault();
+  if (Object.values(BIND).includes(e.code) || Object.values(BIND2).includes(e.code)) e.preventDefault();
   press(e.code);
 });
 document.addEventListener('keyup', e => held.delete(e.code));
 addEventListener('blur', () => held.clear());
 function setBind(code){
-  const a = capturing.a; capturing = null;
-  for (const k in BIND) if (BIND[k] === code && k !== a) BIND[k] = '';
-  BIND[a] = code; saveBind(); renderKeys(); renderHints();
+  const a = capturing.a, s = capturing.s || 0; capturing = null;
+  for (const k in BIND) { if (BIND[k] === code && !(k === a && s === 0)) BIND[k] = ''; if (BIND2[k] === code && !(k === a && s === 1)) BIND2[k] = ''; } // 同じキーはほかの所から外す
+  (s ? BIND2 : BIND)[a] = code;
+  for (const k in BIND) if (!BIND[k] && BIND2[k]) { BIND[k] = BIND2[k]; BIND2[k] = ''; } // 1つ目が空になったら2つ目を1つ目へ
+  saveBind(); renderKeys(); renderHints();
 }
+function clearBind2(a){ BIND2[a] = ''; capturing = null; saveBind(); renderKeys(); renderHints(); }
 function renderKeys(){
-  $('#keys').innerHTML = ACTIONS.map(([a,n]) => `<div class="row"><span>${n}</span><button class="btn kb${capturing && capturing.a === a ? ' wait' : ''}" data-k="${a}">${capturing && capturing.a === a ? '入力待ち…' : keyName(BIND[a])}</button></div>`).join('');
+  const kb = (a, s) => { const w = capturing && capturing.a === a && (capturing.s || 0) === s, c = (s ? BIND2 : BIND)[a];
+    return `<button class="btn kb${w ? ' wait' : ''}${s && !c ? ' kadd' : ''}" data-k="${a}" data-s="${s}">${w ? '入力待ち…' : c ? keyName(c) : s ? '＋追加' : '未設定'}</button>`; };
+  $('#keys').innerHTML = ACTIONS.map(([a,n]) => `<div class="row"><span>${n}</span><span class="kbs">${kb(a, 0)}${kb(a, 1)}<button class="btn kx" data-kx="${a}" title="2つ目のキーを外す"${BIND2[a] ? '' : ' style="visibility:hidden"'}>×</button></span></div>`).join('');
 }
-function renderHints(){ $('#hkey').textContent = keyName(BIND.dmg); }
-$('#keys').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; capturing = {a:b.dataset.k, armed:false}; renderKeys(); setTimeout(() => { if (capturing) capturing.armed = true; }, 50); };
-$('#kreset').onclick = () => { ACTIONS.forEach(a => BIND[a[0]] = a[2]); capturing = null; saveBind(); renderKeys(); renderHints(); };
+function renderHints(){ $('#hkey').textContent = bindName('dmg'); }
+$('#keys').onclick = e => { const x = e.target.closest('[data-kx]'); if (x) { clearBind2(x.dataset.kx); return; } const b = e.target.closest('[data-k]'); if (!b) return; capturing = {a:b.dataset.k, s:+b.dataset.s || 0, armed:false}; renderKeys(); setTimeout(() => { if (capturing) capturing.armed = true; }, 50); };
+$('#kreset').onclick = () => { ACTIONS.forEach(a => { BIND[a[0]] = a[2]; BIND2[a[0]] = ''; }); capturing = null; saveBind(); renderKeys(); renderHints(); };
 
 /* ================= 対人モード（ライフ制・負けるたびにカードで強化） =================
    ホスト（部屋主）が進行を決めて全員に配る。各自は自分の死亡・カード選択・準備OKだけをホストへ送る */
 const BIG = ARENAS.findIndex(a => a.big); // 大マップ（区画戦・エリア争奪で使う）
-const G_DEF = {lives:5, pickTime:25, breakTime:7, maxCards:6, offerN:5, zoneStart:20, zoneEnd:55, secOn:false, areaOn:false, teamSelf:false, pool:ARENAS.map((_, i) => i).filter(i => !ARENAS[i].big)};
+const G_DEF = {lives:5, pickTime:25, lossPick:17, breakTime:7, maxCards:6, offerN:5, zoneStart:20, zoneEnd:55, secOn:false, areaOn:false, teamSelf:false, pool:ARENAS.map((_, i) => i).filter(i => !ARENAS[i].big)};
 const G_RARW = [[80,15,4.5,0.5],[80,15,4.5,0.5],[77.25,16.5,5.5,0.75],[74,18,7,1],[70.75,20,8,1.25]]; // 連敗数ごとの C/R/E/L の確率（%）
 const G_RAR = ['C','R','E','L'];
 const GAME = {mode:'duel', on:false, phase:'lobby', settings:{...G_DEF}, players:{}, matches:[], sitout:[], round:0, map:0, winner:null, skips:[], endsAt:0, fightAt:0, rev:0, kind:'ffa', team:{A:[], B:[], S:[]}, tp:{}, st:{}, mvp:null, ll:null};
@@ -3551,9 +3576,11 @@ function gBreak(){
   if (!ents.length) ents.push({map:pool[0], mode:'duel'});
   const en = ents[Math.floor(Math.random() * ents.length)];
   GAME.round++; GAME.map = en.map; GAME.mode = en.mode;
-  gPair(); if (GAME.mode === 'area') for (const m of GAME.matches) arInit(m); GAME.skips = []; GAME.phase = 'break'; GAME.endsAt = now() + GAME.settings.breakTime + (Object.values(GAME.players).some(p => p.offer) ? G_PICK_EXTRA : 0); gBroadcast(); // カードを選ぶ人がいる時は10秒長く
+  gPair(); if (GAME.mode === 'area') for (const m of GAME.matches) arInit(m); GAME.skips = []; GAME.phase = 'break'; GAME.endsAt = now() + gBreakLen(); gBroadcast(); // カードを選ぶ人がいる時は「負けた時のカード選択」の時間まで長く
 }
-const G_PICK_EXTRA = 10; // 負けてカードを選ぶ人がいる休憩は、この秒数だけ長くする
+const G_PICK_EXTRA = 10; // （昔の設定）負けてカードを選ぶ人がいる休憩は、休憩＋この秒数だった
+function gLossPick(){ const v = +GAME.settings.lossPick; return v > 0 ? v : (+GAME.settings.breakTime || 0) + G_PICK_EXTRA; } // 負けた時のカード選択の時間（部屋の設定）
+function gBreakLen(o){ const b = +GAME.settings.breakTime || 0; return (o != null ? o : Object.values(GAME.players).some(p => p.offer)) ? Math.max(b, gLossPick()) : b; } // カードを選ぶ人がいる休憩は、選ぶ時間のぶんまで長くする
 const G_END_WAIT = 10; // 優勝が決まってから射撃場に戻るまでの秒数
 const G_COUNT = 2; // 準備ができてから動けるまでの秒数（2 → 1 → スタート）
 function gFight(){ gAutoPick(); GAME.phase = 'fight'; GAME.fightAt = now() + G_COUNT; GAME.endsAt = 0; gBroadcast(); }
@@ -3718,7 +3745,7 @@ function gTeamBreak(){
   GAME.round++; GAME.map = pick[Math.floor(Math.random() * pick.length)]; GAME.mode = 'duel';
   const ids = Object.keys(GAME.players);
   GAME.matches = [{ta:ids.filter(id => gTm(id) === 'A'), tb:ids.filter(id => gTm(id) === 'B'), done:false, dead:[], t:0, wt:0}]; GAME.sitout = [];
-  GAME.skips = []; GAME.phase = 'break'; GAME.endsAt = now() + GAME.settings.breakTime + (Object.values(GAME.players).some(p => p.offer) ? G_PICK_EXTRA : 0); gBroadcast();
+  GAME.skips = []; GAME.phase = 'break'; GAME.endsAt = now() + gBreakLen(); gBroadcast();
 }
 const gWiped = (m, k) => m[k].every(x => m.dead.includes(x) || !GAME.players[x]);
 function gTeamDied(id){
@@ -3769,7 +3796,7 @@ function gFpvOn(){ if (gSpecTeam() || !P.spec) return; const L = gFollowList(); 
 function gFpvOff(){ if (!P.fpv) return; P.fpv = 0; const r = P.follow && NET.remotes.get(P.follow); P.follow = null; P.fpv = 0; if (r) { P.pos = [r.pos.x, r.pos.y + 3, r.pos.z]; P.yaw = r.yaw || 0; P.pitch = -0.5; } const ui = $('#specui'); if (ui) { ui.hidden = true; ui.__h = ''; } }
 document.addEventListener('keydown', e => { if (menuOpen || !P.spec || !GAME.on || GAME.phase !== 'fight' || gSpecTeam() || e.code !== 'KeyF') return; if (P.fpv) gFpvOff(); else gFpvOn(); }); // 観戦者：F でプレイヤーの目線に入る・出る
 document.addEventListener('mousedown', e => { if (!P.spec || P.fpv || gSpecTeam() || !locked() || !GAME.on || GAME.phase !== 'fight' || e.button !== 0) return; e.__fpvNew = true; gFpvOn(); }); // 自由に飛んでいる時：クリックで目線に入る
-document.addEventListener('keydown', e => { if (!gFollowing() || menuOpen) return; if (e.code === BIND.left) P.follow = gFollowNext(-1); else if (e.code === BIND.right) P.follow = gFollowNext(1); });
+document.addEventListener('keydown', e => { if (!gFollowing() || menuOpen) return; if (bound('left', e.code)) P.follow = gFollowNext(-1); else if (bound('right', e.code)) P.follow = gFollowNext(1); });
 document.addEventListener('mousedown', e => { if (!gFollowing() || !locked() || e.__fpvNew) return; if (e.button === 0) P.follow = gFollowNext(-1); else if (e.button === 2) P.follow = gFollowNext(1); });
 /* ---------- スタッツ（与えたダメージ・回復・キル・デス） ----------
    ダメージは受けた側が数える（軽減した後の本当の量）。最後に当ててきた敵（10秒以内）に入る。回復は回復させた人に入る。
@@ -4116,6 +4143,9 @@ function sfx(kind, k, force){ // k：距離などによる音量の倍率（0〜
     sndNoise('highpass', 5000, 1500, 0.14, v * 0.8, t); sndOsc('sine', 150 * heavy, 45, 0.25, v * 0.8, t);
   } else if (ROLL_SND[kind]) { // ロールとロールの効果
     const v = SND.vRoll / 100 * k * 0.4; if (v <= 0.001) return; ROLL_SND[kind](v, t);
+  } else if (kind === 'ptick' || kind === 'ptick2') { // カード選択の残り時間（5秒から）：カチッ、3秒からは高く強く
+    const v = SND.vCard / 100 * k * 0.5; if (v <= 0.001) return; const hi = kind === 'ptick2';
+    sndOsc('square', hi ? 1760 : 1320, hi ? 1740 : 1300, 0.07, v * (hi ? 0.5 : 0.35), t); sndNoise('highpass', 4000, 2500, 0.03, v * 0.5, t);
   } else if (kind.startsWith('card')) { // カードをめくる音：コモン=パサッ、レア=ピロン、エピック=ドーン、レジェンド=ドーン＋キラキラ
     const v = SND.vCard / 100 * k * 0.6; if (v <= 0.001) return; const r = kind.slice(4);
     sndNoise('bandpass', 2600, 1200, 0.08, v * 0.7, t, 1.5); // めくる紙の音
@@ -4275,6 +4305,21 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-11a', d:'12月11日', items:[
+    'パペットマスター：置いた魔弾が消えずに自分のまわりに浮かび続けることがある不具合を直した（メニューを開いた・やられた時などは、置いた弾がその向きへ飛んで消えるように）',
+    'パペットマスター：火力を少し上げた。ダメージの代償を-20%→-5%に（1発 24→28.5ほど、約1.2倍）',
+    '呪い（カース・マレディクト・アナテマ）：目つぶし弾・腐敗弾などの状態異常は、呪いが届いた瞬間に1回だけ付くように（これまで目つぶし・腐敗・氷結は呪いでは付かず、回復阻害・重圧・スタッガーはじわじわの1回ごとに付け直されていた）',
+    'ウィスプ：誘導を少し強く。曲がる速さを約1.4倍に（1.3→1.8）。ファミリアは誘導はそのままで、弾速を少し下げた（毎秒7m→6mほど、届く距離 約43m→35m）',
+    'グラップル：対戦の相手に刺したあと、縄が刺さったまま残る不具合を直した。グラップルの縄（と先のフック）が、ほかの人の画面にも見えるように。',
+    'テレポーテーション：照準で魔法陣を選ぶ判定を少し広げた（半径0.9m→1.3m。円のふちの少し外でも転移できる）。',
+    '部屋主：タイマン（1対1）の設定（レリックのオン・オフ、選ぶ時間）を「部屋主」タブの中に移し、「タイマン」タブはなくした。',
+    'キー設定：1つの操作に2つまでキーを割り当てられるように（例：ジャンプを Space と マウス4 の両方に）。キー設定の右のボタンで2つ目を追加、× で外せる。',
+    '部屋の設定に「負けた時のカード選択」（秒）を追加。ライフが減った後のカード選びの時間を決められます（いままで通りの17秒が初期値。休憩より長い時は、そのぶん休憩も長くなります）。',
+    'カード選択の残り時間を見やすく：カードの上に大きな数字と減っていくゲージを出すように。残り10秒で黄色、5秒で赤く光って点滅し、1秒ごとにカチッと鳴ります（最初のカード選択も、本当に締め切られる時間を出します）。',
+    '力の魔法陣：魔法陣の半径を2m→6mに広げた（見た目と効果の範囲の両方）。',
+    'ボルテックス・グラビティボム：吸い込まれた時に壁をすり抜けてしまうことがあったのを修正。吸い込まれる側も壁で止まり、そこで0.5秒スタンするように。足元や頭の高さの障害物でも止まるように。',
+    'カラスの目：透明の間は、そばで待っているカラスも相手から見えないように（撃たれない）。敵へ飛んでいる・回っている間は今まで通り見える',
+    'カラスの目：視界の判定を大きく。敵に照準を合わせる判定を広げ（体の横0.55m→0.9m、少しずれても数える）、回っている間も敵の頭・胴・足のどれかがカラスから見えていれば壁越しに見えるように（前は頭だけ）',
+    'ヒールロール・ヒールサークルをレア（R）に昇格',
     'ストーリー：影の忍のバランス調整。ボスの周りを回り続ける・距離を取るだけでは避けきれないように：動いている先を読んで狙う（両手斬り・三連斬りの3発目・飛びかかりの着地・自機狙いの2つ目の魔法陣）、溜めの間もすり足で詰める（両手斬りは前半だけ。すぐ下がれば間に合う）、離れていると飛びかかりやすい。ふだんは剣を逆手に持つ。',
     'ストーリー：影の忍の攻撃に効果音（構え・振り・叩きつけ・魔法陣・光線・合体剣・大魔法陣）。魔法陣の光線を細く。体力を400に。自機狙いの魔法陣は、出てから撃つまでの溜めを1秒に。',
     'ストーリー：影の忍の蹴り上げ斬りの1段目を「合体剣の回転斬り」に（足払いの回し蹴りと置き換え）。2本の剣を頭上で重ねて光の長い剣にし（少し時間がかかる）、低く沈んで体をひねってから1回転して足元を広く薙ぐ。下がっても詰めてくるので、回り始める直前にジャンプしてかわす。三連斬りは1・2発目を体ごと大きく振る斬りに、3発目を頭上から地面へ叩きつける振り下ろしにした。',
@@ -5165,7 +5210,7 @@ function netState(m){
   r.nk = typeof m.nk === 'number' && isFinite(m.nk) ? Math.max(0, Math.min(1, m.nk)) : -1; r.nkT = now();
   r.stz = Array.isArray(m.sz) ? m.sz.filter(z => Array.isArray(z) && z.length === 4 && z.every(v => typeof v === 'number' && isFinite(v)) && (z[3] === 1 || z[3] === 2)).slice(0, 2) : null;
   r.wg = !!m.wg; r.tb = Math.max(0, Math.min(1, +m.tb || 0)); r.gk = Math.max(0, Math.min(1, +m.gk || 0)); r.tcb = okV(m.tcb) ? m.tcb : null; r.tp = Array.isArray(m.tp) ? m.tp.filter(v => Array.isArray(v) && v.length === 4 && v.every(x => typeof x === 'number' && isFinite(x))).slice(0, TELE_MAX) : null; r.tu = Array.isArray(m.tu) && (m.tu.length === 5 || m.tu.length === 6 || m.tu.length === 8 || m.tu.length === 9 || m.tu.length === 10) && m.tu.every(v => typeof v === 'number' && isFinite(v)) ? m.tu : null; r.bm = m.bm === 1 ? 1 : m.bm ? 2 : 0; r.rdv = !!m.dv; if (m.ak && !r.bookL) { r.bookL = heldBook(); r.bookL.position.z = -r.bookL.position.z; r.g.add(r.bookL); } if (r.bookL) r.bookL.visible = !!m.ak; /* アキンボの相手は呪文書を2冊持つ */ /* 分身を出してロールしている間は見えない（音なし） */ r.sz = typeof m.gz === 'number' && m.gz >= 0.5 && m.gz <= 2 ? m.gz : m.gz ? GOLEM_SIZE : 1; if (r.g.scale.x !== r.sz) r.g.scale.setScalar(r.sz); hatOn(r.g, !m.nh && r.sz <= 1.2); // 相手がゴーレムなら大きく見せて、当たり判定も大きく
-  r.cb = Array.isArray(m.cb) ? m.cb.filter(e => Array.isArray(e) && e.length === 3 && e.every(v => typeof v === 'number' && isFinite(v))).slice(0, 9) : null; r.cbT = now(); /* 照射魔法の光線の先 */
+  r.cb = Array.isArray(m.cb) ? m.cb.filter(e => Array.isArray(e) && e.length === 3 && e.every(v => typeof v === 'number' && isFinite(v))).slice(0, 9) : null; r.cbT = now(); /* 照射魔法の光線の先 */ r.gp = Array.isArray(m.gp) && m.gp.length === 3 && m.gp.every(v => typeof v === 'number' && isFinite(v)) ? m.gp : null; /* グラップルの縄の先 */
   const nm = typeof m.n === 'string' ? m.n.replace(/[<>&"]/g, '').trim().slice(0, 12) || 'プレイヤー' : r.name; // 名前が入っていない回は前の名前のまま
   if (nm && r.name !== nm) { const first = !r.name; r.name = nm; setNameTag(r, nm); netUi(); if (first) { note(nm + ' が部屋に入りました'); netLog(nm + ' が入りました'); } }
 }
@@ -5197,7 +5242,7 @@ function netUpdateRemote(r, dt){ // updateEnemies から呼ばれる：受け取
 function dropTpE(r, id){ if (!r.tpE) return; for (const k of id == null ? [...r.tpE.keys()] : [id]) { const e = r.tpE.get(k); if (!e) continue; scene.remove(e.g); e.on = false; const j = enemies.indexOf(e); if (j >= 0) enemies.splice(j, 1); if (e.hb) e.hb.remove(); r.tpE.delete(k); } }
 function dropTurE(r){ const e = r.turE; if (!e) return; scene.remove(e.g); if (e.bm) scene.remove(...e.bm); e.on = false; const j = enemies.indexOf(e); if (j >= 0) enemies.splice(j, 1); if (e.hb) e.hb.remove(); r.turE = null; }
 function sweepTurrets(){ for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; if (e.kind !== 'turret') continue; const r = NET.on && NET.remotes.get(e.owner); if (r && (r.turE === e || r.crowE === e || (r.tpE && r.tpE.get(e.tele) === e))) continue; /* crowE：相手のカラス（レリック） */ scene.remove(e.g); if (e.bm) scene.remove(...e.bm); e.on = false; if (e.hb) e.hb.remove(); enemies.splice(i, 1); } } // 持ち主がいない相手のタレット（部屋を抜けた・相手が落ちた）は消す
-function netDrop(id){ { const ry = rRiyas.get(id); if (ry) { scene.remove(ry.g); rRiyas.delete(id); } const dz = rDizzies.get(id); if (dz) { scene.remove(dz.g); rDizzies.delete(id); } } { const rr = NET.remotes.get(id); if (rr) { dropTurE(rr); dropTpE(rr); if (rr.szM) { for (const k in rr.szM) dropStillZone({g:rr.szM[k]}); rr.szM = {}; } } } for (const d of decoys.slice()) if (d.owner === id) killDecoy(d); if (NET.host && GAME.on) gHostLeft(id); for (const [k, c] of rCircles) if (k.startsWith(id + ':')) { scene.remove(c.g); c.m.dispose(); rCircles.delete(k); } { const rr = NET.remotes.get(id); if (rr && rr.chM) rr.chM.forEach(([a, b]) => { scene.remove(a, b); }); if (rr) rr.chM = []; if (rr && rr.nkM) { scene.remove(rr.nkM); rr.nkM = null; } if (rr && rr.zM) { scene.remove(rr.zM); rr.zM = null; } if (rr && rr.broomM) { scene.remove(rr.broomM); rr.broomM = null; } sndNuke(id, -1); } { const ey = rEyes.get(id); if (ey) { scene.remove(ey.g); rEyes.delete(id); } } const r = NET.remotes.get(id); if (!r) return; r.on = false; r.g.visible = false; r.hb.style.display = 'none'; scene.remove(r.g); enemies.splice(enemies.indexOf(r), 1); NET.remotes.delete(id); netLog('相手がいなくなりました：' + id.slice(-4)); netUi(); }
+function netDrop(id){ { const ry = rRiyas.get(id); if (ry) { scene.remove(ry.g); rRiyas.delete(id); } const dz = rDizzies.get(id); if (dz) { scene.remove(dz.g); rDizzies.delete(id); } } { const rr = NET.remotes.get(id); if (rr) { dropTurE(rr); dropTpE(rr); if (rr.szM) { for (const k in rr.szM) dropStillZone({g:rr.szM[k]}); rr.szM = {}; } } } for (const d of decoys.slice()) if (d.owner === id) killDecoy(d); if (NET.host && GAME.on) gHostLeft(id); for (const [k, c] of rCircles) if (k.startsWith(id + ':')) { scene.remove(c.g); c.m.dispose(); rCircles.delete(k); } { const rr = NET.remotes.get(id); if (rr && rr.chM) rr.chM.forEach(([a, b]) => { scene.remove(a, b); }); if (rr) rr.chM = []; if (rr && rr.nkM) { scene.remove(rr.nkM); rr.nkM = null; } if (rr && rr.zM) { scene.remove(rr.zM); rr.zM = null; } if (rr && rr.broomM) { scene.remove(rr.broomM); rr.broomM = null; } if (rr && rr.gpM) { scene.remove(...rr.gpM); rr.gpM = null; } sndNuke(id, -1); } { const ey = rEyes.get(id); if (ey) { scene.remove(ey.g); rEyes.delete(id); } } const r = NET.remotes.get(id); if (!r) return; r.on = false; r.g.visible = false; r.hb.style.display = 'none'; scene.remove(r.g); enemies.splice(enemies.indexOf(r), 1); NET.remotes.delete(id); netLog('相手がいなくなりました：' + id.slice(-4)); netUi(); }
 function netShotOut(sh){ if (!NET.on) return; sh.nid = NET.sid = (NET.sid || 0) + 1; (NET.outShots = NET.outShots || []).push([sh.pos.x, sh.pos.y, sh.pos.z, sh.vel.x, sh.vel.y, sh.vel.z, sh.r].map(v => Math.round(v * 100) / 100).concat(sh.nid, sh.zap ? ZAP[sh.zap].r : 0)); } // 最後は電磁の範囲（電気弾でなければ0）
 const netCurving = s => s.mar || s.wasRefl || s.seek > 0 || s.homing > 0 || s.guide > 0 || s.boomer || s.refl || s.btier > 0 || s.accel > 0 || s.grav || s.stuck; // 途中で向きや速さが変わる弾
 function netShotUpdates(){ // 曲がる弾は飛んでいる途中の位置と速さも送る／消えた弾も知らせる
@@ -5353,6 +5398,13 @@ function netUpdateLasers(dt){
     const on = (r.on || r.ally) && r.bm && !r.rspec && !r.rinvis && !r.dead && now() - (r.seen || 0) < 0.3; // 降りた・倒れた・消えた・通信が止まった時は、ほうきもすぐ消す（その場に残さない）
     r.g.userData.sit = !!on; if (on) { r.broomM = r.broomM || makeBroom(); r.broomM.userData.glow.visible = r.bm !== 1; poseBroom(r.broomM, r.pos.x, r.pos.y, r.pos.z, r.yaw, (r.sz || 1) * (r.bm === 1 ? 0.85 : 1), now() + (r.netId || '').length); } else if (r.broomM) r.broomM.visible = false;
   }
+  for (const r of NET.remotes.values()) { // 相手のグラップルの縄
+    const gp = (r.on || r.ally) && r.gp && !r.rspec && !r.rinvis && !r.dead && now() - (r.seen || 0) < 0.3 ? r.gp : null;
+    if (gp && !r.gpM) { r.gpM = [new THREE.Mesh(beamGeo, ropeM), new THREE.Mesh(hook.geometry, hook.material)]; scene.add(...r.gpM); }
+    if (!r.gpM) continue; const [a, b] = r.gpM; a.visible = b.visible = !!gp; if (!gp) continue;
+    const from = r.pos.clone().add(new THREE.Vector3(0, 1.35 * (r.sz || 1), 0)), to = new THREE.Vector3(...gp), len = from.distanceTo(to);
+    a.visible = len > 0.01; a.position.copy(from).add(to).multiplyScalar(0.5); a.lookAt(to); a.scale.set(0.05, 0.05, len); b.position.copy(to); b.rotation.y += 0.13;
+  }
   for (const r of NET.remotes.values()) { // 相手の照射魔法
     const ends = (r.on || r.ally) && r.cb && now() - (r.cbT || 0) < 0.3 && !r.rspec ? r.cb : [];
     r.chM = r.chM || []; while (r.chM.length < ends.length) { const a = new THREE.Mesh(beamGeo, chBeam.material), b = new THREE.Mesh(beamGeo, chCore.material); scene.add(a, b); r.chM.push([a, b]); }
@@ -5377,7 +5429,7 @@ function netGotPull(m){ // グラップルで引き寄せられた（0.25秒で�
   if (!gCanBeHurt() || (GAME.on && !gFoe(m.id)) || !okV(m.p)) return;
   const to = m.p; if (Math.hypot(to[0] - P.pos[0], to[1] - P.pos[1], to[2] - P.pos[2]) > GRAPPLE_RANGE * 3 + 3) return; // グラップルは重ねると届く距離が伸びる
   if (P.rolling) endRoll(); if (P.broom) P.broom = false;
-  P.pull = {from:[P.pos[0], P.pos[1], P.pos[2]], to, t0:now(), d:Math.min(1, Math.max(0.1, +m.d || 0.25)), st:Math.min(1, Math.max(0, +m.st || 0))}; P.vel = [0, 0, 0]; note(m.vx ? '吸い込まれた！' : '引き寄せられた！');
+  P.pull = {from:[P.pos[0], P.pos[1], P.pos[2]], to, t0:now(), d:Math.min(1, Math.max(0.1, +m.d || 0.25)), st:Math.min(1, Math.max(0, +m.st || 0)), vx:!!m.vx}; P.vel = [0, 0, 0]; note(m.vx ? '吸い込まれた！' : '引き寄せられた！');
 }
 function trueHurt(v, ruin){ // 防御（軽減）をすべて貫通するダメージ。ロールの無敵中・倒れている間は入らない
   if (P.downUntil || P.spec || !gCanBeHurt() || now() < P.invulUntil) return;
@@ -5409,7 +5461,12 @@ function netGotStatus(m){ // 相手から状態異常を受けた（状態異常
 }
 const selfWeak = () => (P.weak || []).filter(w => w[0] > now()).reduce((a, w) => a + w[1], 0); // 自分に付いている衰弱の合計
 function selfStatusTick(){ // 自分に付いた毒のダメージ・衰弱で倒れるか
-  if (P.pull) { const k = Math.min(1, (now() - P.pull.t0) / (P.pull.d || 0.25)), e = 1 - (1 - k) * (1 - k); for (let i = 0; i < 3; i++) P.pos[i] = P.pull.from[i] + (P.pull.to[i] - P.pull.from[i]) * e; P.vel = [0, 0, 0]; P.kbUntil = now() + 0.05; if (k >= 1 && P.pull.st) P.stunUntil = Math.max(P.stunUntil || 0, now() + P.pull.st); /* ボルテックス：壁に当たって止まった */ if (k >= 1 || P.downUntil) P.pull = null; } // グラップルで引き寄せられている
+  if (P.pull) { const k = Math.min(1, (now() - P.pull.t0) / (P.pull.d || 0.25)), e = 1 - (1 - k) * (1 - k), tg = [0, 1, 2].map(i => P.pull.from[i] + (P.pull.to[i] - P.pull.from[i]) * e);
+    const dx = tg[0] - P.pos[0], dy = tg[1] - P.pos[1], dz = tg[2] - P.pos[2], n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.15)); // 壁を突き抜けないよう、普通の移動と同じ当たり判定で少しずつ動かす
+    for (let s = 0; s < n; s++) { moveAxis(0, dx / n); moveAxis(2, dz / n); } moveAxis(1, dy);
+    P.vel = [0, 0, 0]; P.kbUntil = now() + 0.05; const blocked = Math.hypot(tg[0] - P.pos[0], tg[2] - P.pos[2]) > 0.05;
+    if (blocked && P.pull.vx) P.stunUntil = Math.max(P.stunUntil || 0, now() + VORTEX_STUN); /* 吸い込まれている途中で壁に当たった */ else if (k >= 1 && P.pull.st) P.stunUntil = Math.max(P.stunUntil || 0, now() + P.pull.st); /* ボルテックス：壁に当たって止まった（吸い込んだ側の判定） */
+    if (blocked || k >= 1 || P.downUntil) P.pull = null; } // グラップル・吸い込みで引き寄せられている
   if (P.hexDots && P.hexDots.length) { const t = now(); for (const d of P.hexDots.slice()) { if (t >= d.next) { d.next += HEX_TICK; d.left--; hurtSelf(d.per, false, undefined, !!d.ruin); if (d.tr && zkNearMe(d.from)) trueHurt(ZARKUJI, !!d.ruin); if (d.left <= 0) P.hexDots.splice(P.hexDots.indexOf(d), 1); } } } // 呪い：じわじわ削られる
   if ((P.ruin || 0) > 0 && P.hp > 0 && !P.downUntil && P.ruin >= P.hp - selfWeak()) { P.hp = 0; P.downUntil = now() + 1.2; note('ルインで倒れた… すぐに復帰します'); } // 毒などで体力が減ってルイン以下になった時も即死
   const t = now(); P.dots = P.dots || [];
@@ -5427,7 +5484,7 @@ function netNameField(){ // 名前は変わった時と、途中で入ってき�
   const n = myName(), t = now(); if (n !== netNameSent || t > netNameT) { netNameSent = n; netNameT = t + 2; return {n}; } return {};
 }
 setInterval(() => { if (!NET.on) return; netFlushShots(); netShotUpdates(); netStatusSync(); // タブが裏に回って描画が止まっても、位置は送り続ける
-  NET.q = (NET.q || 0) + 1; netSend({t:'s', q:NET.q, ...relicNetOut(), ...(NET.host && NET.noPvp ? {npv:1} : {}), p:P.pos.map(v => Math.round(v * 100) / 100), ...(P.rolling ? {rg:[r2(P.rollDir[0]), r2(P.rollDir[1]), Math.round(P.rT2 / Math.max(0.05, S.rollDur) * 1000) / 1000, S.tackle2 > 0 ? 1 : 0]} : {}), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, ...(GAME.on ? {pt:Math.round(P.pitch * 1000) / 1000, am:P.ammo, mg:S.mag, rc:P.charges, rcm:S.charges, rk:r2(Math.min(1, P.cdT / Math.max(0.01, rollCdNow()))), ...(P.reloading ? {rl:1} : {})} : {}), ...((P.ruin || 0) > 0 ? {ru:Math.round(P.ruin)} : {}), ...(bodyK() !== 1 ? {gz:bodyK()} : {}), ...(noHat() ? {nh:1} : {}), ...(P.broom ? {bm:S.broom === 1 ? 1 : 2} : {}), ...(now() < (P.decoyHideUntil || 0) ? {dv:1} : {}), ...(S.akimbo > 0 ? {ak:1} : {}), ...(P.winged ? {wg:1} : {}), ...(glacierK() > 0.0125 ? {gk:r2(glacierK())} : {}), ...(stillZones.length ? {sz:stillZones.map(z => [r2(z.pos.x), r2(z.pos.y), r2(z.pos.z), z.type === 'ice' ? 1 : 2])} : {}), ...(Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK()) > 0.0125 ? {tb:r2(Math.min(1, Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK())))} : {}), ...(teles.length ? {tp:teles.map(t => [t.pos.x, t.pos.y, t.pos.z].map(r2).concat(t.id))} : {}), ...(P.turret ? {tu:[P.turret.pos.x, P.turret.pos.y, P.turret.pos.z, r2(P.turret.hp / (P.turret.maxHp || TURRET_HP)), r2(P.turret.ck || 0), P.turret.orbit ? 1 : 0, P.turret.sentry ? 1 : 0, P.turret.yaw || 0, P.turret.hd || 0, P.turret.hpt || 0].map(v => Math.round(v * 100) / 100), ...(P.turret.ch && P.turret.chEnd ? {tcb:[P.turret.chEnd.x, P.turret.chEnd.y, P.turret.chEnd.z].map(r2)} : {})} : {}), d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, ...(P.channeling && P.chEnds && P.chEnds.length ? {cb:P.chEnds} : {}), ...(S.nuke > 0 && P.casting && P.castT < castNow() ? {nk:r2(P.castT / castNow())} : {}), ...(S.zolt > 0 && P.casting && P.holding ? {zk:r2(zoltK())} : {}), ...(S.hex > 0 && P.casting && castNow() > 0 ? {hc:r2(Math.min(1, P.castT / castNow()))} : {}), ...netNameField()});
+  NET.q = (NET.q || 0) + 1; netSend({t:'s', q:NET.q, ...relicNetOut(), ...(NET.host && NET.noPvp ? {npv:1} : {}), p:P.pos.map(v => Math.round(v * 100) / 100), ...(P.rolling ? {rg:[r2(P.rollDir[0]), r2(P.rollDir[1]), Math.round(P.rT2 / Math.max(0.05, S.rollDur) * 1000) / 1000, S.tackle2 > 0 ? 1 : 0]} : {}), y:Math.round(P.yaw * 1000) / 1000, hp:Math.round(P.hp), mx:S.maxHp, ...(GAME.on ? {pt:Math.round(P.pitch * 1000) / 1000, am:P.ammo, mg:S.mag, rc:P.charges, rcm:S.charges, rk:r2(Math.min(1, P.cdT / Math.max(0.01, rollCdNow()))), ...(P.reloading ? {rl:1} : {})} : {}), ...((P.ruin || 0) > 0 ? {ru:Math.round(P.ruin)} : {}), ...(bodyK() !== 1 ? {gz:bodyK()} : {}), ...(noHat() ? {nh:1} : {}), ...(P.broom ? {bm:S.broom === 1 ? 1 : 2} : {}), ...(P.ropeTo && !P.spec && now() - (P.ropeAt || 0) < 0.1 ? /* 描画が止まった時（タブが裏など）は送らない：縄が刺さったまま見えないように */ {gp:[P.ropeTo.x, P.ropeTo.y, P.ropeTo.z].map(r2)} : {}), ...(now() < (P.decoyHideUntil || 0) ? {dv:1} : {}), ...(S.akimbo > 0 ? {ak:1} : {}), ...(P.winged ? {wg:1} : {}), ...(glacierK() > 0.0125 ? {gk:r2(glacierK())} : {}), ...(stillZones.length ? {sz:stillZones.map(z => [r2(z.pos.x), r2(z.pos.y), r2(z.pos.z), z.type === 'ice' ? 1 : 2])} : {}), ...(Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK()) > 0.0125 ? {tb:r2(Math.min(1, Math.max(P.turret ? 0 : (P.tb || 0) / TURRET_BUILD, stillK(), teleK())))} : {}), ...(teles.length ? {tp:teles.map(t => [t.pos.x, t.pos.y, t.pos.z].map(r2).concat(t.id))} : {}), ...(P.turret ? {tu:[P.turret.pos.x, P.turret.pos.y, P.turret.pos.z, r2(P.turret.hp / (P.turret.maxHp || TURRET_HP)), r2(P.turret.ck || 0), P.turret.orbit ? 1 : 0, P.turret.sentry ? 1 : 0, P.turret.yaw || 0, P.turret.hd || 0, P.turret.hpt || 0].map(v => Math.round(v * 100) / 100), ...(P.turret.ch && P.turret.chEnd ? {tcb:[P.turret.chEnd.x, P.turret.chEnd.y, P.turret.chEnd.z].map(r2)} : {})} : {}), d:P.downUntil ? 1 : 0, iv:invisible() ? 1 : 0, sp:P.spec ? 1 : 0, ...(P.channeling && P.chEnds && P.chEnds.length ? {cb:P.chEnds} : {}), ...(S.nuke > 0 && P.casting && P.castT < castNow() ? {nk:r2(P.castT / castNow())} : {}), ...(S.zolt > 0 && P.casting && P.holding ? {zk:r2(zoltK())} : {}), ...(S.hex > 0 && P.casting && castNow() > 0 ? {hc:r2(Math.min(1, P.castT / castNow()))} : {}), ...netNameField()});
 }, NET_RATE * 1000);
 // テスト用：一番近い相手の方を向く・1発撃つ（マウスを使わずに確認するため）
 function netAim(){ const r = [...NET.remotes.values()].find(x => !x.dead); if (!r) { note('相手がいません'); return; } const eye = new THREE.Vector3(P.pos[0], P.pos[1] + P.eye, P.pos[2]), to = r.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(eye); P.yaw = Math.atan2(-to.x, -to.z); P.pitch = Math.atan2(to.y, Math.hypot(to.x, to.z)); cam.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); note('相手の方を向きました'); }
@@ -5816,7 +5873,7 @@ function btCh2View(){
 }
 
 /* ---------- 共通 ---------- */
-const btK = a => BIND[a] ? keyName(BIND[a]) : '未設定';
+const btK = a => BIND[a] ? bindName(a) : '未設定';
 function btView(){ return BT.ch === 1 ? btCh1View() : btCh2View(); }
 function btRender(){
   if (!BT.on) { btEl.hidden = true; return; }
@@ -7386,15 +7443,15 @@ function updatePlayer(dt, t){
 }
 function updateEnemies(dt, t){
   for (const e of enemies) {
-    if (e.kind === 'remote') { netUpdateRemote(e, dt); /* オンライン対戦の相手 */
+    if (e.kind === 'remote') { e.pull = null; netUpdateRemote(e, dt); /* オンライン対戦の相手 */
       if (e.zkHex && e.zkHex.length) { if (!alive(e)) e.zkHex = []; else for (const d of e.zkHex.slice()) if (t >= d.next) { d.next += HEX_TICK; d.left--; if (d.per) { number(e, e.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), Math.round(d.per * 10) / 10, d.ru ? 'ruin' : 'hex'); total += d.per; hits.push([now(), d.per]); } zkAdd(e); if (d.left <= 0) e.zkHex.splice(e.zkHex.indexOf(d), 1); } }
       zkFlush(e);
       if (!alive(e)) e.dots = []; /* 毒：ダメージは相手側で入る。こちらでは同じ間隔で数字を出して、魔力循環だけ働かせる */
       else for (const d of e.dots.slice()) { if (t >= d.next) { d.next += POISON_TICK; d.left--; hitHandL = !!d.akL; number(e, e.pos.clone().add(new THREE.Vector3(0, 1.7, 0)), Math.round(d.per * 10) / 10, S.ruinHit > 0 ? 'ruin' : 'poison'); total += d.per; hits.push([now(), d.per]); refundAmmo(); zkAdd(e); hitHandL = false; if (d.left <= 0) e.dots.splice(e.dots.indexOf(d), 1); } }
       continue; }
-    if (e.kind === 'decoy' || e.kind === 'turret') continue; // 分身は updateDecoys で動かす・相手のタレットは通信で動かす
+    if (e.kind === 'decoy' || e.kind === 'turret') { e.pull = null; continue; } // 分身は updateDecoys で動かす・相手のタレットは通信で動かす
     if (!e.on) { e.g.visible = false; continue; }
-    if (e.dead) { if (t > e.dead) { e.dead = 0; e.hp = BOT_HP; e.ruin = 0; e.g.visible = true; } else continue; }
+    if (e.dead) { if (t > e.dead) { e.dead = 0; e.pull = null; e.hp = BOT_HP; e.ruin = 0; e.g.visible = true; } else continue; }
     e.g.visible = !(e === target && target.invis); // 的の透明化テスト：姿は消えるが索敵には映る
     if (e.pull) { e.pull.t += dt; const k = Math.min(1, e.pull.t / (e.pull.dur || 0.25)); e.pos.lerpVectors(e.pull.from, e.pull.to, 1 - (1 - k) * (1 - k)); e.vel.set(0,0,0); if (k >= 1) e.pull = null; }
     else if (e.free) {
@@ -7546,7 +7603,7 @@ const stTot = {}; let stSig = '';
 recalc(); syncOpts(); renderHints();
 requestAnimationFrame(step);
 /* ================= レリック（タイマンの特別な力） =================
-   部屋主が「タイマン」タブでオンにすると、対戦の一番最初のカード選びの前に「レリック選択」（初期30秒）が入る。
+   部屋主が「部屋主」タブ（タイマンの設定）でオンにすると、対戦の一番最初のカード選びの前に「レリック選択」（初期30秒）が入る。
    1人1つ。カードでは代わりにならない効果（カードの引き方・体力の仕組み）。強い代わりに代償があるものもある。
    「レリック」タブ（全員・いつでも）で一覧を見て、先に選んでおける（localStorage 'mdrelic'）。
    ホストが GAME.players[id].relic = {id, f} を決めて配る。効果は各自の画面で（体力・盾）／ホストで（カードの並び）。
@@ -7555,7 +7612,7 @@ requestAnimationFrame(step);
 var RELIC_TIME = 30;                 // レリックを選ぶ時間（秒・部屋主が変えられる）
 var RELIC_CALM_HP = -10, RELIC_CALM_WAIT = 5, RELIC_CALM_TICK = 0.25; // 瞑想の香炉：最大体力−10・5秒動かず（ダメージも受けず）にいると、0.25秒ごとに体力+1
 var RELIC_EAR_HP = -10, RELIC_EAR_SEE = 0.2, RELIC_EAR_DMG = 40, RELIC_EAR_GAP = 1; // 詠唱の耳飾り：最大体力−10・見える時間0.2秒・1発40を超える詠唱は1秒ごと
-var CROW = {HP:30, MAXHP:-20, SEE:2, R:6, H:7, LAPS:1, FLY:14, ORBIT:3.7, COOL:5, RITUAL:3}; // カラスの目：体力30・持ち主の最大体力−20・敵を2秒見たら飛ぶ・敵の上7m・半径6mを1周・飛ぶ速さ14m/秒・回る速さ3.7m/秒（1周で約10秒）・やられたら5秒後に3秒止まって呼び直し
+var CROW = {HP:30, MAXHP:-20, SEE:2, R:6, H:7, LAPS:1, FLY:14, ORBIT:3.7, COOL:5, RITUAL:3, AIM:0.9, AIMA:0.06}; // カラスの目：体力30・持ち主の最大体力−20・敵を2秒見たら飛ぶ・敵の上7m・半径6mを1周・飛ぶ速さ14m/秒・回る速さ3.7m/秒（1周で約10秒）・照準の判定は敵の中心から横0.9m＋0.06rad（旧0.55m＋0.03rad）・やられたら5秒後に3秒止まって呼び直し
 var RELIC_AMP = 1.3;                 // 増幅の聖杯：バフの倍率
 var RELIC_BERRY_HP = 30;             // 森いちご：最大体力 +30
 var RELIC_SHIELD = 15, RELIC_SHIELD_HP = -10, RELIC_SHIELD_WAIT = 3, RELIC_SHIELD_FILL = 3; // 魔晶の盾：最大体力−10、その中の15が盾（体力75＋盾15＝90）・3秒ダメージなしで3秒かけて満タン
@@ -7775,13 +7832,12 @@ function relicBind(el){
   el.querySelectorAll('[data-rlf]').forEach(b => b.onclick = e => { e.stopPropagation(); relicChoose(null, b.dataset.rlf); });
 }
 
-// Tab の「レリック」（全員）と「タイマン」（部屋主だけ）
+// Tab の「レリック」（全員）と「部屋主」タブの中のタイマンの設定（部屋主だけ。2026-12-11 に「タイマン」タブから移した）
 function relicMenus(){
   try {
     const host = NET.on && NET.host, s = GAME.settings, edit = host && !GAME.on;
-    const tb = document.querySelector('[data-mt="duel1"]'); if (tb) { tb.hidden = !host; if (!host && menuTab === 'duel1') menuTabSet('cards'); }
     const dp = $('#duelpg');
-    if (dp) { const dh = !host ? '' : `<h2>タイマン（1対1）の設定</h2><p class="sub">${GAME.on ? '対戦中は変更できません。' : 'ライフ・時間・マップは「部屋主」タブで決めます。開始も「部屋主」タブから。'}</p>
+    if (dp) { const dh = !host ? '' : `<h2>タイマン（1対1）の設定</h2><p class="sub">${GAME.on ? '対戦中は変更できません。' : '1対1の対戦の時だけ使われます。'}</p>
       <div class="row"><label>レリック</label><button class="sw" id="rlon" aria-pressed="${!!s.relicOn}"${edit ? '' : ' disabled'}></button><span class="sub" style="margin:0">${s.relicOn ? 'オン：最初のカード選びの前にレリックを選ぶ' : 'オフ'}</span></div>
       <div class="row"><label>レリックを選ぶ時間</label><input type="number" class="gin" id="rltime" min="10" max="90" value="${+s.relicTime || RELIC_TIME}"${edit && s.relicOn ? '' : ' disabled'}> 秒</div>
       <p class="sub">レリックの中身は「レリック」タブで見られます。</p>`;
@@ -7789,7 +7845,7 @@ function relicMenus(){
         const on = $('#rlon'); if (on) on.onclick = () => { if (!(NET.host && !GAME.on)) return; s.relicOn = !s.relicOn; gBroadcast(); relicMenus(); };
         const ti = $('#rltime'); if (ti) ti.onchange = () => { if (!(NET.host && !GAME.on)) return; s.relicTime = Math.max(10, Math.min(90, Math.round(+ti.value) || RELIC_TIME)); gBroadcast(); relicMenus(); }; } }
     const rp = $('#relicpg');
-    if (rp) { const st = NET.on ? `この部屋のレリック：<b style="color:${s.relicOn ? 'var(--good)' : 'var(--mute)'}">${s.relicOn ? 'オン' : 'オフ'}</b>（部屋主が「タイマン」タブで決めます）` : '部屋に入っていません。部屋主がレリックをオンにすると、対戦の最初に選べます。';
+    if (rp) { const st = NET.on ? `この部屋のレリック：<b style="color:${s.relicOn ? 'var(--good)' : 'var(--mute)'}">${s.relicOn ? 'オン' : 'オフ'}</b>（部屋主が「部屋主」タブで決めます）` : '部屋に入っていません。部屋主がレリックをオンにすると、対戦の最初に選べます。';
       const mine = GAME.on && gMe() && gMe().relic && GAME.phase !== 'relic' ? `<p class="sub">この対戦でのあなたのレリック：<b>${relicById(gMe().relic.id).n}</b></p>` : '';
       const rh = `<h2>レリック</h2><p class="sub">タイマンの対戦で、最初のカード選びの前に1つだけ選べる特別な力です。カードでは手に入らない効果ですが、代償が付くものもあります。ここで先に選んでおくと、選ぶ時間にそれが最初から選ばれています。</p><p class="sub">${st}</p>${mine}`
         + relicListHtml()
@@ -7937,7 +7993,7 @@ function crowTick(dt){
   if (CR.st === 'idle') {
     cam.updateMatrixWorld(); const seen = new Set(), fwd = new THREE.Vector3(-Math.sin(P.yaw) * Math.cos(P.pitch), Math.sin(P.pitch), -Math.cos(P.yaw) * Math.cos(P.pitch)); // 照準の向き
     for (const e of foes) { const k = e.sz || 1, c = e.pos.clone().add(new THREE.Vector3(0, 0.95 * k, 0)), to = c.clone().sub(cam.position), d = to.length(); // 照準を敵の体にしっかり合わせている時だけ（体の幅＋少しの余裕）
-      if (d < 0.1 || to.normalize().angleTo(fwd) > Math.atan2(0.55 * k, d) + 0.03 || !sightClear(cam.position, crowHead(e))) continue;
+      if (d < 0.1 || to.normalize().angleTo(fwd) > Math.atan2(CROW.AIM * k, d) + CROW.AIMA || !sightClear(cam.position, crowHead(e))) continue;
       seen.add(e); const s = (crowSee.get(e) || 0) + dt; crowSee.set(e, s); if (s >= CROW.SEE) { CR.st = 'go'; CR.tgt = e; CR.run = 0; CR.ang = Math.atan2(CR.pos.z - e.pos.z, CR.pos.x - e.pos.x); crowSee.clear(); note('カラスが飛んでいった'); break; } }
     for (const e of [...crowSee.keys()]) if (!seen.has(e)) crowSee.delete(e); // 照準が外れたら数え直し（一度飛んだら対象は変わらない）
     if (CR.st === 'idle') crowGauge(Math.max(0, ...crowSee.values()) / CROW.SEE);
@@ -7951,7 +8007,7 @@ function crowTick(dt){
     if (CR.tgt) { const to = new THREE.Vector3(e.pos.x + Math.cos(CR.ang) * CROW.R, e.pos.y + CROW.H, e.pos.z + Math.sin(CR.ang) * CROW.R);
       const L = crowFly(to, CROW.FLY, dt); if (CR.st === 'go' && L < 1.5) CR.st = 'circle'; // 回っている間も、敵が動いたら追いつける速さで
       if (CR.st === 'circle') { CR.yaw = Math.PI - CR.ang; // 回っている向きを向く
-        const h = crowHead(e); if (sightClear(CR.pos, h)) showXray(e.pos.clone(), '#b56bff', 0.12, e); } } // カラスから見えている間だけ壁越しに見える（すぐ消える）
+        const h = crowHead(e), k = e.sz || 1; if (sightClear(CR.pos, h) || sightClear(CR.pos, e.pos.clone().add(new THREE.Vector3(0, 0.95 * k, 0))) || sightClear(CR.pos, e.pos.clone().add(new THREE.Vector3(0, 0.2 * k, 0)))) showXray(e.pos.clone(), '#b56bff', 0.12, e); } } // カラスから頭・胴・足のどこかが見えている間だけ壁越しに見える（すぐ消える）
   }
   CR.g.position.copy(CR.pos); crowPose(CR.g, CR.yaw, t);
 }
@@ -7976,7 +8032,7 @@ function crowRemoteTick(dt){
 function crowFrame(){ try { const t = now(), dt = Math.min(0.1, Math.max(0, t - (crowLastT || t))); crowLastT = t; relicCastFrame(); crowTick(dt); crowRemoteTick(dt); } catch (e) { console.error(e); } }
 (function crowLoop(){ requestAnimationFrame(crowLoop); crowFrame(); })();
 setInterval(() => { if (document.hidden) crowFrame(); }, 100); // 裏のタブでも動かす
-setInterval(() => { try { if (NET.on && CR && CR.st !== 'dead') netSend({t:'cw', p:[CR.pos.x, CR.pos.y, CR.pos.z].map(r2), y:r2(CR.yaw), h:r2(CR.hp / CROW.HP)}); } catch (e) {} }, 100); // 自分のカラスの位置を相手へ
+setInterval(() => { try { if (NET.on && CR && CR.st !== 'dead' && CR.st === 'idle' && invisible()) { netSend({t:'cw', off:1}); return; } /* 透明の間、そばで待っているカラスも相手から消える（撃てない） */ if (NET.on && CR && CR.st !== 'dead') netSend({t:'cw', p:[CR.pos.x, CR.pos.y, CR.pos.z].map(r2), y:r2(CR.yaw), h:r2(CR.hp / CROW.HP)}); } catch (e) {} }, 100); // 自分のカラスの位置を相手へ
 window.relicDbg = {RELICS, RS, STAT, BASE, get CR(){ return CR; }, crowHurt:d => relicCrowHurt(d, null), rCrows, relicGotCrow,  get pref(){ return relicPref; }, myRelic, set:(id, f) => relicChoose(id, f), try:on => { relicTryOn = on !== false; relicSync(); }}; /* テスト用 */
 relicMenus();
 // 秘匿のヴェール：相手からは、この人のカードが「？」に見える（味方と自分には見える）。壁越しに見える効果が0.5秒のびる
@@ -8155,9 +8211,9 @@ function updateHud(t){
   $('#hpfill').style.width = pct + '%'; $('#hpfill').classList.toggle('low', pct < 30);
   $('#hpn').innerHTML = `${Math.ceil(P.hp)}<small> / ${S.maxHp}</small>`;
   let pips = '';
-  if (S.jet > 0 && !(S.titan > 0)) { pips = `<span class="pip" style="width:120px"><i style="width:${P.fuel / S.jet * 100}%;background:${P.fuel < S.jet * 0.25 ? '#ff6b7d' : '#7ff3ff'}"></i></span>`; $('#rlabel').textContent = 'ジェットパック燃料（' + keyName(BIND.jump) + '）'; }
-  else if (S.akimbo > 0) { $('#rlabel').textContent = '左手で撃つ（' + keyName(BIND.roll) + '）'; }
-  else { $('#rlabel').textContent = TOUCH.on ? 'ロール' : 'ロール（' + keyName(BIND.roll) + '）'; for (let i = 0; i < S.charges; i++) { const f = i < P.charges ? 100 : (i === P.charges ? P.cdT / rollCdNow() * 100 : 0); pips += `<span class="pip"><i style="width:${f}%"></i></span>`; } }
+  if (S.jet > 0 && !(S.titan > 0)) { pips = `<span class="pip" style="width:120px"><i style="width:${P.fuel / S.jet * 100}%;background:${P.fuel < S.jet * 0.25 ? '#ff6b7d' : '#7ff3ff'}"></i></span>`; $('#rlabel').textContent = 'ジェットパック燃料（' + bindName('jump') + '）'; }
+  else if (S.akimbo > 0) { $('#rlabel').textContent = '左手で撃つ（' + bindName('roll') + '）'; }
+  else { $('#rlabel').textContent = TOUCH.on ? 'ロール' : 'ロール（' + bindName('roll') + '）'; for (let i = 0; i < S.charges; i++) { const f = i < P.charges ? 100 : (i === P.charges ? P.cdT / rollCdNow() * 100 : 0); pips += `<span class="pip"><i style="width:${f}%"></i></span>`; } }
   $('#pips').innerHTML = pips;
   { const el = $('#ammoL'); el.hidden = !(S.akimbo > 0); if (S.akimbo > 0) { const L = P.L || {ammo:S.mag}; el.innerHTML = L.reloading ? `<span class="rl">左手 補充中 ${Math.max(0, S.reload - (L.rT || 0)).toFixed(1)}秒</span>` : `左手 魔力 <b class="${(L.ammo ?? 0) <= 1 ? 'low' : ''}">${L.ammo ?? S.mag}</b> / ${S.mag}`; } } // アキンボ：左手の魔力は左下に
   $('#ammo').innerHTML = P.reloading ? `<span class="al">補充中</span><span class="rl">${Math.max(0, S.reload - P.rT).toFixed(1)}秒</span>` : `<span class="al">魔力</span><b class="${P.ammo <= Math.max(1, S.mag * 0.25) ? 'low' : ''}">${P.ammo}</b><span class="am">/ ${S.mag}</span>`;
@@ -8187,7 +8243,7 @@ function renderGameMenu(){
   if (NET.on) h += `<p class="sub" style="color:#bff5d6;font-weight:800">✔ 部屋 ${NET.code}${NET.host ? '（部屋主）' : ''} に入っています</p>`;
   if (NET.on && !GAME.on) h += `<p class="sub">${host ? '上の「部屋主」タブで設定を決めて「開始」を押してください（2人以上）。' : '部屋主が設定と開始をします。'} いまの参加者：${1 + NET.remotes.size}人</p>`;
   let hh = `<h2>部屋主の設定</h2><p class="sub">${GAME.on ? '対戦中は変更できません。' : '決めたら「対人モードを開始」を押してください（2人以上）。'}</p>`; // 部屋主だけに見せる部分（#hostpg）
-  hh += num('lives', 'ライフ', 1, 20, '') + num('pickTime', '最初のカード選択', 5, 60, '秒') + num('breakTime', '試合前の休憩', 3, 60, '秒') + num('maxCards', 'カードの上限', 1, 20, '枚') + num('offerN', '負けた時に並ぶカード', 1, 9, '枚')
+  hh += num('lives', 'ライフ', 1, 20, '') + num('pickTime', '最初のカード選択', 5, 60, '秒') + num('lossPick', '負けた時のカード選択', 5, 60, '秒') + num('breakTime', '試合前の休憩', 3, 60, '秒') + num('maxCards', 'カードの上限', 1, 20, '枚') + num('offerN', '負けた時に並ぶカード', 1, 9, '枚')
      + num('zoneStart', 'エリア縮小の開始', 0, 300, '秒') + num('zoneEnd', 'エリアが閉じる', 5, 600, '秒');
   if (BIG >= 0) hh += `<h3>大マップのモード（オンにすると抽選に混ざる）</h3><div class="btns"><button class="btn${s.secOn ? ' on' : ''}" data-gmode="secOn"${dis}>区画戦</button><button class="btn${s.areaOn ? ' on' : ''}" data-gmode="areaOn"${dis}>エリア争奪</button></div><p class="sub">区画戦：レンガの区画の中だけで戦う。倒れたら湧き場所を入れ替えてもう一度（全員ライフ2以上の時だけ出る）。エリア争奪：マップ全体で、エリアを2つ確保した方の勝ち。倒れてもすぐ湧き直し、倒すと全回復。</p>`;
   hh += `<h3>抽選するマップ</h3><div class="btns">` + ARENAS.map((a, i) => a.big ? '' : `<button class="btn${s.pool.includes(i) ? ' on' : ''}" data-gpool="${i}"${dis}>${a.name}${a.void ? '（奈落）' : ''}</button>`).join('') + `</div>`;
@@ -8198,7 +8254,7 @@ function renderGameMenu(){
   const hp = $('#hostpg'), hb = document.querySelector('[data-mt="host"]');
   if (hb) { hb.hidden = !host; if (!host && menuTab === 'host') menuTabSet('game'); } // 部屋主の時だけ上のタブに「部屋主」が出る
   if (hp && hp.__h !== hh) { hp.innerHTML = host ? hh : ''; hp.__h = hh; bindGameMenu(hp, s); }
-  relicMenus(); // 「タイマン」（部屋主）・「レリック」タブ
+  relicMenus(); // 「部屋主」タブの中のタイマンの設定・「レリック」タブ
   if (el.__h === h) return; // 同じ中身なら作り直さない（入力中・押している最中のボタンが消えないように）
   el.innerHTML = h; el.__h = h; bindGameMenu(el, s);
 }
@@ -8225,6 +8281,22 @@ function renderCrossMenu(){
   el.querySelectorAll('[data-chz]').forEach(i => i.oninput = () => { CH[i.dataset.chz] = +i.value; i.nextElementSibling.textContent = i.dataset.chz === 'size' ? '×' + (+i.value).toFixed(2) : i.value; applyCross(); });
 }
 function newsBadge(){ const b = $('#newsbadge'); if (b) b.hidden = newsSeen(); }
+// カード選択の残り時間：大きな数字とゲージ。10秒で黄色、5秒で赤く点滅して、1秒ごとにカチッと鳴る
+function gPickDeadline(){ // 「最初のカード選択」は時間切れでも休憩に入って選び続けられるので、本当の締め切り（休憩の終わり）を出す
+  return GAME.phase === 'pick' ? GAME.endsAt + gBreakLen(true) : GAME.endsAt;
+}
+function gPickTimer(pk){
+  let el = pk.querySelector('.gtime');
+  if (!el) { el = document.createElement('div'); el.className = 'gtime'; el.innerHTML = '<div class="gtn">残り <b>0</b> 秒</div><div class="gtb"><i></i></div>'; pk.prepend(el); }
+  const end = gPickDeadline(), left = Math.max(0, end - now()), sec = Math.ceil(left);
+  if (pk.__end == null || Math.abs(pk.__end - end) > 0.5) { pk.__end = end; pk.__tot = Math.max(left, 1); } // 締め切りが変わったら、その時の残りを「満タン」にする
+  const k = Math.max(0, Math.min(1, left / pk.__tot)), warn = sec <= 10, crit = sec <= 5;
+  const b = el.querySelector('b'); if (b.textContent !== String(sec)) b.textContent = sec;
+  el.querySelector('i').style.width = (k * 100).toFixed(1) + '%';
+  pk.classList.toggle('gwarn', warn && !crit); pk.classList.toggle('gcrit', crit);
+  if (crit && sec > 0 && pk.__tl && sec < pk.__tl) sfx(sec <= 3 ? 'ptick2' : 'ptick', 1, true); // 残り5秒からカウントの音
+  pk.__tl = sec;
+}
 function gUi(){
   const hud = $('#ghud'), pk = $('#gpick'), br = $('#gbreak');
   if (!hud) return;
@@ -8262,8 +8334,9 @@ function gUi(){
     }
     const fh = peekFoeRow(); let fe = pk.querySelector('.gfoe'); if (!fe) { fe = document.createElement('div'); fe.className = 'gfoe'; pk.appendChild(fe); } // 相手のカード（選ぶ時の参考に）
     if (fe.__h !== fh) { fe.innerHTML = fh; fe.__h = fh; }
+    gPickTimer(pk);
     pk.hidden = false;
-  } else { pk.hidden = true; pk.dataset.k = ''; }
+  } else { pk.hidden = true; pk.dataset.k = ''; pk.classList.remove('gwarn', 'gcrit'); pk.__tl = 0; }
   // 休憩：相手とカード、準備OK
   if ((GAME.phase === 'break' || GAME.phase === 'end') && !picking) { // カードを選んでいる間は重なるので出さない
     br.hidden = false;
@@ -8321,7 +8394,7 @@ function menuTabSet(t){
   const sel = document.querySelector(`#mtabs [data-mt="${t}"]`); if (sel && sel.scrollIntoView) sel.scrollIntoView({block:'nearest', inline:'nearest'});
   if (t === 'tut') menuTutUi();
   if (t === 'dex') renderDex();
-  if (t === 'relic' || t === 'duel1') relicMenus();
+  if (t === 'relic' || t === 'host') relicMenus();
 }
 function menuTutUi(){
   const multi = NET.on, f = $('#mtutflow'), m = $('#mtutmsg');
@@ -8401,7 +8474,7 @@ function renderTeamMenu(){
   h += `<div class="tset"><h3>設定</h3><div class="row"><label>自分でチームを選べる</label><button class="sw" data-gmode="teamSelf" aria-pressed="${!!s.teamSelf}"${dis}></button></div>`
     + num('lives', 'チームのライフ', 1, 20, '') + num('offerN', '負けた時のカードの山（1人チームの時）', 1, 9, '枚')
     + `<p class="sub">負けたチームは、みんなで共有するカードの山から早い者勝ちで1人1枚取ります。山は 1人の時の枚数＋2枚×（人数−1）。今の人数なら A：${gTeamPoolN(T.A.length)}枚・B：${gTeamPoolN(T.B.length)}枚。</p>`
-    + num('maxCards', 'カードの上限', 1, 20, '枚') + num('pickTime', '最初のカード選択', 5, 60, '秒') + num('breakTime', '試合前の休憩', 3, 60, '秒') + num('zoneStart', 'エリア縮小の開始', 0, 300, '秒') + num('zoneEnd', 'エリアが閉じる', 5, 600, '秒')
+    + num('maxCards', 'カードの上限', 1, 20, '枚') + num('pickTime', '最初のカード選択', 5, 60, '秒') + num('lossPick', '負けた時のカード選択', 5, 60, '秒') + num('breakTime', '試合前の休憩', 3, 60, '秒') + num('zoneStart', 'エリア縮小の開始', 0, 300, '秒') + num('zoneEnd', 'エリアが閉じる', 5, 600, '秒')
     + `<h3>抽選するマップ</h3><div class="btns">` + ARENAS.map((a, i) => a.big ? '' : `<button class="btn${s.pool.includes(i) ? ' on' : ''}" data-gpool="${i}"${dis}>${a.name}${a.void ? '（奈落）' : ''}</button>`).join('') + `</div>`
     + (edit ? `<div class="btns" style="margin-top:8px"><button class="btn" id="tshuf">チームをシャッフル</button></div>` : '') + `<p class="sub">設定は「部屋主」タブと同じものです。味方の弾は味方に当たりません（回復弾・魔力供給だけは味方に当たります）。</p></div>`;
   if (host) h += `<div class="tstart">${GAME.on ? (gTeamOn() ? '<button class="btn" id="tabort">対戦をやめてロビーに戻る</button>' : '<p class="sub">対人モードの対戦中です</p>') : teamAsk ? `<div class="gh">本当に始めますか？</div><p class="sub">${TEAM_NM.A} ${T.A.length}人 対 ${TEAM_NM.B} ${T.B.length}人・観戦 ${T.S.length}人</p><div class="btns" style="justify-content:center"><button class="big" id="tyes" style="width:auto">はい、始める</button><button class="btn" id="tno">やめる</button></div>` : `<button class="big" id="tstart" style="width:auto">団体戦を開始</button>`}</div>`;
@@ -8464,10 +8537,10 @@ function peekDraw(){
 }
 function peekSet(on){ if (PEEK.held === on) return; PEEK.held = on; if (on) { PEEK.until = 0; PEEK.focus = null; } peekDraw(); }
 function peekAuto(id, sec){ PEEK.focus = id; PEEK.until = performance.now() / 1000 + sec; peekDraw(); }
-document.addEventListener('keydown', e => { if (BIND.peek && e.code === BIND.peek && !capturing && !e.repeat) peekSet(true); });
-document.addEventListener('keyup', e => { if (e.code === BIND.peek) peekSet(false); });
-document.addEventListener('mousedown', e => { if (BIND.peek === 'Mouse' + e.button && !capturing) peekSet(true); });
-document.addEventListener('mouseup', e => { if (BIND.peek === 'Mouse' + e.button) peekSet(false); });
+document.addEventListener('keydown', e => { if (bound('peek', e.code) && !capturing && !e.repeat) peekSet(true); });
+document.addEventListener('keyup', e => { if (bound('peek', e.code)) peekSet(false); });
+document.addEventListener('mousedown', e => { if (bound('peek', 'Mouse' + e.button) && !capturing) peekSet(true); });
+document.addEventListener('mouseup', e => { if (bound('peek', 'Mouse' + e.button)) peekSet(false); });
 addEventListener('blur', () => peekSet(false));
 setInterval(peekDraw, 200);
 /* ================= 録画とハイライト（src/replay.js） =================
@@ -8538,7 +8611,7 @@ function recToggle(){
     note('録画を保存しました（ダウンロードフォルダ）');
   };
   mr.start(1000); REC.user = mr; REC.userT0 = now(); recDot();
-  note(`録画開始（${keyName(BIND.rec)} で止めて保存）`);
+  note(`録画開始（${bindName('rec')} で止めて保存）`);
 }
 function recDot(){ // 録画中の赤い印
   if (!REC.dot) { REC.dot = document.createElement('div'); REC.dot.id = 'recdot'; document.body.appendChild(REC.dot); }
