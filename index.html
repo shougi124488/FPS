@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 21:23 · be35510</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 21:42 · 32128c5</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -832,7 +832,7 @@ const CARDS = [
   {id:'refl1',c:'bullet',n:'リバウンド',fx:'魔弾が最初に当たった壁で0.7秒 白と赤に光って止まってから1回だけ反射し、その場所から一番近い敵（壁越しの敵は狙わない。見える敵がいなければ普通に跳ね返る）へまっすぐ飛ぶ。反射した後は曲がらない。敵がいなければ普通に跳ね返る。爆発弾・ノックバック弾は、反射した壁で1回、その後の着弾でもう1回発動する。跳ね返った後は弾速が35%になる。呪いも壁で止まってから跳ねる',m:[['reflect',1,'a',0],['speed',-30,'p'],['dmg',-10,'p'],['reload',0.5,'a'],['mag',-1,'a']]},
   {id:'refl2',c:'bullet',n:'アンブッシュ',fx:'魔弾が最初に当たった壁でその場に止まる。光線系では、光線が当たった壁や床に魔法陣が残って待ち、撃ち切ると一斉に、それぞれ一番近い見える敵へ光線を撃つ（見える敵がいなければ壁で跳ね返る向きへ）。魔力を撃ち切ると、止まっている魔弾が1秒間 白と赤に点滅して警告し、その後 全部同時にそれぞれ一番近い敵（壁越しの敵は狙わない。見える敵がいなければ普通に跳ね返る）へまっすぐ飛ぶ（撃ち切った後に止まった魔弾も、この一斉射撃に合わせて飛ぶ）。止まっていられるのは6秒まで。爆発弾・ノックバック弾は、止まった壁で1回、飛んでいった先の着弾でもう1回発動する。跳ね返った後は弾速が35%になる。呪いも壁で止まってから跳ねる',m:[['reflect',2,'a',0],['speed',-30,'p'],['reload',1,'a']]},
   {id:'refl3',c:'bullet',n:'ホーミングリコシェ',r:'R',fx:'反射誘導弾Ⅰの上位版。魔弾が最初に当たった壁で0.7秒 白と赤に光って止まってから1回だけ反射し、一番近い敵（壁越しの敵は狙わない。見える敵がいなければ普通に跳ね返る）へ飛ぶ。反射した後は、その敵へ少し曲がり続ける（終端誘導）。ダメージは下がらない。爆発弾・ノックバック弾は、反射した壁で1回、その後の着弾でもう1回発動する。跳ね返った後は弾速が35%になる。呪いも壁で止まってから跳ねる',m:[['reflect',3,'a',0],['speed',-20,'p'],['cast',0.3,'a'],['reload',1,'a'],['mag',-2,'a']]},
-  {id:'flashshot',c:'bullet',n:'閃光弾',r:'E',fx:'撃った瞬間、自分の目の前に光の玉を置く。0.5秒後に炸裂し、その光を見ていた敵（こちらを向いていて、壁に隠れていない）は1秒間 画面がまっ白になる（自分は見えなくならない）。正面の撃ち合いにとても強い。代償として装弾数が3発に固定・補充時間+1.5秒・詠唱+0.5秒・連射速度−50%',m:[['flashShot',1,'a',null,'flashShot'],['magFix3',1,'a',null,'magFix3'],['reload',1.5,'a'],['cast',0.5,'a'],['rate',-50,'p']]},
+  {id:'flashshot',c:'bullet',n:'閃光弾',r:'E',fx:'撃った瞬間、自分の目の前に光の玉を置く。0.5秒後に炸裂し、その光を見ていた敵（こちらを向いていて、壁に隠れていない）は1秒間 画面がまっ白になる（自分は見えなくならない）。正面の撃ち合いにとても強い。代償として装弾数が3発に固定（装弾数を増やすカードの分はその上に足される。もっと少なくするカードがあればそちら）・補充時間+1.5秒・詠唱+0.5秒・連射速度−50%',m:[['flashShot',1,'a',null,'flashShot'],['magFix3',1,'a',null,'magFix3'],['reload',1.5,'a'],['cast',0.5,'a'],['rate',-50,'p']]},
   {id:'antiheal',c:'bullet',n:'回復阻害弾',fx:'魔弾や光線が当たった敵は、2秒間 受ける回復量が75%減る（回復ロール・ドレイン・味方撃ちなど）',m:[['curse',2,'a',0],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'staggershot',c:'bullet',n:'スタッガー弾',r:'R',fx:'魔弾や光線が当たった敵は、3秒間 スタッガー（射撃速度−50%・詠唱時間+50%・画面が白黒になり照準が揺れる）になる。撃ち合いの最中に当てると、相手の反撃が遅くなる。代償として装弾数−1（初期で4発）・補充時間+0.5秒',m:[['staggerHit',1,'a',null,'staggerHit'],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'heavyhit',c:'bullet',n:'重圧弾',fx:'魔弾や光線が当たった敵は、2秒間 重力が2.5倍になる（落ちるのが速くなり、ジャンプが低くなり、ホバリング・ジェットパック・浮遊詠唱・天使の羽で浮きにくくなる）。空中の敵を叩き落とせる',m:[['heavyHit',1,'a',null,'heavyHit'],['mag',-1,'a'],['reload',0.5,'a']]},
@@ -1797,13 +1797,14 @@ function computeStats(act){ // カードの組み合わせから能力値を計�
   for (const [id,n] of act) { const cd = CARDS.find(c => c.id === id), pk = n > 1 && stackKind(cd) === 'p' ? Math.max(STACK_PEN_MIN, 1 - STACK_UP.p * (n - 1)) : 1; /* 重ねると代償が軽くなるカード */ for (let c = 1; c <= n; c++) for (let [k,v0,md,vn,grp] of cd.m) { if (pk < 1 && v0 * ((STAT[k] || [])[1] || 0) < 0) v0 *= pk; if (grp) { if (once.has(grp)) continue; once.add(grp); } const better = (STAT[k] || [])[1]; if (better && v0 * better < 0 && !(k === 'mag' && md === 'a') && !MAX_STATS.includes(k)) { /* 代償：一番重いものだけ記録 */ if (md === 'a') penA[k] = penA[k] === undefined ? v0 : (better > 0 ? Math.min(penA[k], v0) : Math.max(penA[k], v0)); else if (ADDITIVE_PCT.includes(k)) penPct[k] = Math.min(penPct[k] ?? 0, v0); else { const f = 1 + v0 / 100; penP[k] = penP[k] === undefined ? f : (better > 0 ? Math.min(penP[k], f) : Math.max(penP[k], f)); } continue; }
     const v = relicAmp(k, md, modVal(k, v0, md, vn, grp || cd.flat ? 1 : c)); /* 増幅の聖杯（レリック）：バフ1.3倍 */ /* flat のカードは何枚重ねても効果も代償も同じ量ずつ */ if (md === 'a') { if (k === 'mag' && v0 < 0) magCaps.push(BASE.mag + v0); else if (MAX_STATS.includes(k)) S0[k] = Math.max(S0[k], v); else S0[k] += v; } else if (ADDITIVE_PCT.includes(k)) addp[k] = (addp[k] || 0) + v; else if (k === 'mag' && v > 0) magUp = Math.max(magUp, 1 + v / 100); else mul[k] = (mul[k] || 1) * (1 + v / 100); } }
   for (const k in penA) S0[k] += penA[k]; for (const k in penP) mul[k] = (mul[k] || 1) * penP[k]; for (const k in penPct) addp[k] = (addp[k] || 0) + penPct[k];
+  if (S0.magFix3 > 0) magCaps.push(3); // 閃光弾：装弾数3に固定（アキンボと同じく、増やすカードの分はその上に足す）
   if (magCaps.length) S0.mag += Math.min(...magCaps) - BASE.mag; // 固定の装弾数（増やすカードの分はその上に足す）
   S0.magMul = (mul.mag || 1) * magUp * (addp.mag != null ? Math.max(0.1, 1 + addp.mag / 100) : 1); // 装弾数を何倍にするカードの合計（オーバーロードの+1に掛ける）
   for (const k in mul) S0[k] *= mul[k];
   S0.mag *= magUp;
   for (const k in addp) S0[k] *= Math.max(0.1, 1 + addp[k] / 100); // 最大体力の％は掛け算ではなく足し算で合計する
   S0.reload = Math.max(0.1, S0.reload); S0.laserDelay = Math.max(0.02, S0.laserDelay);
-  S0.mag = S0.magFix > 0 ? 1 : S0.magFix3 > 0 ? 3 : Math.max(1, Math.round(S0.mag)); /* 閃光弾：装弾数3に固定 */ S0.pellets = Math.min(PELLET_MAX, Math.max(1, Math.round(S0.pellets))); S0.charges = Math.max(1, Math.round(S0.charges));
+  S0.mag = S0.magFix > 0 ? 1 : Math.max(1, Math.round(S0.mag)); /* 閃光弾の3発は上の magCaps で */ S0.pellets = Math.min(PELLET_MAX, Math.max(1, Math.round(S0.pellets))); S0.charges = Math.max(1, Math.round(S0.charges));
   S0.cn = Object.fromEntries(act); { const sk = (...ids) => 1 + STACK_UP.r * ids.reduce((a, id) => a + Math.max(0, (act.get(id) || 0) - 1), 0); if (S0.scanR > 0) S0.scanR *= sk('scan1', 'scan2'); if (S0.hexRange > 0) S0.hexRange *= sk('hex1', 'hex2', 'hex3'); } // 重ねた枚数（重ねた時の伸び方で使う）・索敵弾の輪とカースの射程は重ねると広がる
   S0.invul = Math.max(0, S0.invul); if (S0.drill2 > 0) { S0.drill = 99; S0.drillDmg = DRILL2_DMG; } if (S0.akimbo > 0) S0.dmg *= AKIMBO_DMG; /* アキンボ：両手の弾は、どんなカードより先にまず55%になる（ほかの効果ではごまかせない） */
   if (S0.castZero > 0) { S0.cast = 0; S0.castLock = 0; } else S0.cast += S0.castLock + S0.castAdd; /* 千里眼の詠唱は上乗せ */ if (S0.castSpd) S0.cast *= 1 - S0.castSpd / 100; /* エルフ：詠唱が速い／ゴーレム：詠唱が遅い（マイナス） */ /* コンデンス・クリスタライズの詠唱は上乗せ。詠唱破棄だけは問答無用で全部0 */ S0.homing = Math.min(HOMING_MAX, S0.homing); S0.maxHp = Math.round(S0.maxHp); if (S0.rollFix > 0) S0.rollCd = S0.rollFix; // 悪魔との契約：ロールの再使用時間を固定
@@ -4324,6 +4325,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-11a', d:'12月11日', items:[
+    '閃光弾：魔弾の奔流など装弾数を増やすカードと合わせても3発しかなかったのを直した。アキンボと同じく、3発を元にして増やすカードの分が足される（奔流なら15発）',
     'アキンボ：カードの効果に火力低下（ダメージ−45%、元の55%）をはっきり書いた。効果の一覧にも「ダメージ −45%」と出る（数値は変わっていない）',
     'オービット：宝石が頭の真上にあって自分の画面ではまったく見えなかったので、右肩の少し上・少し前（視界の右上）に浮かぶようにした。相手の画面でも名前の札に隠れなくなる',
     'レリック「魔晶の盾」：盾のバーを体力バーのすぐ上の青いバーにして見やすくした。盾が壊れると「盾 復活まで ○秒」と出て、白い線が減っていく。戻っている間は満タンまでの秒数',
