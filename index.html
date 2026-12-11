@@ -402,7 +402,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 11:38 · 6182800</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 11:43 · f68548d</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -652,7 +652,7 @@ const KNOCK_ROLL_R = 4, KNOCK_ROLL_F = 12, KNOCK_ROLL_DELAY = 0.2; // 衝撃の�
 const TACKLE_WIND = 0.5, TACKLE_DIST = 1.5, TACKLE_GUARD = 0.5; // タックル：構え（予備動作）の秒数・ふつうのロールの何倍進むか・構えの間に受けるダメージの倍率（魔防貫通でも消えない）
 const KNOCKUP_H = 5.5, KNOCKUP_T = 3; // 体当たりロールのノックアップ：真上に飛ばす高さ（m）と、落ちてくるまでの秒数（この間は移動できない。撃つ・視点は自由）
 const KNOCKUP_V = 4 * KNOCKUP_H / KNOCKUP_T, KNOCKUP_G = 8 * KNOCKUP_H / (KNOCKUP_T * KNOCKUP_T); // ノックアップ中の打ち上げの速さと重力
-const STAGGER_ROLL_TIME = 3, STAGGER_TIME = 2, STAGGER_RATE = 0.5, STAGGER_CAST = 1.5, STAGGER_MOVE = 0.6; // スタッガー：射撃速度−50%・詠唱+50%・移動速度−40%
+const STAGGER_ROLL_TIME = 4.5, STAGGER_TIME = 3, STAGGER_RATE = 0.5, STAGGER_CAST = 1.5, STAGGER_MOVE = 1; // スタッガー：射撃速度−50%・詠唱+50%（移動速度は下げない。2026-12-11 に−40%をなくした）
 const staggered = () => now() < (P.staggerUntil || 0);
 let stagWas = false; function staggerFx(on){ if (on === stagWas) return; stagWas = on; document.body.classList.toggle('staggered', on); } // スタッガー：画面が白黒になり、照準が少し揺れる
 const stunned = () => now() < (P.stunUntil || 0); // スタン中：視点・移動・ジャンプ・射撃・ロールができない
@@ -662,6 +662,7 @@ function mirrorOff(v, p, b){ const ds = [[Math.abs(p.x - b.mn[0]), 'x'], [Math.a
 const scanAuraM = new THREE.MeshBasicMaterial({color:'#5fffd0', wireframe:true, transparent:true, opacity:0.18, depthWrite:false}); /* 索敵弾の範囲 */ const SCAN_KEEP = 1; /* 索敵弾：範囲から出ても見え続ける秒数 */
 const zapGeo = new THREE.IcosahedronGeometry(1, 1), zapAuraM = new THREE.MeshBasicMaterial({color:'#f2ff5a', wireframe:true, transparent:true, opacity:0.22, depthWrite:false}); // 電磁弾の範囲（敵にも見える）
 const ZAP = {1:{r:1.5, int:0.25, f:1 / 8}, 2:{r:2, int:0.25, f:5 / 16}, 3:{r:2.5, int:0.25, f:5 / 16}}, ZAP_FRAC = 0.25, /* 電気は全部0.25秒ごと。f：1回のダメージ（魔弾のダメージに対して）。1秒あたりは前と同じ */ ZAP_DIRECT = 0.7; // 電磁弾：飛んでいる間、周りの敵に 魔弾のダメージの1/4 を一定間隔で与える
+const ZAP_SLOW = 0.7; // 電磁弾：敵が範囲に入ったら弾速がその時の70%に（1発につき1回）
 const BLOOD_BURST_R = 3;      // 血の魔弾Ⅲ：着弾点に広がる衰弱の範囲
 const bloodM = new THREE.MeshBasicMaterial({color:'#c0203c', wireframe:true});
 function bloodBurst(at, amount, skip){ // 血の魔弾Ⅲ：着弾点の周りの敵に、魔弾のダメージと同じ量の衰弱を付ける（ダメージはない）
@@ -825,7 +826,7 @@ const CARDS = [
   {id:'refl3',c:'bullet',n:'ホーミングリコシェ',r:'R',fx:'反射誘導弾Ⅰの上位版。魔弾が最初に当たった壁で0.7秒 白と赤に光って止まってから1回だけ反射し、一番近い敵（壁越しの敵は狙わない。見える敵がいなければ普通に跳ね返る）へ飛ぶ。反射した後は、その敵へ少し曲がり続ける（終端誘導）。ダメージは下がらない。爆発弾・ノックバック弾は、反射した壁で1回、その後の着弾でもう1回発動する。跳ね返った後は弾速が35%になる。呪いも壁で止まってから跳ねる',m:[['reflect',3,'a',0],['speed',-20,'p'],['cast',0.3,'a'],['reload',1,'a'],['mag',-2,'a']]},
   {id:'flashshot',c:'bullet',n:'閃光弾',r:'E',fx:'撃った瞬間、自分の目の前に光の玉を置く。0.5秒後に炸裂し、その光を見ていた敵（こちらを向いていて、壁に隠れていない）は1秒間 画面がまっ白になる（自分は見えなくならない）。正面の撃ち合いにとても強い。代償として装弾数が3発に固定・補充時間+1.5秒・詠唱+0.5秒・連射速度−50%',m:[['flashShot',1,'a',null,'flashShot'],['magFix3',1,'a',null,'magFix3'],['reload',1.5,'a'],['cast',0.5,'a'],['rate',-50,'p']]},
   {id:'antiheal',c:'bullet',n:'回復阻害弾',fx:'魔弾や光線が当たった敵は、2秒間 受ける回復量が75%減る（回復ロール・ドレイン・味方撃ちなど）',m:[['curse',2,'a',0],['mag',-1,'a'],['reload',0.5,'a']]},
-  {id:'staggershot',c:'bullet',n:'スタッガー弾',r:'R',fx:'魔弾や光線が当たった敵は、2秒間 スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%・画面が白黒になり照準が揺れる）になる。撃ち合いの最中に当てると、相手の反撃が遅くなる。代償として装弾数−1（初期で4発）・補充時間+0.5秒',m:[['staggerHit',1,'a',null,'staggerHit'],['mag',-1,'a'],['reload',0.5,'a']]},
+  {id:'staggershot',c:'bullet',n:'スタッガー弾',r:'R',fx:'魔弾や光線が当たった敵は、3秒間 スタッガー（射撃速度−50%・詠唱時間+50%・画面が白黒になり照準が揺れる）になる。撃ち合いの最中に当てると、相手の反撃が遅くなる。代償として装弾数−1（初期で4発）・補充時間+0.5秒',m:[['staggerHit',1,'a',null,'staggerHit'],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'heavyhit',c:'bullet',n:'重圧弾',fx:'魔弾や光線が当たった敵は、2秒間 重力が2.5倍になる（落ちるのが速くなり、ジャンプが低くなり、ホバリング・ジェットパック・浮遊詠唱・天使の羽で浮きにくくなる）。空中の敵を叩き落とせる',m:[['heavyHit',1,'a',null,'heavyHit'],['mag',-1,'a'],['reload',0.5,'a']]},
   {id:'reckless',c:'bullet',n:'捨て身の魔弾',r:'E',fx:'魔弾の基礎ダメージが「失った体力の割合×100」になる（満タンなら0、半分減っていれば50、9割減っていれば90）。最大体力が増えても割合で決まる。ほかのダメージを上げ下げするカードは、この数字に掛け算で乗る',m:[['reckless',1,'a',null,'reckless']]},
   {id:'blood1',c:'bullet',n:'ブラッドドロップ',fx:'撃つたびに、その魔弾のダメージの1/8だけ自分の体力が減る（これで倒れることはなく、体力1で止まる）。魔弾が敵に当たれば、その1発で減った体力は戻る',m:[['blood',12.5,'a',0],['mag',2,'a']]},
@@ -837,9 +838,9 @@ const CARDS = [
   {id:'hex2',c:'bullet',n:'マレディクト',r:'R',fx:'カースの上位版。魔弾の代わりに「呪い」を撃つ。射程が長い（初期で20m。弾速が上がると、上がった分の半分だけ伸びる）。詠唱が終わった瞬間に届き、相手には弾道が見えない（わかるのは紫の魔法陣だけ）。呪われた敵は6秒かけてダメージを受ける（1秒に4回、何回でも重なる。ダメージは下がらない：初期で1発合計30。体力100の相手は4発で倒せる）。誘導・貫通・壁抜けは乗らない。跳弾・アンブッシュはカースと同じように使える。代償として詠唱0.9秒・連射速度−40%・魔力3発に固定・補充時間+0.5秒。爆発弾・ノックバック弾は届いた所（何にも当たらなければ射程の端の空中）で発動し、電磁・索敵は通り道に乗る（光線と同じ）。直撃すると魔力循環も働く。目つぶし弾・腐敗弾・フロスト・回復阻害弾・重圧弾・スタッガー弾の効果は、呪いが届いた瞬間に1回だけ付く（6秒のじわじわの1回ごとには付かない）',m:[['hex',1,'a',null,'hex'],['hexRange',20,'a',null,'hexRange'],['cast',0.9,'a'],['rate',-40,'p'],['mag',-2,'a'],['reload',0.5,'a']]},
   {id:'hex3',c:'bullet',n:'アナテマ',r:'E',fx:'呪いの最上位。魔弾の代わりに「呪い」を撃つ（射程は初期で16m。弾速が上がると、上がった分の半分だけ伸びる）。詠唱が終わった瞬間に届き、相手には弾道が見えない（わかるのは紫の魔法陣だけ）。呪われた敵は、6秒かけてじわじわ「ルイン」がたまっていく（1秒に4回、何回でも重なる。初期で1発合計30）。ルインは回復しても消えず、今の体力以上になると即死する（浄化ロールで消せる）。誘導・貫通・壁抜けは乗らない。跳弾・アンブッシュは使える。代償として詠唱1.2秒・連射速度−40%・魔力3発に固定・補充時間+0.5秒。爆発弾・ノックバック弾は届いた所（何にも当たらなければ射程の端の空中）で発動し、電磁・索敵は通り道に乗る（光線と同じ）。直撃すると魔力循環も働く。目つぶし弾・腐敗弾・フロスト・回復阻害弾・重圧弾・スタッガー弾の効果は、呪いが届いた瞬間に1回だけ付く（6秒のじわじわの1回ごとには付かない）',m:[['hex',1,'a',null,'hex'],['hexRuin',1,'a',null,'hexRuin'],['hexRange',16,'a',null,'hexRange'],['cast',1.2,'a'],['rate',-40,'p'],['mag',-2,'a'],['reload',0.5,'a']]},
   {id:'ruin',c:'bullet',n:'ルイン付与',r:'R',fx:'与えるダメージがすべて「ルイン」になる。ルインは体力を減らさず、体力バーの反対側（右）からたまっていき、ずっと残る（回復しても消えない。浄化ロールでだけ消せる。倒れて復帰すると消える）。ルインが相手の今の体力以上になると、その場で即死する（衰弱がある時は、衰弱で削れる分を引いた体力で比べる）。代償としてダメージ−15%・補充時間+0.5秒・魔力−1',m:[['ruinHit',1,'a',null,'ruinHit'],['dmg',-15,'p'],['reload',0.5,'a'],['mag',-1,'a']]},
-  {id:'zap1',c:'bullet',n:'スタティック',fx:'魔弾が黄色の電気をまとう。飛んでいる間、0.25秒ごとに、魔弾から1.5m以内の敵へ 魔弾のダメージの1/8 を与える（直撃のダメージは別に入るが、直撃は30%下がる。電気のダメージは下がらない）。光線系に乗せると、光線が出た瞬間にその通り道のまわり（同じ範囲）へ一気に放電して 光線のダメージの1/8 を与える（照射魔法は出し始めの1回だけ）',m:[['zap',1,'a',0],['speed',-60,'p'],['mag',-2,'a'],['reload',1,'a']]},
-  {id:'zap2',c:'bullet',n:'ボールライトニング',r:'R',fx:'魔弾が黄色の電気をまとう。飛んでいる間、0.25秒ごとに、魔弾から2m以内の敵へ 魔弾のダメージの5/16 を与える（直撃のダメージは別に入るが、直撃は30%下がる。電気のダメージは下がらない）。光線系に乗せると、光線が出た瞬間にその通り道のまわり（同じ範囲）へ一気に放電して 光線のダメージの1/8 を与える（照射魔法は出し始めの1回だけ）',m:[['zap',2,'a',0],['speed',-70,'p'],['cast',0.4,'a'],['mag',-2,'a'],['reload',1,'a']]},
-  {id:'zap3',c:'bullet',n:'サンダーヘッド',r:'E',fx:'魔弾が黄色の電気をまとう。飛んでいる間、0.25秒ごとに、魔弾から2.5m以内の敵へ 魔弾のダメージの5/16 を与える（直撃のダメージは別に入るが、直撃は30%下がる。電気のダメージは下がらない）。光線系に乗せると、光線が出た瞬間にその通り道のまわり（同じ範囲）へ一気に放電して 光線のダメージの1/8 を与える（照射魔法は出し始めの1回だけ）',m:[['zap',3,'a',0],['speed',-80,'p'],['cast',1,'a'],['mag',-3,'a'],['reload',1.5,'a']]},
+  {id:'zap1',c:'bullet',n:'スタティック',fx:'魔弾が黄色の電気をまとう。飛んでいる間、0.25秒ごとに、魔弾から1.5m以内の敵へ 魔弾のダメージの1/8 を与える（直撃のダメージは別に入るが、直撃は30%下がる。電気のダメージは下がらない）。敵が範囲に入ると、魔弾の弾速がその時の70%に落ちる（1発につき1回）。光線系に乗せると、光線が出た瞬間にその通り道のまわり（同じ範囲）へ一気に放電して 光線のダメージの1/8 を与える（照射魔法は出し始めの1回だけ）',m:[['zap',1,'a',0],['speed',-60,'p'],['mag',-2,'a'],['reload',1,'a']]},
+  {id:'zap2',c:'bullet',n:'ボールライトニング',r:'R',fx:'魔弾が黄色の電気をまとう。飛んでいる間、0.25秒ごとに、魔弾から2m以内の敵へ 魔弾のダメージの5/16 を与える（直撃のダメージは別に入るが、直撃は30%下がる。電気のダメージは下がらない）。敵が範囲に入ると、魔弾の弾速がその時の70%に落ちる（1発につき1回）。光線系に乗せると、光線が出た瞬間にその通り道のまわり（同じ範囲）へ一気に放電して 光線のダメージの1/8 を与える（照射魔法は出し始めの1回だけ）',m:[['zap',2,'a',0],['speed',-70,'p'],['cast',0.4,'a'],['mag',-2,'a'],['reload',1,'a']]},
+  {id:'zap3',c:'bullet',n:'サンダーヘッド',r:'E',fx:'魔弾が黄色の電気をまとう。飛んでいる間、0.25秒ごとに、魔弾から2.5m以内の敵へ 魔弾のダメージの5/16 を与える（直撃のダメージは別に入るが、直撃は30%下がる。電気のダメージは下がらない）。敵が範囲に入ると、魔弾の弾速がその時の70%に落ちる（1発につき1回）。光線系に乗せると、光線が出た瞬間にその通り道のまわり（同じ範囲）へ一気に放電して 光線のダメージの1/8 を与える（照射魔法は出し始めの1回だけ）',m:[['zap',3,'a',0],['speed',-80,'p'],['cast',1,'a'],['mag',-3,'a'],['reload',1.5,'a']]},
   {id:'boomerdist',c:'bullet',n:'遠投ブーメラン',fx:'魔弾が25m飛ぶと折り返して、自分のところへ戻ってくる（弾速に関係なく25m）。行きは壁に当たっても消えずにその場で折り返す。帰りは折り返した瞬間の自分の位置へまっすぐ飛び、ダメージは60%、壁に当たると消える。ブーメラン弾Ⅱと一緒に持つと、折り返しが25mになり、Ⅱの効果（敵に当たらなかった弾を受け止めて魔力回復・帰りに少し曲がる）も残る。光線系に乗せると、光線は折り返す距離で止まり、そこに魔法陣がもう一度開いて自分のところへ光線を撃ち返す（ダメージ60%）',m:[['boomDist',1,'a',null,'boomDist'],['reload',1,'a'],['mag',-1,'a'],['speed',-15,'p']]},
   {id:'pierceall',c:'bullet',n:'貫きの魔弾',fx:'魔弾が敵に当たっても消えず、何人でも貫いて飛び続ける（ダメージは下がらない）。壁では普通に止まる',m:[['pierce',99,'a',null,'pierceall'],['reload',0.5,'a']]},
   {id:'bounce1',c:'bullet',n:'スキップ',fx:'魔弾が壁や床に当たると1回だけ跳ね返る（鏡のように反射）。跳ね返った後のダメージは30%下がる。跳ね返った場所に火花が出る。爆発弾・ノックバック弾は、跳ね返った場所で1回、その後の着弾でもう1回発動する',m:[['bounce',1,'a',0],['reload',1,'a']]},
@@ -952,7 +953,7 @@ const CARDS = [
   {id:'healroll',c:'roll',n:'ヒールロール',r:'R',fx:'ロールすると自分の体力が回復する',m:[['rollHeal',10,'a'],['rollCd',80,'p']]},
   {id:'gravbomb',c:'roll',n:'グラビティボム',r:'E',fx:'ロールした瞬間、見ている方向へ山なりに吸い込みの玉を投げる。壁や床に当たった0.4秒後、その場所の半径6m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+100%',m:[['gravBomb',1,'a',null,'gravBomb'],['rollCd',100,'p']]},
   {id:'vortex',c:'roll',n:'ボルテックス',r:'E',fx:'ロールが終わった場所に紫の渦を置き、0.8秒後にその場所の半径7m以内の敵を、その場所へ吸い込む（ダメージはない）。吸い込まれている途中で壁にぶつかった敵は0.5秒スタン。代償としてロールの待ち時間+50%',m:[['vortex',1,'a',null,'vortex'],['rollCd',50,'p']]},
-  {id:'staggerroll',c:'roll',n:'スタッガーの魔法陣',r:'R',fx:'ロールが終わった場所にオレンジの魔法陣が出て、1.5秒後に周囲6.5mの敵を3秒間スタッガー（射撃速度−50%・詠唱時間+50%・移動速度−40%・画面が白黒になり照準が揺れる）にする。代償としてロールの待ち時間+50%',m:[['staggerRoll',1,'a',null,'staggerRoll'],['rollCd',50,'p']]},
+  {id:'staggerroll',c:'roll',n:'スタッガーの魔法陣',r:'R',fx:'ロールが終わった場所にオレンジの魔法陣が出て、1.5秒後に周囲6.5mの敵を4.5秒間スタッガー（射撃速度−50%・詠唱時間+50%・画面が白黒になり照準が揺れる）にする。代償としてロールの待ち時間+50%',m:[['staggerRoll',1,'a',null,'staggerRoll'],['rollCd',50,'p']]},
   {id:'knockroll',c:'roll',n:'衝撃の魔法陣',r:'R',fx:'ロールが終わった場所に橙色の魔法陣が広がり、0.2秒後に半径4m以内の敵を外へ吹き飛ばす（ダメージはなし）。魔力転写の着弾点・追いロールでも出る',m:[['rollKnock',1,'a',null,'rollKnock'],['rollCd',60,'p']]},
   {id:'healroll2',c:'roll',n:'ヒールサークル',r:'R',fx:'ロールが終わった場所に回復の魔法陣（半径7.5m）が出て、1秒後にその中にいる全員（自分・味方・敵も）の体力を10回復する。魔力転写で着弾点にも出せる',m:[['healArea',10,'a'],['rollCd',80,'p']]},
   {id:'devilpact',c:'roll',n:'悪魔との契約',r:'E',fx:'ロールが時間ではたまらなくなる代わりに、魔弾や光線を敵に直接当てた瞬間（タックルが当たった時も）、ロールがすぐに全部たまる（爆発・毒・タレットなどでは たまらない）。ロールはふつうに転がる。代償として最大体力が半分になり、受ける回復量も半分になる',m:[['rollOnHit',1,'a',null,'rollOnHit'],['maxHp',-50,'p'],['healRecv',-50,'p']]},
@@ -2596,6 +2597,7 @@ function updateShots(dt){
         if (!alive(e)) continue;
         const [mn, mx] = enemyBox(e), q = new THREE.Vector3(Math.max(mn[0], Math.min(s.pos.x, mx[0])), Math.max(mn[1], Math.min(s.pos.y, mx[1])), Math.max(mn[2], Math.min(s.pos.z, mx[2])));
         if (q.distanceTo(s.pos) > z.r) continue;
+        if (!s.zapSlow) { s.zapSlow = true; s.vel.multiplyScalar(ZAP_SLOW); s.sp0 *= ZAP_SLOW; } // 敵が範囲に入ったら、弾速がその時の70%に落ちる（1発につき1回）
         const last = s.zapHit.get(e);
         if (last !== undefined && now() - last < z.int) continue;
         s.zapHit.set(e, now()); hurtEnemy(e, s.dmg * s.mul * ZAP[s.zap].f * (S.ampMax > 0 ? 1 + S.ampMax / 100 * Math.min(1, s.age / S.ampTime) : 1), 'zap', e.pos.clone().add(new THREE.Vector3(0, 1.6, 0)), true); spark(q);
@@ -4311,6 +4313,9 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-11a', d:'12月11日', items:[
+    'カラスの目：照準が一瞬（0.3秒まで）外れても、ゲージが0に戻らず続きから数えるように。合わせ続ければ2秒でカラスが飛ぶ',
+    '電磁弾（スタティック・ボールライトニング・サンダーヘッド）：敵が電気の範囲に入ると、魔弾の弾速がその時の70%に落ちるように（1発につき1回）。電気を浴びせる時間が長くなる',
+    'スタッガー：移動速度−40%をなくした代わりに、長く続くように（スタッガー弾 2秒→3秒、スタッガーの魔法陣 3秒→4.5秒）。射撃速度−50%・詠唱時間+50%・画面が白黒になって照準が揺れるのはそのまま',
     'パラノイア（目つぶし・盲目の魔術師）：見えない距離の敵が、空を背にすると黒い影としてうっすら見えていたのを修正。背景も霧と同じ色にした。',
     '対戦：相手の爆発弾（ニュークリアの大爆発も）の爆発が、こちらの画面に出ていなかったのを修正。弾が消えるだけだった。',
     '区画戦：前半が終わって後半のカードを選んでいる間、画面の真ん中に「99947」のような大きな数字、上に「縮小まで 99967秒」と出ていたのを修正。「カード選択中…」と出るように。',
@@ -4955,7 +4960,7 @@ function pvStep(dt, st = PV.st){
     if (s.tgt && !s.tgt.dead) { const a = Math.atan2(s.tgt.y - s.y, s.tgt.x - s.x), cur = Math.atan2(s.vy, s.vx); let d = a - cur; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const na = cur + d * Math.min(1, REFL_HOME * 2.5 * dt); s.vx = Math.cos(na) * sp; s.vy = Math.sin(na) * sp; }
     if (s.boomer > 0 && !s.back) { if (s.bdist ? s.trav >= BOOMER_DIST : (s.boomer -= dt) <= 0) { s.back = true; s.mul *= BOOMER_BACK; s.hit = new Set(); s.zapOff = false; s.zapHit.clear(); } }
     if (s.back) { const dx = st.me.x - s.x, dy = st.me.y - s.y, l = Math.hypot(dx, dy); if (l < 0.6) { if (S2.boomerang >= 2 && !s.everHit) pvNum(st, st.me.x, st.me.y - 1, '+1魔力', '#7ff3ff'); kill(); continue; } s.vx = dx / l * sp; s.vy = dy / l * sp; }
-    if (s.zap && !s.zapOff) { const z = ZAP[s.zap]; for (const b of st.bots) { if (b.dead) continue; if (Math.hypot(b.x - s.x, b.y - s.y) - b.r > z.r) continue; const last = s.zapHit.get(b); if (last !== undefined && st.t - last < z.int) continue; s.zapHit.set(b, st.t); pvHurt(st, b, s.dmg * z.f, 'zap'); } }
+    if (s.zap && !s.zapOff) { const z = ZAP[s.zap]; for (const b of st.bots) { if (b.dead) continue; if (Math.hypot(b.x - s.x, b.y - s.y) - b.r > z.r) continue; if (!s.zapSlow) { s.zapSlow = true; s.vx *= ZAP_SLOW; s.vy *= ZAP_SLOW; if (s.sp0) s.sp0 *= ZAP_SLOW; if (s.sp) s.sp *= ZAP_SLOW; } const last = s.zapHit.get(b); if (last !== undefined && st.t - last < z.int) continue; s.zapHit.set(b, st.t); pvHurt(st, b, s.dmg * z.f, 'zap'); } }
     const nx = s.x + s.vx * dt, ny = s.y + s.vy * dt; s.trav += sp * dt;
     if (s.vh && !s.back) { s.h += s.vh * dt; if (s.h < 0) { st.fx.push({k:'spark', x:s.x, y:s.y, h:0.05, t:0}); kill(); continue; } } // 上下にも飛ぶ（分裂弾の上下の列・高い所から撃つ時）
     if (S2.scanR > 0) for (const b of st.bots) if (!b.dead && Math.hypot(b.x - s.x, b.y - s.y) < S2.scanR + 0.5) b.reveal = st.t + SCAN_KEEP; // 索敵：輪に入った的を光らせる
@@ -5256,7 +5261,7 @@ function dropTurE(r){ const e = r.turE; if (!e) return; scene.remove(e.g); if (e
 function sweepTurrets(){ for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; if (e.kind !== 'turret') continue; const r = NET.on && NET.remotes.get(e.owner); if (r && (r.turE === e || r.crowE === e || (r.tpE && r.tpE.get(e.tele) === e))) continue; /* crowE：相手のカラス（レリック） */ scene.remove(e.g); if (e.bm) scene.remove(...e.bm); e.on = false; if (e.hb) e.hb.remove(); enemies.splice(i, 1); } } // 持ち主がいない相手のタレット（部屋を抜けた・相手が落ちた）は消す
 function netDrop(id){ { const ry = rRiyas.get(id); if (ry) { scene.remove(ry.g); rRiyas.delete(id); } const dz = rDizzies.get(id); if (dz) { scene.remove(dz.g); rDizzies.delete(id); } } { const rr = NET.remotes.get(id); if (rr) { dropTurE(rr); dropTpE(rr); if (rr.szM) { for (const k in rr.szM) dropStillZone({g:rr.szM[k]}); rr.szM = {}; } } } for (const d of decoys.slice()) if (d.owner === id) killDecoy(d); if (NET.host && GAME.on) gHostLeft(id); for (const [k, c] of rCircles) if (k.startsWith(id + ':')) { scene.remove(c.g); c.m.dispose(); rCircles.delete(k); } { const rr = NET.remotes.get(id); if (rr && rr.chM) rr.chM.forEach(([a, b]) => { scene.remove(a, b); }); if (rr) rr.chM = []; if (rr && rr.nkM) { scene.remove(rr.nkM); rr.nkM = null; } if (rr && rr.zM) { scene.remove(rr.zM); rr.zM = null; } if (rr && rr.broomM) { scene.remove(rr.broomM); rr.broomM = null; } if (rr && rr.gpM) { scene.remove(...rr.gpM); rr.gpM = null; } sndNuke(id, -1); } { const ey = rEyes.get(id); if (ey) { scene.remove(ey.g); rEyes.delete(id); } } const r = NET.remotes.get(id); if (!r) return; r.on = false; r.g.visible = false; r.hb.style.display = 'none'; scene.remove(r.g); enemies.splice(enemies.indexOf(r), 1); NET.remotes.delete(id); netLog('相手がいなくなりました：' + id.slice(-4)); netUi(); }
 function netShotOut(sh){ if (!NET.on) return; sh.nid = NET.sid = (NET.sid || 0) + 1; (NET.outShots = NET.outShots || []).push([sh.pos.x, sh.pos.y, sh.pos.z, sh.vel.x, sh.vel.y, sh.vel.z, sh.r].map(v => Math.round(v * 100) / 100).concat(sh.nid, sh.zap ? ZAP[sh.zap].r : 0)); } // 最後は電磁の範囲（電気弾でなければ0）
-const netCurving = s => s.mar || s.wasRefl || s.seek > 0 || s.homing > 0 || s.guide > 0 || s.boomer || s.refl || s.btier > 0 || s.accel > 0 || s.grav || s.stuck; // 途中で向きや速さが変わる弾
+const netCurving = s => s.zapSlow || s.mar || s.wasRefl || s.seek > 0 || s.homing > 0 || s.guide > 0 || s.boomer || s.refl || s.btier > 0 || s.accel > 0 || s.grav || s.stuck; // 途中で向きや速さが変わる弾
 function netShotUpdates(){ // 曲がる弾は飛んでいる途中の位置と速さも送る／消えた弾も知らせる
   const up = []; for (const s of shots) if (s.nid && netCurving(s) && up.length < 60) up.push([s.nid, s.pos.x, s.pos.y, s.pos.z, s.vel.x, s.vel.y, s.vel.z].map((v, i) => i ? Math.round(v * 100) / 100 : v));
   if (up.length) netSend({t:'u', l:up});
@@ -7625,7 +7630,7 @@ requestAnimationFrame(step);
 var RELIC_TIME = 30;                 // レリックを選ぶ時間（秒・部屋主が変えられる）
 var RELIC_CALM_HP = -10, RELIC_CALM_WAIT = 5, RELIC_CALM_TICK = 0.25; // 瞑想の香炉：最大体力−10・5秒動かず（ダメージも受けず）にいると、0.25秒ごとに体力+1
 var RELIC_EAR_HP = -10, RELIC_EAR_SEE = 0.2, RELIC_EAR_DMG = 40, RELIC_EAR_GAP = 1; // 詠唱の耳飾り：最大体力−10・見える時間0.2秒・1発40を超える詠唱は1秒ごと
-var CROW = {HP:30, MAXHP:-20, SEE:2, R:6, H:7, LAPS:1, FLY:14, ORBIT:3.7, COOL:5, RITUAL:3, AIM:0.9, AIMA:0.06}; // カラスの目：体力30・持ち主の最大体力−20・敵を2秒見たら飛ぶ・敵の上7m・半径6mを1周・飛ぶ速さ14m/秒・回る速さ3.7m/秒（1周で約10秒）・照準の判定は敵の中心から横0.9m＋0.06rad（旧0.55m＋0.03rad）・やられたら5秒後に3秒止まって呼び直し
+var CROW = {HP:30, MAXHP:-20, SEE:2, R:6, H:7, LAPS:1, FLY:14, ORBIT:3.7, COOL:5, RITUAL:3, AIM:0.9, AIMA:0.06, GRACE:0.3}; // GRACE：照準が外れてもこの秒数まではゲージを保つ // カラスの目：体力30・持ち主の最大体力−20・敵を2秒見たら飛ぶ・敵の上7m・半径6mを1周・飛ぶ速さ14m/秒・回る速さ3.7m/秒（1周で約10秒）・照準の判定は敵の中心から横0.9m＋0.06rad（旧0.55m＋0.03rad）・やられたら5秒後に3秒止まって呼び直し
 var RELIC_AMP = 1.3;                 // 増幅の聖杯：バフの倍率
 var RELIC_BERRY_HP = 30;             // 森いちご：最大体力 +30
 var RELIC_SHIELD = 15, RELIC_SHIELD_HP = -10, RELIC_SHIELD_WAIT = 3, RELIC_SHIELD_FILL = 3; // 魔晶の盾：最大体力−10、その中の15が盾（体力75＋盾15＝90）・3秒ダメージなしで3秒かけて満タン
@@ -7972,7 +7977,7 @@ function crowMesh(eyeCol){ // 黒いカラス（体・頭・くちばし・羽2�
   g.userData.wl = wing(-1); g.userData.wr = wing(1); return g;
 }
 function crowPose(g, yaw, t){ g.rotation.y = yaw; const f = Math.sin(t * 14) * 0.7; g.userData.wl.rotation.z = f; g.userData.wr.rotation.z = -f; }
-var CR = null, crowSee = new Map(), crowLastT = 0, crowBuildM = null; // 自分のカラス・敵ごとの見つめた時間
+var CR = null, crowMiss = new Map(), crowSee = new Map(), crowLastT = 0, crowBuildM = null; // 自分のカラス・敵ごとの見つめた時間
 function crowWant(){ try { if (myRelic() !== 'crow') return false; if (GAME.on) return gInMatch() && !P.spec && !P.downUntil; return relicTryOn && !P.spec; } catch (e) { return false; } } // 対戦は自分の試合の間だけ（倒れた・決着・ラウンドが終わったらすぐ消える）
 function crowRemove(){ if (!CR) return; scene.remove(CR.g); CR = null; if (NET.on) netSend({t:'cw', off:1}); }
 function crowSummon(){ crowRemove(); const g = crowMesh(); scene.add(g); const pos = new THREE.Vector3(P.pos[0], P.pos[1] + 2.5, P.pos[2]); CR = {g, pos, hp:CROW.HP, st:'idle', tgt:null, ang:0, run:0, yaw:P.yaw, deadAt:0, rit:0, vy:0}; g.position.copy(pos); crowSee.clear(); }
@@ -8008,7 +8013,7 @@ function crowTick(dt){
     for (const e of foes) { const k = e.sz || 1, c = e.pos.clone().add(new THREE.Vector3(0, 0.95 * k, 0)), to = c.clone().sub(cam.position), d = to.length(); // 照準を敵の体にしっかり合わせている時だけ（体の幅＋少しの余裕）
       if (d < 0.1 || to.normalize().angleTo(fwd) > Math.atan2(CROW.AIM * k, d) + CROW.AIMA || !sightClear(cam.position, crowHead(e))) continue;
       seen.add(e); const s = (crowSee.get(e) || 0) + dt; crowSee.set(e, s); if (s >= CROW.SEE) { CR.st = 'go'; CR.tgt = e; CR.run = 0; CR.ang = Math.atan2(CR.pos.z - e.pos.z, CR.pos.x - e.pos.x); crowSee.clear(); note('カラスが飛んでいった'); break; } }
-    for (const e of [...crowSee.keys()]) if (!seen.has(e)) crowSee.delete(e); // 照準が外れたら数え直し（一度飛んだら対象は変わらない）
+    for (const e of [...crowSee.keys()]) if (seen.has(e)) crowMiss.delete(e); else { const m = (crowMiss.get(e) || 0) + dt; if (m > CROW.GRACE || !foes.includes(e)) { crowSee.delete(e); crowMiss.delete(e); } else crowMiss.set(e, m); } // 照準が外れて GRACE 秒たったら数え直し（一瞬のずれではゲージを保つ。一度飛んだら対象は変わらない）
     if (CR.st === 'idle') crowGauge(Math.max(0, ...crowSee.values()) / CROW.SEE);
   }
   const e = CR.tgt;
@@ -8444,7 +8449,7 @@ function dexList(){
     ['blind', `パラノイア。${BLIND_TIME}秒間、${BLIND_SIGHT}mより先が見えなくなる（敵の体力バーも見えない）。`, ['blind', 'blindroll', 'riya']],
     ['flash', `炸裂した光を見ていると、${FLASH_TIME}秒間 画面が真っ白になる（閃光弾は${FLASH_SHOT_TIME}秒）。光の方を見ていなければ効かない。`, ['flash', 'flashshot', 'dizzy', 'decoy', 'decoy2']],
     ['stun', `動けなくなる。スタン中は視点・移動・ジャンプ・射撃・ロールがすべてできない。タックルは${TACKLE_STUN}秒。`, ['tackle2', 'grapple']],
-    ['stagger', `よろめく。スタッガー中は射撃速度−${pct(1 - STAGGER_RATE)}・詠唱時間+${pct(STAGGER_CAST - 1)}・移動速度−${pct(1 - STAGGER_MOVE)}。画面が白黒になり、照準が少し揺れる（狙う向きは変わらない）。スタンと違って、動く・撃つ・ロールはできる。弾は${STAGGER_TIME}秒、魔法陣は${STAGGER_ROLL_TIME}秒。`, ['staggershot', 'staggerroll']],
+    ['stagger', `よろめく。スタッガー中は射撃速度−${pct(1 - STAGGER_RATE)}・詠唱時間+${pct(STAGGER_CAST - 1)}。画面が白黒になり、照準が少し揺れる（狙う向きは変わらない）。スタンと違って、動く・撃つ・ロールはできる。弾は${STAGGER_TIME}秒、魔法陣は${STAGGER_ROLL_TIME}秒。`, ['staggershot', 'staggerroll']],
     ['knockup', `真上に約${KNOCKUP_H}m打ち上げられ、着地するまで（約${KNOCKUP_T}秒）移動・ジャンプ・ロールができない。撃つことと視点を動かすことはできる。`, ['tackle']],
     ['zap', `電気をまとった魔弾が近くを飛ぶと、0.25秒ごとにダメージを受ける（スタティックは魔弾の1/8、ほかは5/16）。`, ['zap1', 'zap2', 'zap3']],
     ['hex', `${HEX_TIME}秒かけて、${HEX_TICK}秒ごとにダメージを受ける。同時にかかる呪いは${HEX_MAX}つまで。`, ['hex1', 'hex2', 'hex3']],
