@@ -378,6 +378,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 #gpick.gcrit .gtn,#gpick.gcrit .gtn b{color:#ff5d6c}#gpick.gcrit .gtb i{background:linear-gradient(90deg,#ff2d4a,#ff7d8f)}#gpick.gcrit{border-color:#ff5d6c;animation:gcritP .5s ease-in-out infinite alternate}#gpick.gcrit .gtn b{animation:gcritN 1s ease-out infinite}
 @keyframes gcritP{from{box-shadow:0 0 0 2px rgba(255,60,80,.35),0 0 18px rgba(255,60,80,.25)}to{box-shadow:0 0 0 3px rgba(255,60,80,.9),0 0 40px rgba(255,60,80,.6)}}
 @keyframes gcritN{0%{transform:scale(1.35)}40%{transform:scale(1)}}
+#gpeek{width:min(1100px,96vw);max-width:min(1100px,96vw)!important;max-height:82vh!important;top:10%!important}#gpeek .gpd{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin:6px 0}#gpeek .gpc{background:rgba(10,8,24,.6);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.45}#gpeek .gpk{color:var(--gold)}#gpeek .gpf{opacity:.85;margin-top:4px}#gpeek .gpc ul{margin:4px 0 0;padding-left:16px}#gpeek .gpc li.g{color:#6fe3a0}#gpeek .gpc li.b{color:#ff7d8f}
 </style>
 </head>
 <body>
@@ -401,7 +402,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 19:29 · dc8da5d</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 20:02 · 1c12af1</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4305,6 +4306,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-11a', d:'12月11日', items:[
+    'Q（相手のカードを見る）で、カードの説明と能力の変化も出るように（同じカードは ×枚数。秘匿のヴェールの相手は「？」のまま）',
     'パペットマスター：置いた魔弾が消えずに自分のまわりに浮かび続けることがある不具合を直した（メニューを開いた・やられた時などは、置いた弾がその向きへ飛んで消えるように）',
     'パペットマスター：火力を少し上げた。ダメージの代償を-20%→-5%に（1発 24→28.5ほど、約1.2倍）',
     '呪い（カース・マレディクト・アナテマ）：目つぶし弾・腐敗弾などの状態異常は、呪いが届いた瞬間に1回だけ付くように（これまで目つぶし・腐敗・氷結は呪いでは付かず、回復阻害・重圧・スタッガーはじわじわの1回ごとに付け直されていた）',
@@ -8525,8 +8527,13 @@ function peekHtml(){
   if (!GAME.on) return `<div class="gh">相手のカード</div><p class="sub">対人モードの対戦中に使えます</p>`;
   const ids = peekFoes(), o = gOpp(), auto = !PEEK.held && PEEK.focus;
   return `<div class="gh">${auto ? `倒した相手：${escH(gName(PEEK.focus))}` : '相手のカード'}</div>` + (ids.length ? ids.map(id => { const p = GAME.players[id];
-    return `<div class="gpl${id === PEEK.focus || id === o ? ' cur' : ''}"><b>${escH(gName(id))}</b>${p.tm ? '' : ` <span class="gph">${'♥'.repeat(Math.max(0, p.lives))}</span>`}${id === o ? ' <span class="sub">（いまの相手）</span>' : ''}${peekRelic(p)}<div class="gcs">${relicCards(id, p.cards) || '<span class="sub">カードなし</span>'}</div></div>`; }).join('') : '<p class="sub">相手がいません</p>');
+    return `<div class="gpl${id === PEEK.focus || id === o ? ' cur' : ''}"><b>${escH(gName(id))}</b>${p.tm ? '' : ` <span class="gph">${'♥'.repeat(Math.max(0, p.lives))}</span>`}${id === o ? ' <span class="sub">（いまの相手）</span>' : ''}${peekRelic(p)}${peekDetail(id, p.cards)}</div>`; }).join('') : '<p class="sub">相手がいません</p>');
 }
+function peekDetail(id, cards){ // Q の画面：カードごとに説明と能力の変化（同じカードは まとめて ×枚数）。ヴェールの相手は「？」のまま
+  cards = cards || []; if (!cards.length) return '<div class="gcs"><span class="sub">カードなし</span></div>'; if (relicHid(id)) return `<div class="gcs">${relicCards(id, cards)}</div>`;
+  const n = new Map(); cards.forEach(c => n.set(c, (n.get(c) || 0) + 1));
+  return `<div class="gpd">` + [...n].map(([cid, k]) => { const c = CARDS.find(x => x.id === cid); if (!c) return '';
+    return `<div class="gpc">${gCardLine(cid)}${k > 1 ? ` <b class="gpk">×${k}</b>` : ''}${c.fx ? `<div class="gpf">${c.fx}</div>` : ''}<ul>${modLines(c, k)}</ul></div>`; }).join('') + `</div>`; }
 function peekFoeRow(){ const ids = peekFoes(); if (!ids.length) return '';
   return `<div class="gsub">相手のカード</div>` + ids.map(id => { const p = GAME.players[id]; return `<div class="gpl"><b>${escH(gName(id))}</b>${peekRelic(p)}<div class="gcs">${relicCards(id, p.cards) || '<span class="sub">カードなし</span>'}</div></div>`; }).join(''); }
 function peekDraw(){
