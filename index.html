@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 21:46 · f99ddec</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 21:47 · 6b47363</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4353,6 +4353,7 @@ applyCross();
 const NEWS = [
   {v:'2026-12-12a', d:'12月12日', items:[
     'ストーリー：第3章のボス「時の砂」（砂時計）を追加。先読みレーザー・通常レーザー・細いレーザーの薙ぎ払い・追いレーザーの陣（輪を撃てば壊せる）・回転薙ぎ払い。15秒ごとに砂が落ちきると衰弱の呪い（5秒の間に補充すると衰弱）。戦いの間は魔力+3',
+    'ストーリー：時の砂の体力を800→700に',
     '軽量化：ストーリーモードのコード（ボス・闘技場など）は、ストーリーに入った時だけ動くように。対戦や練習場ではまったく動かない。ストーリーを抜けるとボスと分身も片づける',
   ]},
   {v:'2026-12-11a', d:'12月11日', items:[
@@ -6393,7 +6394,7 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
     mv:{spd:8.5, strafe:3.5, near:4.5, far:7, tooFar:11, farAct:'pounce'}},
   golem:{n:'結晶のゴーレム', hp:800, sz:2.65, gold:[220, 80], cards:[2, 1], drop:{C:60, R:32, E:7, L:1}, dmg:1, col:'#c79bff', model:'golem', // 2026-12-11 ユーザー指定：ギミックなし・そのかわり硬い（体力800）
     mv:{spd:3.2, strafe:1.2, near:5, far:8, tooFar:99}},
-  hourglass:{n:'時の砂', hp:800, sz:2.25, gold:[300, 100], cards:[2, 1], drop:{C:50, R:36, E:12, L:2}, dmg:1, col:'#7fd8ff', model:'hourglass', // 2026-12-12 ユーザー指定：遠距離型・体力800・砂時計の特殊効果（HG）
+  hourglass:{n:'時の砂', hp:700, sz:2.25, gold:[300, 100], cards:[2, 1], drop:{C:50, R:36, E:12, L:2}, dmg:1, col:'#7fd8ff', model:'hourglass', // 2026-12-12 ユーザー指定：遠距離型・体力800・砂時計の特殊効果（HG）
     mv:{spd:3.6, strafe:2.6, near:8, far:13, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
 const SH = {cd:[1.3, 0.85], // 次の攻撃までの間 [通常, 怒り]（ふだんの動きの速さ・保つ距離は ST_BOSS の mv）
   ryWind:[0.9, 0.75], ryT:0.25, ryGo:3, ryGoCast:6, ryDmg:20,           // A 両手斬り（溜め・回る時間・回りながら進む距離・詠唱中の距離・回転の刃・最後の交差斬り）
