@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:03 · e52aeb9</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:21 · 928d350</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4364,6 +4364,7 @@ const NEWS = [
     'ストーリー：時の砂のレーザーの見た目を高出力の光線に（白い芯と赤い光）',
     'ストーリー：時の砂の衰弱を体力バーにピンクのしまで出すように（衰弱が切れると元に戻るのが見える）',
     'ストーリー：時の砂の先読みレーザーを赤く。レーザー全体を少し細く',
+    'ストーリー：時の砂の追いレーザーのダメージを2倍に（0.2秒ごとに8→16）',
     '軽量化：ストーリーモードのコード（ボス・闘技場など）は、ストーリーに入った時だけ動くように。対戦や練習場ではまったく動かない。ストーリーを抜けるとボスと分身も片づける',
   ]},
   {v:'2026-12-11a', d:'12月11日', items:[
@@ -7246,7 +7247,7 @@ const HG = { // 数値はここで調整（2026-12-12 ユーザー指定の仕�
   ldGap:0.5, ldCharge:1.1, ldLock:0.15, ldLead:0.6, ldDmg:25, ldR:0.18, // 1 先読みレーザー：2発の間・陣が出てから1発目まで・撃つ直前に狙いを止める時間・先を読む秒数・ダメージ・太さ（半径）
   nmGlow:0.9, nmN:4, nmGap:0.25, nmLag:0.6, nmDmg:15, nmR:0.15,       // 2 通常レーザー：核が光ってから1発目まで・数・間隔・何秒前の自分の場所を撃つか・ダメージ・太さ
   thGap:1.4, thWait:0.8, thT:0.35, thP0:-0.72, thP1:0.5, thDmg:20, thR:0.08, // 3 細いレーザー3本：となりの光線との間（m。3本は平行で、遠くでも広がらない）・出てから薙ぐまで・薙ぐ時間・はじめの下向き（砂時計の板にぎりぎり当たらない角度）・薙ぎ終わりの上向き・ダメージ・太さ
-  chSum:0.9, chCharge:2, chT:6, chLag:1, chDmg:8, chTick:0.2, chR:0.18, chHp:90, chIn:0.6, chOut:1.2, chUp:4.5, // 4 追いレーザーの陣：呼ぶ動き・溜め・照射の時間・何秒前の自分を狙うか・1回のダメージ・間隔・太さ・陣の体力・穴の半径・外の半径・高さ・（砂時計の真上に付いて一緒に動く）
+  chSum:0.9, chCharge:2, chT:6, chLag:1, chDmg:16, chTick:0.2, chR:0.18, chHp:90, chIn:0.6, chOut:1.2, chUp:4.5, // 4 追いレーザーの陣：呼ぶ動き・溜め・照射の時間・何秒前の自分を狙うか・1回のダメージ・間隔・太さ・陣の体力・穴の半径・外の半径・高さ・（砂時計の真上に付いて一緒に動く）
   rtWind:1, rtTwist:0.45, rtT:1.8, rtOver:1.2, rtR:0.16, rtDmg:22, // 5 回転薙ぎ払い：ひねる予備動作・ひねる角度・1回転の時間・自分の距離よりどれだけ先の床を狙うか（大きいほど自分の所で光線が高い）・太さ・ダメージ
   rec:{hlead:0.4, hnorm:0.4, hthin:0.6, hchase:0.3, hrot:0.8} // 攻撃のあとの隙（秒）
 };
