@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 13:50 · 61f5829</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:55 · 7625e3d</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4359,10 +4359,11 @@ applyCross();
 const NEWS = [
   {v:'2026-12-12a', d:'12月12日', items:[
     'ストーリー：ボス戦の闘技場の柱と腰の高さの壁をなくした（囲いの壁はそのまま）',
+    'ストーリー：ロールが1回ぶんたまる時間を5秒に（2秒→5秒。対戦はそのまま）',
     'ストーリー（お試し中）：会話を飛ばして、どのボスとも最初から戦える',
     '状態異常のアイコン：一度ストーリーを開くと、抜けた後も位置がずれたままだったのを直した',
     '詠唱中の移動速度の−10%（さっきの変更）は、ストーリーモードだけにした。ストーリーでは、どの詠唱でもいつもより−15%（ふつうの詠唱 70%→55%、照射・大奔流・パペットマスターで置いている間 60%→45%、ゾルトラーク 各段階−15%）。対戦・訓練場は元に戻した',
-    'ストーリー：第2章のボス「結晶のゴーレム」を作り直し。体力600、背中（背中の四角・お尻・背中の岩）が弱点で、それ以外は50%カット。ハンマーの直撃は60＋吹っ飛び＋鈍重（ストーリー用の新しい鈍足。氷結とは別）、どの攻撃も後隙が大きい。新しく斜め振り・足踏み・突進からの飛びかかり（グレーの波動）。結晶陣の波は大きく（ジャンプでかわす）、ときどき2回。波動や結晶陣に当たるとノックアップ（1.5秒・ロール不可）→落ちた瞬間にハンマー投げ（80＋鈍重2秒。ロールで抜ける）。振り向きも遅く、ハンマーは打面（紋のある面）で殴るように。背中側に回り込むと、回り込んだ側から振り向きざまの斜め振りで返してくる（ロールで抜ける）。叩きつけはハンマーの頭に魔法陣が出て、陣に触れても30。溜め叩きつけは出だしを早く。ノックアップ中にロールを押すと、ロールは出ずに使ったことになる（連打で解除直後のハンマーを抜けられない）。ストーリーではロールの連打ができない（次まで0.7秒）',
+    'ストーリー：第2章のボス「結晶のゴーレム」を作り直し。体力600、背中（背中の四角・お尻・背中の岩）が弱点で、それ以外は50%カット。ハンマーの直撃は60＋吹っ飛び＋鈍重（ストーリー用の新しい鈍足。氷結とは別）、どの攻撃も後隙が大きい。新しく斜め振り・足踏み・突進からの飛びかかり（グレーの波動）。結晶陣の波は大きく（ジャンプでかわす）、ときどき2回。波動や結晶陣に当たるとノックアップ（1.5秒・ロール不可）→落ちた瞬間にハンマー投げ（80＋鈍重2秒。ロールで抜ける）。振り向きも遅く、ハンマーは打面（紋のある面）で殴るように。背中側に回り込むと、回り込んだ側から振り向きざまの斜め振りで返してくる（ロールで抜ける）。叩きつけはハンマーの頭に魔法陣が出て、陣に触れても30。溜め叩きつけは出だしを早く。ノックアップ中にロールを押すと、ロールは出ずに使ったことになる（連打で解除直後のハンマーを抜けられない）。岩打ちの岩は40＋吹っ飛び＋鈍重3秒。ストーリーではロールの連打ができない（次まで0.7秒）',
     'ストーリー：第3章のボス「時の砂」（砂時計）を追加。先読みレーザー・通常レーザー・細いレーザーの薙ぎ払い・追いレーザーの陣（輪を撃てば壊せる）・回転薙ぎ払い。15秒ごとに砂が落ちきると衰弱の呪い（5秒の間に補充すると衰弱）。戦いの間は魔力+3',
     'ストーリー：時の砂の体力を800→700に',
     'ストーリー：時の砂の回転薙ぎ払いを、足元へまっすぐ出してから回る形に（曲がった光線をやめた）。追いレーザーの陣は砂時計の真上に付いて一緒に動くように',
@@ -6576,7 +6577,7 @@ function stBoxM(par, w, h, d, mat, x, y, z){ const m = new THREE.Mesh(new THREE.
 
 /* ---------- 弾・演出 ---------- */
 const ST_ROCK = new THREE.DodecahedronGeometry(1, 0), ST_ROCKM = new THREE.MeshLambertMaterial({color:'#7a6a5a'}), ST_ORBM = new THREE.MeshBasicMaterial({color:'#c79bff'}), ST_RINGM = new THREE.MeshBasicMaterial({color:'#ff7ab0'});
-function stShot(pos, vel, o){ const m = new THREE.Mesh(o.geo || orbGeo, o.mat || ST_ORBM); m.scale.setScalar(o.r); m.position.copy(pos); scene.add(m); ST.shots.push({m, pos:pos.clone(), vel, r:o.r, dmg:o.dmg, life:o.life || 4, home:o.home || 0}); }
+function stShot(pos, vel, o){ const m = new THREE.Mesh(o.geo || orbGeo, o.mat || ST_ORBM); m.scale.setScalar(o.r); m.position.copy(pos); scene.add(m); ST.shots.push({m, pos:pos.clone(), vel, r:o.r, dmg:o.dmg, life:o.life || 4, home:o.home || 0, hit:o.hit}); }
 function stFx(m, dur, upd){ scene.add(m); const f = {m, t:0, dur, upd}; ST.fx.push(f); return f; }
 function stFxRm(f){ scene.remove(f.m); const i = ST.fx.indexOf(f); if (i >= 0) ST.fx.splice(i, 1); }
 function stClear(){ for (const c of stClones) if (c) c.g.visible = false; for (const s of ST.shots) scene.remove(s.m); ST.shots.length = 0; for (const f of ST.fx) scene.remove(f.m); ST.fx.length = 0; }
@@ -6590,7 +6591,7 @@ function stShotsTick(dt){
     if (s.home) { const sp = s.vel.length(), cur = s.vel.clone().divideScalar(sp), want = stChest().sub(s.pos).normalize(), ang = cur.angleTo(want); if (ang > 1e-4) cur.lerp(want, Math.min(1, s.home * dt / ang)).normalize(); s.vel.copy(cur.multiplyScalar(sp)); }
     const len = s.vel.length() * dt, d = s.vel.clone().normalize(), o = [s.pos.x, s.pos.y, s.pos.z], da = [d.x, d.y, d.z];
     const wt = stWallT(o, da, len), [mn, mx] = stMeBox(), pt = P.downUntil ? Infinity : segBox(o, da, len, mn, mx, s.r);
-    if (pt < wt && pt < Infinity) { stHurt(s.dmg, false, d); spark(s.pos.clone().addScaledVector(d, pt)); scene.remove(s.m); ST.shots.splice(ST.shots.indexOf(s), 1); continue; }
+    if (pt < wt && pt < Infinity) { if (s.hit) s.hit(d); else stHurt(s.dmg, false, d); /* hit：当たった時の特別な処理（ゴーレムの岩：吹っ飛び＋鈍重） */ spark(s.pos.clone().addScaledVector(d, pt)); scene.remove(s.m); ST.shots.splice(ST.shots.indexOf(s), 1); continue; }
     if (wt < Infinity || s.life <= 0) { spark(s.pos.clone().addScaledVector(d, Math.min(wt, len))); scene.remove(s.m); ST.shots.splice(ST.shots.indexOf(s), 1); continue; }
     s.pos.addScaledVector(d, len); s.m.position.copy(s.pos); s.m.rotation.x += dt * 4; s.m.rotation.y += dt * 3;
   }
@@ -7060,7 +7061,7 @@ const GL = { // 数値はここで調整
   swWind:0.95, swT:0.5, swStep:0.5,                         // 横払い
   dgWind:0.8, dgT:0.45, dgStep:0.6,                        // 斜め振り（振り始めの逆側が安全）
   stWind:0.35, stR:11, stSpd:12, stDmg:15,                // 足踏み：構え・輪の広がる最大半径・速さ・ダメージ（ジャンプでかわす。当たるとノックアップ）
-  rkSum:1.0, rkWind:0.5, rkT:0.45, rkSpd:26, rkR:1.3, rkDmg:28, // 岩打ち
+  rkSum:1.0, rkWind:0.5, rkT:0.45, rkSpd:26, rkR:1.3, rkDmg:40, rkSlowT:3, /* 岩：ダメージ・当たると吹っ飛び＋鈍重の秒数 */ // 岩打ち
   ruWind:0.9, ruSpd:13, ruTurn:1.3, ruMax:3.5, ruLeap:7, lpT:0.8, lpH:4, ruDmg:30, // 突進：溜め・速さ・曲がる速さ（rad/秒）・最長の時間・飛びかかる距離・飛ぶ時間・高さ・ぶつかった時のダメージ
   rgR:16, rgSpd:11, rgDmg:10, stall:5,                    // 飛びかかりの波動（グレーの輪）：最大半径・速さ・ダメージ（＋ノックアップ）／当たらなかった時に止まる秒数
   qkWind:1.1, qkT:0.35, qkN:9, qkGap:3.8, qkEvery:0.2, qkR:3.0, qkHit:16, qkPop:0.3, qkTwice:0.4, qkDelay:0.3, // 溜め叩きつけ：陣の数・間隔（m）・出る間隔（秒）・陣の半径（横へは逃げきれない大きさ）・ダメージ（＋ノックアップ）・2回目をする確率
@@ -7109,7 +7110,7 @@ function glDmgK(e, at){ const f = e.faceV || new THREE.Vector3(1, 0, 0), p = at 
 function glHurt(dmg, dir, kb){ const h0 = P.hp; stHurt(dmg, false, dir); if (!kb || !(P.hp < h0)) return; // ハンマー：当たった向きへ吹っ飛ぶ＋鈍足
   const v = new THREE.Vector3(dir.x, 0, dir.z); if (v.length() < 1e-3) v.copy(stToMe(ST.boss).dir); v.normalize();
   ST.kb = {v:v.multiplyScalar(kb === 2 ? GL.kbSpd * 1.4 : GL.kbSpd), t:GL.kbT}; P.vel[1] = Math.max(P.vel[1], GL.kbUp); P.ground = false;
-  const T = kb === 2 ? GL.thSlowT : GL.slowT, F = kb === 2 ? GL.thSlowF : GL.slowF; if (now() >= (P.gslowUntil || 0)) P.gslowF = F; else P.gslowF = Math.min(P.gslowF, F); P.gslowUntil = Math.max(P.gslowUntil || 0, now() + T); } // ストーリー用の鈍足「鈍重」（氷結とは別のデバフ）
+  const T = kb === 2 ? GL.thSlowT : kb === 3 ? GL.rkSlowT : GL.slowT, F = kb === 2 ? GL.thSlowF : GL.slowF; if (now() >= (P.gslowUntil || 0)) P.gslowF = F; else P.gslowF = Math.min(P.gslowF, F); P.gslowUntil = Math.max(P.gslowUntil || 0, now() + T); } // ストーリー用の鈍足「鈍重」（氷結とは別のデバフ）
 function glKbTick(dt){ const k = ST.kb; if (!k) return; const f = Math.min(1, k.t / GL.kbT), dx = k.v.x * f * dt, dz = k.v.z * f * dt; // 吹っ飛び（壁で止まる）
   if (!hitAny(P.pos[0] + dx, P.pos[1] + 0.05, P.pos[2])) P.pos[0] += dx; if (!hitAny(P.pos[0], P.pos[1] + 0.05, P.pos[2] + dz)) P.pos[2] += dz; k.t -= dt; if (k.t <= 0) ST.kb = null; }
 function glKnockUp(){ // ノックアップ：真上へ飛ばされて1.5秒動けない（ロールも使えない）。ゴーレムはこのあとハンマーを投げてくる
@@ -7198,7 +7199,7 @@ function glRock(e, x, dt, t, R, dir, dist){ // 岩打ち：結晶陣から大き
   if (x.t < S + W) { x.warn = x.t > S ? 1 : 0; stFace(e, dir, dt, GL.turn); const p = glRockPos(e), k = Math.min(1, x.t / S); x.c.position.set(p.x, ST_C[1] + 0.06, p.z); x.c.scale.setScalar(GL.rkR * 1.4 * Math.min(1, x.t / 0.3)); x.c.userData.spin(dt);
     x.rk.position.set(p.x, ST_C[1] + 0.2 + (p.y - ST_C[1] - 0.2) * k, p.z); x.rk.scale.setScalar(GL.rkR * k); x.rk.rotation.y += dt * 2; stAnim(m, GL_POSE.sum, dt, 6); return; } // 岩がせり上がる
   if (x.t < S + W + T) { const u = (x.t - S - W) / T; x.warn = 0; e.faceV = e.faceV.clone();
-    if (u >= 0.5 && !x.go) { x.go = 1; stFxRm(x.cf); stFxRm(x.rf); x.cf = x.rf = null; stSnd('heavy'); const from = x.rk.position.clone(), v = stChest().sub(from).normalize().multiplyScalar(GL.rkSpd); spark(from); stShot(from, v, {geo:ST_ROCK, mat:ST_GLROCKM, r:GL.rkR, dmg:GL.rkDmg, life:3}); }
+    if (u >= 0.5 && !x.go) { x.go = 1; stFxRm(x.cf); stFxRm(x.rf); x.cf = x.rf = null; stSnd('heavy'); const from = x.rk.position.clone(), v = stChest().sub(from).normalize().multiplyScalar(GL.rkSpd); spark(from); stShot(from, v, {geo:ST_ROCK, mat:ST_GLROCKM, r:GL.rkR, dmg:GL.rkDmg, life:3, hit:d => glHurt(GL.rkDmg, d, 3)}); }
     glSweep(x, e, v => stKeys([[0, GL_POSE.swR], [0.5, GL_POSE.swM], [1, GL_POSE.swL]], v), u, GL.hamDmg, 'rk'); return; }
   stAnim(m, GL_POSE.swL, dt, 8); if (x.t > S + W + T + GL.rec.grock) stEndAct(e, 0.3);
 }
@@ -7428,7 +7429,7 @@ function stGroundWave(c, max, spd, dmg, minR){ // 地面を伝って広がる輪
 const stCasting = () => (P.casting && P.castT < castNow()) || P.channeling;
 
 /* ストーリーだけの決まり：ロールは回数制（3回・1回ぶん2秒でたまる＝空から満タンまで6秒）・ロールの無敵は短め・詠唱は必ずある */
-const ST_ROLL = {n:2, cdK:0.5, gap:0.7};                            // ロールの回数（いつもの1回に＋2）・たまる時間の倍率（いつもの4秒→2秒。カードの増減はそのまま効く）
+const ST_ROLL = {n:2, cdK:1.25, gap:0.7}; // ロールの回数（いつもの1回に＋1で2回）・1回ぶんたまる時間の倍率（いつもの4秒→5秒。ユーザー指示 2026-12-12。カードの増減はそのまま効く）・gap：連続ロールの間（秒）
 const ST_INVUL = 0.3, ST_CAST_MIN = 0.35, ST_CAST_SLOW = 30; // ロールの無敵（押した瞬間から・秒）・詠唱の最低時間（秒）・詠唱中の移動をさらに遅く（%。いつもの0.7倍×0.7＝約0.49倍、移動5なら約2.45m/s）
 function stStats(s){ s.invul = ST_INVUL; s.cast = Math.max(s.cast, ST_CAST_MIN); s.charges += ST_ROLL.n - 1; s.castSlow = (s.castSlow || 0) + ST_CAST_SLOW; if (!(s.rollFix > 0)) s.rollCd *= ST_ROLL.cdK; if (ST.boss && ST.boss.stKind === 'hourglass') s.mag += HG.mag; s.rollGap = ST_ROLL.gap; } // recalc から（ストーリー中だけ）
 
