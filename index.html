@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:26 · c938ef9</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:28 · 0a5785b</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -1718,8 +1718,9 @@ function walkAnim(dt){ // 動いた速さに合わせて手足を振る（前は
 }
 const LT = {m:new THREE.Matrix4(), a:new THREE.Vector3(), b:new THREE.Vector3()};
 function limbT(e, o, d, len, pad){ // 手足（動いている姿勢のまま）に当たる距離
-  const L = e.g && e.g.userData.limbs; if (!L || e.kind === 'turret') return Infinity; let best = Infinity;
-  for (const m of L) { if (m.parent !== e.g) return Infinity;
+  const x0 = e.extraT ? e.extraT(o, d, len, pad) : Infinity; /* ストーリーのボス：体の外に出ている部位（ゴーレムの背中の岩） */
+  const L = e.g && e.g.userData.limbs; if (!L || e.kind === 'turret') return x0; let best = x0;
+  for (const m of L) { if (m.parent !== e.g) return x0;
     LT.m.copy(m.matrixWorld).invert(); LT.a.set(o[0], o[1], o[2]).applyMatrix4(LT.m); LT.b.set(o[0] + d[0] * len, o[1] + d[1] * len, o[2] + d[2] * len).applyMatrix4(LT.m);
     const dl = LT.b.sub(LT.a), ll = dl.length(); if (ll < 1e-9) continue; const kk = len / ll, bb = m.geometry.boundingBox;
     const t = segBox([LT.a.x, LT.a.y, LT.a.z], [dl.x / ll, dl.y / ll, dl.z / ll], ll, [bb.min.x, bb.min.y, bb.min.z], [bb.max.x, bb.max.y, bb.max.z], pad / kk); if (t * kk < best) best = t * kk; }
@@ -4355,7 +4356,7 @@ applyCross();
 const NEWS = [
   {v:'2026-12-12a', d:'12月12日', items:[
     '詠唱中の移動速度を、どの詠唱でもさらに−10%（ふつうの詠唱 70%→60%、照射 60%→50%、大奔流 60%→50%、ゾルトラーク 各段階−10%、パペットマスターで置いている間 60%→50%）',
-    'ストーリー：第2章のボス「結晶のゴーレム」を作り直し。体力600、背中（背中の四角・お尻・背中の岩）が弱点で、それ以外は50%カット。ハンマーの直撃は60＋吹っ飛び＋鈍足、どの攻撃も後隙が大きい。新しく斜め振り・足踏み・突進からの飛びかかり（グレーの波動）。結晶陣の波は大きく（ジャンプでかわす）、ときどき2回。波動や結晶陣に当たるとノックアップ（1.5秒・ロール不可）→落ちた瞬間にハンマー投げ（80＋重圧2秒。ロールで抜ける）。振り向きも遅く。ストーリーではロールの連打ができない（次まで0.7秒）',
+    'ストーリー：第2章のボス「結晶のゴーレム」を作り直し。体力600、背中（背中の四角・お尻・背中の岩）が弱点で、それ以外は50%カット。ハンマーの直撃は60＋吹っ飛び＋鈍重（ストーリー用の新しい鈍足。氷結とは別）、どの攻撃も後隙が大きい。新しく斜め振り・足踏み・突進からの飛びかかり（グレーの波動）。結晶陣の波は大きく（ジャンプでかわす）、ときどき2回。波動や結晶陣に当たるとノックアップ（1.5秒・ロール不可）→落ちた瞬間にハンマー投げ（80＋鈍重2秒。ロールで抜ける）。振り向きも遅く、ハンマーは打面（紋のある面）で殴るように。ストーリーではロールの連打ができない（次まで0.7秒）',
     'ストーリー：第3章のボス「時の砂」（砂時計）を追加。先読みレーザー・通常レーザー・細いレーザーの薙ぎ払い・追いレーザーの陣（輪を撃てば壊せる）・回転薙ぎ払い。15秒ごとに砂が落ちきると衰弱の呪い（5秒の間に補充すると衰弱）。戦いの間は魔力+3',
     'ストーリー：時の砂の体力を800→700に',
     'ストーリー：時の砂の回転薙ぎ払いを、足元へまっすぐ出してから回る形に（曲がった光線をやめた）。追いレーザーの陣は砂時計の真上に付いて一緒に動くように',
@@ -6409,7 +6410,7 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
   shade:{n:'双刃の暗殺者 シェイド', hp:500, sz:2.2, gold:[150, 60], cards:[2, 1], drop:{C:70, R:26, E:4, L:0}, dmg:1, col:'#ff7a9a',
     mv:{spd:8.5, strafe:3.5, near:4.5, far:7, tooFar:11, farAct:'pounce'}},
   golem:{n:'結晶のゴーレム', hp:600, sz:2.65, gold:[220, 80], cards:[2, 1], drop:{C:60, R:32, E:7, L:1}, dmg:1, col:'#c79bff', model:'golem', // 2026-12-11 ユーザー指定：ギミックなし・そのかわり硬い（体力800）
-    mv:{spd:3.2, strafe:1.2, near:5, far:8, tooFar:99}},
+    mv:{spd:3.8, strafe:1.2, near:5, far:8, tooFar:99}},
   hourglass:{n:'時の砂', hp:700, sz:1.6, gold:[300, 100], cards:[2, 1], drop:{C:50, R:36, E:12, L:2}, dmg:1, col:'#7fd8ff', model:'hourglass', // 2026-12-12 ユーザー指定：遠距離型・体力700・砂時計の特殊効果（HG）
     mv:{spd:3.6, strafe:2.6, near:8, far:13, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
 const SH = {cd:[1.3, 0.85], // 次の攻撃までの間 [通常, 怒り]（ふだんの動きの速さ・保つ距離は ST_BOSS の mv）
@@ -6614,13 +6615,18 @@ const stFleeing = e => stMeV.dot(stToMe(e).dir) > 1.5; // 自分がボスから�
 function stLeadDir(e, T, max){ const v = stLeadPos(T, max).sub(ST.bp).setY(0); return v.length() > 1e-3 ? v.normalize() : stToMe(e).dir; }
 const stLerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
 
+const stMT = {m:new THREE.Matrix4(), a:new THREE.Vector3(), b:new THREE.Vector3()};
+function stMeshT(m, o, d, len, pad){ // 線分（o から d へ len）がメッシュ m の箱に当たる距離（当たらなければ Infinity）。回っていても大きさが変わっていても合う
+  if (!m || !m.parent) return Infinity; m.updateWorldMatrix(true, false); stMT.m.copy(m.matrixWorld).invert(); stMT.a.set(o[0], o[1], o[2]).applyMatrix4(stMT.m); stMT.b.set(o[0] + d[0] * len, o[1] + d[1] * len, o[2] + d[2] * len).applyMatrix4(stMT.m);
+  const dl = stMT.b.sub(stMT.a), ll = dl.length(); if (ll < 1e-9) return Infinity; const kk = len / ll, bb = m.geometry.boundingBox;
+  return segBox([stMT.a.x, stMT.a.y, stMT.a.z], [dl.x / ll, dl.y / ll, dl.z / ll], ll, [bb.min.x, bb.min.y, bb.min.z], [bb.max.x, bb.max.y, bb.max.z], pad / kk) * kk; }
 function stBossMake(kind){
   if (ST.bosses[kind]) return ST.bosses[kind];
   const e = makeEnemy('target', '#888888'); scene.remove(e.g); // 人型の代わりにボスの見た目を使う（src/storymodel.js）
   const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : ST_BOSS[kind].model === 'hourglass' ? stHourglass() : stAssassin();
   e.g = mdl.g; e.mdl = mdl; mdl.eye0 = mdl.eye.color.getHex(); e.g.add(e.stunRing); e.stunRing.position.y = 1.88 * ST_BOSS[kind].sz + 0.2; e.stunRing.scale.setScalar(ST_BOSS[kind].sz); scene.add(e.g);
   if (ST_BOSS[kind].model === 'golem') { e.dmgK = at => glDmgK(e, at); mdl.hamHome = {par:mdl.hammer.parent, p:mdl.hammer.position.clone(), q:mdl.hammer.quaternion.clone()}; // 背中が弱点（ほかは50%カット）・投げたハンマーを戻す所
-    const br = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), mdl.g.userData.mats[1]); br.position.set(-0.5, 0.5, 0); br.scale.set(0.8, 1.1, 1.25); mdl.chest.add(br); mdl.backRock = br; } // 背中の大きな岩（弱点）
+    const br = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), mdl.g.userData.mats[1]); br.position.set(-0.5, 0.5, 0); br.scale.set(0.8, 1.1, 1.25); mdl.chest.add(br); mdl.backRock = br; br.geometry.computeBoundingBox(); e.extraT = (o, d, len, pad) => stMeshT(br, o, d, len, pad); } // 背中の大きな岩（弱点）
   e.hb.classList.add('stboss'); e.on = false; e.g.visible = false; e.stKind = kind; e.sz = ST_BOSS[kind].sz; e.btMove = () => {}; // 動きは stTick で決める
   ST.bosses[kind] = e; return e;
 }
@@ -7041,22 +7047,25 @@ function stEndAct(e, extra){ const a = e.ai; if (a.act) { if (a.act.f) stFxRm(a.
   a.cd = SH.cd[stRage(e) ? 1 : 0] + (extra || 0) + Math.random() * 0.4; e.g.scale.setScalar(1); if (e.mdl.g.userData.castFx) e.mdl.g.userData.castFx.visible = false; }
 /* ================= 結晶のゴーレム（第2章のボス）の動き ================= */
 /* 2026-12-12 ユーザー指定：背中（背中の四角・お尻・背中の岩）が弱点で、ほかは50%カット。ハンマーの直撃は60＋吹っ飛び＋鈍足。どの攻撃も後隙が大きい（その間に後ろへ回って叩く）。
-   結晶陣の波・飛びかかりの波動に当たるとノックアップ（1.5秒・ロール不可）→ 立ち上がって溜め、ノックアップが終わる瞬間にハンマーを投げてくる（ロールで抜ける・80＋重圧2秒）。
+   結晶陣の波・飛びかかりの波動に当たるとノックアップ（1.5秒・ロール不可）→ 立ち上がって溜め、ノックアップが終わる瞬間にハンマーを投げてくる（ロールで抜ける・80＋鈍重2秒）。
    投げたハンマーは壁か自分の手前で止まり、紫の魔法で3秒かけて引き戻す（当たりなし）。怒りはない */
 const GL = { // 数値はここで調整
   turn:2.2, turnIdle:1.2, chase:2.2, hamDmg:60, /* 振り向く速さ（攻撃の構え中・ふだん）：小さいほど鈍重 */ weak:0.4, cut:0.5,                // 構えの間に寄る速さ・ハンマーの直撃・背中とみなす深さ（m）・背中以外のダメージ倍率
-  smWind:1.1, smT:0.32, smStep:1.2,                        // 叩きつけ
-  swWind:1.2, swT:0.5, swStep:0.5,                         // 横払い
-  dgWind:1.0, dgT:0.45, dgStep:0.6,                        // 斜め振り（振り始めの逆側が安全）
-  stWind:0.55, stR:6.5, stSpd:11, stDmg:15,                // 足踏み：構え・輪の広がる最大半径・速さ・ダメージ（ジャンプでかわす）
+  smWind:0.9, smT:0.32, smStep:1.2,                        // 叩きつけ
+  swWind:0.95, swT:0.5, swStep:0.5,                         // 横払い
+  dgWind:0.8, dgT:0.45, dgStep:0.6,                        // 斜め振り（振り始めの逆側が安全）
+  stWind:0.35, stR:11, stSpd:12, stDmg:15,                // 足踏み：構え・輪の広がる最大半径・速さ・ダメージ（ジャンプでかわす。当たるとノックアップ）
   rkSum:1.0, rkWind:0.5, rkT:0.45, rkSpd:26, rkR:1.3, rkDmg:28, // 岩打ち
   ruWind:0.9, ruSpd:13, ruTurn:1.3, ruMax:3.5, ruLeap:7, lpT:0.8, lpH:4, ruDmg:30, // 突進：溜め・速さ・曲がる速さ（rad/秒）・最長の時間・飛びかかる距離・飛ぶ時間・高さ・ぶつかった時のダメージ
   rgR:16, rgSpd:11, rgDmg:10, stall:5,                    // 飛びかかりの波動（グレーの輪）：最大半径・速さ・ダメージ（＋ノックアップ）／当たらなかった時に止まる秒数
   qkWind:1.6, qkT:0.35, qkN:9, qkGap:3.8, qkEvery:0.2, qkR:3.0, qkHit:16, qkPop:0.3, qkTwice:0.4, qkDelay:0.3, // 溜め叩きつけ：陣の数・間隔（m）・出る間隔（秒）・陣の半径（横へは逃げきれない大きさ）・ダメージ（＋ノックアップ）・2回目をする確率
   kuT:1.5, kuH:3,                                          // ノックアップ：秒・高さ（m）
-  thCharge:0.6, thSpd:34, thLate:0.4, thDmg:80, thSlowT:2, thSlowF:0.5, thBack:3, // ハンマー投げ：最低の溜め・速さ・ノックアップが終わってから届くまで（ロールの合わせどころ）・ダメージ・重圧（鈍足）・引き戻す秒数
+  thCharge:0.6, thSpd:34, thLate:0.25, thR:3.0, thDmg:80, thSlowT:2, thSlowF:0.5, thBack:3, // ハンマー投げ：最低の溜め・速さ・ノックアップが終わってから届くまで（ロールの合わせどころ）・ダメージ・鈍重（鈍足）・引き戻す秒数
   kbSpd:13, kbT:0.35, kbUp:5, slowT:1.6, slowF:0.55,      // ハンマーに当たった時：吹っ飛ぶ速さ・時間・上へ・鈍足の時間と倍率
-  rec:{gsmash:1.8, gswR:1.6, gswL:1.6, gdgR:1.6, gdgL:1.6, gstomp:1.3, grock:1.4, grush:1.2, gquake:2.0}, // 攻撃のあとの隙（鈍重）
+  rec:{gsmash:1.8, gswR:1.6, gswL:1.6, gdgR:1.6, gdgL:1.6, gstomp:2.2, grock:1.4, grush:1.2, gquake:2.0}, // 攻撃のあとの隙（鈍重）
+  walkIn:4.2, walkBack:1.6, inNear:3.8, inFar:5.2, dgOff:1.5, /* 払う攻撃の構え中に歩いて寄る速さ・近すぎる時に下がる速さ・ちょうどいい間合い（m）・斜め振りで自分を振り始めの側へ入れる横ずれ（m） */
+  roll:{gsmash:1.5, grush:1.5, gquake:1.5, gswR:[[0, -1.0], [0.25, -0.65], [0.45, -0.25], [0.6, 0.45], [0.8, 1.0], [1, 1.4]], grock:[[0, -1.0], [0.25, -0.65], [0.45, -0.25], [0.6, 0.45], [0.8, 1.0], [1, 1.4]], gswL:[[0, 1.35], [0.25, 0.85], [0.45, 0.35], [0.6, -0.3], [0.8, -0.72], [1, -1.0]],
+    gdgR:[[0, -1.1], [0.28, -0.2], [0.4, 0.15], [0.52, 1.2], [1, 1.2]], gdgL:[[0, 1.0], [0.2, 0.35], [0.27, 0], [0.38, -0.2], [0.46, -0.85], [0.75, -1.1], [1, -1.33]]}, /* ハンマーを柄のまわりにひねる角度（打面で殴る向き）：[振りの進み 0〜1, 角度] */
   hamZ:1.9, hamX:5.3                                       // ハンマーの頭の位置（体の前 hamX・右へ hamZ）
 };
 const GL_ATK_JP = {gsmash:'叩きつけ', gswR:'横払い（右→左）', gswL:'横払い（左→右）', gdgR:'斜め振り（右から）', gdgL:'斜め振り（左から）', gstomp:'足踏み', grock:'岩打ち', grush:'突進→飛びかかり', gquake:'溜め叩きつけ（結晶陣の波）'};
@@ -7085,6 +7094,7 @@ const GL_POSE = {
 }; /*GL_POSE_END*/
 function glWalk(m, dt, spd){ const u = m.run || (m.run = {ph:0}); u.ph += dt * (1.5 + spd * 0.9); const s = Math.sin(u.ph), w = Math.min(1, spd / 3); return {legLz:s * 0.55 * w, legRz:-s * 0.55 * w, shinLz:-Math.max(0, -s) * 0.6 * w, shinRz:-Math.max(0, s) * 0.6 * w, chesty:s * 0.08 * w, bodyY:-Math.abs(Math.cos(u.ph)) * 0.15 * w}; } // 重い歩き
 function glChase(e, reach, dt){ const {dir, dist} = stToMe(e); if (dist > reach) stStep(e, dir.x * GL.chase * dt, dir.z * GL.chase * dt); }
+function glWalkIn(e, dt){ const {dir, dist} = stToMe(e), s = dist > GL.inFar ? GL.walkIn : dist < GL.inNear ? -GL.walkBack : 0; if (s) stStep(e, dir.x * s * dt, dir.z * s * dt); return Math.abs(s); } // 払う攻撃の構え：ハンマーの届く間合いまで歩いて寄る（近すぎれば少し下がる）
 function glAim(e, dist){ const a = Math.atan2(GL.hamZ, Math.max(3, dist)); return stToMe(e).dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), a); } // ハンマー（右手）の頭が自分に落ちる向き
 function glHitPts(m){ const p = stGolHammerPts(m.hammer), h = m.handR.getWorldPosition(new THREE.Vector3()), c = p[2]; return [...p.map(q => [q, ST_GOL_HITR]), [h.clone().lerp(c, 0.4), 0.7], [h.clone().lerp(c, 0.7), 0.7]]; } // 頭と柄
 function glDmgK(e, at){ const f = e.faceV || new THREE.Vector3(1, 0, 0), p = at && at.isVector3 ? at : new THREE.Vector3(P.pos[0], 0, P.pos[2]); // 当たった所が背中側（体の中心より GL.weak m 以上うしろ）なら100%、ほかは50%
@@ -7092,8 +7102,7 @@ function glDmgK(e, at){ const f = e.faceV || new THREE.Vector3(1, 0, 0), p = at 
 function glHurt(dmg, dir, kb){ const h0 = P.hp; stHurt(dmg, false, dir); if (!kb || !(P.hp < h0)) return; // ハンマー：当たった向きへ吹っ飛ぶ＋鈍足
   const v = new THREE.Vector3(dir.x, 0, dir.z); if (v.length() < 1e-3) v.copy(stToMe(ST.boss).dir); v.normalize();
   ST.kb = {v:v.multiplyScalar(kb === 2 ? GL.kbSpd * 1.4 : GL.kbSpd), t:GL.kbT}; P.vel[1] = Math.max(P.vel[1], GL.kbUp); P.ground = false;
-  if (kb === 2) { P.gslowUntil = now() + GL.thSlowT; P.gslowF = GL.thSlowF; note('重圧：2秒間 足が重い'); } // ハンマー投げ：氷結とは別の鈍足
-  else { P.slowUntil = Math.max(P.slowUntil || 0, now() + GL.slowT); P.slowF = GL.slowF; P.slowUntil0 = P.slowUntil; } }
+  const T = kb === 2 ? GL.thSlowT : GL.slowT, F = kb === 2 ? GL.thSlowF : GL.slowF; if (now() >= (P.gslowUntil || 0)) P.gslowF = F; else P.gslowF = Math.min(P.gslowF, F); P.gslowUntil = Math.max(P.gslowUntil || 0, now() + T); } // ストーリー用の鈍足「鈍重」（氷結とは別のデバフ）
 function glKbTick(dt){ const k = ST.kb; if (!k) return; const f = Math.min(1, k.t / GL.kbT), dx = k.v.x * f * dt, dz = k.v.z * f * dt; // 吹っ飛び（壁で止まる）
   if (!hitAny(P.pos[0] + dx, P.pos[1] + 0.05, P.pos[2])) P.pos[0] += dx; if (!hitAny(P.pos[0], P.pos[1] + 0.05, P.pos[2] + dz)) P.pos[2] += dz; k.t -= dt; if (k.t <= 0) ST.kb = null; }
 function glKnockUp(){ // ノックアップ：真上へ飛ばされて1.5秒動けない（ロールも使えない）。ゴーレムはこのあとハンマーを投げてくる
@@ -7105,15 +7114,19 @@ function glSwing(x, m, dmg, key, kb){ x.bh = x.bh || {}; if (x.bh[key] || P.down
     if (dx * dx + dy * dy + dz * dz < r * r) { x.bh[key] = 1; const hv = x.hv && x.hv.length() > 1e-3 ? x.hv.clone() : new THREE.Vector3(P.pos[0] - ST.bp.x, 0, P.pos[2] - ST.bp.z); glHurt(dmg, hv, kb ?? 1); return true; } } return false; }
 function glSweep(x, e, fn, u, dmg, key){ // 振っているハンマー：前のフレームから今までを4つに分けて当たりを調べる（頭の動く向き＝吹っ飛ぶ向き）
   const m = e.mdl, u0 = x.pu != null && x.pk === key ? x.pu : u; if (x.pk !== key) stSnd('swing'); x.pu = u; x.pk = key;
-  for (let i = 1; i <= 4; i++) { const v = u0 + (u - u0) * i / 4; stAnim(m, fn(v), 0, Infinity); stPlace(e); m.g.updateMatrixWorld(true); const hp = stGolHammerPts(m.hammer)[2].clone(); if (x.hp0) x.hv = hp.clone().sub(x.hp0).setY(0); x.hp0 = hp; glSwing(x, m, dmg, key); } }
+  x.ru = u; for (let i = 1; i <= 4; i++) { const v = u0 + (u - u0) * i / 4; stAnim(m, fn(v), 0, Infinity); glRoll(m, glRollAt(x, v), 1, 1); stPlace(e); m.g.updateMatrixWorld(true); const hp = stGolHammerPts(m.hammer)[2].clone(); if (x.hp0) x.hv = hp.clone().sub(x.hp0).setY(0); x.hp0 = hp; glSwing(x, m, dmg, key); } }
+function glKeyN(K, u){ if (u <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (u < K[i][0]) return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * (u - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); return K[K.length - 1][1]; }
+function glRollAt(x, u){ const r = x && GL.roll[x.k]; return !r ? 0 : typeof r === 'number' ? r : glKeyN(r, u ?? x.ru ?? 0); }
+function glRoll(m, r, dt, rate){ const h = m.hamHome; if (!h || m.thrown || m.hammer.parent !== h.par) return; m.hroll = (m.hroll || 0) + (r - (m.hroll || 0)) * Math.min(1, dt * rate); m.hammer.quaternion.copy(h.q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), m.hroll)); } // 柄のまわりにひねって、打面を振る向きへ向ける
 function glHead(m){ m.g.updateMatrixWorld(true); return stGolHammerPts(m.hammer)[2].clone(); }
 function glWeights(dist){
-  const near = dist < 8, w = {gsmash:dist < 8.5 ? 3 : 0, gswR:near ? 2 : 0, gswL:near ? 2 : 0, gdgR:near ? 2 : 0, gdgL:near ? 2 : 0, gstomp:dist < 4.5 ? 5 : 0, grock:dist > 7 ? 3 : dist > 5 ? 1 : 0, grush:dist > 9 ? 3 : 0, gquake:dist > 6 ? 2.5 : 0};
+  const near = dist < 8, w = {gsmash:dist < 8.5 ? 3 : 0, gswR:near ? 2 : 0, gswL:near ? 2 : 0, gdgR:near ? 2 : 0, gdgL:near ? 2 : 0, gstomp:dist < 6 ? 4 : 0, grock:dist > 7 ? 3 : dist > 5 ? 1 : 0, grush:dist > 9 ? 3 : 0, gquake:dist > 6 ? 2.5 : 0};
   if (ST.only) { for (const k in w) if (!ST.only.includes(k)) w[k] = 0; for (const k of ST.only) if (!w[k] && k in w) w[k] = 1; } return w; }
 function glAbort(x){ for (const k of ['f', 'cf', 'rf']) if (x[k]) stFxRm(x[k]); } // 攻撃を途中でやめる（ハンマー投げに切りかえる時）
 function glTick(e, dt, t, k){ // 結晶のゴーレム：ゆっくり寄ってきて、近くではハンマー・足踏み、遠くでは岩打ち・突進・溜め叩きつけ。ノックアップさせたらハンマー投げ
   const a = e.ai, m = e.mdl, R = 0, {dir, dist} = stToMe(e); stTrackMe(dt);
   if (ST.kuReq) { const req = ST.kuReq; ST.kuReq = null; if (!(a.act && a.act.k === 'gthrow') && !m.thrown) { if (a.act) glAbort(a.act); a.act = {k:'gthrow', t:0, kuLeft:req.left}; } } // ノックアップさせた：すぐハンマー投げへ
+  glRoll(m, glRollAt(a.act), dt, 8); // 構えの間に手首をひねって打面を向ける（振る間は glSweep で合わせる）
   const ed = m.g.userData.edge, x0 = a.act; if (ed) ed.color.set(x0 && x0.glow ? (Math.floor(t * 16) % 2 ? '#ffffff' : '#e2ccff') : x0 && x0.warn ? (Math.floor(t * 10) % 2 ? '#ffffff' : ST_GOL.crystal) : ST_GOL.crystal); // 構えの間は結晶が点滅（突進の溜め・ハンマー投げの溜めは強く光る）
   if (!a.act) {
     stFace(e, dir, dt * k, GL.turnIdle);
@@ -7132,30 +7145,30 @@ function glTick(e, dt, t, k){ // 結晶のゴーレム：ゆっくり寄って�
 }
 function glSmash(e, x, dt, t, R, dir, dist){ // 叩きつけ：ハンマーを頭の上へ振りかぶり、自分の所へまっすぐ振り下ろす。向きは振りかぶりの前半で決まる
   const m = e.mdl, W = GL.smWind * x.dl, T = GL.smT;
-  if (x.t < W) { x.warn = 1; if (x.t < W * 0.5) { glChase(e, 6, dt); stFace(e, glAim(e, dist), dt, GL.turn); x.d = e.faceV.clone(); } stAnim(m, stMix(GL_POSE.idle, GL_POSE.up, Math.min(1, x.t / (W * 0.7))), dt, 10); return; }
+  if (x.t < W) { x.warn = 1; const sp = glWalkIn(e, dt); if (x.t < W * 0.5) { stFace(e, glAim(e, dist), dt, GL.turn); x.d = e.faceV.clone(); } stAnim(m, stMix(GL_POSE.idle, GL_POSE.up, Math.min(1, x.t / (W * 0.7))), dt, 10, sp ? glWalk(m, dt, sp) : null); return; } /* 振りかぶりながらとことこ歩いて寄る */
   x.warn = 0;
-  if (x.t < W + T) { const u = (x.t - W) / T, st = GL.smStep / T * dt; if (u < 0.5 && stToMe(e).dist > 3.5) stStep(e, x.d.x * st, x.d.z * st); e.faceV = x.d.clone(); glSweep(x, e, v => stMix(GL_POSE.up, GL_POSE.down, v * v), u, GL.hamDmg, 'sm'); return; }
+  if (x.t < W + T) { const u = (x.t - W) / T, st = GL.smStep / T * dt; if (u < 0.5 && stToMe(e).dist > 3.5) stStep(e, x.d.x * st, x.d.z * st); glWalkIn(e, dt); e.faceV = x.d.clone(); glSweep(x, e, v => stMix(GL_POSE.up, GL_POSE.down, v * v), u, GL.hamDmg, 'sm'); return; }
   if (!x.imp) { x.imp = 1; stSnd('heavy'); const h = glHead(m); spark(h); spark(h.clone().add(new THREE.Vector3(0, 0.5, 0))); }
   stAnim(m, GL_POSE.down, dt, 10); if (x.t > W + T + GL.rec.gsmash) stEndAct(e, 0.4);
 }
 function glSwp(e, x, dt, t, R, dir, dist){ // 横払い：右うしろ（gswR）か左（gswL）へ大きく引いてから、正面を低く払う。下がって届かない所へ出るか、ロールで抜ける
   const m = e.mdl, W = GL.swWind * x.dl, T = GL.swT, sd = x.k === 'gswR' ? 1 : -1, P0 = sd > 0 ? GL_POSE.swR : GL_POSE.swL, P1 = sd > 0 ? GL_POSE.swL : GL_POSE.swR;
-  if (x.t < W) { x.warn = 1; if (x.t < W * 0.4) glChase(e, 5, dt); if (x.t < W * 0.85) { stFace(e, dir, dt, GL.turn); x.d = e.faceV.clone(); } stAnim(m, stMix(GL_POSE.idle, P0, Math.min(1, x.t / (W * 0.7))), dt, 10); return; }
+  if (x.t < W) { x.warn = 1; const sp = glWalkIn(e, dt); if (x.t < W * 0.85) { stFace(e, dir, dt, GL.turn); x.d = e.faceV.clone(); } stAnim(m, stMix(GL_POSE.idle, P0, Math.min(1, x.t / (W * 0.7))), dt, 10, sp ? glWalk(m, dt, sp) : null); return; }
   x.warn = 0;
-  if (x.t < W + T) { const u = (x.t - W) / T, st = GL.swStep / T * dt; if (u < 0.6 && stToMe(e).dist > 3.5) stStep(e, x.d.x * st, x.d.z * st); e.faceV = x.d.clone(); glSweep(x, e, v => stKeys([[0, P0], [0.5, GL_POSE.swM], [1, P1]], v), u, GL.hamDmg, 'sw'); return; }
+  if (x.t < W + T) { const u = (x.t - W) / T, st = GL.swStep / T * dt; if (u < 0.6 && stToMe(e).dist > 3.5) stStep(e, x.d.x * st, x.d.z * st); glWalkIn(e, dt); /* 振りながらも歩く */ e.faceV = x.d.clone(); glSweep(x, e, v => stKeys([[0, P0], [0.5, GL_POSE.swM], [1, P1]], v), u, GL.hamDmg, 'sw'); return; }
   stAnim(m, P1, dt, 8); if (x.t > W + T + GL.rec[x.k]) stEndAct(e, 0.4);
 }
 function glDiag(e, x, dt, t, R, dir, dist){ // 斜め振り：片側に低く構え、反対の上へ斜めに振り上げる。振り始めた側と正面に当たり、逆側は安全
   const m = e.mdl, W = GL.dgWind * x.dl, T = GL.dgT, r = x.k === 'gdgR', P0 = r ? GL_POSE.dR0 : GL_POSE.dL0, PM = r ? GL_POSE.dM : GL_POSE.dLM, P1 = r ? GL_POSE.dR1 : GL_POSE.dL1;
-  if (x.t < W) { x.warn = 1; if (x.t < W * 0.4) glChase(e, 5, dt); if (x.t < W * 0.7) { stFace(e, dir, dt, GL.turn); x.d = e.faceV.clone(); } stAnim(m, stMix(GL_POSE.idle, P0, Math.min(1, x.t / (W * 0.6))), dt, 10); return; }
+  if (x.t < W) { x.warn = 1; const sp = glWalkIn(e, dt); if (x.t < W * 0.4) { const dd = stToMe(e).dist; stFace(e, dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), (r ? 1 : -1) * Math.atan2(GL.dgOff, Math.max(3, dd))), dt, GL.turn); x.d = e.faceV.clone(); } /* 自分が振り始めの側に入るように少しずらして向く（正面にいても当たる） */ stAnim(m, stMix(GL_POSE.idle, P0, Math.min(1, x.t / (W * 0.6))), dt, 10, sp ? glWalk(m, dt, sp) : null); return; }
   x.warn = 0;
-  if (x.t < W + T) { const u = (x.t - W) / T, st = GL.dgStep / T * dt; if (u < 0.5 && stToMe(e).dist > 3.5) stStep(e, x.d.x * st, x.d.z * st); e.faceV = x.d.clone(); glSweep(x, e, v => stKeys([[0, P0], [r ? 0.45 : 0.4, PM], [1, P1]], v), u, GL.hamDmg, 'dg'); return; }
+  if (x.t < W + T) { const u = (x.t - W) / T, st = GL.dgStep / T * dt; if (u < 0.5 && stToMe(e).dist > 3.5) stStep(e, x.d.x * st, x.d.z * st); glWalkIn(e, dt); e.faceV = x.d.clone(); glSweep(x, e, v => stKeys([[0, P0], [r ? 0.45 : 0.4, PM], [1, P1]], v), u, GL.hamDmg, 'dg'); return; }
   stAnim(m, P1, dt, 8); if (x.t > W + T + GL.rec[x.k]) stEndAct(e, 0.4);
 }
 function glStomp(e, x, dt, t, R, dir, dist){ // 足踏み：近くにいる時、左足を上げて踏み下ろすと、足元から輪が広がる（ジャンプでかわす）。懐に居座る相手への攻撃
-  const m = e.mdl, W = GL.stWind * x.dl;
+  const m = e.mdl, W = GL.stWind;
   if (x.t < W) { x.warn = 1; stAnim(m, GL_POSE.stomp0, dt, 9); return; }
-  x.warn = 0; if (!x.imp) { x.imp = 1; stSnd('heavy'); const c = ST.bp.clone(); spark(c.clone().setY(ST_C[1] + 0.3)); glRing(c, GL.stR, GL.stSpd, GL.stDmg, false, '#c9b98f'); }
+  x.warn = 0; if (!x.imp) { x.imp = 1; stSnd('heavy'); const c = ST.bp.clone(); spark(c.clone().setY(ST_C[1] + 0.3)); glRing(c, GL.stR, GL.stSpd, GL.stDmg, true, '#c9b98f'); /* 当たるとノックアップ */ }
   stAnim(m, GL_POSE.stomp1, dt, 16); if (x.t > W + GL.rec.gstomp) stEndAct(e, 0.3);
 }
 function glRing(c, maxR, spd, dmg, ku, col){ // 地面を広がる細い輪：ジャンプしていればかわせる。ku：当たるとノックアップ
@@ -7211,17 +7224,19 @@ function glQuakePop(c){ // 地面に大きな結晶陣が出る：出てすぐ�
     if (!f.hit && f.t < GL.qkPop && !P.downUntil && Math.hypot(P.pos[0] - c.x, P.pos[2] - c.z) < GL.qkR + PR && P.pos[1] < ST_C[1] + 0.45) { f.hit = 1; stHurt(GL.qkHit, false, new THREE.Vector3(P.pos[0] - c.x, 0, P.pos[2] - c.z)); glKnockUp(); } });
 }
 function glThrow(e, x, dt, t, R, dir, dist){ // ハンマー投げ（ノックアップさせた時だけ）：立ち上がり、紫の光を集めて元気になり、ノックアップが終わってすぐ届くようにハンマーを投げる（ロールで抜ける）。
-  // 当たると80＋重圧2秒＋ハンマーの向きへ吹っ飛ぶ。ハンマーは自分の手前（当たらなければ壁）で止まり、紫の魔法で3秒かけて引き戻す（当たりなし・自分を避けて戻る）
+  // 当たると80＋鈍重2秒＋ハンマーの向きへ吹っ飛ぶ。ハンマーは自分の手前（当たらなければ壁）で止まり、紫の魔法で3秒かけて引き戻す（当たりなし・自分を避けて戻る）
   const m = e.mdl, hit = new THREE.Vector3(P.pos[0], ST_C[1] + 1.0, P.pos[2]);
   if (!x.go) { const fly = Math.max(0.15, (m.handR.getWorldPosition(new THREE.Vector3()).distanceTo(hit)) / GL.thSpd);
     x.tGo = Math.max(GL.thCharge, x.kuLeft + GL.thLate - fly); if (!x.glowFx) { x.glowFx = glPowerFx(e); stSnd('merge'); } // 投げる時刻：ノックアップが終わって thLate 秒後に届くように（飛ぶ時間を引く）
     x.glow = 1; stFace(e, dir, dt, GL.turn); const k = Math.min(1, x.t / Math.max(0.3, x.tGo - 0.25)); stAnim(m, stMix(GL_POSE.idle, GL_POSE.throw0, k), dt, 8);
     if (x.t >= x.tGo) { x.go = 1; x.glow = 0; stSnd('heavy'); x.hm = m.hammer; x.home = {p:x.hm.position.clone(), q:x.hm.quaternion.clone(), par:x.hm.parent}; scene.attach(x.hm); m.thrown = 1;
-      const from = x.hm.position.clone(), to = new THREE.Vector3(P.pos[0], ST_C[1] + 1.0, P.pos[2]); x.tv = to.sub(from).normalize().multiplyScalar(GL.thSpd); x.tp = from; x.tt = x.t; stAnim(m, GL_POSE.throw1, 0, Infinity); }
+      const from = x.hm.position.clone(), to = new THREE.Vector3(P.pos[0], ST_C[1] + 1.0, P.pos[2]); x.tv = to.sub(from).normalize().multiplyScalar(GL.thSpd); x.tp = from; x.tt = x.t; x.hm.rotation.set(0, 0, 0); /* 横に寝かせて、水平に回りながら飛ぶ */ stAnim(m, GL_POSE.throw1, 0, Infinity); }
     return; }
   stAnim(m, x.back ? GL_POSE.pull : GL_POSE.throw1, dt, 6);
-  if (!x.stop) { const s = x.tv.clone().multiplyScalar(dt), np = x.hm.position.clone().add(s); x.hm.rotation.z -= dt * 14; // 回りながら飛ぶ
-    const [mn, mx] = stMeBox(); let hitMe = false; if (!x.hit && !P.downUntil) { const q = np; const dx = Math.max(mn[0] - q.x, 0, q.x - mx[0]), dy = Math.max(mn[1] - q.y, 0, q.y - mx[1]), dz = Math.max(mn[2] - q.z, 0, q.z - mx[2]); hitMe = dx * dx + dy * dy + dz * dz < (ST_GOL_HITR * 0.8) ** 2; }
+  if (!x.stop) { const s = x.tv.clone().multiplyScalar(dt), np = x.hm.position.clone().add(s); x.hm.rotation.y -= dt * 16; // 横に回りながら飛ぶ（横に広い）
+    const [mn, mx] = stMeBox(); let hitMe = false; if (!x.hit && !P.downUntil) { const p0 = x.hm.position.clone(); // 前のフレームからの間を4つに分けて、柄の根元のまわり（横に広い）と頭の当たり点の両方を調べる（見た目どおりに当たる）
+      for (let i = 1; i <= 4 && !hitMe; i++) { const q = p0.clone().lerp(np, i / 4), dy = Math.max(mn[1] - q.y, 0, q.y - mx[1]); if (Math.hypot(P.pos[0] - q.x, P.pos[2] - q.z) < GL.thR + PR && dy < 1.5) hitMe = true; }
+      if (!hitMe) { x.hm.position.copy(np); x.hm.updateMatrixWorld(true); for (const q of stGolHammerPts(x.hm)) { const dx = Math.max(mn[0] - q.x, 0, q.x - mx[0]), dy = Math.max(mn[1] - q.y, 0, q.y - mx[1]), dz = Math.max(mn[2] - q.z, 0, q.z - mx[2]); if (dx * dx + dy * dy + dz * dz < ST_GOL_HITR * ST_GOL_HITR) { hitMe = true; break; } } x.hm.position.copy(p0); } } /* 横に広い当たり（歩いて横へ出てもかわせない。ロールの無敵で抜ける） */
     if (hitMe) { x.hit = 1; const h0 = P.hp; glHurt(GL.thDmg, x.tv.clone(), 2); x.stop = 1; x.st = x.t; x.hm.position.copy(new THREE.Vector3(P.pos[0], ST_C[1] + 0.6, P.pos[2]).addScaledVector(x.tv.clone().setY(0).normalize(), -1.2)); stSnd('brk'); } // 自分の手前に落ちる
     else if (hitAny(np.x, np.y, np.z) || np.y < ST_C[1] + 0.3 || x.t - x.tt > 3) { x.stop = 1; x.st = x.t; x.hm.position.y = Math.max(ST_C[1] + 0.6, x.hm.position.y); stSnd('heavy'); spark(x.hm.position.clone()); } // 壁に当たって止まる
     else x.hm.position.copy(np);
@@ -7407,7 +7422,7 @@ function stFight(ci){
   const ch = ST_CH[ci], cfg = ST_BOSS[ch.boss]; ST.ch = ci;
   for (const k in ST.bosses) { ST.bosses[k].on = false; ST.bosses[k].g.visible = false; }
   const e = stBossMake(ch.boss); resetEnemy(e); e.on = true; e.g.visible = true; e.g.scale.setScalar(1); e.hpK = cfg.hp / BOT_HP; e.hp = BOT_HP; e.armor = 0;
-  { const m = e.mdl, h = m.hamHome; if (h && m.hammer.parent !== h.par) { h.par.attach(m.hammer); m.hammer.position.copy(h.p); m.hammer.quaternion.copy(h.q); } m.thrown = 0; } P.gslowUntil = 0; P.kuG = 0; // 投げたままのハンマーを手に戻す
+  { const m = e.mdl, h = m.hamHome; if (h && m.hammer.parent !== h.par) { h.par.attach(m.hammer); m.hammer.position.copy(h.p); m.hammer.quaternion.copy(h.q); } m.thrown = 0; m.hroll = 0; if (h) m.hammer.quaternion.copy(h.q); } P.gslowUntil = 0; P.kuG = 0; // 投げたままのハンマーを手に戻す
   e.ai = {cd:2.2, act:null, ph:1, n:0, last:'', sd:1}; e.faceV = new THREE.Vector3(0, 0, 1); e.mdl.eye.color.setHex(e.mdl.eye0); e.spinA = 0; e.ai.used = new Set(); stSheathe(e.mdl, 0); stAnim(e.mdl, ST_POSE.idle, 1, Infinity); if (ch.boss === 'hourglass') hgPose(e); /* 登場の時から宙に浮かせる（床に埋まらない） */
   ST.bp.set(...ST_BSTART); e.pos.copy(ST.bp); e.g.position.copy(e.pos);
   ST.boss = e; ST.kb = null; stClear(); stApplyDeck(); toSpawn(); stPlaceMe();
@@ -7749,7 +7764,7 @@ function updatePlayer(dt, t){
       }
     }
   } else {
-    const w = wishDir(), mv = S.move * (now() < (P.tpLock || 0) || P.marCtl ? 0 : 1) * (now() < (P.tslowUntil || 0) ? SENTRY_SLOW : 1) * (staggered() ? STAGGER_MOVE : 1) * (P.ground ? S.groundMove : S.airMove) * ((S.rapidHold2 > 0 && P.casting && !P.flying) ? TORRENT2_MOVE : P.flying ? FLY_MOVE : P.channeling ? CH_MOVE : (P.casting && S.zolt > 0) ? ZOLT_MOVE[Math.min(3, zoltSt(P.castT))] * (zoltSt(P.castT) >= 4 ? ZOLT_FULL_MOVE : 1) : (P.holding && S.mar > 0) ? MAR_MOVE : (P.casting && P.castT < castNow() && (P.ground || !(S.harpy > 0))) ? CAST_MOVE * (1 - (S.castSlow || 0) / 100) : 1) * akLeftMove() * (P.casting && S.castGuard > 0 ? S.guardMove : 1) * (isLast() ? LAST_MOVE : 1) * (P.phantomInv && invisible() ? PHANTOM_MOVE : 1) * (now() < (P.slowUntil || 0) ? P.slowF : 1) * (now() < (P.gslowUntil || 0) ? P.gslowF : 1) /* 重圧（ストーリーのゴーレムのハンマー投げ） */ * (now() < (P.stunUntil || 0) ? 0 : 1); vx = w ? w[0] * mv : 0; vz = w ? w[1] * mv : 0;
+    const w = wishDir(), mv = S.move * (now() < (P.tpLock || 0) || P.marCtl ? 0 : 1) * (now() < (P.tslowUntil || 0) ? SENTRY_SLOW : 1) * (staggered() ? STAGGER_MOVE : 1) * (P.ground ? S.groundMove : S.airMove) * ((S.rapidHold2 > 0 && P.casting && !P.flying) ? TORRENT2_MOVE : P.flying ? FLY_MOVE : P.channeling ? CH_MOVE : (P.casting && S.zolt > 0) ? ZOLT_MOVE[Math.min(3, zoltSt(P.castT))] * (zoltSt(P.castT) >= 4 ? ZOLT_FULL_MOVE : 1) : (P.holding && S.mar > 0) ? MAR_MOVE : (P.casting && P.castT < castNow() && (P.ground || !(S.harpy > 0))) ? CAST_MOVE * (1 - (S.castSlow || 0) / 100) : 1) * akLeftMove() * (P.casting && S.castGuard > 0 ? S.guardMove : 1) * (isLast() ? LAST_MOVE : 1) * (P.phantomInv && invisible() ? PHANTOM_MOVE : 1) * (now() < (P.slowUntil || 0) ? P.slowF : 1) * (now() < (P.gslowUntil || 0) ? P.gslowF : 1) /* 鈍重（ストーリーのボスの鈍足。氷結とは別） */ * (now() < (P.stunUntil || 0) ? 0 : 1); vx = w ? w[0] * mv : 0; vz = w ? w[1] * mv : 0;
     // 壁走り
     if (P.ground) { P.wallT = 0; P.lastWall = null; }
     const side = isHeld('left') && !isHeld('right') ? -1 : isHeld('right') && !isHeld('left') ? 1 : 0;
@@ -8011,7 +8026,7 @@ function updateSpecial(dt, t){
 }
 const ST_DEF = [ // 自分に付いている状態異常：体力バーの上のアイコン（円が減っていく）と、画面の左右の端の色
   ['poison', '☠', '#5fd147', '毒'], ['rot', '🦠', '#b04ae0', '腐敗'], ['weak', '💔', '#e0608f', '衰弱'], ['curse', '🚫', '#c0213e', '回復阻害'], ['heavy', '⚓', '#c98a2e', '重圧'],
-  ['slow', '❄', '#7fd6ff', '氷結'], ['blind', '🌑', '#6b6b80', '目つぶし'], ['flash', '✷', '#ffffff', '閃光'], ['stun', '💫', '#ffd84d', 'スタン'], ['stagger', '🌀', '#ff9f43', 'スタッガー'], ['knockup', '⤒', '#ff8fd0', 'ノックアップ'], ['zap', '⚡', '#f2ff5a', '電気'], ['hex', '☾', '#9b4dff', '呪い'], ['reveal', '👁', '#ff6bd5', '位置バレ'], ['turret', '🎯', '#ff9b3d', 'ロックオン'], ['tslow', '🔻', '#ff9b3d', 'タレット'], ['sorg', '👁', '#b48cff', 'ソルガニール']];
+  ['slow', '❄', '#7fd6ff', '氷結'], ['gslow', '🪨', '#b8a68a', '鈍重'], ['blind', '🌑', '#6b6b80', '目つぶし'], ['flash', '✷', '#ffffff', '閃光'], ['stun', '💫', '#ffd84d', 'スタン'], ['stagger', '🌀', '#ff9f43', 'スタッガー'], ['knockup', '⤒', '#ff8fd0', 'ノックアップ'], ['zap', '⚡', '#f2ff5a', '電気'], ['hex', '☾', '#9b4dff', '呪い'], ['reveal', '👁', '#ff6bd5', '位置バレ'], ['turret', '🎯', '#ff9b3d', 'ロックオン'], ['tslow', '🔻', '#ff9b3d', 'タレット'], ['sorg', '👁', '#b48cff', 'ソルガニール']];
 const stTot = {}; let stSig = '';
 recalc(); syncOpts(); renderHints();
 requestAnimationFrame(step);
@@ -8568,7 +8583,7 @@ function myStatuses(){ // [key, 終わる時刻, スタック]
   const dots = (P.dots || []).filter(d => d.left > 0); if (dots.length) out.push(['poison', dotEnd(dots, POISON_TICK), dots.length]);
   if ((P.rot || 0) > 0 && t < (P.rotUntil || 0)) out.push(['rot', P.rotUntil, P.rot]);
   const wk = (P.weak || []).filter(w => w[0] > t); if (wk.length) out.push(['weak', Math.max(...wk.map(w => w[0])), Math.round(selfWeak())]);
-  for (const [k, u] of [['curse', P.curseUntil], ['heavy', P.heavyUntil], ['slow', P.slowUntil], ['blind', P.blindUntil], ['flash', P.flashUntil], ['stun', P.stunUntil], ['stagger', P.staggerUntil], ['knockup', P.kuUntil], ['zap', P.zapFxUntil]]) if (t < (u || 0)) out.push([k, u, 0]);
+  for (const [k, u] of [['curse', P.curseUntil], ['heavy', P.heavyUntil], ['slow', P.slowUntil], ['gslow', P.gslowUntil], ['blind', P.blindUntil], ['flash', P.flashUntil], ['stun', P.stunUntil], ['stagger', P.staggerUntil], ['knockup', P.kuUntil], ['zap', P.zapFxUntil]]) if (t < (u || 0)) out.push([k, u, 0]);
   const hx = (P.hexDots || []).filter(d => d.left > 0); if (hx.length) out.push(['hex', dotEnd(hx, HEX_TICK), hx.length]);
   if (t < (P.revealedUntil || 0)) out.push(['reveal', P.revealedUntil, 0]);
   if (t < (P.tslowUntil || 0)) out.push(['tslow', P.tslowUntil, 0]);
