@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:01 · c9fe5bc</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:03 · e52aeb9</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4362,6 +4362,8 @@ const NEWS = [
     'ストーリー：時の砂の真ん中の赤い核に当てるとダメージ1.5倍。登場の時に床に埋まっていたのを直した',
     'ストーリー：時の砂の先読みレーザーの陣をすぐ出すように（撃つまで0.8秒→1.1秒・0.6秒先を読む）。通常レーザーは核が光ってから撃つまでを0.5秒→0.9秒に',
     'ストーリー：時の砂のレーザーの見た目を高出力の光線に（白い芯と赤い光）',
+    'ストーリー：時の砂の衰弱を体力バーにピンクのしまで出すように（衰弱が切れると元に戻るのが見える）',
+    'ストーリー：時の砂の先読みレーザーを赤く。レーザー全体を少し細く',
     '軽量化：ストーリーモードのコード（ボス・闘技場など）は、ストーリーに入った時だけ動くように。対戦や練習場ではまったく動かない。ストーリーを抜けるとボスと分身も片づける',
   ]},
   {v:'2026-12-11a', d:'12月11日', items:[
@@ -7241,11 +7243,11 @@ const HG = { // 数値はここで調整（2026-12-12 ユーザー指定の仕�
   cd:[1.3, 1.8], flipT:0.5, bob:0.12, scale:0.82, coreR:0.3, coreK:1.5, // 核に当たった扱いの半径（m）と倍率・見た目の大きさ（モデルにかける倍率。当たり判定は ST_BOSS の sz）
                         // 次の攻撃までの間（この間でランダム）・ひっくり返る時間・ふわふわ上下する幅（m）
   mvAct:0.55,                                               // 攻撃中も止まらずに動く（ふだんの速さにかける倍率）
-  ldGap:0.5, ldCharge:1.1, ldLock:0.15, ldLead:0.6, ldDmg:25, ldR:0.22, // 1 先読みレーザー：2発の間・陣が出てから1発目まで・撃つ直前に狙いを止める時間・先を読む秒数・ダメージ・太さ（半径）
-  nmGlow:0.9, nmN:4, nmGap:0.25, nmLag:0.6, nmDmg:15, nmR:0.18,       // 2 通常レーザー：核が光ってから1発目まで・数・間隔・何秒前の自分の場所を撃つか・ダメージ・太さ
+  ldGap:0.5, ldCharge:1.1, ldLock:0.15, ldLead:0.6, ldDmg:25, ldR:0.18, // 1 先読みレーザー：2発の間・陣が出てから1発目まで・撃つ直前に狙いを止める時間・先を読む秒数・ダメージ・太さ（半径）
+  nmGlow:0.9, nmN:4, nmGap:0.25, nmLag:0.6, nmDmg:15, nmR:0.15,       // 2 通常レーザー：核が光ってから1発目まで・数・間隔・何秒前の自分の場所を撃つか・ダメージ・太さ
   thGap:1.4, thWait:0.8, thT:0.35, thP0:-0.72, thP1:0.5, thDmg:20, thR:0.08, // 3 細いレーザー3本：となりの光線との間（m。3本は平行で、遠くでも広がらない）・出てから薙ぐまで・薙ぐ時間・はじめの下向き（砂時計の板にぎりぎり当たらない角度）・薙ぎ終わりの上向き・ダメージ・太さ
-  chSum:0.9, chCharge:2, chT:6, chLag:1, chDmg:8, chTick:0.2, chR:0.22, chHp:90, chIn:0.6, chOut:1.2, chUp:4.5, // 4 追いレーザーの陣：呼ぶ動き・溜め・照射の時間・何秒前の自分を狙うか・1回のダメージ・間隔・太さ・陣の体力・穴の半径・外の半径・高さ・（砂時計の真上に付いて一緒に動く）
-  rtWind:1, rtTwist:0.45, rtT:1.8, rtOver:1.2, rtR:0.2, rtDmg:22, // 5 回転薙ぎ払い：ひねる予備動作・ひねる角度・1回転の時間・自分の距離よりどれだけ先の床を狙うか（大きいほど自分の所で光線が高い）・太さ・ダメージ
+  chSum:0.9, chCharge:2, chT:6, chLag:1, chDmg:8, chTick:0.2, chR:0.18, chHp:90, chIn:0.6, chOut:1.2, chUp:4.5, // 4 追いレーザーの陣：呼ぶ動き・溜め・照射の時間・何秒前の自分を狙うか・1回のダメージ・間隔・太さ・陣の体力・穴の半径・外の半径・高さ・（砂時計の真上に付いて一緒に動く）
+  rtWind:1, rtTwist:0.45, rtT:1.8, rtOver:1.2, rtR:0.16, rtDmg:22, // 5 回転薙ぎ払い：ひねる予備動作・ひねる角度・1回転の時間・自分の距離よりどれだけ先の床を狙うか（大きいほど自分の所で光線が高い）・太さ・ダメージ
   rec:{hlead:0.4, hnorm:0.4, hthin:0.6, hchase:0.3, hrot:0.8} // 攻撃のあとの隙（秒）
 };
 const HG_ATK_JP = {hlead:'先読みレーザー', hnorm:'通常レーザー（4発）', hthin:'細いレーザー3本の薙ぎ払い', hchase:'追いレーザーの陣（ドーナツ）', hrot:'回転薙ぎ払い'};
@@ -7253,7 +7255,7 @@ const HG_X = new THREE.Vector3(1, 0, 0), HG_Z = new THREE.Vector3(0, 0, 1), HG_B
 function hgBeamMesh(col, r, op){ // 高出力の光線：外側の色の光（加算で明るく重なる）＋芯の白い光。外側の opacity・color を変えると芯もそれに合わせる
   const m = new THREE.Mesh(HG_BEAMG, new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:op ?? 0.9, depthWrite:false, blending:THREE.AdditiveBlending})); m.userData.r = r;
   const core = new THREE.Mesh(HG_BEAMG, new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:1, depthWrite:false})); core.scale.set(1, 0.38, 0.38); m.add(core); m.userData.core = core;
-  const halo = new THREE.Mesh(HG_BEAMG, new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:0.25, depthWrite:false, blending:THREE.AdditiveBlending})); halo.scale.set(1, 1.9, 1.9); m.add(halo); m.userData.halo = halo; return m; }
+  const halo = new THREE.Mesh(HG_BEAMG, new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:0.25, depthWrite:false, blending:THREE.AdditiveBlending})); halo.scale.set(1, 1.6, 1.6); m.add(halo); m.userData.halo = halo; return m; }
 function hgAim(m, o, d, len){ const w = m.userData.r * (1 + 0.12 * Math.sin(now() * 70)); m.position.copy(o).addScaledVector(d, len / 2); m.quaternion.setFromUnitVectors(HG_X, d); m.scale.set(Math.max(0.01, len), w, w); // 太さが細かくゆらぐ
   const u = m.userData, op = m.material.opacity; if (u.core) { u.core.material.opacity = Math.min(1, op * 1.15); u.halo.material.opacity = 0.3 * op; u.halo.material.color.copy(m.material.color); } }
 function hgLen(o, d, max){ max = max || 60; return Math.min(max, stWallT([o.x, o.y, o.z], [d.x, d.y, d.z], max)); } // 壁・床で止まる長さ
@@ -7266,6 +7268,11 @@ function hgFire(o, d, dmg, r, col){ // 一瞬の光線（撃った瞬間に当�
   if (hgHit(o, d, len, r)) stHurt(dmg, false, new THREE.Vector3(d.x, 0, d.z).normalize()); }
 function hgGlow(e, k){ const m = e.mdl; m.eye.emissive.setRGB(0.29 + 0.7 * k, 0.02 + 0.5 * k, 0.02 + 0.5 * k); m.core.scale.setScalar(1 + 0.25 * k); } // 核が光る（0〜1）
 function hgCircle(scale){ const G = new THREE.Group(), c = stBossCircle('hourglass'); c.scale.setScalar(scale); G.add(c); G.userData = c.userData; return G; } // 時の陣（表が +z）
+function hgWeakBar(){ // 自分の体力バーの右端に、衰弱（仮のダメージ）の分をピンクのしまで重ねる。衰弱が切れると消えて、バーが元の長さに見える
+  const bar = document.getElementById('hpbar'); if (!bar) return; let el = document.getElementById('hgweak');
+  if (!el) { el = document.createElement('div'); el.id = 'hgweak'; el.style.cssText = 'position:absolute;top:0;height:100%;background:repeating-linear-gradient(-45deg,#ff5fa8 0 4px,#8a1f55 4px 8px);opacity:.9;pointer-events:none'; bar.appendChild(el); }
+  const ws = ST.st === 'fight' ? Math.min(selfWeak(), Math.max(0, P.hp)) : 0, mx = S.maxHp || 100; el.style.display = ws > 0 ? 'block' : 'none';
+  if (ws > 0) { el.style.left = (Math.max(0, P.hp - ws) / mx * 100) + '%'; el.style.width = (ws / mx * 100) + '%'; } }
 function hgPose(e){ const m = e.mdl; m.body.position.y = ST_HG.hover; m.body.rotation.set(0, 0, 0); m.g.scale.setScalar(HG.scale); m.setSand(1); hgGlow(e, 0); e.dmgK = at => hgDmgK(e, at); } // 戦いの始め：浮かせた姿勢・弱点の倍率
 function hgDmgK(e, at){ // 赤い核（真ん中の小さい玉）に当たったらダメージ1.5倍。撃った自分の目から当たった所への線が、核のすぐ近くを通ったら核に当たった扱い
   if (!at || !e.mdl) return 1; const c = hgCore(e), eye = new THREE.Vector3(P.pos[0], P.pos[1] + PH * 0.9, P.pos[2]), d = new THREE.Vector3().copy(at).sub(eye), L = d.length(); if (L < 1e-3) return 1; d.divideScalar(L);
@@ -7288,6 +7295,7 @@ function hgTick(e, dt, t, k){ // 時の砂：ふわふわ浮いて止まらず�
   if (curse && rl && !h.wasR && !P.downUntil) { const ws = selfWeak(), add = Math.max(0, Math.min(h.wk, P.hp - 1 - ws)); /* 衰弱だけでは倒れない（体力1で止まる）。そのあと攻撃が当たれば倒れる */
     if (add > 0) { P.weak = P.weak || []; P.weak.push([t + HG.wkT, add]); } note(`補充した… 衰弱${Math.round(add)}（${HG.wkT}秒）`); }
   h.wasR = rl;
+  hgWeakBar(); // 体力バーに衰弱の分を出す（切れたら元に戻る）
   m.g.userData.edge.color.set(curse ? (Math.floor(t * 8) % 2 ? '#c46bff' : '#ffffff') : L.glass); // 呪いの間はガラスの縁が紫に点滅
   m.body.position.y = L.hover + Math.sin(t * 1.7) * HG.bob; m.g.scale.setScalar(HG.scale);
   // 動き：少し浮いて、止まらずに適度な距離を保つ（間にいる時は横へ回りこむ）。攻撃中も遅くして動き続ける
@@ -7313,7 +7321,7 @@ function hgLead(e, x, dt, t, dir){ // 1 先読みレーザー：時の陣を1つ
   const o = hgCore(e).addScaledVector(dir, 1.7).add(new THREE.Vector3(0, 0.7, 0)), nx = x.n === 0 ? T1 : T2;
   if (x.n < 2 && x.t < nx - HG.ldLock) { const tg = stLeadPos(HG.ldLead, 5).add(new THREE.Vector3(0, 1.1, 0)); x.aim = tg.sub(o).normalize(); }
   x.c.position.copy(o); if (x.aim) x.c.quaternion.setFromUnitVectors(HG_Z, x.aim); x.c.userData.spin(dt); x.c.userData.open(Math.min(1, x.t / T1)); x.c.scale.setScalar(0.85 + 0.15 * Math.min(1, x.t / 0.15)); /* 陣はすぐ出す（溜めの間に向きで狙いが分かる） */
-  if (x.n < 2 && x.t >= nx) { x.n++; hgFire(o, x.aim, HG.ldDmg, HG.ldR, '#ffe7ef'); }
+  if (x.n < 2 && x.t >= nx) { x.n++; hgFire(o, x.aim, HG.ldDmg, HG.ldR, '#ff2a3a'); }
   if (x.n >= 2 && x.t >= T2 + 0.3) hgEnd(e, x);
 }
 function hgNorm(e, x, dt, t){ // 2 通常レーザー：赤い核が少し光り、0.5秒後から0.25秒おきに4発。0.6秒前に自分がいた所へ撃つ（動き続ければ当たらない）
