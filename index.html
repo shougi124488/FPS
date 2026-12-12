@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-11 23:28 · 45e3cca</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 12:26 · 8075a75</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4351,6 +4351,9 @@ function applyCross(){ const el = $('#cross'); if (el) el.innerHTML = chSvg(CH.s
 applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
+  {v:'2026-12-12a', d:'12月12日', items:[
+    '軽量化：ストーリーモードのコード（ボス・闘技場など）は、ストーリーに入った時だけ動くように。対戦や練習場ではまったく動かない。ストーリーを抜けるとボスと分身も片づける',
+  ]},
   {v:'2026-12-11a', d:'12月11日', items:[
     '設定（Tab の「画面」）に「自分の弾の濃さ」を追加（10%〜100%）。自分の画面に出る自分の魔弾・光線・照射だけ薄くできる。相手から見た弾・当たり判定は変わらない',
     '新レリック「平和主義」（カードのレリック）：カードを選ぶ時、弾強化（攻撃）のカードが並ばなくなり、体力・ロール・特殊効果のカードだけが並ぶ（一転攻勢の逆）',
@@ -6042,6 +6045,18 @@ function btStop(){
   note('射撃訓練場に戻りました');
 }
 window.bulletTutorial = {start:btStart, stop:btStop, get on(){ return BT.on; }, BT};
+/* ストーリーの入口（build.sh が src/storymodel.js と src/story.js を stBoot の中に入れる）
+   対戦や練習場では、ストーリーのコードは読み込むだけで1行も動かない。タイトルの「ストーリーモード」・Tab の「ストーリー」を押した時に初めて stBoot が中身を動かす。
+   main.js から呼ぶのは stTick(dt)・stStats(S)・window.storyMode だけ。動く前は何もしない仮のものが入っている */
+let stTick = () => {}, stStats = () => {}, stEval = null, stBooted = false;
+const stHooks = (t, s) => { stTick = t; stStats = s; };
+window.storyMode = {on:false, start(){ stBoot(); window.storyMode.start(); }, stop(){}};
+for (const id of ['mstory', 'gostory']) { const b = document.getElementById(id); if (b) b.onclick = () => { if (!window.THREE) return; stBoot(); window.storyMode.start(); }; }
+{ // テスト・録画の道具（qa/）が足す window.__ev から、ストーリーの中の名前（ST・stAct など）も見えるように。使われた時にストーリーを動かす
+  let f = null; Object.defineProperty(window, '__ev', {configurable:true, get(){ return f && (s => { stBoot(); return stEval(s); }); }, set(v){ f = v; }});
+}
+function stBoot(){
+  if (stBooted) return; stBooted = true;
 /* ---------- ストーリーのボスの見た目（src/storymodel.js・見た目担当） ----------
    stAssassin(o)：双刃の暗殺者「影の忍」。前が +x、足元が y=0、身長およそ 1.85m×ST_ASN_SIZE（いまは2倍で約3.7m）
    o.ghost：分身用（全部の材質が半透明の黒紫の MeshBasicMaterial）
@@ -6303,6 +6318,61 @@ ST_BOSS_CIRCLE.golem = o => {
   const core = new THREE.Group(); inner.add(core); shape([[0, 0.24], [0.13, 0.06], [0.08, -0.2], [-0.08, -0.2], [-0.13, 0.06]], red, core); shape([[0, 0.17], [0.07, 0.04], [0.04, -0.13], [-0.04, -0.13], [-0.07, 0.04]], gold, core).position.z = 0.003; // 真ん中の結晶
   g.userData.spin = dt => { outer.rotation.z += dt * 0.4; hx.rotation.z -= dt * 0.7; };
   g.userData.open = k => { core.scale.setScalar(Math.max(0.05, k)); }; return g;
+};
+
+/* ---------- ストーリーのボス「砂時計」の見た目（見た目担当） ----------
+   stHourglass(o)：前が +x、足元が y=0。body の高さ（position.y）で宙に浮く（核がおよそ 2.4m）。o.ghost：半透明の版
+   返り値 {g, body, top, bot, core, eye, setSand}
+   ・top / bot：上と下の半分（板・ガラス・砂）。body ごと回す・傾けると砂時計がひっくり返る
+   ・core：真ん中の赤い六角のボール（弱点の見た目。rotation で回る）。eye：核の材質（color で色を変える）
+   ・setSand(k)：砂の量。1＝全部が上・0＝全部が下。砂はどの量でもガラスの内側からはみ出さない（ガラスと同じ六角で、少し小さく作る）
+   ・g.userData.mats[0]：板（emissive あり）。g.userData.edge：ガラスの縁の光（予告で色を変える） */
+const ST_HG = {plate:'#9a6a44', plateD:'#6e4a2e', glass:'#7fd8ff', sand:'#e8c98a', core:'#ff2a3a', ghost:'#3a2a5c', R:1.05, H:1.25, gap:0.08, hover:2.4};
+function stHourglass(o = {}){
+  const L = ST_HG, g = new THREE.Group(), R = L.R, H = L.H, G0 = L.gap, IN = 0.94; // IN：砂をガラスより小さくする割合
+  const lam = (c, e = '#000000') => new THREE.MeshPhongMaterial({color:c, emissive:e, flatShading:true, shininess:0, specular:'#000000'});
+  const plate = lam(L.plate), plateD = lam(L.plateD), sand = lam(L.sand, '#3a2a10'), edge = new THREE.LineBasicMaterial({color:L.glass}),
+    glass = new THREE.MeshPhongMaterial({color:L.glass, emissive:'#0a3040', flatShading:true, transparent:true, opacity:0.45, shininess:80, specular:'#ffffff', side:THREE.DoubleSide, depthWrite:false}),
+    eye = new THREE.MeshPhongMaterial({color:L.core, emissive:'#4a0006', flatShading:true, shininess:20, specular:'#6a2028'});
+  const add = (geo, m, x, y, z, par) => { const r = new THREE.Mesh(geo, m); r.position.set(x, y, z); par.add(r); return r; };
+  const body = new THREE.Group(); body.position.y = L.hover; g.add(body);
+  const top = new THREE.Group(), bot = new THREE.Group(); body.add(top, bot); const sandM = {};
+  for (const [grp, s] of [[top, 1], [bot, -1]]) {
+    const gl = add(new THREE.ConeGeometry(R, H, 6, 1, true), glass, 0, s * (H / 2 + G0), 0, grp); if (s > 0) gl.rotation.x = Math.PI; // 六角すいのガラス（とがった方が真ん中）
+    const ln = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.ConeGeometry(R, H, 6, 1)), edge); ln.position.copy(gl.position); ln.rotation.copy(gl.rotation); grp.add(ln);
+    const py = s * (H + G0 + 0.12); add(new THREE.BoxGeometry(2.5, 0.2, 2.5), plate, 0, py, 0, grp); add(new THREE.BoxGeometry(2.7, 0.08, 2.7), plateD, 0, py + s * 0.12, 0, grp); // 板
+    const sm = add(new THREE.BufferGeometry(), sand, 0, 0, 0, grp); sandM[s] = sm; }
+  const setSand = k => { k = Math.min(1, Math.max(0, k));
+    // 上：とがった先（首）から積もる六角すい。首を頂点に同じ形を小さくするので、ガラスの内側に必ず収まる
+    const ht = H * 0.75 * Math.cbrt(k), m1 = sandM[1]; m1.geometry.dispose(); m1.visible = ht > 0.01;
+    m1.geometry = new THREE.ConeGeometry(R * IN * ht / H, ht * IN, 6); m1.geometry.rotateX(Math.PI); m1.geometry.translate(0, G0 + ht * IN / 2 + H * (1 - IN) * 0.02, 0);
+    // 下：底から積もる六角の台。上の面の半径をガラスの太さに合わせて小さくするので、ガラスの内側に必ず収まる
+    const h2 = Math.max(0.0001, H * 0.7 * (1 - Math.cbrt(k))), m2 = sandM[-1]; m2.geometry.dispose(); m2.visible = h2 > 0.01;
+    const rb = R * IN * (1 - 0.02), rt = R * IN * (1 - (h2 + 0.02) / H);
+    m2.geometry = new THREE.CylinderGeometry(Math.max(0, rt), rb, h2, 6); m2.geometry.translate(0, -(G0 + H) + 0.02 + h2 / 2, 0); };
+  setSand(0.6);
+  const core = new THREE.Group(); body.add(core); // 赤い六角のボール（面ごとに陰が付く多面体。ガラスの首と首の間にはまる）
+  const cb = add(new THREE.SphereGeometry(0.27, 6, 4), eye, 0, 0, 0, core); cb.scale.y = 1.1;
+  g.userData.mats = [plate, plateD, sand]; g.userData.edge = edge;
+  const out = {g, body, top, bot, core, eye, setSand};
+  if (o.ghost) { const gm = new THREE.MeshBasicMaterial({color:L.ghost, transparent:true, opacity:0.5, depthWrite:false}); g.traverse(m => { if (m.isMesh && m.material !== eye) m.material = gm; }); g.userData.mats = [gm]; }
+  return out;
+}
+
+/* 砂時計の魔法陣「時の陣」：時計の目盛りの二重の輪・向かい合う2つの三角（砂時計の形）・まわりの小さな六芒星・真ん中の赤い六角 */
+ST_BOSS_CIRCLE.hourglass = o => {
+  const {g, M, gold, red, add, ring, shape, line, tri, outer, inner} = stCircKit({col:'#7fd8ff', sub:'#ff2a3a', ...o});
+  const dial = new THREE.Group(); outer.add(dial); ring(1.0, 1.05, 48, gold, dial); ring(0.86, 0.88, 48, gold, dial);
+  for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, l = i % 5 === 0 ? 0.09 : 0.04; line(Math.cos(a) * (0.99 - l), Math.sin(a) * (0.99 - l), Math.cos(a) * 0.99, Math.sin(a) * 0.99, i % 5 === 0 ? 0.02 : 0.01, gold, dial); } // 時計の目盛り
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; ring(0.02, 0.035, 6, gold, dial).position.set(Math.cos(a) * 0.82, Math.sin(a) * 0.82, 0.002); }
+  const hg = new THREE.Group(); inner.add(hg); // 向かい合う2つの三角（砂時計）と、それをつなぐ横の線
+  for (const s of [1, -1]) { line(-0.55, s * 0.72, 0.55, s * 0.72, 0.03, gold, hg); line(-0.55, s * 0.72, 0, 0, 0.025, gold, hg); line(0.55, s * 0.72, 0, 0, 0.025, gold, hg); shape([[-0.42, s * 0.62], [0.42, s * 0.62], [0, s * 0.1]], M('#7fd8ff'), hg).material.opacity = 0.25; }
+  const sm = new THREE.Group(); inner.add(sm); for (const a0 of [0, Math.PI]) tri(0.5, a0, 0.012, gold, sm); // 内側の小さな六芒星（回る）
+  const gem = new THREE.Group(); gem.position.z = 0.004; inner.add(gem); const dk = M('#8a0a18'), lt = M('#ff8a94'), R6 = 0.2; // 真ん中：立体に見える赤い六角の玉（面を明暗で塗り分け）
+  for (let i = 0; i < 6; i++) { const a0 = i * Math.PI / 3 + Math.PI / 6, a1 = a0 + Math.PI / 3; shape([[0, 0], [Math.cos(a0) * R6, Math.sin(a0) * R6], [Math.cos(a1) * R6, Math.sin(a1) * R6]], [red, lt, red, dk, dk, red][i], gem); }
+  shape([[0, 0.07], [0.06, 0.035], [0.06, -0.035], [0, -0.07], [-0.06, -0.035], [-0.06, 0.035]], lt, gem).position.z = 0.002; ring(R6, R6 + 0.03, 6, red, gem).rotation.z = Math.PI / 6;
+  g.userData.spin = dt => { outer.rotation.z -= dt * 0.5; sm.rotation.z += dt * 0.8; }; // 外の目盛りは時計回り、六芒星は逆
+  g.userData.open = k => { hg.scale.y = Math.max(0.05, k); }; return g;
 };
 /* ---------- ストーリーモード（1人用・src/story.js） ----------
    入口：storyMode.start()（Tab の「ストーリー」・タイトル画面のボタン）。終わる：storyMode.stop()
@@ -7252,9 +7322,14 @@ function stStart(){
   if (locked()) document.exitPointerLock();
   stRender(); // まずタイトル（続きから・はじめから・初期カード設定）
 }
+function stUnload(){ // 抜けたら、ボスと分身を片づける（敵の一覧から外して、見た目も捨てる。対戦で重くしない）。次に入った時に作り直す
+  const dis = g => g.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) m.dispose(); });
+  for (const k in ST.bosses) { const e = ST.bosses[k], i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); scene.remove(e.g); if (e.hb) e.hb.remove(); dis(e.g); }
+  ST.bosses = {}; for (const c of stClones) if (c) { scene.remove(c.g); dis(c.g); } stClones.length = 0;
+}
 function stStop(keepArena){
   if (!ST.on) return;
-  stEndFight(); ST.on = false; stEl.hidden = true; ST.prac = false; ST.only = null;
+  stEndFight(); ST.on = false; stEl.hidden = true; ST.prac = false; ST.only = null; stUnload();
   const sv = ST.saved || {order:[], tOn:true, bots:bots.map(() => true), ally:false};
   active.clear(); order.length = 0;
   for (const id of sv.order) if (stCard(id)) { active.set(id, (active.get(id) || 0) + 1); order.push(id); }
@@ -7267,6 +7342,8 @@ function stStop(keepArena){
 { const b = document.getElementById('mstory'); if (b) b.onclick = () => stStart();
   const g = document.getElementById('gostory'); if (g) g.onclick = () => { if (!window.THREE) return; stStart(); }; }
 window.storyMode = {start:stStart, stop:stStop, get on(){ return ST.on; }, ST, get save(){ return SV; }, win:() => { if (ST.boss) ST.boss.hp = 0; }};
+  stHooks(stTick, stStats); stEval = s => eval(s);
+}
 window.mapDbg = {get lastCircle(){ return placeCircle.last; }, get beams(){ return beams; }, get teles(){ return teles; }, get vortexes(){ return vortexes; }, get rope(){ return rope; }, get myDizzy(){ return myDizzy; }, get dizzyShots(){ return dizzyShots; }, get stillZones(){ return stillZones; }, get lapMk(){ return lapMk; }, baseDmg:() => baseDmg(), P, enemies, GAME, NET, gStart, gHostPick, arZoneC, secWalls, loadArena, ARENAS, get boxes(){ return boxes; }, GRID, gStatPanel, statBadges, CARDS, myStatuses, setNameTag, loseMana, setHL:v => { hitHandL = v; }, refundAmmo, get shots(){ return shots; }, get S(){ return S; }, held, BIND, hitEnemy, get decoys(){ return decoys; }, netGotDecoy, netRemote, makeBroom, poseBroom, xferBounds, get hexTraps(){ return hexTraps; }, get xr(){ return xrays.filter(x => x.g.visible).length; }, get bombs(){ return bombs; }, get GAME(){ return GAME; }, gUi, get shots(){ return shots; }, addCard, netGotLaser, get rCircles(){ return rCircles; }, shoot:() => fire(), loadArena, setDoor, get net(){ return NET; }, get rEyes(){ return rEyes; }, get watch(){ return watch; }, roll, get circles(){ return circles; }, get beams(){ return beams; }, keys:held, get arena(){ return arena; }, get ramps(){ return ramps; }, get doors(){ return doors; }, pvOpen, PV, pvTick:sec => { for (let k = 0; k < sec * 60; k++) pvRun(1 / 60); pvDraw(); }}; /* テスト用 */
 Object.assign(window.mapDbg, {gTeamStart, gTeamMove, gTeamKick, gFoe, gAlly, gSees, gSendUp, gFollowList, gStCalc, allyObjs, gFollowCam, gSpawnOff, stMine:() => gStMine, stRx:() => gStRx, cam, aimAt(id, h){ const r = NET.remotes.get(id); if (!r) return; const dx = r.pos.x - P.pos[0], dy = r.pos.y + (h ?? 1) - (P.pos[1] + P.eye), dz = r.pos.z - P.pos[2]; P.yaw = Math.atan2(-dx, -dz); P.pitch = Math.atan2(dy, Math.hypot(dx, dz)); cam.position.set(P.pos[0], P.pos[1] + P.eye, P.pos[2]); cam.rotation.set(P.pitch, P.yaw, 0); cam.updateMatrixWorld(); }}); // テスト用：団体戦
 window.netDbg = (lift) => { if (lift) { P.pos[1] += lift; P.vel[1] = 0; P.ground = false; } return {y:+P.pos[1].toFixed(2), ground:P.ground, hidden:document.hidden, remotes:[...NET.remotes.values()].map(r => +r.pos.y.toFixed(2))}; }; /* テスト用 */
