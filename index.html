@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 12:26 · 8075a75</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 21:46 · f99ddec</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4352,6 +4352,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-12a', d:'12月12日', items:[
+    'ストーリー：第3章のボス「時の砂」（砂時計）を追加。先読みレーザー・通常レーザー・細いレーザーの薙ぎ払い・追いレーザーの陣（輪を撃てば壊せる）・回転薙ぎ払い。15秒ごとに砂が落ちきると衰弱の呪い（5秒の間に補充すると衰弱）。戦いの間は魔力+3',
     '軽量化：ストーリーモードのコード（ボス・闘技場など）は、ストーリーに入った時だけ動くように。対戦や練習場ではまったく動かない。ストーリーを抜けるとボスと分身も片づける',
   ]},
   {v:'2026-12-11a', d:'12月11日', items:[
@@ -6391,7 +6392,9 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
   shade:{n:'双刃の暗殺者 シェイド', hp:500, sz:2.2, gold:[150, 60], cards:[2, 1], drop:{C:70, R:26, E:4, L:0}, dmg:1, col:'#ff7a9a',
     mv:{spd:8.5, strafe:3.5, near:4.5, far:7, tooFar:11, farAct:'pounce'}},
   golem:{n:'結晶のゴーレム', hp:800, sz:2.65, gold:[220, 80], cards:[2, 1], drop:{C:60, R:32, E:7, L:1}, dmg:1, col:'#c79bff', model:'golem', // 2026-12-11 ユーザー指定：ギミックなし・そのかわり硬い（体力800）
-    mv:{spd:3.2, strafe:1.2, near:5, far:8, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
+    mv:{spd:3.2, strafe:1.2, near:5, far:8, tooFar:99}},
+  hourglass:{n:'時の砂', hp:800, sz:2.25, gold:[300, 100], cards:[2, 1], drop:{C:50, R:36, E:12, L:2}, dmg:1, col:'#7fd8ff', model:'hourglass', // 2026-12-12 ユーザー指定：遠距離型・体力800・砂時計の特殊効果（HG）
+    mv:{spd:3.6, strafe:2.6, near:8, far:13, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
 const SH = {cd:[1.3, 0.85], // 次の攻撃までの間 [通常, 怒り]（ふだんの動きの速さ・保つ距離は ST_BOSS の mv）
   ryWind:[0.9, 0.75], ryT:0.25, ryGo:3, ryGoCast:6, ryDmg:20,           // A 両手斬り（溜め・回る時間・回りながら進む距離・詠唱中の距離・回転の刃・最後の交差斬り）
   nnWind:[0.85, 0.7], nnTrack:0.3, nnT:0.24, nnStep:2.2, nnBias:0, nnDmg:22,                                   // B 斜め斬り（振りかぶり・そのうち向きを追う割合（あとは固定）・振り下ろす時間・踏み込む距離・ダメージ）。怒ると2回
@@ -6450,7 +6453,13 @@ const ST_CH = [
     ['', '門の奥の洞。紫の結晶に覆われた岩の巨人が、巨大なハンマーを引きずって立ち上がった。'],
     ['師匠', 'あのハンマーをまともに食らえば吹き飛ばされて、しばらく足も重くなる。振りかぶりをよく見ろ。'],
     ['師匠', '離れていても油断するな。岩を打ちこんでくるし、結晶が光ったら突っこんでくる。止まって詠唱していると狙い撃ちだ。']],
-   post:[['', '巨人は崩れ落ち、結晶の光がゆっくりと消えた。（ストーリーはここまで。続きは今後追加）']]}];
+   post:[['', '巨人は崩れ落ち、結晶の光がゆっくりと消えた。']]},
+  {boss:'hourglass', t:'第3章　時の砂', pre:[
+    ['', '洞を抜けた先の広間。宙に浮かぶ巨大な砂時計が、さらさらと砂を落としている。'],
+    ['師匠', 'あれは時の砂。砂が落ちきると時計がひっくり返り、しばらく呪いがかかる。その間に魔力を補充すると衰弱するぞ。'],
+    ['師匠', '衰弱は重なる。補充を繰り返せば、次の一撃で終わりだ。魔力の残りをよく見ておけ。'],
+    ['師匠', '光線は赤い核から来る。止まって詠唱していると狙い撃ちだ。宙に輪が出たら、撃ち落とせ。']],
+   post:[['', '砂時計は砕け、止まっていた時がふたたび流れ出した。（ストーリーはここまで。続きは今後追加）']]}];
 /* ============================================================ */
 
 const ST_C = [22, 1, -80], ST_W = 22;                     // 闘技場の中心（床の高さ1）と半分の広さ
@@ -6591,7 +6600,7 @@ const stLerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
 function stBossMake(kind){
   if (ST.bosses[kind]) return ST.bosses[kind];
   const e = makeEnemy('target', '#888888'); scene.remove(e.g); // 人型の代わりにボスの見た目を使う（src/storymodel.js）
-  const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : stAssassin();
+  const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : ST_BOSS[kind].model === 'hourglass' ? stHourglass() : stAssassin();
   e.g = mdl.g; e.mdl = mdl; mdl.eye0 = mdl.eye.color.getHex(); e.g.add(e.stunRing); e.stunRing.position.y = 1.88 * ST_BOSS[kind].sz + 0.2; e.stunRing.scale.setScalar(ST_BOSS[kind].sz); scene.add(e.g);
   e.hb.classList.add('stboss'); e.on = false; e.g.visible = false; e.stKind = kind; e.sz = ST_BOSS[kind].sz; e.btMove = () => {}; // 動きは stTick で決める
   ST.bosses[kind] = e; return e;
@@ -7125,6 +7134,137 @@ function glQuakePop(c){ // 地面に結晶陣が出る：出てすぐの間、�
     if (!f.hit && f.t < GL.qkPop && !P.downUntil && Math.hypot(P.pos[0] - c.x, P.pos[2] - c.z) < GL.qkR + PR && P.pos[1] < ST_C[1] + 0.45) { f.hit = 1; stHurt(GL.qkHit, false, new THREE.Vector3(P.pos[0] - c.x, 0, P.pos[2] - c.z)); } });
 }
 const ST_GLSPIKE = new THREE.ConeGeometry(0.35, 1.6, 5), ST_GLROCKM = new THREE.MeshPhongMaterial({color:'#8a7fa0', emissive:'#2a1a4a', flatShading:true}); // 呼び出す岩・結晶（紫がかった岩）
+/* ================= 時の砂（第3章のボス・砂時計）の動き ================= */
+const HG = { // 数値はここで調整（2026-12-12 ユーザー指定の仕様。怒りはない）
+  cyc:15, curseT:5, wk0:40, wkUp:15, wkT:5, mag:3,         // 砂時計の特殊効果：周期（秒）・衰弱の呪いの時間・はじめの衰弱・周期ごとに増える衰弱・衰弱が残る時間・自分の魔力（装弾数）+3
+  cd:[1.3, 1.8], flipT:0.5, bob:0.12,                       // 次の攻撃までの間（この間でランダム）・ひっくり返る時間・ふわふわ上下する幅（m）
+  mvAct:0.55,                                               // 攻撃中も止まらずに動く（ふだんの速さにかける倍率）
+  ldGap:0.5, ldCharge:0.8, ldLock:0.15, ldLead:0.5, ldDmg:25, ldR:0.22, // 1 先読みレーザー：2発の間・陣が出てから1発目まで・撃つ直前に狙いを止める時間・先を読む秒数・ダメージ・太さ（半径）
+  nmGlow:0.5, nmN:4, nmGap:0.25, nmLag:0.6, nmDmg:15, nmR:0.18,       // 2 通常レーザー：核が光ってから1発目まで・数・間隔・何秒前の自分の場所を撃つか・ダメージ・太さ
+  thSpread:0.35, thWait:0.8, thT:0.35, thP0:-0.72, thP1:0.5, thDmg:20, thR:0.08, // 3 細いレーザー3本：左右の開き（ラジアン）・出てから薙ぐまで・薙ぐ時間・はじめの下向き（砂時計の板にぎりぎり当たらない角度）・薙ぎ終わりの上向き・ダメージ・太さ
+  chSum:0.9, chCharge:2, chT:6, chLag:1, chDmg:8, chTick:0.2, chR:0.22, chHp:90, chIn:0.6, chOut:1.2, chUp:4.2, chSide:3.5, // 4 追いレーザーの陣：呼ぶ動き・溜め・照射の時間・何秒前の自分を狙うか・1回のダメージ・間隔・太さ・陣の体力・穴の半径・外の半径・高さ・ボスからの横のずれ
+  rtWind:1, rtTwist:0.45, rtT:1.8, rtY:0.25, rtR:0.2, rtNear:1.6, rtDmg:22, // 5 回転薙ぎ払い：ひねる予備動作・ひねる角度・1回転の時間・足元の高さ（床から）・太さ・核から足元へ降りるまでの距離・ダメージ
+  rec:{hlead:0.4, hnorm:0.4, hthin:0.6, hchase:0.3, hrot:0.8} // 攻撃のあとの隙（秒）
+};
+const HG_ATK_JP = {hlead:'先読みレーザー', hnorm:'通常レーザー（4発）', hthin:'細いレーザー3本の薙ぎ払い', hchase:'追いレーザーの陣（ドーナツ）', hrot:'回転薙ぎ払い'};
+const HG_X = new THREE.Vector3(1, 0, 0), HG_Z = new THREE.Vector3(0, 0, 1), HG_BEAMG = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true).rotateZ(Math.PI / 2); // 光線（x 方向に長さ1）
+function hgBeamMesh(col, r, op){ const m = new THREE.Mesh(HG_BEAMG, new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:op ?? 0.9, depthWrite:false})); m.userData.r = r; return m; }
+function hgAim(m, o, d, len){ m.position.copy(o).addScaledVector(d, len / 2); m.quaternion.setFromUnitVectors(HG_X, d); m.scale.set(Math.max(0.01, len), m.userData.r, m.userData.r); }
+function hgLen(o, d, max){ max = max || 60; return Math.min(max, stWallT([o.x, o.y, o.z], [d.x, d.y, d.z], max)); } // 壁・床で止まる長さ
+function hgHit(o, d, len, r){ if (P.downUntil) return false; const [mn, mx] = stMeBox(); return segBox([o.x, o.y, o.z], [d.x, d.y, d.z], len, mn, mx, r) < Infinity; }
+function hgCore(e){ e.mdl.g.updateMatrixWorld(true); return e.mdl.core.getWorldPosition(new THREE.Vector3()); }
+function hgPast(h, ago){ const tt = now() - ago; let p = h.hist[0]; for (const q of h.hist) { if (q[0] > tt) break; p = q; } return new THREE.Vector3(p[1], p[2] + 1.1, p[3]); } // ago 秒前の自分の胸の位置
+function hgFire(o, d, dmg, r, col){ // 一瞬の光線（撃った瞬間に当たりを調べる）
+  const len = hgLen(o, d), m = hgBeamMesh(col || '#ffe0e4', r); hgAim(m, o, d, len); stSnd('beam');
+  stFx(m, 0.2, f => { f.m.material.opacity = 0.9 * (1 - f.t / 0.2); });
+  if (hgHit(o, d, len, r)) stHurt(dmg, false, new THREE.Vector3(d.x, 0, d.z).normalize()); }
+function hgGlow(e, k){ const m = e.mdl; m.eye.emissive.setRGB(0.29 + 0.7 * k, 0.02 + 0.5 * k, 0.02 + 0.5 * k); m.core.scale.setScalar(1 + 0.25 * k); } // 核が光る（0〜1）
+function hgCircle(scale){ const G = new THREE.Group(), c = stBossCircle('hourglass'); c.scale.setScalar(scale); G.add(c); G.userData = c.userData; return G; } // 時の陣（表が +z）
+function hgWeights(dist){
+  const busy = ST.hgC && ST.fx.includes(ST.hgC.f); // 追いレーザーの陣が出ている間は、通常攻撃（1〜3）をしない。回転薙ぎ払いと組み合わせてくる
+  const w = {hlead:busy ? 0 : 3, hnorm:busy ? 0 : 3, hthin:busy ? 0 : 2, hchase:busy ? 0 : 2, hrot:dist < 7 ? 4 : busy ? 2 : 1};
+  if (ST.only) { for (const k in w) if (!ST.only.includes(k)) w[k] = 0; for (const k of ST.only) if (!w[k] && k in w && !(k === 'hchase' && busy)) w[k] = 1; } return w; }
+function hgTick(e, dt, t, k){ // 時の砂：ふわふわ浮いて止まらずに動き、離れた所から光線。砂が落ちきると衰弱の呪い
+  const m = e.mdl, a = e.ai, L = ST_HG; stTrackMe(dt);
+  if (!e.hg || e.hg.at !== ST.fightAt) { e.hg = {at:ST.fightAt, t0:t, n:0, curseUntil:0, flipAt:-9, wk:HG.wk0, hist:[], wasR:false}; m.body.rotation.set(0, 0, 0); m.setSand(1); a.cd = 1.2; }
+  const h = e.hg, {dir, dist} = stToMe(e);
+  h.hist.push([t, P.pos[0], P.pos[1], P.pos[2]]); while (h.hist.length > 2 && h.hist[1][0] < t - 1.6) h.hist.shift();
+  // 砂時計の特殊効果：15秒で砂が落ちきると、ひっくり返って衰弱の呪い（5秒）。呪いの間も次の周期の砂は落ちていく
+  const el = t - h.t0, c = Math.floor(el / HG.cyc);
+  if (c > h.n) { h.n = c; h.flipAt = t; h.curseUntil = t + HG.curseT; h.wk = HG.wk0 + HG.wkUp * (c - 1); stSnd('big'); note(`衰弱の呪い！ ${HG.curseT}秒の間に補充すると衰弱${h.wk}`); }
+  const fk = (t - h.flipAt) / HG.flipT;
+  if (fk < 1) { m.setSand(0); m.body.rotation.z = Math.PI * fk * fk * (3 - 2 * fk); } else { m.body.rotation.z = 0; m.setSand(1 - (el % HG.cyc) / HG.cyc); }
+  const curse = t < h.curseUntil, rl = !!(P.reloading || (P.L && P.L.reloading));
+  if (curse && rl && !h.wasR && !P.downUntil) { const ws = selfWeak(), add = Math.max(0, Math.min(h.wk, P.hp - 1 - ws)); /* 衰弱だけでは倒れない（体力1で止まる）。そのあと攻撃が当たれば倒れる */
+    if (add > 0) { P.weak = P.weak || []; P.weak.push([t + HG.wkT, add]); } note(`補充した… 衰弱${Math.round(add)}（${HG.wkT}秒）`); }
+  h.wasR = rl;
+  m.g.userData.edge.color.set(curse ? (Math.floor(t * 8) % 2 ? '#c46bff' : '#ffffff') : L.glass); // 呪いの間はガラスの縁が紫に点滅
+  m.body.position.y = L.hover + Math.sin(t * 1.7) * HG.bob;
+  // 動き：少し浮いて、止まらずに適度な距離を保つ（間にいる時は横へ回りこむ）。攻撃中も遅くして動き続ける
+  stFace(e, dir, dt * k, a.act ? 1.2 : 2.5);
+  const mv = ST_BOSS[e.stKind].mv, v = stKeepDist(mv, dir, dist, a.sd || 1).multiplyScalar(dt * k * (a.act ? HG.mvAct : 1));
+  if (!stStep(e, v.x, v.z)) a.sd = -(a.sd || 1); if (Math.random() < dt * 0.25) a.sd = -(a.sd || 1);
+  if (!a.act) {
+    m.body.rotation.y *= Math.max(0, 1 - dt * 6); hgGlow(e, 0);
+    a.cd -= dt * k; if (a.cd > 0 || t < e.flashUntil) return;
+    const w = hgWeights(dist); if (a.last && !(ST.only && ST.only.length < 2)) w[a.last] = 0;
+    for (const x of Object.keys(w)) if (!a.used.has(x) && w[x]) w[x] *= 2;
+    const ws = Object.entries(w).filter(([, v]) => v > 0); if (!ws.length) return;
+    const pick = stWeighted(ws); a.used.add(pick); if (a.used.size >= Object.keys(w).length) a.used.clear();
+    a.act = {k:pick, t:0, d:dir.clone(), bh:{}}; a.last = pick; return;
+  }
+  const x = a.act; x.t += dt * k;
+  ({hlead:hgLead, hnorm:hgNorm, hthin:hgThin, hchase:hgChase, hrot:hgRot})[x.k](e, x, dt * k, t, dir, dist);
+}
+function hgEnd(e, x){ const a = e.ai; if (x.cf) stFxRm(x.cf); for (const f of x.fs || []) stFxRm(f); a.act = null; hgGlow(e, 0); a.cd = HG.cd[0] + Math.random() * (HG.cd[1] - HG.cd[0]) + (HG.rec[x.k] || 0); }
+function hgLead(e, x, dt, t, dir){ // 1 先読みレーザー：時の陣を1つ出し、0.8秒後と、その0.5秒後に、自分の動きを先読みした所へ光線（撃つ直前に狙いが止まる）
+  const T1 = HG.ldCharge, T2 = T1 + HG.ldGap;
+  if (!x.c) { x.c = hgCircle(0.75); x.cf = stFx(x.c, 0); x.n = 0; stSnd('circle'); }
+  const o = hgCore(e).addScaledVector(dir, 1.7).add(new THREE.Vector3(0, 0.7, 0)), nx = x.n === 0 ? T1 : T2;
+  if (x.n < 2 && x.t < nx - HG.ldLock) { const tg = stLeadPos(HG.ldLead, 5).add(new THREE.Vector3(0, 1.1, 0)); x.aim = tg.sub(o).normalize(); }
+  x.c.position.copy(o); if (x.aim) x.c.quaternion.setFromUnitVectors(HG_Z, x.aim); x.c.userData.spin(dt); x.c.userData.open(Math.min(1, x.t / T1)); x.c.scale.setScalar(0.4 + 0.6 * Math.min(1, x.t / (T1 * 0.6)));
+  if (x.n < 2 && x.t >= nx) { x.n++; hgFire(o, x.aim, HG.ldDmg, HG.ldR, '#ffe7ef'); }
+  if (x.n >= 2 && x.t >= T2 + 0.3) hgEnd(e, x);
+}
+function hgNorm(e, x, dt, t){ // 2 通常レーザー：赤い核が少し光り、0.5秒後から0.25秒おきに4発。0.6秒前に自分がいた所へ撃つ（動き続ければ当たらない）
+  const G = HG.nmGlow; x.n = x.n || 0; hgGlow(e, x.t < G ? 0.6 * x.t / G : 0.6 * (0.5 + 0.5 * Math.sin(t * 30)));
+  if (x.n < HG.nmN && x.t >= G + x.n * HG.nmGap) { x.n++; const o = hgCore(e), tg = hgPast(e.hg, HG.nmLag); hgFire(o, tg.sub(o).normalize(), HG.nmDmg, HG.nmR, '#ff8a94'); }
+  if (x.n >= HG.nmN && x.t >= G + (HG.nmN - 1) * HG.nmGap + 0.3) hgEnd(e, x);
+}
+function hgThinDir(yaw, p){ const cp = Math.cos(p); return new THREE.Vector3(cp * Math.cos(yaw), Math.sin(p), cp * Math.sin(yaw)); }
+function hgThin(e, x, dt, t, dir){ // 3 細いレーザー3本：核から、砂時計にぎりぎり当たらない下向きに3本出て、0.8秒後に下から上へ薙ぎ払う。詠唱をやめて横へ逃げるか、ロールでかわす
+  if (!x.bs) { x.yaw = Math.atan2(dir.z, dir.x); x.bs = [-1, 0, 1].map(i => { const b = hgBeamMesh('#ffb3bd', HG.thR, 0.55); stFx(b, 0); return b; }); x.fs = ST.fx.slice(-3); stSnd('circle'); }
+  const W = HG.thWait, u = Math.max(0, Math.min(1, (x.t - W) / HG.thT)), o = hgCore(e), pOf = q => HG.thP0 + (HG.thP1 - HG.thP0) * q * q * (3 - 2 * q);
+  hgGlow(e, x.t < W ? 0.4 : 0.9);
+  if (x.t >= W && !x.snd) { x.snd = 1; stSnd('beam'); }
+  const u0 = x.pu ?? u; x.pu = u;
+  x.bs.forEach((b, i) => { const yaw = x.yaw + (i - 1) * HG.thSpread, d = hgThinDir(yaw, pOf(u)), len = hgLen(o, d, 50); hgAim(b, o, d, len);
+    b.material.opacity = x.t < W ? 0.35 + 0.2 * Math.sin(t * 25) : 0.95; b.material.color.set(x.t < W ? '#ffb3bd' : '#ffffff');
+    if (x.t >= W && !x.bh[i]) for (let s = 1; s <= 4; s++) { const q = u0 + (u - u0) * s / 4, dd = hgThinDir(yaw, pOf(q)); if (hgHit(o, dd, hgLen(o, dd, 50), HG.thR + 0.05)) { x.bh[i] = 1; stHurt(HG.thDmg, false, new THREE.Vector3(dd.x, 0, dd.z).normalize()); break; } } });
+  if (x.t >= W + HG.thT + 0.15) hgEnd(e, x);
+}
+function hgChase(e, x, dt, t, dir){ // 4 追いレーザーの陣：ドーナツ形の時の陣を宙に呼ぶ。2秒の溜めのあと、1秒前の自分の場所を6秒間撃ち続ける。輪を撃てば壊せる（ほかの攻撃と一緒に来る）
+  hgGlow(e, Math.min(1, x.t / HG.chSum));
+  if (!x.done) { x.done = 1; const side = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(Math.random() < 0.5 ? -1 : 1);
+    const C = ST.bp.clone().addScaledVector(side, HG.chSide).add(new THREE.Vector3(0, HG.chUp, 0)); hgChaseCircle(C); stSnd('circle'); note('追いレーザーの陣… ドーナツの輪を撃てば壊せる'); }
+  if (x.t >= HG.chSum) hgEnd(e, x);
+}
+function hgChaseCircle(C){
+  const G = new THREE.Group(), deco = stBossCircle('hourglass'); deco.scale.setScalar(HG.chOut); deco.userData.inner.visible = false; G.add(deco); // 外の目盛りの輪だけ（真ん中は穴）
+  const band = new THREE.Mesh(new THREE.RingGeometry(HG.chIn, HG.chOut, 48), new THREE.MeshBasicMaterial({color:'#7fd8ff', side:THREE.DoubleSide, transparent:true, opacity:0.3, depthWrite:false})); G.add(band); // 当たる所（ドーナツ）
+  const rim = new THREE.Mesh(new THREE.RingGeometry(HG.chIn - 0.04, HG.chIn, 48), new THREE.MeshBasicMaterial({color:'#ff2a3a', side:THREE.DoubleSide, transparent:true, opacity:0.9, depthWrite:false})); G.add(rim);
+  const beam = hgBeamMesh('#ff4a5a', HG.chR, 0.85); beam.visible = false; const B = new THREE.Group(); B.add(G, beam); G.position.copy(C);
+  const st = ST.hgC = {hp:HG.chHp, tick:0}; const end = HG.chCharge + HG.chT;
+  st.f = stFx(B, end + 0.25, (f, dt) => { const h = ST.boss && ST.boss.hg; if (!h || st.dead) return;
+    const tg = hgPast(h, HG.chLag), d = tg.clone().sub(C).normalize(); G.quaternion.setFromUnitVectors(HG_Z, d); deco.userData.spin(dt); G.scale.setScalar(Math.min(1, 0.3 + f.t / 0.6));
+    for (const s of shots.slice()) { if (s.mar === 1 || s.hold > 0 || !s.vel) continue; // 魔弾がドーナツの輪を通ったら陣の体力が減る（真ん中の穴は通り抜ける）
+      const p1 = s.pos.clone().addScaledVector(s.vel, dt), d0 = s.pos.clone().sub(C).dot(d), d1 = p1.clone().sub(C).dot(d); if ((d0 > 0) === (d1 > 0)) continue;
+      const q = s.pos.clone().lerp(p1, d0 / (d0 - d1)), r = q.distanceTo(C); if (r < HG.chIn - (s.r || 0) || r > HG.chOut + (s.r || 0)) continue;
+      st.hp -= (s.dmg || 30) * (s.mul || 1); spark(q.clone()); killShot(s); stSnd('brk'); band.material.opacity = 0.1 + 0.3 * Math.max(0, st.hp / HG.chHp);
+      if (st.hp <= 0) { st.dead = 1; note('追いレーザーの陣を壊した！'); spark(C.clone()); f.dur = f.t + 0.01; return; } }
+    if (f.t < HG.chCharge) { deco.userData.open(f.t / HG.chCharge); rim.material.opacity = Math.floor(f.t * 6) % 2 ? 0.9 : 0.4; return; }
+    if (f.t >= end) { beam.visible = false; G.scale.setScalar(Math.max(0.01, 1 - (f.t - end) / 0.25)); return; }
+    if (!st.on) { st.on = 1; stSnd('beam'); }
+    const len = hgLen(C, d, 60); beam.visible = true; hgAim(beam, C, d, len); beam.material.opacity = 0.7 + 0.25 * Math.sin(f.t * 40);
+    st.tick -= dt; if (st.tick <= 0 && hgHit(C, d, len, HG.chR)) { st.tick = HG.chTick; stHurt(HG.chDmg, false, new THREE.Vector3(d.x, 0, d.z).normalize()); } });
+}
+function hgRot(e, x, dt, t, dir){ // 5 回転薙ぎ払い：1秒ひねってから、核の前と後ろから足元の高さへ2本の光線を出して1回転。ジャンプ2回か、ロールでかわす。近すぎると光線が高くてロールしかない
+  const m = e.mdl, W = HG.rtWind;
+  if (!x.bs) { x.sg = Math.random() < 0.5 ? 1 : -1; x.a0 = Math.atan2(dir.z, dir.x) + x.sg * Math.PI / 2; x.bs = [0, 1].map(() => [hgBeamMesh('#ff6b7e', HG.rtR), hgBeamMesh('#ff6b7e', HG.rtR)]);
+    x.g = new THREE.Group(); for (const [p, q] of x.bs) { p.visible = q.visible = false; x.g.add(p, q); } x.cf = stFx(x.g, 0); stSnd('wind'); }
+  if (x.t < W) { const k = x.t / W; m.body.rotation.y = -x.sg * HG.rtTwist * Math.min(1, k * 1.6) + Math.sin(t * 40) * 0.03 * k; hgGlow(e, 0.5 * k); return; } // 予備動作：砂時計が少しひねる（逆へ）
+  const u = Math.min(1, (x.t - W) / HG.rtT), u0 = x.pu ?? u; x.pu = u; if (!x.snd) { x.snd = 1; stSnd('spin'); stSnd('beam'); }
+  const o = hgCore(e), y = ST_C[1] + HG.rtY, ang = q => x.a0 + x.sg * Math.PI * 2 * q;
+  m.body.rotation.y = -(ang(u) - Math.atan2(e.faceV.z, e.faceV.x)); hgGlow(e, 1); // 体（核）も光線と一緒に回る
+  const segs = q => [0, Math.PI].map(off => { const a = ang(q) + off, h = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), foot = new THREE.Vector3(o.x, y, o.z).addScaledVector(h, HG.rtNear),
+    d1 = foot.clone().sub(o), l1 = d1.length(); d1.divideScalar(l1); const l2 = hgLen(foot, h, 60); return [[o, d1, l1], [foot, h, l2]]; }); // 核から足元へ降りる斜めの所と、足元の高さを水平に伸びる所
+  segs(u).forEach((sg, i) => { const [p, q] = x.bs[i]; p.visible = q.visible = u < 1; hgAim(p, ...sg[0]); hgAim(q, ...sg[1]); });
+  for (let s = 1; s <= 6; s++) { const q = u0 + (u - u0) * s / 6; segs(q).forEach((sg, i) => { if (x.bh[i]) return; for (const [so, sd, sl] of sg) if (hgHit(so, sd, sl, HG.rtR)) { x.bh[i] = 1; stHurt(HG.rtDmg, false, sd.clone().setY(0).normalize()); return; } }); }
+  if (u >= 1) { x.bh = {}; m.body.rotation.y *= Math.max(0, 1 - dt * 8); if (x.t >= W + HG.rtT + 0.2) hgEnd(e, x); }
+}
+function hgBar(e){ const h = e.hg, t = now(); if (!h || h.at !== ST.fightAt) return ''; // 体力バーの下：砂が落ちきるまでの秒数と、呪いの残り
+  const left = HG.cyc - ((t - h.t0) % HG.cyc), cu = h.curseUntil - t;
+  return `　<span style="color:#e8c98a">⌛ ${left.toFixed(1)}秒</span>` + (cu > 0 ? `　<span style="color:#c46bff">衰弱の呪い ${cu.toFixed(1)}秒（補充すると衰弱${h.wk}）</span>` : ''); }
 function stGroundWave(c, max, spd, dmg, minR){ // 地面を伝って広がる輪（オレンジ）：ジャンプしていればかわせる
   const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 4, 64), new THREE.MeshBasicMaterial({color:ST_TONE.jump})); m.rotation.x = Math.PI / 2; m.position.set(c.x, ST_C[1] + 0.1, c.z);
   stFx(m, max / spd, f => { const r = 0.3 + f.t * spd; f.m.scale.set(r, r, 1);
@@ -7135,7 +7275,7 @@ const stCasting = () => (P.casting && P.castT < castNow()) || P.channeling;
 /* ストーリーだけの決まり：ロールは回数制（3回・1回ぶん2秒でたまる＝空から満タンまで6秒）・ロールの無敵は短め・詠唱は必ずある */
 const ST_ROLL = {n:2, cdK:0.5};                            // ロールの回数（いつもの1回に＋2）・たまる時間の倍率（いつもの4秒→2秒。カードの増減はそのまま効く）
 const ST_INVUL = 0.3, ST_CAST_MIN = 0.35, ST_CAST_SLOW = 30; // ロールの無敵（押した瞬間から・秒）・詠唱の最低時間（秒）・詠唱中の移動をさらに遅く（%。いつもの0.7倍×0.7＝約0.49倍、移動5なら約2.45m/s）
-function stStats(s){ s.invul = ST_INVUL; s.cast = Math.max(s.cast, ST_CAST_MIN); s.charges += ST_ROLL.n - 1; s.castSlow = (s.castSlow || 0) + ST_CAST_SLOW; if (!(s.rollFix > 0)) s.rollCd *= ST_ROLL.cdK; } // recalc から（ストーリー中だけ）
+function stStats(s){ s.invul = ST_INVUL; s.cast = Math.max(s.cast, ST_CAST_MIN); s.charges += ST_ROLL.n - 1; s.castSlow = (s.castSlow || 0) + ST_CAST_SLOW; if (!(s.rollFix > 0)) s.rollCd *= ST_ROLL.cdK; if (ST.boss && ST.boss.stKind === 'hourglass') s.mag += HG.mag; } // recalc から（ストーリー中だけ）
 
 /* ---------- 戦い ---------- */
 function stFight(ci){
@@ -7171,7 +7311,7 @@ function stFightTick(dt, t){
   e.free = false; e.kv = [0, 0, 0]; e.pull = null; // ボスは吹き飛ばない・引き寄せられない
   if (e.ai.ph === 1 && e.stKind === 'shade' && e.hp <= BOT_HP * ST_RAGE) { /* 怒りは影の忍だけ（2026-12-11 ユーザー指定） */ e.ai.ph = 2; e.mdl.eye.color.set('#ff3b3b'); note(ST_BOSS[e.stKind].n + ' が怒った！'); }
   const k = t < e.stunUntil ? 0 : t < e.slowUntil ? e.slowF : 1, prev = ST.bp.clone();
-  if (t > ST.fightAt + 1.2) (e.stKind === 'golem' ? glTick : shTick)(e, dt, t, k); glKbTick(dt);
+  if (t > ST.fightAt + 1.2) (({golem:glTick, hourglass:hgTick})[e.stKind] || shTick)(e, dt, t, k); glKbTick(dt);
   e.vel.copy(ST.bp).sub(prev).divideScalar(Math.max(dt, 1e-4)); e.pos.copy(ST.bp); e.g.position.copy(e.pos);
   const f = e.faceV || new THREE.Vector3(1, 0, 0); e.g.rotation.y = Math.atan2(-f.z, f.x) + (e.spinA || 0);
   { const r = 0.32 * e.sz + PR, dx = P.pos[0] - e.pos.x, dz = P.pos[2] - e.pos.z, d = Math.hypot(dx, dz); // ボスの体はすり抜けられない
@@ -7204,7 +7344,7 @@ document.head.appendChild(stCss);
 function stBar(e){
   const cfg = ST_BOSS[e.stKind], p = Math.max(0, e.hp / BOT_HP);
   stBarEl.style.display = 'block';
-  stBarEl.innerHTML = `<div class="bn" style="color:${cfg.col}">${cfg.n}${stRage(e) ? '　<span style="color:#ff5a5a">怒り</span>' : ''}</div><div class="bg"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="bs">${Math.ceil(p * cfg.hp)} / ${cfg.hp}　${e.hb.lastChild.textContent || ''}</div>`;
+  stBarEl.innerHTML = `<div class="bn" style="color:${cfg.col}">${cfg.n}${stRage(e) ? '　<span style="color:#ff5a5a">怒り</span>' : ''}</div><div class="bg"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="bs">${Math.ceil(p * cfg.hp)} / ${cfg.hp}　${e.hb.lastChild.textContent || ''}${e.hg ? hgBar(e) : ''}</div>`;
 }
 const stCardBox = (id, cls, extra) => { const c = stCard(id); return `<div class="cd ${cls || ''}"><b>${c.n}</b> ${stRar(c)}<div class="sx">${c.fx || ''}</div><ul>${modLines(c, 1)}</ul>${extra || ''}</div>`; };
 const stUnlocked = i => i === 0 || (SV.clears[ST_CH[i - 1].boss] || 0) > 0;
@@ -7235,7 +7375,7 @@ function stView(){
     btn:[['reroll', `品を入れ替える（${ST_REROLL}G）`], ['back', 'もどる', 'go']]};
   // 出撃画面
   const ci = Math.max(0, Math.min(ST_CH.length - 1, ST.sel || 0)), ch = ST_CH[ci], cfg = ST_BOSS[ch.boss], n = SV.clears[ch.boss] || 0;
-  const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = cfg.model === 'golem' ? GL_ATK_JP : ST_ATK_JP;
+  const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = ({golem:GL_ATK_JP, hourglass:HG_ATK_JP})[cfg.model] || ST_ATK_JP;
   return {h:`出撃 <small>所持 ${SV.gold}G</small>`, body:`<div class="bb" style="justify-content:flex-start;margin:0 0 6px">${tabs}</div>
     <div class="ch"><div><b style="color:${cfg.col};font-size:18px">${cfg.n}</b><div class="sx">${ch.t}・体力 ${cfg.hp}・${n ? `撃破 ${n}回・最速 ${SV.best[ch.boss]}秒・周回の報酬 ${cfg.gold[1]}G＋カード${cfg.cards[1]}枚` : `初撃破の報酬 ${cfg.gold[0]}G＋カード${cfg.cards[0]}枚`}${(SV.deaths || {})[ch.boss] ? `・敗北 ${SV.deaths[ch.boss]}回（最高で残り ${Math.ceil(((SV.bestLeft || {})[ch.boss] ?? 1) * 100)}%）` : ''}</div>
       <div class="sx" style="margin-top:4px">予告の色：<b style="color:${ST_TONE.roll}">赤</b> ロール・移動でかわす　<b style="color:${ST_TONE.jump}">オレンジ</b> ジャンプでかわす　<b style="color:${ST_TONE.cast}">紫</b> 詠唱していなければ当たらない</div></div></div>
