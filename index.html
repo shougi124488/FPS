@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:21 · 928d350</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:24 · c6cf37c</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4365,6 +4365,9 @@ const NEWS = [
     'ストーリー：時の砂の衰弱を体力バーにピンクのしまで出すように（衰弱が切れると元に戻るのが見える）',
     'ストーリー：時の砂の先読みレーザーを赤く。レーザー全体を少し細く',
     'ストーリー：時の砂の追いレーザーのダメージを2倍に（0.2秒ごとに8→16）',
+    'ストーリー：時の砂の戦いで魔力+3をなくした。先読みレーザーの狙いを正確に（撃つ瞬間に自分がいる所を狙う）',
+    'ストーリー：時の砂の細いレーザー3本を、核からフォークの形に分かれて出る見た目に',
+    'ストーリー：時の砂をもう少し小さく。細いレーザー3本の溜めを0.8秒→0.6秒に',
     '軽量化：ストーリーモードのコード（ボス・闘技場など）は、ストーリーに入った時だけ動くように。対戦や練習場ではまったく動かない。ストーリーを抜けるとボスと分身も片づける',
   ]},
   {v:'2026-12-11a', d:'12月11日', items:[
@@ -6405,7 +6408,7 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
     mv:{spd:8.5, strafe:3.5, near:4.5, far:7, tooFar:11, farAct:'pounce'}},
   golem:{n:'結晶のゴーレム', hp:600, sz:2.65, gold:[220, 80], cards:[2, 1], drop:{C:60, R:32, E:7, L:1}, dmg:1, col:'#c79bff', model:'golem', // 2026-12-11 ユーザー指定：ギミックなし・そのかわり硬い（体力800）
     mv:{spd:3.2, strafe:1.2, near:5, far:8, tooFar:99}},
-  hourglass:{n:'時の砂', hp:700, sz:1.85, gold:[300, 100], cards:[2, 1], drop:{C:50, R:36, E:12, L:2}, dmg:1, col:'#7fd8ff', model:'hourglass', // 2026-12-12 ユーザー指定：遠距離型・体力700・砂時計の特殊効果（HG）
+  hourglass:{n:'時の砂', hp:700, sz:1.6, gold:[300, 100], cards:[2, 1], drop:{C:50, R:36, E:12, L:2}, dmg:1, col:'#7fd8ff', model:'hourglass', // 2026-12-12 ユーザー指定：遠距離型・体力700・砂時計の特殊効果（HG）
     mv:{spd:3.6, strafe:2.6, near:8, far:13, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
 const SH = {cd:[1.3, 0.85], // 次の攻撃までの間 [通常, 怒り]（ふだんの動きの速さ・保つ距離は ST_BOSS の mv）
   ryWind:[0.9, 0.75], ryT:0.25, ryGo:3, ryGoCast:6, ryDmg:20,           // A 両手斬り（溜め・回る時間・回りながら進む距離・詠唱中の距離・回転の刃・最後の交差斬り）
@@ -7240,14 +7243,14 @@ function glPullFx(hm){ // 引き戻しの紫の光（ハンマーにまとわり
 const ST_GLSPIKE = new THREE.ConeGeometry(0.35, 1.6, 5), ST_GLROCKM = new THREE.MeshPhongMaterial({color:'#8a7fa0', emissive:'#2a1a4a', flatShading:true}); // 呼び出す岩・結晶（紫がかった岩）
 /* ================= 時の砂（第3章のボス・砂時計）の動き ================= */
 const HG = { // 数値はここで調整（2026-12-12 ユーザー指定の仕様。怒りはない）
-  cyc:15, curseT:5, wk0:40, wkUp:15, wkT:5, mag:3,         // 砂時計の特殊効果：周期（秒）・衰弱の呪いの時間・はじめの衰弱・周期ごとに増える衰弱・衰弱が残る時間・自分の魔力（装弾数）+3
-  cd:[1.3, 1.8], flipT:0.5, bob:0.12, scale:0.82, coreR:0.3, coreK:1.5, // 核に当たった扱いの半径（m）と倍率・見た目の大きさ（モデルにかける倍率。当たり判定は ST_BOSS の sz）
+  cyc:15, curseT:5, wk0:40, wkUp:15, wkT:5, mag:0,         // 砂時計の特殊効果：周期（秒）・衰弱の呪いの時間・はじめの衰弱・周期ごとに増える衰弱・衰弱が残る時間・自分の魔力（装弾数）の増減（2026-12-12 ユーザー指示で +3 をやめて 0）
+  cd:[1.3, 1.8], flipT:0.5, bob:0.12, scale:0.7, coreR:0.3, coreK:1.5, // 核に当たった扱いの半径（m）と倍率・見た目の大きさ（モデルにかける倍率。当たり判定は ST_BOSS の sz）
                         // 次の攻撃までの間（この間でランダム）・ひっくり返る時間・ふわふわ上下する幅（m）
   mvAct:0.55,                                               // 攻撃中も止まらずに動く（ふだんの速さにかける倍率）
-  ldGap:0.5, ldCharge:1.1, ldLock:0.15, ldLead:0.6, ldDmg:25, ldR:0.18, // 1 先読みレーザー：2発の間・陣が出てから1発目まで・撃つ直前に狙いを止める時間・先を読む秒数・ダメージ・太さ（半径）
+  ldGap:0.5, ldCharge:1.1, ldLock:0.1, ldLead:0.17, ldDmg:25, ldR:0.18, // 1 先読みレーザー：2発の間・陣が出てから1発目まで・撃つ直前に狙いを止める時間・先を読む秒数（狙いを止めてから撃つまでの間に自分が動く分。光線は一瞬で届くので、これより長いと先へ外れる）・ダメージ・太さ（半径）
   nmGlow:0.9, nmN:4, nmGap:0.25, nmLag:0.6, nmDmg:15, nmR:0.15,       // 2 通常レーザー：核が光ってから1発目まで・数・間隔・何秒前の自分の場所を撃つか・ダメージ・太さ
-  thGap:1.4, thWait:0.8, thT:0.35, thP0:-0.72, thP1:0.5, thDmg:20, thR:0.08, // 3 細いレーザー3本：となりの光線との間（m。3本は平行で、遠くでも広がらない）・出てから薙ぐまで・薙ぐ時間・はじめの下向き（砂時計の板にぎりぎり当たらない角度）・薙ぎ終わりの上向き・ダメージ・太さ
-  chSum:0.9, chCharge:2, chT:6, chLag:1, chDmg:16, chTick:0.2, chR:0.18, chHp:90, chIn:0.6, chOut:1.2, chUp:4.5, // 4 追いレーザーの陣：呼ぶ動き・溜め・照射の時間・何秒前の自分を狙うか・1回のダメージ・間隔・太さ・陣の体力・穴の半径・外の半径・高さ・（砂時計の真上に付いて一緒に動く）
+  thGap:1.4, thFwd:0.5, thDrop:0.6, thWait:0.6, thT:0.35, thP0:-0.72, thP1:0.5, thDmg:20, thR:0.08, // 3 細いレーザー3本：となりの光線との間（m。3本は平行で、遠くでも広がらない）・外の2本の根元を前へ出す距離・下げる高さ（核から斜め下へ分かれるフォークの形）・出てから薙ぐまで・薙ぐ時間・はじめの下向き（砂時計の板にぎりぎり当たらない角度）・薙ぎ終わりの上向き・ダメージ・太さ
+  chSum:0.9, chCharge:2, chT:6, chLag:1, chDmg:16, chTick:0.2, chR:0.18, chHp:90, chIn:0.6, chOut:1.2, chUp:3.9, // 4 追いレーザーの陣：呼ぶ動き・溜め・照射の時間・何秒前の自分を狙うか・1回のダメージ・間隔・太さ・陣の体力・穴の半径・外の半径・高さ・（砂時計の真上に付いて一緒に動く）
   rtWind:1, rtTwist:0.45, rtT:1.8, rtOver:1.2, rtR:0.16, rtDmg:22, // 5 回転薙ぎ払い：ひねる予備動作・ひねる角度・1回転の時間・自分の距離よりどれだけ先の床を狙うか（大きいほど自分の所で光線が高い）・太さ・ダメージ
   rec:{hlead:0.4, hnorm:0.4, hthin:0.6, hchase:0.3, hrot:0.8} // 攻撃のあとの隙（秒）
 };
@@ -7332,12 +7335,13 @@ function hgNorm(e, x, dt, t){ // 2 通常レーザー：赤い核が少し光り
 }
 function hgThinDir(yaw, p){ const cp = Math.cos(p); return new THREE.Vector3(cp * Math.cos(yaw), Math.sin(p), cp * Math.sin(yaw)); }
 function hgThin(e, x, dt, t, dir){ // 3 細いレーザー3本：核から、砂時計にぎりぎり当たらない下向きに3本出て、0.8秒後に下から上へ薙ぎ払う。詠唱をやめて横へ逃げるか、ロールでかわす
-  if (!x.bs) { x.yaw = Math.atan2(dir.z, dir.x); x.bs = [-1, 0, 1].map(i => { const b = hgBeamMesh('#ffb3bd', HG.thR, 0.55); stFx(b, 0); return b; }); x.fs = ST.fx.slice(-3); stSnd('circle'); }
+  if (!x.bs) { x.yaw = Math.atan2(dir.z, dir.x); x.bs = [-1, 0, 1].map(i => { const b = hgBeamMesh('#ffb3bd', HG.thR, 0.55); stFx(b, 0); return b; }); x.ks = [0, 1].map(() => { const k = hgBeamMesh('#ffb3bd', HG.thR * 1.3, 0.55); stFx(k, 0); return k; }); x.fs = ST.fx.slice(-5); stSnd('circle'); } // ks：核の真ん中から外の2本の根元へ斜めにつなぐ光（フォークの形。当たりはない）
   const W = HG.thWait, u = Math.max(0, Math.min(1, (x.t - W) / HG.thT)), o = hgCore(e), pOf = q => HG.thP0 + (HG.thP1 - HG.thP0) * q * q * (3 - 2 * q);
   hgGlow(e, x.t < W ? 0.4 : 0.9);
   if (x.t >= W && !x.snd) { x.snd = 1; stSnd('beam'); }
   const u0 = x.pu ?? u; x.pu = u;
-  x.bs.forEach((b, i) => { const yaw = x.yaw, oi = o.clone().add(new THREE.Vector3(-Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar((i - 1) * HG.thGap)), d = hgThinDir(yaw, pOf(u)), len = hgLen(oi, d, 50); hgAim(b, oi, d, len); // 3本とも同じ向き（平行）で、横に並べる
+  x.bs.forEach((b, i) => { const yaw = x.yaw, oi = o.clone().add(new THREE.Vector3(-Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar((i - 1) * HG.thGap)).add(new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw)).multiplyScalar(i === 1 ? 0 : HG.thFwd)).add(new THREE.Vector3(0, i === 1 ? 0 : -HG.thDrop, 0)), d = hgThinDir(yaw, pOf(u)), len = hgLen(oi, d, 50); hgAim(b, oi, d, len); // 3本とも同じ向き（平行）で、横に並べる
+    if (i !== 1) { const kb = x.ks[i ? 1 : 0], kd = oi.clone().sub(o), kl = kd.length(); hgAim(kb, o, kd.divideScalar(kl), kl); kb.material.opacity = b.material.opacity; kb.material.color.copy(b.material.color); }
     b.material.opacity = x.t < W ? 0.35 + 0.2 * Math.sin(t * 25) : 0.95; b.material.color.set(x.t < W ? '#ffb3bd' : '#ffffff');
     if (x.t >= W && !x.bh[i]) for (let s = 1; s <= 4; s++) { const q = u0 + (u - u0) * s / 4, dd = hgThinDir(yaw, pOf(q)); if (hgHit(oi, dd, hgLen(oi, dd, 50), HG.thR + 0.05)) { x.bh[i] = 1; stHurt(HG.thDmg, false, new THREE.Vector3(dd.x, 0, dd.z).normalize()); break; } } });
   if (x.t >= W + HG.thT + 0.15) hgEnd(e, x);
