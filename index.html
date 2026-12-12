@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 23:10 · 6228aa6</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 23:17 · 217ef86</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4358,6 +4358,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-12a', d:'12月12日', items:[
+    'ストーリーのボスの不具合を修正：影の忍が壁の外へ出てしまう／倒された後の再戦で剣の刃が消えたままになる／ゴーレムの投げたハンマーが次の戦いに残る／時の砂の衰弱のしまが体力バーに残る・先読みレーザーが止まっている相手から外れる・回転薙ぎ払いの光線が消えた後に当たる、など（ボスの強さの数値はそのまま）',
     'ストーリー：ボス戦の闘技場の柱と腰の高さの壁をなくした（囲いの壁はそのまま）',
     'ストーリー：ロールが1回ぶんたまる時間を5秒に（2秒→5秒。対戦はそのまま）',
     'ストーリー（お試し中）：会話を飛ばして、どのボスとも最初から戦える',
@@ -6609,7 +6610,8 @@ function stLine(from, dir, len, w, col, dur){ // 地面（または空中）に�
 function stLineMove(f, from, dir, len){ f.m.position.copy(from).addScaledVector(dir, len / 2); f.m.rotation.y = Math.atan2(-dir.z, dir.x); } // 予告の板を動かす（向きを追う間）
 
 /* ---------- ボスの動き ---------- */
-function stFree(x, y, z, r, h){ return !bodyHit(x, y, z, r, h); }
+function stFree(x, y, z, r, h){ return Math.abs(x - ST_C[0]) <= ST_W - r && Math.abs(z - ST_C[2]) <= ST_W - r && !bodyHit(x, y, z, r, h); } // 囲いの壁の外側は何もないので「空いている」と見なさない（ボスが壁の外へ出るのを防ぐ）
+function stIn(v){ const L = ST_W - stBR() - 0.02; v.x = Math.max(ST_C[0] - L, Math.min(ST_C[0] + L, v.x)); v.z = Math.max(ST_C[2] - L, Math.min(ST_C[2] + L, v.z)); return v; } // 闘技場の中に収める（ボスの体が壁に埋まらない所まで）
 function stStep(e, dx, dz){ const r = 0.32 * e.sz, h = 1.88 * e.sz, b = ST.bp; let moved = true;
   if (stFree(b.x + dx, b.y + 0.05, b.z, r, h)) b.x += dx; else moved = false;
   if (stFree(b.x, b.y + 0.05, b.z + dz, r, h)) b.z += dz; else moved = false; return moved; }
@@ -6739,7 +6741,7 @@ function shWeights(dist){ // 距離ごとの攻撃の出やすさ。近接の攻
   const w = {ryote:dist < 9 ? 4 : 0, naname:dist < 7 ? 4 : 0, sanren:dist < 8 ? 3 : 0, kick:dist < 8 ? 3 : 0, magic:dist < 14 ? 2 : 1, magic3:dist < 14 ? 2 : 1, bigmg:0, pounce:dist > 8 ? 3 : 0, gattai:0}; // gattai：単独では出さない（2026-12-11 ユーザーの指示で、蹴り上げ斬りの足払いを合体剣の回転斬りに置き換えた）
   const o = dist > 12 ? {knife:3, dash:3, clone:2, leap:2, back:2, mikiri:2} : dist < 5 ? {back:1, dash:1, leap:1, knife:1, clone:1, mikiri:1} : {knife:2, dash:2, clone:2, leap:2, back:2, mikiri:2};
   for (const k in o) w[k] = o[k] * SH.oldW;
-  if (ST.only) { for (const k in w) if (!ST.only.includes(k)) w[k] = 0; for (const k of ST.only) if (!w[k] && k !== 'pounce') w[k] = 1; } // 試す時：ST.only = ['naname'] でその攻撃だけ（距離に関係なく）
+  if (ST.only) { for (const k in w) if (!ST.only.includes(k)) w[k] = 0; for (const k of ST.only) if (!w[k] && (k !== 'pounce' || ST.only.length < 2)) w[k] = 1; } // 試す時：ST.only = ['naname'] でその攻撃だけ（距離に関係なく）
   return w;
 }
 function shTick(e, dt, t, k){ // 双刃の暗殺者：離れたら寄る・遠すぎたら飛びかかる・近ければ攻撃をかわるがわる
@@ -6798,7 +6800,7 @@ function shPounce(e, x, dt, t, R){ // C 飛びかかり（赤）：屈んでか�
   const m = e.mdl, W = SH.pnWind[R], T = SH.pnT;
   if (x.t < W) { x.warn = 1; const c = x.t / W; stAnim(m, stMix(ST_POSE.crouch, ST_POSE.pcoil, c * c), dt, 12); stFace(e, stToMe(e).dir, dt, 8); return; } // 屈んで、両刃を後ろへ引き絞りながら沈みこむ（だんだん深く）
   if (!x.to) { x.warn = 0; const me = stLeadPos(T, 3.5), d = me.clone().sub(ST.bp).setY(0), L = d.length(); /* 跳んでいる間に自分が動く先へ降りてくる */ d.divideScalar(Math.max(L, 1e-3)); // 自分の少し手前へ（刃が届く所）
-    stSnd('jump'); x.from = ST.bp.clone(); x.to = me.clone().addScaledVector(d, -Math.min(L, 1.8)); x.d = d; e.faceV = d.clone(); x.f = stGroundRing(me, 2.5, ST_TONE.roll, 0); }
+    stSnd('jump'); x.from = ST.bp.clone(); x.to = stIn(me.clone().addScaledVector(d, -Math.min(L, 1.8))); /* 壁ぎわでも壁に埋まらない所へ降りる */ x.d = d; e.faceV = d.clone(); x.f = stGroundRing(me, 2.5, ST_TONE.roll, 0); }
   const k = Math.min(1, (x.t - W) / T);
   if (k < 1) { ST.bp.x = x.from.x + (x.to.x - x.from.x) * k; ST.bp.z = x.from.z + (x.to.z - x.from.z) * k; ST.bp.y = ST_C[1] + 4 * SH.pnH * k * (1 - k);
     stAnim(m, k > 0.7 ? stMix(ST_POSE.air, ST_POSE.land, (k - 0.7) / 0.3) : ST_POSE.air, dt, k > 0.7 ? Infinity : 14); if (k > 0.7) { if (!x.sw) { x.sw = 1; stSnd('swing'); } stPlace(e); stSwing(x, m, SH.pnDmg, 'p'); } return; }
@@ -6950,7 +6952,8 @@ function shMagic(e, x, dt, t, R, dir, dist){ // 納刀魔法斬り：左の剣�
   if (!x.skip && ts < W + 0.2) { if (!x.msnd) { x.msnd = 1; stSnd('swing'); } const sw = (ts - W) / 0.2, st = sw < 0.5 ? (x.cast ? SH.mgSlashCast : SH.mgSlashStep) / 0.1 * dt : 0; if (stCasting()) x.cast = 1; // 詠唱していたら深く踏み込む（下がっても届く）
     if (stToMe(e).dist > 2.2) stStep(e, e.faceV.x * st, e.faceV.z * st); e.spinA = 0.9 - 1.8 * sw; stAnim(m, ST_POSE.mslash, dt, Infinity, {chesty:0.6 - 1.2 * sw}); stPlace(e); stSwing(x, m, SH.mgSlashDmg, 's', 'R'); return; }
   e.spinA = 0; if (cfx) cfx.visible = false;
-  const k2 = (ts - (x.skip ? 0 : W + 0.2 + SH.rec.mslash[R])) / SH.drawT; // 斬ったあとの隙（そのあと剣を抜き直す間も隙） if (k2 < 0) { stAnim(m, ST_POSE.cast, dt, 10); return; }
+  const k2 = (ts - (x.skip ? 0 : W + 0.2 + SH.rec.mslash[R])) / SH.drawT; // 斬ったあとの隙（そのあと剣を抜き直す間も隙）
+  if (k2 < 0) { stAnim(m, ST_POSE.cast, dt, 10); return; }
   stSheathe(m, Math.max(0, 1 - k2)); stAnim(m, ST_POSE.idle, dt, 10); // 抜き直す
   if (k2 >= 1) { stSheathe(m, 0); stEndAct(e, 0.3); }
 }
@@ -7229,8 +7232,8 @@ function glQuake(e, x, dt, t, R, dir, dist){ // 溜め叩きつけ：長く振�
   if (x.t < W) { x.warn = 1; if (x.t < W * 0.8) { stFace(e, glAim(e, dist), dt, GL.turn); x.d = e.faceV.clone(); } stAnim(m, stMix(GL_POSE.idle, GL_POSE.up2, Math.min(1, x.t / (W * 0.6))), dt, 8); return; }
   x.warn = 0;
   if (x.t < W + T) { e.faceV = x.d.clone(); glSweep(x, e, v => stMix(GL_POSE.up2, GL_POSE.down, v * v), (x.t - W) / T, GL.hamDmg, 'qk' + (x.rep || 0)); return; }
-  if (!x.imp) { x.imp = 1; stSnd('heavy'); const h = glHead(m); spark(h); x.o = h.setY(ST_C[1]); const to = new THREE.Vector3(P.pos[0] - x.o.x, 0, P.pos[2] - x.o.z); x.qd = to.length() > 1e-3 ? to.normalize() : x.d.clone(); x.qn = 0; x.qt = x.t; } // 叩いた瞬間の自分の方へ（先は読まない）
-  const N = GL.qkN; while (x.qn < N && x.t - x.qt >= GL.qkDelay + x.qn * GL.qkEvery) { /* 叩いてから少しおいて出始める（叩いた音を聞いてジャンプ） */ const c = x.o.clone().addScaledVector(x.qd, (x.qn + 0.5) * GL.qkGap); x.qn++; if (!stFree(c.x, ST_C[1] + 0.3, c.z, 0.2, 0.5)) { x.qn = N; break; } glQuakePop(c); }
+  if (!x.imp) { x.imp = 1; stSnd('heavy'); const h = glHead(m); spark(h); x.o = stIn(h.setY(ST_C[1])); const to = new THREE.Vector3(P.pos[0] - x.o.x, 0, P.pos[2] - x.o.z); x.qd = to.length() > 1e-3 ? to.normalize() : x.d.clone(); x.qn = 0; x.qt = x.t; } // 叩いた瞬間の自分の方へ（先は読まない）
+  const N = GL.qkN; while (x.qn < N && x.t - x.qt >= GL.qkDelay + x.qn * GL.qkEvery) { /* 叩いてから少しおいて出始める（叩いた音を聞いてジャンプ） */ const c = x.o.clone().addScaledVector(x.qd, (x.qn + 0.5) * GL.qkGap); x.qn++; if (!stFree(c.x, ST_C[1] + 0.3, c.z, 0.2, 0.5)) { if (x.qn === 1) glQuakePop(stIn(c)); /* 壁ぎわでも1つ目は必ず出す */ x.qn = N; break; } glQuakePop(c); }
   stAnim(m, GL_POSE.down, dt, 10);
   if (x.qn >= N && x.t > x.qt + GL.qkDelay + N * GL.qkEvery + 0.3 && !x.rep && Math.random() < GL.qkTwice && !x.no2) { x.rep = 1; x.t = 0; x.imp = 0; x.o = null; x.bh = {}; x.pk = null; x.dl = 1; return; } // 2回目：少し短い溜めでもう一度
   if (x.qn >= N && x.t > x.qt + GL.qkDelay + N * GL.qkEvery + 0.3) x.no2 = 1;
@@ -7359,7 +7362,8 @@ function hgLead(e, x, dt, t, dir){ // 1 先読みレーザー：時の陣を1つ
   const T1 = HG.ldCharge, T2 = T1 + HG.ldGap;
   if (!x.c) { x.c = hgCircle(0.75); x.cf = stFx(x.c, 0); x.n = 0; stSnd('circle'); }
   const o = hgCore(e).addScaledVector(dir, 1.7).add(new THREE.Vector3(0, 0.7, 0)), nx = x.n === 0 ? T1 : T2;
-  if (x.n < 2 && x.t < nx - HG.ldLock) { const tg = stLeadPos(HG.ldLead, 5).add(new THREE.Vector3(0, 1.1, 0)); x.aim = tg.sub(o).normalize(); }
+  if (x.n < 2 && x.t < nx - HG.ldLock) x.tg = stLeadPos(HG.ldLead, 5).add(new THREE.Vector3(0, 1.1, 0));
+  if (x.n < 2 && x.tg) x.aim = x.tg.clone().sub(o).normalize(); // 止めるのは狙う場所（向きを止めると、撃つまでに砂時計が動いた分だけ外れる）
   x.c.position.copy(o); if (x.aim) x.c.quaternion.setFromUnitVectors(HG_Z, x.aim); x.c.userData.spin(dt); x.c.userData.open(Math.min(1, x.t / T1)); x.c.scale.setScalar(1); /* 陣はすぐ出す（溜めの間に向きで狙いが分かる） */
   if (x.n < 2 && x.t >= nx) { x.n++; hgFire(o, x.aim, HG.ldDmg, HG.ldR, '#ff2a3a'); }
   if (x.n >= 2 && x.t >= T2 + 0.3) hgEnd(e, x);
@@ -7418,7 +7422,7 @@ function hgRot(e, x, dt, t, dir){ // 5 回転薙ぎ払い：核から足元へ�
   if (!rot) { const k = x.t / W; m.body.rotation.y = -x.sg * HG.rtTwist * Math.min(1, k * 1.6) + Math.sin(t * 40) * 0.03 * k; hgGlow(e, 0.5 * k); return; } // 予備動作：足元に光線を出したまま、砂時計が少しひねる（逆へ）
   if (!x.snd) { x.snd = 1; stSnd('spin'); stSnd('beam'); }
   m.body.rotation.y = -(ang(u) - Math.atan2(e.faceV.z, e.faceV.x)); hgGlow(e, 1); // 体（核）も光線と一緒に回る
-  for (let s = 1; s <= 6; s++) { const q = u0 + (u - u0) * s / 6; beams(q).forEach(([d, len], i) => { if (!x.bh[i] && hgHit(o, d, len, HG.rtR)) { x.bh[i] = 1; stHurt(HG.rtDmg, false, d.clone().setY(0).normalize()); } }); }
+  if (u0 < 1) for (let s = 1; s <= 6; s++) { const q = u0 + (u - u0) * s / 6; beams(q).forEach(([d, len], i) => { if (!x.bh[i] && hgHit(o, d, len, HG.rtR)) { x.bh[i] = 1; stHurt(HG.rtDmg, false, d.clone().setY(0).normalize()); } }); }
   if (u >= 1) { m.body.rotation.y *= Math.max(0, 1 - dt * 8); if (x.t >= W + HG.rtT + 0.2) hgEnd(e, x); }
 }
 function hgBar(e){ const h = e.hg, t = now(); if (!h || h.at !== ST.fightAt) return ''; // 体力バーの下：砂が落ちきるまでの秒数と、呪いの残り
@@ -7441,15 +7445,17 @@ function stFight(ci){
   const ch = ST_CH[ci], cfg = ST_BOSS[ch.boss]; ST.ch = ci;
   for (const k in ST.bosses) { ST.bosses[k].on = false; ST.bosses[k].g.visible = false; }
   const e = stBossMake(ch.boss); resetEnemy(e); e.on = true; e.g.visible = true; e.g.scale.setScalar(1); e.hpK = cfg.hp / BOT_HP; e.hp = BOT_HP; e.armor = 0;
-  { const m = e.mdl, h = m.hamHome; if (h && m.hammer.parent !== h.par) { h.par.attach(m.hammer); m.hammer.position.copy(h.p); m.hammer.quaternion.copy(h.q); } m.thrown = 0; m.hroll = 0; if (h) m.hammer.quaternion.copy(h.q); } P.gslowUntil = 0; P.kuG = 0; // 投げたままのハンマーを手に戻す
+  stArmsBack(e.mdl); P.gslowUntil = 0; P.kuG = 0; // 投げたままのハンマーを手に戻す
   e.ai = {cd:2.2, act:null, ph:1, n:0, last:'', sd:1}; e.faceV = new THREE.Vector3(0, 0, 1); e.mdl.eye.color.setHex(e.mdl.eye0); e.spinA = 0; e.ai.used = new Set(); stSheathe(e.mdl, 0); stAnim(e.mdl, ST_POSE.idle, 1, Infinity); if (ch.boss === 'hourglass') hgPose(e); /* 登場の時から宙に浮かせる（床に埋まらない） */
   ST.bp.set(...ST_BSTART); e.pos.copy(ST.bp); e.g.position.copy(e.pos);
-  ST.boss = e; ST.kb = null; stClear(); stApplyDeck(); toSpawn(); stPlaceMe();
+  ST.boss = e; ST.kb = null; ST.kuReq = null; stClear(); stApplyDeck(); toSpawn(); stPlaceMe();
   P.downUntil = 0; P.undyingUsed = 0; P.phoenixUsed = 0; P.hp = S.maxHp; P.ammo = S.mag; P.charges = S.charges; P.cdT = 0; // ロールは満タンで始まる
   ST.st = 'fight'; ST.fightAt = now(); stRender(); lock(); note(cfg.n + ' が現れた！');
 }
 function stPlaceMe(){ P.pos = [...ST_PSTART]; P.vel = [0, 0, 0]; P.yaw = 0; P.pitch = 0; }
-function stEndFight(){ const e = ST.boss; if (e) { e.on = false; e.g.visible = false; e.ai = null; } ST.boss = null; stClear(); stBarEl.style.display = 'none'; }
+function stArmsBack(m){ // 武器を元に戻す：投げたままのハンマーを手に・引っこめたままの剣の刃を出す
+  const h = m.hamHome; if (h && m.hammer.parent !== h.par) { h.par.attach(m.hammer); m.hammer.position.copy(h.p); } m.thrown = 0; m.hroll = 0; if (h) m.hammer.quaternion.copy(h.q); if (m.bladeL) { stSheathe(m, 0); stGtSplit(m, 1); } }
+function stEndFight(){ const e = ST.boss, hw = document.getElementById('hgweak'); if (hw) hw.style.display = 'none'; if (e) { stArmsBack(e.mdl); e.on = false; e.g.visible = false; e.ai = null; } ST.boss = null; stClear(); stBarEl.style.display = 'none'; }
 function stWin(){
   if (ST.prac) { const time = now() - ST.fightAt; stEndFight(); ST.res = {win:true, prac:true, time}; ST.st = 'result'; if (locked()) document.exitPointerLock(); stRender(); return; } // 練習：報酬なし・セーブしない
   const ch = ST_CH[ST.ch], cfg = ST_BOSS[ch.boss], first = !(SV.clears[ch.boss] > 0), time = now() - ST.fightAt;
