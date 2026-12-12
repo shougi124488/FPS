@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:39 · 35d519f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-12 22:42 · ad7233a</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -587,10 +587,12 @@ let botRand = false;           // 訓練場のボットをランダムに動か�
 const DEBUFF_GROW = 0.5;      // 同じカードを重ねるごとに代償が重くなる割合（2枚目は1.5倍、3枚目は2倍…）
 const ZOLT_FULL_MOVE = 0.9, ZOLT_MIN = 100; // ゾルトラーク4段階目：溜めきった後の詠唱中の移動速度（さらに-10%）・ダメージ低下があっても最低これだけ入る（魔防貫通つき）
 const ZOLT_LINGER = 0.2; // ゾルトラーク4段階目：光線の見た目が残る時間（秒）
-const ZOLT_T = [0.3, 1.0, 2.0, 6.0], ZOLT_DMG = [25, 40, 70, 100], ZOLT_MOVE = [0.75, 0.65, 0.55, 0.45], ZOLT_MAG = 4; // ゾルトラーク：各段階までの詠唱（積み上げ。0.3→+0.7→+1→+4秒）・その段階のダメージ・その段階へ向かう詠唱中の移動速度・魔力
-const CAST_MOVE = 0.6;        // 詠唱中の移動速度（倍率。2026-12-12 に0.7→0.6、詠唱系の移動はどれも−10%）。ハーピーは空中にいる間は落ちない
+const ZOLT_T = [0.3, 1.0, 2.0, 6.0], ZOLT_DMG = [25, 40, 70, 100], ZOLT_MOVE = [0.85, 0.75, 0.65, 0.55], ZOLT_MAG = 4; // ゾルトラーク：各段階までの詠唱（積み上げ。0.3→+0.7→+1→+4秒）・その段階のダメージ・その段階へ向かう詠唱中の移動速度・魔力
+const STORY_CAST_SLOW = 0.15; // ストーリーモードだけ：詠唱中の移動速度をどれもさらに−15%（倍率から0.15引く）
+const castSlowK = () => (typeof ST !== 'undefined' && ST.on) ? STORY_CAST_SLOW : 0;
+const CAST_MOVE = 0.7;        // 詠唱中の移動速度（倍率）。ハーピーは空中にいる間は落ちない
 const CAST_JUMP = 0.85;       // 詠唱中にジャンプした時のジャンプの高さ（倍率）
-function akLeftMove(){ /* アキンボ：左手も詠唱・照射していたら、その分も遅くなる（両手で詠唱すると 0.6×0.6＝0.36） */ if (!(S.akimbo > 0) || !P.L) return 1; const L = P.L; let cn = 0; handSwap(); try { cn = castNow(); } finally { handSwap(); } return L.channeling ? CH_MOVE : (L.casting && (L.castT || 0) < cn && (P.ground || !(S.harpy > 0))) ? CAST_MOVE * (1 - (S.castSlow || 0) / 100) : 1; }
+function akLeftMove(){ /* アキンボ：左手も詠唱・照射していたら、その分も遅くなる（両手で詠唱すると 0.7×0.7＝0.49） */ if (!(S.akimbo > 0) || !P.L) return 1; const L = P.L; let cn = 0; handSwap(); try { cn = castNow(); } finally { handSwap(); } return L.channeling ? CH_MOVE - castSlowK() : (L.casting && (L.castT || 0) < cn && (P.ground || !(S.harpy > 0))) ? (CAST_MOVE - castSlowK()) * (1 - (S.castSlow || 0) / 100) : 1; }
 const FLY_MOVE = 0.5;         // 飛行中の移動速度（倍率）
 const FLY_UP = 3.5;           // 飛行中に上昇キーで上がる速さ（m/秒）
 // 落下ダメージはゲーム全体で無し
@@ -601,7 +603,7 @@ const PELLET_ANGLE = 2.5;       // 分裂した魔弾どうしの角度（度）
 const CH_TICK = 0.1;          // 照射魔法：ダメージが入る間隔（秒）
 const CH_TICK_DMG = 0.2;      // 照射魔法：1回あたり 基本ダメージ×この割合（初期30なら6 → 毎秒60）
 const CH_MANA = 0.5;          // 照射魔法：魔力1つで照射できる時間（秒）
-const CH_MOVE = 0.5;
+const CH_MOVE = 0.6;
 const CH_RANGE = 12;          // 照射魔法の射程（m）。弾速が上がった分だけ伸びる
 const chRange = (st = S) => CH_RANGE * (1 + Math.max(0, st.speed / BASE.speed - 1) / 2); // 実弾のない魔法は、弾速が上がった分の半分だけ射程が伸びる
 const LASER_RANGE = 80;
@@ -655,7 +657,7 @@ const AREA_GUARD_R = 4;       // 守護陣の半径
 const MAX_STATS = ['decoy', 'broom', 'hexRange', 'scanR', 'seek', 'seekRange', 'castLock', 'rollFix', 'castGuard', 'guide', 'boomerang', 'manaBurn', 'reflect', 'blood', 'zap', 'spread', 'bounce', 'accel', 'laserSnipe'];
 const ACC = {1:{s:0.5, e:1.6, t:0.5}, 2:{s:0.3, e:1.9, t:0.7}, 3:{s:0.2, e:2.5, t:0.5}}; // 加速弾：撃った直後の弾速倍率 s → t秒かけて最高の倍率 e へ
 const SNIPE_MUL = 2, ISSEN_MUL = 2.5, ISSEN_TIME = 2; // 狙撃の構え・一閃の弾速倍率、一閃が使える時間
-const TORRENT2_MOVE = 0.5, TORRENT2_GAP = 0.075; // 大奔流：0.075秒に1発（魔力1つで2発、撃っている間のDPS約120）     // 魔弾の大奔流：詠唱中・連射中の移動速度（ふだんの詠唱より20%遅い）
+const TORRENT2_MOVE = 0.6, TORRENT2_GAP = 0.075; // 大奔流：0.075秒に1発（魔力1つで2発、撃っている間のDPS約120）     // 魔弾の大奔流：詠唱中・連射中の移動速度（ふだんの詠唱より20%遅い）
 const TACKLE_DMG = 25, TACKLE_STUN = 1.5, TACKLE_KNOCK = 8; // タックル：ぶつかった敵へのダメージ・スタン（秒）・吹き飛ばし
 const KNOCK_ROLL_R = 4, KNOCK_ROLL_F = 12, KNOCK_ROLL_DELAY = 0.2; // 衝撃の魔法陣：ロールの終わりに魔法陣を出し、0.2秒後に半径4mの敵を吹き飛ばす
 const TACKLE_WIND = 0.5, TACKLE_DIST = 1.5, TACKLE_GUARD = 0.5; // タックル：構え（予備動作）の秒数・ふつうのロールの何倍進むか・構えの間に受けるダメージの倍率（魔防貫通でも消えない）
@@ -811,20 +813,20 @@ const CARDS = [
   {id:'laserjudge3',c:'bullet',n:'エクセキューション',r:'E',fx:'【自分から撃つ光線】自分の位置から光線が出るタイプ。詠唱が溜まった瞬間に自動で、自分の位置から一瞬で届く光線を撃つ（離さなくてよい）。1.7秒の詠唱中は目の前に魔法陣が育つ。ダメージ2倍で、光線の当たり判定が太い（ふつうの光線の3倍）',m:[['laser',1,'a',null,'laser'],['laserSnipe',3,'a',0],['dmg',100,'p'],['cast',1.7,'a'],['laserDelay',-0.35,'a',0],['mag',-3,'a'],['reload',2,'a'],['rate',-60,'p']]},
   {id:'laserc',c:'bullet',n:'レイ',fx:'【置く光線】魔法陣を置いてから、そこから光線が出るタイプ。光線魔法の手軽な版。詠唱なしで、押した瞬間に目の前に魔法陣を置き、0.47秒後に光線が一瞬で届く（弾速なし）。光線が出るまで遅いので先読みして置く。威力は低め',m:[['laser',1,'a',null,'laser'],['laserDelay',0.12,'a',0],['dmg',-33,'p'],['reload',0.25,'a'],['rate',-40,'p']]},
   {id:'laserq',c:'bullet',n:'速射光線',r:'R',fx:'【置く光線】魔法陣を置いてから、そこから光線が出るタイプ。光線魔法の速い版。詠唱も魔法陣も短いが、威力は低い',m:[['laser',1,'a',null,'laser'],['cast',0.15,'a'],['laserDelay',-0.12,'a',0],['dmg',-35,'p'],['reload',0.5,'a'],['rate',-20,'p']]},
-  {id:'zolt',c:'bullet',n:'ゾルトラーク',r:'L',fx:'【自分から撃つ光線】光線の最上位。押している間、詠唱が4段階まで自動で進み、段階ごとに目の前の魔法陣が大きくなる。離すとその段階で、見ている所へ光線を撃つ（4段階目まで溜まったら、その状態のまま溜めておける）。1段階目0.3秒でダメージ25、2段階目さらに0.7秒で40、3段階目さらに1秒で70（当たり判定がエクセキューションより少し太い）、4段階目さらに4秒で100（当たり判定がジャイアントの魔弾ほどの太さの黒い光線。魔防貫通つきで、ダメージ低下があっても最低100）。3段階目からは敵をすべて貫通する（壁は貫通しない）。詠唱中の移動速度は、1段階目まで-25%、2段階目まで-35%、3段階目まで-45%、4段階目まで-55%、4段階目まで溜めきった後はさらに-10%。詠唱破棄・静止詠唱破棄・ロール詠唱破棄の時は2段階目から始まる。スペルステップならロール中も段階が残る。詠唱ゲージは段階ごとに溜まりきると0に戻り、色が変わる。3段階目で撃つと魔力を2つ使い、4段階目で撃つと魔力を全部使って強制リロード。魔力は4発に固定',m:[['zolt',1,'a',null,'zolt'],['laser',1,'a',null,'laser'],['laserSnipe',1,'a',0],['laserDelay',-0.35,'a',0],['reload',1,'a'],['rate',-50,'p']]},
-  {id:'channel',c:'bullet',n:'照射魔法',r:'E',fx:'【自分から撃つ光線】押して詠唱が終わると、押している間ずっと呪文書から光線を出し続ける（射程12m。弾速が上がると、上がった分の半分だけ射程も伸びる）。離すと止まり、次はまた詠唱から。0.1秒ごとにダメージ（初期で毎秒48）。魔力1つで0.5秒照射。照射中は移動速度50%。爆発弾・ノックバック弾は、光線が敵か壁で止まったところで0.5秒に1回（出し始めにすぐ1回）発動する。魔力循環は当て続けている間0.5秒に1つ戻る',m:[['channel',1,'a',null,'channel'],['cast',0.3,'a'],['dmg',-20,'p'],['reload',1,'a']]},
+  {id:'zolt',c:'bullet',n:'ゾルトラーク',r:'L',fx:'【自分から撃つ光線】光線の最上位。押している間、詠唱が4段階まで自動で進み、段階ごとに目の前の魔法陣が大きくなる。離すとその段階で、見ている所へ光線を撃つ（4段階目まで溜まったら、その状態のまま溜めておける）。1段階目0.3秒でダメージ25、2段階目さらに0.7秒で40、3段階目さらに1秒で70（当たり判定がエクセキューションより少し太い）、4段階目さらに4秒で100（当たり判定がジャイアントの魔弾ほどの太さの黒い光線。魔防貫通つきで、ダメージ低下があっても最低100）。3段階目からは敵をすべて貫通する（壁は貫通しない）。詠唱中の移動速度は、1段階目まで-15%、2段階目まで-25%、3段階目まで-35%、4段階目まで-45%、4段階目まで溜めきった後はさらに-10%（ストーリーモードでは各段階さらに-15%）。詠唱破棄・静止詠唱破棄・ロール詠唱破棄の時は2段階目から始まる。スペルステップならロール中も段階が残る。詠唱ゲージは段階ごとに溜まりきると0に戻り、色が変わる。3段階目で撃つと魔力を2つ使い、4段階目で撃つと魔力を全部使って強制リロード。魔力は4発に固定',m:[['zolt',1,'a',null,'zolt'],['laser',1,'a',null,'laser'],['laserSnipe',1,'a',0],['laserDelay',-0.35,'a',0],['reload',1,'a'],['rate',-50,'p']]},
+  {id:'channel',c:'bullet',n:'照射魔法',r:'E',fx:'【自分から撃つ光線】押して詠唱が終わると、押している間ずっと呪文書から光線を出し続ける（射程12m。弾速が上がると、上がった分の半分だけ射程も伸びる）。離すと止まり、次はまた詠唱から。0.1秒ごとにダメージ（初期で毎秒48）。魔力1つで0.5秒照射。照射中は移動速度60%（ストーリーモードでは45%）。爆発弾・ノックバック弾は、光線が敵か壁で止まったところで0.5秒に1回（出し始めにすぐ1回）発動する。魔力循環は当て続けている間0.5秒に1つ戻る',m:[['channel',1,'a',null,'channel'],['cast',0.3,'a'],['dmg',-20,'p'],['reload',1,'a']]},
   {id:'conc1',c:'bullet',n:'コンデンス',fx:'長い詠唱で魔力を濃縮して、1発を強くする。この詠唱（0.5秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',60,'p'],['castLock',0.5,'a'],['reload',0.5,'a']]},
   {id:'conc2',c:'bullet',n:'クリスタライズ',r:'R',fx:'長めの詠唱で魔力を極限まで濃縮する。この詠唱（1秒）は特別で、ほかのカードの詠唱に上乗せされ（一番重い代償だけ、の対象外）、静止詠唱破棄・ロール後の即詠唱でも消せない（詠唱破棄だけは問答無用で0になる）',m:[['dmg',100,'p'],['castLock',1,'a'],['reload',0.8,'a']]},
   {id:'charge',c:'bullet',n:'チャージ弾',fx:'押している間チャージし、離すと発射。1秒で最大チャージ。チャージ中は足が遅くならない（ほかのカードの詠唱がある場合は、その詠唱の間だけ遅くなる）。詠唱と同時に進む。チャージ中は呪文書の上に光る球が育ち、相手からも見える',m:[['chargeMax',30,'a',15],['reload',0.4,'a']]},
   {id:'single',c:'bullet',n:'一点集中',fx:'装弾数が1発に固定される代わりに、1発の威力が大きく上がる（弾速などは変わらない）',m:[['magFix',1,'a',null,'magFix'],['dmg',100,'p',50]]},
   {id:'rapidmagic',c:'bullet',n:'ラピッド',fx:'魔力（装弾数）が2倍になり、撃ちまくれる。装弾数の代償を受けている時は、その後の数が2倍になる',m:[['mag',100,'p'],['rate',40,'p'],['dmg',-40,'p'],['reload',0.5,'a']]},
   {id:'rapidmagic3',c:'bullet',n:'魔弾の奔流',r:'R',fx:'連射魔法Ⅲ。撃ち始めに1回だけ0.8秒の詠唱がいる。詠唱が終わったら、押している間は詠唱なしで撃ち切るまで連射し続ける（離すかロールすると、次はまた詠唱から）。魔力（装弾数）が5倍、連射速度は連射魔法Ⅱよりさらに速い',m:[['rapidHold',1,'a',null,'rapidHold'],['cast',0.8,'a'],['mag',400,'p'],['rate',250,'p'],['dmg',-70,'p'],['reload',2,'a'],['speed',-20,'p']]},
-  {id:'rapidmagic4',c:'bullet',n:'魔弾の大奔流',r:'E',fx:'魔弾の奔流の上位版。撃ち始めに1回だけ2秒のチャージがいる（前方に魔法陣が出る）。チャージが終わったら、押している間は撃ち切るまで連射し続ける。0.075秒に1発の速さで魔弾が出続け、魔力1つで2発撃てる（20魔力で40発、約3秒撃ち続けられる）。チャージ中と連射中は、ふだんの詠唱よりさらに足が遅い（移動速度50%）',m:[['rapidHold',1,'a',null,'rapidHold'],['rapidHold2',1,'a',null,'rapidHold2'],['cast',2,'a'],['mag',300,'p'],['dmg',-70,'p'],['reload',2,'a']]},
+  {id:'rapidmagic4',c:'bullet',n:'魔弾の大奔流',r:'E',fx:'魔弾の奔流の上位版。撃ち始めに1回だけ2秒のチャージがいる（前方に魔法陣が出る）。チャージが終わったら、押している間は撃ち切るまで連射し続ける。0.075秒に1発の速さで魔弾が出続け、魔力1つで2発撃てる（20魔力で40発、約3秒撃ち続けられる）。チャージ中と連射中は、ふだんの詠唱よりさらに足が遅い（移動速度60%。ストーリーモードでは45%）',m:[['rapidHold',1,'a',null,'rapidHold'],['rapidHold2',1,'a',null,'rapidHold2'],['cast',2,'a'],['mag',300,'p'],['dmg',-70,'p'],['reload',2,'a']]},
   {id:'rapidmagic2',c:'bullet',n:'バラージ',fx:'魔力（装弾数）が4倍になり、とにかく撃ちまくれる。装弾数の代償を受けている時は、その後の数が4倍になる',m:[['mag',300,'p'],['rate',160,'p'],['dmg',-70,'p'],['reload',2,'a']]},
   {id:'quick',c:'bullet',n:'高速詠唱',m:[['reload',-50,'p']]},
   {id:'qreload1',c:'bullet',n:'クイックロード',fx:'補充（リロード）が30%速くなる',m:[['reload',-30,'p'],['dmg',-10,'p']]},
   {id:'qreload2',c:'bullet',n:'インスタロード',fx:'補充（リロード）が50%速くなる',m:[['reload',-50,'p'],['maxHp',-10,'p'],['dmg',-15,'p']]},
-  {id:'marionette',c:'bullet',n:'パペットマスター',r:'L',fx:'【操る弾】パペット・リモートの最上位。押している間、1秒に1発ずつ（押した瞬間に1発目）自分の前のまわりへ魔弾を置いていく。置けるのは4回まで。置いた魔弾は少しずつ違う方向へ散らばり、少し進んだ所で止まって、自分のまわりに浮かんでついてくる（その間は当たり判定なし。分裂・散弾の弾もいっしょに置かれる。光線にはならない）。光線系・呪い系のカードを持っている時はカード候補に出ない（持っている時も、光線系・呪い系は出ない）。置いている間と操っている間はリロードできない。離すと置いた魔弾が一斉に飛び、先頭の魔弾の視点になって、向いている方へ操れる（ほかの魔弾は先頭についてくる）。先頭が消えたら次の魔弾へ移る。操っている間は体が動かず、撃てない。ロールを押すと自分の視点に戻る（その時はロールを使わず、ロールで起きる効果も起きない。続けてもう一度押すと普通のロール）。操れるのは9秒まで。魔弾を置いている間は移動速度-50%。魔力は4発に固定',m:[['mar',1,'a',null,'mar'],['speed',-80,'p'],['dmg',-5,'p'],['reload',1,'a']]},
+  {id:'marionette',c:'bullet',n:'パペットマスター',r:'L',fx:'【操る弾】パペット・リモートの最上位。押している間、1秒に1発ずつ（押した瞬間に1発目）自分の前のまわりへ魔弾を置いていく。置けるのは4回まで。置いた魔弾は少しずつ違う方向へ散らばり、少し進んだ所で止まって、自分のまわりに浮かんでついてくる（その間は当たり判定なし。分裂・散弾の弾もいっしょに置かれる。光線にはならない）。光線系・呪い系のカードを持っている時はカード候補に出ない（持っている時も、光線系・呪い系は出ない）。置いている間と操っている間はリロードできない。離すと置いた魔弾が一斉に飛び、先頭の魔弾の視点になって、向いている方へ操れる（ほかの魔弾は先頭についてくる）。先頭が消えたら次の魔弾へ移る。操っている間は体が動かず、撃てない。ロールを押すと自分の視点に戻る（その時はロールを使わず、ロールで起きる効果も起きない。続けてもう一度押すと普通のロール）。操れるのは9秒まで。魔弾を置いている間は移動速度-40%（ストーリーモードでは-55%）。魔力は4発に固定',m:[['mar',1,'a',null,'mar'],['speed',-80,'p'],['dmg',-5,'p'],['reload',1,'a']]},
   {id:'boomerang',c:'bullet',n:'リターン',fx:'魔弾が0.6秒飛ぶと折り返して、自分のところへ戻ってくる（弾速が速いほど遠くまで行く）。行きの間は壁に当たっても消えず、その場で折り返す。帰りは折り返した瞬間の自分の位置へまっすぐ飛ぶ。帰りの魔弾も敵に当たるが、ダメージは60%になり、壁に当たると消える。戻ってきた魔弾で魔力は回復しない。光線系に乗せると、光線は折り返す距離で止まり、そこに魔法陣がもう一度開いて自分のところへ光線を撃ち返す（ダメージ60%）',m:[['boomerang',1,'a',0],['reload',1,'a'],['mag',-1,'a'],['speed',-15,'p']]},
   {id:'boomerang2',c:'bullet',n:'ホーミングピジョン',r:'R',fx:'ブーメラン弾Ⅰの強化版。戻ってきた魔弾に自分が触れると、魔力が1つ戻る（装弾数まで）。ただし行きでも帰りでも敵に一度も当たらなかった魔弾だけ。補充中に拾った時は、補充は止まらず、魔力1つ分だけ補充が早く進む。帰りの魔弾は自分に向かって少しだけ曲がる。折り返し・壁・帰りのダメージ60%はⅠと同じ。光線系に乗せると、光線は折り返す距離で止まり、そこに魔法陣がもう一度開いて自分のところへ光線を撃ち返す（ダメージ60%）',m:[['boomerang',2,'a',0],['cast',0.4,'a'],['reload',1.5,'a'],['mag',-2,'a'],['rate',-15,'p'],['speed',-15,'p']]},
   {id:'managive',c:'bullet',n:'魔力供給',r:'R',fx:'魔弾や光線が味方に当たると、ダメージの代わりにその味方の魔力が1つ増える（装弾数まで。照射魔法では増えない）。この魔弾は味方で止まる',m:[['manaGive',1,'a',null,'manaGive'],['rate',-15,'p'],['dmg',-10,'p']]},
@@ -2562,7 +2564,7 @@ function launchShot(s){
 function launchStuck(){ P.volleyAt = now() + REFL_VOLLEY; for (const s of shots) if (s.stuck && !s.launchAt) s.launchAt = P.volleyAt; launchCircles(); } // Ⅱ：撃ち切ったら0.5秒の警告のあと一斉に飛ぶ
 function turnBack(s){ s.zapOff = false; if (s.zapHit) s.zapHit.clear(); s.back = true; // 戻ってくる時は電磁が復活
   s.mul *= BOOMER_BACK; s.hit = new Set(); s.life = SHOT_SAFETY_LIFE; const to = new THREE.Vector3(P.pos[0], P.pos[1] + 1.2, P.pos[2]).sub(s.pos); if (to.lengthSq() > 1e-6) s.vel.copy(to.normalize().multiplyScalar(s.vel.length())); } // ブーメラン弾の折り返し（帰りは同じ敵にもう一度当たれる）
-const MAR_MOVE = 0.5; // パペットマスター：魔弾を置いている間の移動速度
+const MAR_MOVE = 0.6; // パペットマスター：魔弾を置いている間の移動速度
 const MAR_GAP = 1, MAR_MAG = 4, MAR_TURN = 5, MAR_MAX_T = 9; // パペットマスター：弾を置く間隔（秒）・魔力・ついてくる弾の曲がる速さ・操れる最大の時間
 function marSummon(){ // パペットマスター：前のまわりに1発置く（同じ所に重ならないよう、順番に違う方向へ少しずらして散らす）
   const i = P.marN = (P.marN || 0) + 1, a = i * 2.39996 + (Math.random() - 0.5) * 0.6, rr = 0.35 + 0.25 * Math.random();
@@ -4356,7 +4358,9 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-12a', d:'12月12日', items:[
-    '詠唱中の移動速度を、どの詠唱でもさらに−10%（ふつうの詠唱 70%→60%、照射 60%→50%、大奔流 60%→50%、ゾルトラーク 各段階−10%、パペットマスターで置いている間 60%→50%）',
+    'ストーリー（お試し中）：会話を飛ばして、どのボスとも最初から戦える',
+    '状態異常のアイコン：一度ストーリーを開くと、抜けた後も位置がずれたままだったのを直した',
+    '詠唱中の移動速度の−10%（さっきの変更）は、ストーリーモードだけにした。ストーリーでは、どの詠唱でもいつもより−15%（ふつうの詠唱 70%→55%、照射・大奔流・パペットマスターで置いている間 60%→45%、ゾルトラーク 各段階−15%）。対戦・訓練場は元に戻した',
     'ストーリー：第2章のボス「結晶のゴーレム」を作り直し。体力600、背中（背中の四角・お尻・背中の岩）が弱点で、それ以外は50%カット。ハンマーの直撃は60＋吹っ飛び＋鈍重（ストーリー用の新しい鈍足。氷結とは別）、どの攻撃も後隙が大きい。新しく斜め振り・足踏み・突進からの飛びかかり（グレーの波動）。結晶陣の波は大きく（ジャンプでかわす）、ときどき2回。波動や結晶陣に当たるとノックアップ（1.5秒・ロール不可）→落ちた瞬間にハンマー投げ（80＋鈍重2秒。ロールで抜ける）。振り向きも遅く、ハンマーは打面（紋のある面）で殴るように。背中側に回り込むと、回り込んだ側から振り向きざまの斜め振りで返してくる（ロールで抜ける）。叩きつけはハンマーの頭に魔法陣が出て、陣に触れても30。溜め叩きつけは出だしを早く。ノックアップ中にロールを押すと、ロールは出ずに使ったことになる（連打で解除直後のハンマーを抜けられない）。ストーリーではロールの連打ができない（次まで0.7秒）',
     'ストーリー：第3章のボス「時の砂」（砂時計）を追加。先読みレーザー・通常レーザー・細いレーザーの薙ぎ払い・追いレーザーの陣（輪を撃てば壊せる）・回転薙ぎ払い。15秒ごとに砂が落ちきると衰弱の呪い（5秒の間に補充すると衰弱）。戦いの間は魔力+3',
     'ストーリー：時の砂の体力を800→700に',
@@ -6402,6 +6406,7 @@ ST_BOSS_CIRCLE.hourglass = o => {
    進み具合は localStorage 'mdstory'（お金・持っているカード・倒した回数・ショップの品） */
 
 /* ================= 調整用（ここを変える） ================= */
+const ST_TRIAL = true; // お試し中：全部の章（ボス）を最初から選べて、ボス戦の前後の会話を飛ばす。正式に出す時は false
 const ST_PRICE = {C:40, R:120, E:300, L:700}; // ショップの値段（レア度ごと）。カードごとに決めたい時は ST_PRICE_ID に
 const ST_PRICE_ID = {};
 const ST_REROLL = 30;                         // ショップの品を入れ替える値段
@@ -7449,7 +7454,7 @@ function stWin(){
   const got = []; for (let i = 0; i < cfg.cards[first ? 0 : 1]; i++) { const id = stDrop(cfg.drop); if (id) { stGain(id); got.push(id); } }
   const best = SV.best[ch.boss]; if (!best || time < best) SV.best[ch.boss] = Math.round(time * 10) / 10;
   stRefreshShop(); stSave(); stEndFight(); stApplyDeck();
-  ST.res = {win:true, gold, got, first, time, post:first ? ch.post : null}; ST.st = 'result'; note(cfg.n + ' を倒した！');
+  ST.res = {win:true, gold, got, first, time, post:first && !ST_TRIAL ? ch.post : null}; ST.st = 'result'; note(cfg.n + ' を倒した！');
   if (locked()) document.exitPointerLock(); stRender();
 }
 function stLose(){ // 死にゲー：倒されたらすぐ結果→Enter か R で即リトライ（会話なし）。ボスの残り体力と挑戦回数を見せる
@@ -7473,7 +7478,7 @@ function stFightTick(dt, t){
 
 /* ---------- 画面 ---------- */
 const stEl = document.createElement('div'); stEl.id = 'story'; stEl.hidden = true; document.body.appendChild(stEl);
-const stBarEl = document.createElement('div'); stBarEl.id = 'stbar'; stBarEl.style.display = 'none'; document.body.appendChild(stBarEl);
+const stBarEl = document.createElement('div'); stBarEl.id = 'stboss'; stBarEl.style.display = 'none'; document.body.appendChild(stBarEl);
 const stCss = document.createElement('style'); stCss.textContent = `
 .hb.stboss{display:none!important}
 #story{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,92vw);max-height:86vh;overflow:auto;z-index:70;background:rgba(18,14,36,.95);border:1px solid #8b7bd8;border-radius:14px;padding:16px 18px;color:#ece8f6;font-size:14px;line-height:1.6;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -7487,10 +7492,10 @@ const stCss = document.createElement('style'); stCss.textContent = `
 #story .cd.new{border-color:#ffe27a;box-shadow:0 0 14px rgba(255,220,100,.45)}#story .cd.sold{opacity:.4}#story .cd b{font-size:14px}#story .cd ul{margin:4px 0 6px;padding-left:16px}#story li.g{color:#6ff0a0}#story li.b{color:#ff8a8a}#story li.n{color:#a59fc8}
 #story .talk{font-size:17px;min-height:70px;margin:8px 0}#story .talk .who{color:#c79bff;font-weight:900;margin-bottom:4px}
 #story .deck{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}#story .deck span{background:rgba(255,255,255,.07);border-radius:6px;padding:1px 8px;font-size:12px}
-#stbar{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(560px,70vw);z-index:35;text-align:center;color:#fff;font-weight:900;text-shadow:0 1px 3px #000;pointer-events:none}
-#stbar>div{display:block!important;width:100%}#stbar .bn{font-size:16px;letter-spacing:.1em}#stbar .bg{height:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);border-radius:6px;overflow:hidden;margin-top:3px}#stbar .bg i{display:block!important;height:100%;background:linear-gradient(90deg,#ff5a6a,#ffb347)}
+#stboss{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(560px,70vw);z-index:35;text-align:center;color:#fff;font-weight:900;text-shadow:0 1px 3px #000;pointer-events:none}
+#stboss>div{display:block!important;width:100%}#stboss .bn{font-size:16px;letter-spacing:.1em}#stboss .bg{height:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);border-radius:6px;overflow:hidden;margin-top:3px}#stboss .bg i{display:block!important;height:100%;background:linear-gradient(90deg,#ff5a6a,#ffb347)}
 
-#stbar .bs{font-size:11px;color:#ffe27a;min-height:14px}`;
+#stboss .bs{font-size:11px;color:#ffe27a;min-height:14px}`;
 document.head.appendChild(stCss);
 
 function stBar(e){
@@ -7499,7 +7504,7 @@ function stBar(e){
   stBarEl.innerHTML = `<div class="bn" style="color:${cfg.col}">${cfg.n}${stRage(e) ? '　<span style="color:#ff5a5a">怒り</span>' : ''}</div><div class="bg"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="bs">${Math.ceil(p * cfg.hp)} / ${cfg.hp}　${e.hb.lastChild.textContent || ''}${e.hg ? hgBar(e) : ''}</div>`;
 }
 const stCardBox = (id, cls, extra) => { const c = stCard(id); return `<div class="cd ${cls || ''}"><b>${c.n}</b> ${stRar(c)}<div class="sx">${c.fx || ''}</div><ul>${modLines(c, 1)}</ul>${extra || ''}</div>`; };
-const stUnlocked = i => i === 0 || (SV.clears[ST_CH[i - 1].boss] || 0) > 0;
+const stUnlocked = i => ST_TRIAL || i === 0 || (SV.clears[ST_CH[i - 1].boss] || 0) > 0;
 function stStatsLine(){ // 出撃画面に出す、いまの能力
   return `最大体力 ${Math.round(S.maxHp)}・ダメージ ${fmt(S.dmg)}・弾速 ${fmt(S.speed)}・魔力 ${S.mag}発・詠唱 ${fmt(S.cast)}秒・補充 ${fmt(S.reload)}秒・ロール ${S.charges}回（1回 ${fmt(rollCdNow())}秒でたまる）`;
 }
@@ -7553,7 +7558,7 @@ function stAct(k, i, c){
   if (k === 'sel') { if (ST.sel !== i) ST.pracSel = []; ST.sel = i; stRender(); return; }
   if (k === 'prac') { const L = ST.pracSel = ST.pracSel || []; const j = L.indexOf(c); if (j >= 0) L.splice(j, 1); else L.push(c); stRender(); return; }
   if (k === 'pracgo') { if (!(ST.pracSel || []).length) { note('練習する攻撃を選んでください'); return; } ST.prac = true; ST.only = [...ST.pracSel]; stFight(ST.sel || 0); return; }
-  if (k === 'fight') { ST.prac = false; ST.only = null; i = Number.isInteger(i) ? i : ST.sel || 0; if (!stUnlocked(i)) { note('前の章のボスを倒すと出撃できます（練習はできます）'); return; } const ch = ST_CH[i]; if (!SV.clears[ch.boss] && !(ST.seen || {})[i]) { ST.seen = {...ST.seen, [i]:1}; stTalk(ch.pre, ch.t, () => stFight(i)); } else stFight(i); return; }
+  if (k === 'fight') { ST.prac = false; ST.only = null; i = Number.isInteger(i) ? i : ST.sel || 0; if (!stUnlocked(i)) { note('前の章のボスを倒すと出撃できます（練習はできます）'); return; } const ch = ST_CH[i]; if (!ST_TRIAL && !SV.clears[ch.boss] && !(ST.seen || {})[i]) { ST.seen = {...ST.seen, [i]:1}; stTalk(ch.pre, ch.t, () => stFight(i)); } else stFight(i); return; }
   if (k === 'retry') { stFight(ST.ch); return; }
   if (k === 'hub' || k === 'back') { stHub(); return; }
   if (k === 'cont') { const r = ST.res; ST.res = null; if (r && r.post) stTalk(r.post, ST_CH[ST.ch].t, stHub); else stHub(); return; }
@@ -7775,7 +7780,7 @@ function updatePlayer(dt, t){
       }
     }
   } else {
-    const w = wishDir(), mv = S.move * (now() < (P.tpLock || 0) || P.marCtl ? 0 : 1) * (now() < (P.tslowUntil || 0) ? SENTRY_SLOW : 1) * (staggered() ? STAGGER_MOVE : 1) * (P.ground ? S.groundMove : S.airMove) * ((S.rapidHold2 > 0 && P.casting && !P.flying) ? TORRENT2_MOVE : P.flying ? FLY_MOVE : P.channeling ? CH_MOVE : (P.casting && S.zolt > 0) ? ZOLT_MOVE[Math.min(3, zoltSt(P.castT))] * (zoltSt(P.castT) >= 4 ? ZOLT_FULL_MOVE : 1) : (P.holding && S.mar > 0) ? MAR_MOVE : (P.casting && P.castT < castNow() && (P.ground || !(S.harpy > 0))) ? CAST_MOVE * (1 - (S.castSlow || 0) / 100) : 1) * akLeftMove() * (P.casting && S.castGuard > 0 ? S.guardMove : 1) * (isLast() ? LAST_MOVE : 1) * (P.phantomInv && invisible() ? PHANTOM_MOVE : 1) * (now() < (P.slowUntil || 0) ? P.slowF : 1) * (now() < (P.gslowUntil || 0) ? P.gslowF : 1) /* 鈍重（ストーリーのボスの鈍足。氷結とは別） */ * (now() < (P.stunUntil || 0) ? 0 : 1); vx = w ? w[0] * mv : 0; vz = w ? w[1] * mv : 0;
+    const w = wishDir(), mv = S.move * (now() < (P.tpLock || 0) || P.marCtl ? 0 : 1) * (now() < (P.tslowUntil || 0) ? SENTRY_SLOW : 1) * (staggered() ? STAGGER_MOVE : 1) * (P.ground ? S.groundMove : S.airMove) * ((S.rapidHold2 > 0 && P.casting && !P.flying) ? TORRENT2_MOVE - castSlowK() : P.flying ? FLY_MOVE : P.channeling ? CH_MOVE - castSlowK() : (P.casting && S.zolt > 0) ? (ZOLT_MOVE[Math.min(3, zoltSt(P.castT))] - castSlowK()) * (zoltSt(P.castT) >= 4 ? ZOLT_FULL_MOVE : 1) : (P.holding && S.mar > 0) ? MAR_MOVE - castSlowK() : (P.casting && P.castT < castNow() && (P.ground || !(S.harpy > 0))) ? (CAST_MOVE - castSlowK()) * (1 - (S.castSlow || 0) / 100) : 1) * akLeftMove() * (P.casting && S.castGuard > 0 ? S.guardMove : 1) * (isLast() ? LAST_MOVE : 1) * (P.phantomInv && invisible() ? PHANTOM_MOVE : 1) * (now() < (P.slowUntil || 0) ? P.slowF : 1) * (now() < (P.gslowUntil || 0) ? P.gslowF : 1) /* 鈍重（ストーリーのボスの鈍足。氷結とは別） */ * (now() < (P.stunUntil || 0) ? 0 : 1); vx = w ? w[0] * mv : 0; vz = w ? w[1] * mv : 0;
     // 壁走り
     if (P.ground) { P.wallT = 0; P.lastWall = null; }
     const side = isHeld('left') && !isHeld('right') ? -1 : isHeld('right') && !isHeld('left') ? 1 : 0;
