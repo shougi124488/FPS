@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-14 20:50 · 3de7b4f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 00:42 · b07037e</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4368,6 +4368,8 @@ function applyCross(){ const el = $('#cross'); if (el) el.innerHTML = chSvg(CH.s
 applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
+  {v:'2026-12-14b', d:'12月14日', items:[
+    'イフリート：揺れる炎の弾を鬼火の見た目に。弾は横一列に寄せて出し、出すのと撃つまでを少しゆっくりに。広がる幅は6m。撃つ時に両手を前へ押し出すモーションを追加。炎の形をトゲトゲから丸いしずく型に']},
   {v:'2026-12-14a', d:'12月14日', items:[
     '部屋主が部屋を解散できるように：Tab の「部屋主」タブの「部屋を解散」→「解散する」で、全員が部屋から出て射撃訓練場に戻ります。部屋主との接続が切れた時も、自動で部屋から出るように',
     'ストーリー（お試し中）：第4章のボス「炎の魔人 イフリート」を追加。離れて「揺れる炎」（火の玉4つ。出した側へ多く飛ぶので逆側へ逃げる）、近づくと両手に炎を溜めて火炎放射。当たるとインフェルノ（ダメージが4秒かけて入る。1.5秒止まると消える）']},
@@ -6437,11 +6439,19 @@ ST_BOSS_CIRCLE.hourglass = o => {
 const ST_FM_NAME = 'イフリート';
 const ST_FM = {skin:'#241a1a', dark:'#120c0c', robe:'#5a1416', robeD:'#36090c', trim:'#8a5a2a', horn:'#3a2a26', eye:'#ffcf5a', rune:'#ff8a2a', ghost:'#3a2a5c'};
 function stFmBasic(c, op){ return new THREE.MeshBasicMaterial({color:c, transparent:op < 1, opacity:op || 1, depthWrite:!(op < 1)}); }
-function stFmTongue(sz, h){ // 炎の舌1枚（外が赤、中が橙、芯が黄色の5角すい）
+const ST_FM_DROP = new THREE.LatheGeometry([[0,0],[0.5,0.06],[0.9,0.3],[1,0.58],[0.85,0.9],[0.55,1.2],[0.22,1.42],[0,1.5]].map(([x, y]) => new THREE.Vector2(x, y)), 6); // しずく型の炎（下が丸く、先も鋭すぎない。高さ1.5・太さ1。2026-12-14 ユーザー指示でトゲトゲをやめた）
+function stFmTongue(sz, h){ // 炎の舌1枚（外が赤、中が橙、芯が黄色のしずく型を重ねる）
   const g = new THREE.Group();
-  [['#c81e14',0.85,0.55,1.8],['#ff6a14',0.92,0.38,1.4],['#ffc94a',1,0.2,0.95]].forEach(([c,op,r,hh],i) => {
-    const m = new THREE.Mesh(new THREE.ConeGeometry(r*sz, hh*sz*h, 5), stFmBasic(c, op)); m.position.y = hh*sz*h/2 - 0.05*sz; m.rotation.y = i*0.9; g.add(m); });
+  [['#c81e14',0.85,0.55,1.35],['#ff6a14',0.92,0.4,1.05],['#ffc94a',1,0.25,0.75]].forEach(([c,op,r,hh],i) => {
+    const m = new THREE.Mesh(ST_FM_DROP, stFmBasic(c, op)); m.scale.set(r*sz, hh*sz*h/1.5, r*sz); m.position.y = -0.12*sz*(1 - i*0.3); m.rotation.y = i*0.5; g.add(m); });
   return g;
+}
+function stFmWisp(r){ // 揺れる炎の弾（鬼火）：明るい芯のまわりを3つの炎が回り、うしろ（+x）へ長い尾。進む向きは -x。userData.orbit を回すと炎が回る
+  const g = new THREE.Group(), orbit = new THREE.Group(); g.add(orbit);
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(r*0.55, 6, 4), stFmBasic('#fff6c0', 1)), new THREE.Mesh(new THREE.SphereGeometry(r*0.85, 6, 4), stFmBasic('#ff6a14', 0.55)));
+  for (let i = 0; i < 3; i++) { const o = new THREE.Group(); o.rotation.x = i/3*Math.PI*2; orbit.add(o); const t = stFmTongue(r*0.5, 1.6); t.position.set(r*0.1, r*1.05, 0); t.rotation.z = -1.2; o.add(t); }
+  const tail = stFmTongue(r, 2.4); tail.rotation.z = -Math.PI/2; tail.position.x = r*0.3; g.add(tail);
+  g.userData.orbit = orbit; g.userData.tail = tail; return g;
 }
 function stFmFlame(sz, list, lean){ // 炎のかたまり（大1＋小2）
   const g = new THREE.Group(); g.add(stFmTongue(sz, 1));
@@ -7555,8 +7565,8 @@ function hgBar(e){ const h = e.hg, t = now(); if (!h || h.at !== ST.fightAt) ret
 const IF = { // 数値はここで調整
   cd:[1.0, 1.6], mvAct:0.6, turn:4,                          // 次の攻撃までの間（この間でランダム）・攻撃中に動く速さの倍率・向きを変える速さ。ふだんの速さはプレイヤーの移動速度と同じ（S.move）
   infT:4, infTick:0.25, infStill:1.5,                        // インフェルノ（すべての攻撃）：元のダメージを infT 秒かけて infTick 秒ごとに受ける。infStill 秒止まると消える（止まっている間もダメージは入る）
-  swN:4, swGap:0.1, swWait:0.7, swSpd:13, swR:0.32, swDmg:14, swSway:0.35, swSym:0.3, // 1 揺れる炎：弾の数・1個ずつ出す間・出し終わってから一斉に撃つまで・速さ・大きさ（半径）・ダメージ・揺れる幅（m）・左右対称のパターンの出る割合
-  swOff:[-0.8, 0.5, 1.8, 3.2], swOffSym:[-2, -1.1, 1.1, 2], // 自分の所で弾が通る横の位置（m。出した側が＋）。どの距離にいても自分の所でちょうど幅4mに広がる（遠いほど広がる角度が小さい）／左右対称のパターン（真ん中が空く）
+  swN:4, swGap:0.2, swWait:1.1, swSpd:13, swR:0.32, swDmg:14, swSway:0.35, swSym:0.3, // 1 揺れる炎：弾の数・1個ずつ出す間・出し終わってから一斉に撃つまで・速さ・大きさ（半径）・ダメージ・揺れる幅（m）・左右対称のパターンの出る割合
+  swOff:[-1.2, 0.3, 2.4, 4.8], swOffSym:[-3, -1.6, 1.6, 3], swLat:[0.3, 0.25], swLatSym:[0.38, 0.13], swUp:1.55, swPull:0.35, // 自分の所で弾が通る横の位置（m。出した側が＋）。どの距離にいても自分の所でちょうど幅6mに（2026-12-14 ユーザー指示で4m→6m）／出す所の横の位置 [最初, 1個ごとに足す]・対称の時 [外, 内]（ユーザー指示で寄せた）。どの距離にいても自分の所でちょうど幅6mに広がる（遠いほど広がる角度が小さい）／左右対称のパターン（真ん中が空く）
   ftNear:5, ftCharge:1.5, ftLock:0.35, ftSlow:0.5, ftRange:8, ftAng:0.45, ftT:0.6, ftDmg:26, // 2 近距離の炎（火炎放射）：この距離より近いと使う・溜め・撃つ何秒前に向きを止めるか・溜め中の移動速度の倍率・届く距離・広がり（片側の角度・ラジアン）・噴き出す時間・ダメージ
   rec:{isway:0.4, iflame:0.8}};                              // 攻撃のあとの隙（秒）
 const IF_ATK_JP = {isway:'揺れる炎', iflame:'近距離の炎（火炎放射）'};
@@ -7575,17 +7585,16 @@ function ifInfTick(t, dt){ const L = ST.inf; if (!L || !L.length) return;
 function ifBar(){ const L = ST.inf; if (!L || !L.length) return ''; let s = 0; for (const f of L) s += f.per * f.n;
   return `　<span style="color:#ff8a3a">🔥インフェルノ 残り${Math.ceil(s)}（止まって ${Math.max(0, IF.infStill - (ST.infS || 0)).toFixed(1)}秒で消える）</span>`; }
 function ifBallHit(p, r){ if (P.downUntil) return false; const [mn, mx] = stMeBox(); const cx = Math.max(mn[0], Math.min(p.x, mx[0])), cy = Math.max(mn[1], Math.min(p.y, mx[1])), cz = Math.max(mn[2], Math.min(p.z, mx[2])); return Math.hypot(p.x - cx, p.y - cy, p.z - cz) < r; }
-function ifBall(){ const g = new THREE.Group(), r = IF.swR; // 火の玉（芯が黄色、まわりが橙の6角の玉＋うしろへなびく炎）
-  const a = new THREE.Mesh(IF_BALLG, IF_PM[0]); a.scale.setScalar(r * 0.6); const b = new THREE.Mesh(IF_BALLG, IF_PM[2]); b.scale.setScalar(r); g.add(a, b);
-  const tl = stFmTongue(r * 1.2, 1.4); tl.rotation.z = Math.PI / 2; tl.position.x = 0.1; g.add(tl); g.userData.tail = tl; return g; }
+function ifBall(){ return stFmWisp(IF.swR); } // 火の玉の見た目（鬼火。2026-12-14 ユーザーが案Cを選んだ）
 function ifPose(m, p, dt, rate){ const k = Math.min(1, dt * rate); for (const [j, ax, v] of p) m[j].rotation[ax] += (v - m[j].rotation[ax]) * k; }
 const IF_POSE = {
   idle:[['armR', 'z', 0.15], ['armL', 'z', 0.15], ['armR', 'x', -0.12], ['armL', 'x', 0.12], ['foreR', 'z', 0.3], ['foreL', 'z', 0.3], ['chest', 'z', 0], ['chest', 'y', 0]],
   cast:[['armL', 'z', 1.35], ['armL', 'x', 0.35], ['foreL', 'z', 0.4], ['armR', 'z', 0.25], ['armR', 'x', -0.3], ['foreR', 'z', 0.5], ['chest', 'y', 0.35], ['chest', 'z', 0.08]],
-  throw:[['armL', 'z', 1.6], ['armL', 'x', -0.1], ['foreL', 'z', 0], ['armR', 'z', 0.1], ['armR', 'x', -0.3], ['foreR', 'z', 0.3], ['chest', 'y', -0.25], ['chest', 'z', -0.12]],
+  pull:[['armL', 'z', 0.45], ['armL', 'x', 0.15], ['foreL', 'z', 1.75], ['armR', 'z', 0.45], ['armR', 'x', -0.15], ['foreR', 'z', 1.75], ['chest', 'y', 0], ['chest', 'z', 0.16]], // 撃つ前に両手を胸の前へ引く
+  throw:[['armL', 'z', 1.58], ['armL', 'x', 0.08], ['foreL', 'z', 0.02], ['armR', 'z', 1.58], ['armR', 'x', -0.08], ['foreR', 'z', 0.02], ['chest', 'y', 0], ['chest', 'z', -0.2]], // 両手を前へ押し出す（2026-12-14 ユーザー指示）
   charge:[['armR', 'z', 0.9], ['armL', 'z', 0.9], ['armR', 'x', 0.25], ['armL', 'x', -0.25], ['foreR', 'z', 1.3], ['foreL', 'z', 1.3], ['chest', 'z', 0.15], ['chest', 'y', 0]],
   blow:[['armR', 'z', 1.5], ['armL', 'z', 1.5], ['armR', 'x', 0.12], ['armL', 'x', -0.12], ['foreR', 'z', 0.1], ['foreL', 'z', 0.1], ['chest', 'z', -0.18], ['chest', 'y', 0]]};
-function ifPrep(e){ const m = e.mdl; m.orb.visible = false; m.handL.scale.setScalar(1); m.handR.scale.setScalar(1); ifPose(m, IF_POSE.idle, 1, Infinity); }
+function ifPrep(e, soft){ const m = e.mdl; m.orb.visible = false; m.handL.scale.setScalar(1); m.handR.scale.setScalar(1); if (!soft) ifPose(m, IF_POSE.idle, 1, Infinity); } // soft：攻撃の終わり（姿勢はふだんの動きでなめらかに戻す）
 function ifWeights(dist){ const w = dist < IF.ftNear ? {iflame:4, isway:1} : {isway:3, iflame:0};
   if (ST.only) { for (const k in w) if (!ST.only.includes(k)) w[k] = 0; for (const k of ST.only) if (!w[k] && k in w) w[k] = 1; } return w; }
 function ifTick(e, dt, t, k){ // イフリート：プレイヤーと同じ速さで間合いを保ち、離れていれば揺れる炎、近づかれたら火炎放射。当たると全部インフェルノ
@@ -7608,23 +7617,23 @@ function ifTick(e, dt, t, k){ // イフリート：プレイヤーと同じ速�
   }
   x.t += dt * k; (x.k === 'isway' ? ifSway : ifFlame)(e, x, dt * k, t, dir, dist);
 }
-function ifEnd(e, x){ const a = e.ai; if (x.cf) stFxRm(x.cf); a.act = null; ifPrep(e); a.cd = IF.cd[0] + Math.random() * (IF.cd[1] - IF.cd[0]) + (IF.rec[x.k] || 0); }
+function ifEnd(e, x){ const a = e.ai; if (x.cf) stFxRm(x.cf); a.act = null; ifPrep(e, true); a.cd = IF.cd[0] + Math.random() * (IF.cd[1] - IF.cd[0]) + (IF.rec[x.k] || 0); }
 function ifSway(e, x, dt, t, dir){ // 1 揺れる炎：片側に火の玉を0.1秒ごとに1つずつ4つ出し、0.7秒後に一斉に撃つ。出した側へ多く飛ぶ（幅4mほど）ので逆側へ逃げる。左右対称（真ん中が空く）のパターンもある
   const m = e.mdl, f = e.faceV, L = stLeft(f), T0 = IF.swN * IF.swGap, T1 = T0 + IF.swWait;
   if (!x.bs) { x.sym = Math.random() < IF.swSym; x.s = Math.random() < 0.5 ? 1 : -1; x.bs = []; m.orb.visible = true; stSnd('circle'); }
-  ifPose(m, x.t < T1 ? IF_POSE.cast : IF_POSE.throw, dt, x.t < T1 ? 8 : 14);
-  const slot = i => { const lat = x.sym ? [-1.5, -0.7, 0.7, 1.5][i] : x.s * (0.6 + 0.45 * i), up = x.sym ? 1.7 + 0.25 * (i % 2) : 1.35 + 0.22 * i; return ST.bp.clone().addScaledVector(f, 0.7).addScaledVector(L, lat).setY(ST_C[1] + up); };
+  ifPose(m, x.t < T1 - IF.swPull ? IF_POSE.cast : x.t < T1 ? IF_POSE.pull : IF_POSE.throw, dt, x.t < T1 - IF.swPull ? 8 : x.t < T1 ? 12 : 30);
+  const slot = i => { const lat = x.sym ? [-IF.swLatSym[0], -IF.swLatSym[1], IF.swLatSym[1], IF.swLatSym[0]][i] : x.s * (IF.swLat[0] + IF.swLat[1] * i), up = IF.swUp; /* 横一列（2026-12-14 ユーザー指示：斜めでなく横に並べて寄せる） */ return ST.bp.clone().addScaledVector(f, 0.7).addScaledVector(L, lat).setY(ST_C[1] + up); };
   while (x.bs.length < IF.swN && x.t >= x.bs.length * IF.swGap) { const g = ifBall(), p = slot(x.bs.length); g.position.copy(p); g.scale.setScalar(0.01); x.bs.push({g, p, i:x.bs.length, ph:Math.random() * 6, f:stFx(g, 0)}); }
-  if (x.t < T1) { for (const b of x.bs) { b.p.copy(slot(b.i)); b.g.position.copy(b.p).y += Math.sin(t * 9 + b.ph) * 0.06; b.g.scale.setScalar(Math.min(1, b.g.scale.x + dt * 6)); } return; }
+  if (x.t < T1) { for (const b of x.bs) { b.p.copy(slot(b.i)); b.g.position.copy(b.p).y += Math.sin(t * 9 + b.ph) * 0.06; b.g.scale.setScalar(Math.min(1, b.g.scale.x + dt * 6)); b.g.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), f); b.g.userData.orbit.rotation.x += dt * 8; } return; }
   if (!x.go) { x.go = 1; m.orb.visible = false; stSnd('swing'); // 一斉に撃つ：その時の自分の所を中心に、横へずらした所へまっすぐ（揺れながら）
     const me = new THREE.Vector3(P.pos[0], P.pos[1] + 1.0, P.pos[2]), dd = me.clone().sub(ST.bp).setY(0).normalize(), side = stLeft(dd), off = x.sym ? IF.swOffSym : IF.swOff;
     x.bs.forEach((b, i) => { const tg = me.clone().addScaledVector(side, x.sym ? off[i] : x.s * off[i]), d = tg.sub(b.p).normalize(); b.d = d; b.lat = new THREE.Vector3(-d.z, 0, d.x).normalize(); b.t = 0; b.o = b.p.clone(); b.g.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), d); stFxRm(b.f);
       b.f = stFx(b.g, 4, (F, fdt) => { if (F.done) return; b.t += fdt; const sw = Math.sin(b.t * 10 + b.ph) * IF.swSway * Math.min(1, b.t * 3), np = b.o.clone().addScaledVector(b.d, IF.swSpd * b.t).addScaledVector(b.lat, sw), seg = np.clone().sub(b.g.position), sl = seg.length();
         if (sl > 1e-4 && stWallT([b.g.position.x, b.g.position.y, b.g.position.z], [seg.x / sl, seg.y / sl, seg.z / sl], sl) < Infinity) { spark(np.clone()); F.done = 1; F.dur = F.t + 0.01; return; }
         const p0 = b.g.position.clone(), ns = Math.max(1, Math.ceil(sl / 0.15)); let hp = null; for (let j = 1; j <= ns; j++) { const q = p0.clone().lerp(np, j / ns); if (ifBallHit(q, IF.swR)) { hp = q; break; } } // 速く動いてもすり抜けないように細かく調べる
-        b.g.position.copy(np); b.g.userData.tail.scale.y = 1 + 0.25 * Math.sin(b.t * 30);
+        b.g.position.copy(np); b.g.userData.tail.scale.y = 1 + 0.25 * Math.sin(b.t * 30); b.g.userData.orbit.rotation.x += fdt * 8;
         if (hp) { ifInfHit(IF.swDmg * ST_BOSS[ST.boss.stKind].dmg); spark(np.clone()); F.done = 1; F.dur = F.t + 0.01; } }); }); }
-  if (x.t >= T1 + 0.35) ifEnd(e, x);
+  if (x.t >= T1 + 0.45) ifEnd(e, x);
 }
 function ifFlame(e, x, dt, t, dir, dist){ // 2 近距離の炎（火炎放射）：近づかれたら、両手に炎を溜めて（1.5秒・その間は移動速度−50%）前へ扇形に火炎放射。届く距離8m。横へ外れるか8mより離れる
   const m = e.mdl, C = IF.ftCharge;
