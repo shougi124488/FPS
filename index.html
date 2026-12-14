@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 01:21 · c2223a0</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 01:25 · 84317e3</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4369,7 +4369,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-15a', d:'12月15日', items:[
-    'イフリート：体力800に。炎の壁はジャンプで越えられる足元の炎に（ロールではインフェルノを受ける）。通常攻撃は右手・大技は左手、炎の壁は床に手をついてから走る',
+    'イフリート：体力800に。炎の壁はジャンプで越えられる足元の炎に（ロールではインフェルノを受ける）。通常攻撃は右手・大技は左手、炎の壁は最初の2秒だけ床に手をつく',
     'イフリート：攻撃を追加。「火の玉3つ」（前に3つ並べて0.6秒後に撃つ。自分の所で幅6mに広がり、撃って0.4秒後から少し曲がってくる）と、ふだんの攻撃と同時にしてくる大技3種：「炎の壁」（地面の割れ目を自分へ向けて1秒8mでまっすぐ引く。最長50m、壁で止まる。炎は足元だけ。引き終わって10秒で消える。戦いが始まって10秒は使わない。ダメージ25）、「閃光弾」（1秒手に持ってから投げ、0.5秒後に炸裂。見ていると3秒閃光）、「炎の玉」（1秒持ってからふんわり投げる。投げた時にいた所へ、近いと2秒・遠いと4秒で落ちてくる。床に落ちると3秒間、直径6mの魔法陣が出て、中にいると燃える。ダメージ30）。閃光弾のほかは、当たるとインフェルノ']},
   {v:'2026-12-14b', d:'12月14日', items:[
     'イフリート：インフェルノは止まるまでダメージが続くように（1.5秒止まると消える）。重ねて当たった時は上書きせず、両方のダメージが入る。体力バーの上にインフェルノのアイコン（🔥）が出る。円は止まっている間に減り、数字は重ねがけの数',
@@ -7602,7 +7602,7 @@ function ifBall(){ return stFmWisp(IF.swR); } // 火の玉の見た目（鬼火�
 const IFX = { // 数値はここで調整
   trN:3, trWait:0.6, trOff:[-3, 0, 3], trLat:0.45, trHomeAt:0.4, trHomeR:15, trHomeAng:50 * Math.PI / 180, trTurn:1.4, trDmg:14, // 通常攻撃2：弾の数・出してから撃つまで・自分の所での横の位置（幅6m）・出す所の横の間・誘導が始まるまで（撃ってから）・誘導する範囲（前方の距離・角度）・曲がる速さ（ラジアン/秒）・ダメージ。速さは揺れる炎と同じ（IF.swSpd）
   bigFirst:[4, 6], bigCd:[5, 8],                                // 大技：戦いが始まってから最初の大技まで・次の大技まで（この間でランダム）
-  wlTouch:1.5, wlTouchGo:0.55, wlSpd:8, wlMax:50, wlLife:10, wlCd:10, wlDmg:25, wlW:0.35, wlLow:0.45, wlSeg:0.5, wlHitGap:1, // 炎の壁：床に手をついている時間・手をついてから割れ目が出るまで・引く速さ（m/秒）・最長・引き終わってから消えるまで・使ってから次に使えるまで・ダメージ・当たりの幅（片側）・炎の高さ（見た目も当たりも。ジャンプで越えられる）・1かけらの長さ・同じ壁で続けて当たる間
+  wlTouch:2, wlTouchGo:0.55, wlSpd:8, wlMax:50, wlLife:10, wlCd:10, wlDmg:25, wlW:0.35, wlLow:0.45, wlSeg:0.5, wlHitGap:1, // 炎の壁：床に手をついている時間・手をついてから割れ目が出るまで・引く速さ（m/秒）・最長・引き終わってから消えるまで・使ってから次に使えるまで・ダメージ・当たりの幅（片側）・炎の高さ（見た目も当たりも。ジャンプで越えられる）・1かけらの長さ・同じ壁で続けて当たる間
   flHold:1, flFuse:0.5, flT:3, flDot:0.6,                        // 閃光弾：手に持っている時間・投げてから炸裂まで・閃光の長さ・「見ている」とみなす向き（視線との内積）
   bmHold:1, bmTMin:2, bmTMax:4, bmSpdK:7, bmR:3, bmLife:3, bmDmg:30, bmBallR:0.55}; // 炎の玉：持ってから投げるまで・飛ぶ時間（距離/bmSpdK を最短〜最長におさめる）・魔法陣の半径（直径6m）・魔法陣が出ている時間・ダメージ・玉の当たりの大きさ
 Object.assign(IF_ATK_JP, {itri:'火の玉3つ（少し誘導）', iwall:'大技：炎の壁', iflash:'大技：閃光弾', ibomb:'大技：炎の玉'});
@@ -7638,15 +7638,15 @@ function ifTri(e, x, dt, t){
 function ifBigTick(e, dt, t){
   const a = e.ai; if (a.bigCd === undefined) a.bigCd = IFX.bigFirst[0] + Math.random() * (IFX.bigFirst[1] - IFX.bigFirst[0]);
   a.bigCd -= dt; if (a.bigCd > 0 || t < e.flashUntil) return;
-  if (ST.ifTouch && t < ST.ifTouch.until) return;
-  let ks = IFX_BIG.filter(k => k !== 'iwall' || (t >= (ST.ifWallAt || -99) + IFX.wlCd && !a.act)); // 炎の壁は使ってから10秒は使わない・通常攻撃の最中には出さない（床に手をつくため）
+  if (ST.ifWallPend || (ST.ifTouch && t < ST.ifTouch.until)) return;
+  let ks = IFX_BIG.filter(k => k !== 'iwall' || t >= (ST.ifWallAt || -99) + IFX.wlCd); // 炎の壁は使ってから10秒は使わない
   if (ST.only) ks = ks.filter(k => ST.only.includes(k)); if (!ks.length) { a.bigCd = 1; return; }
   const k = ks[Math.floor(Math.random() * ks.length)]; a.bigCd = IFX.bigCd[0] + Math.random() * (IFX.bigCd[1] - IFX.bigCd[0]); if (ST.only) a.bigCd = Math.min(a.bigCd, 3);
   ({iwall:ifWall, iflash:ifFlash, ibomb:ifBomb})[k](e, t);
 }
 
 /* 炎の壁：床に左手をついてから、地面に細い割れ目を、自分へ向けてまっすぐ引く（1秒で8m・50mか壁で止まる）。炎は足元だけで、視線は通る。いつでもジャンプで越えられる。ロールの無敵では防げない（インフェルノが付く）。引き終わって10秒で消える */
-function ifWall(e, t){ ST.ifWallAt = t; ST.ifTouch = {t0:t, until:t + IFX.wlTouch}; } // まず床に手をつく（ifTouchTick）。手がついたら ifWallGo
+function ifWall(e, t){ if (e.ai.act) { ST.ifWallPend = 1; return; } ST.ifWallPend = 0; ST.ifWallAt = t; ST.ifTouch = {t0:t, until:t + IFX.wlTouch}; } // まず最初の2秒だけ床に手をつく（ifTouchTick）。手がついたら ifWallGo。通常攻撃の最中なら、終わってすぐ（ifTick の !x）
 function ifWallGo(e, h){
   stSnd('wind');
   const d = new THREE.Vector3(P.pos[0] - h.x, 0, P.pos[2] - h.z); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize();
@@ -7728,7 +7728,7 @@ function ifWeights(dist){ const w = dist < IF.ftNear ? {iflame:4, isway:1, itri:
   if (ST.only) { for (const k in w) if (!ST.only.includes(k)) w[k] = 0; for (const k of ST.only) if (!w[k] && k in w) w[k] = 1; } return w; }
 function ifTick(e, dt, t, k){ // イフリート：プレイヤーと同じ速さで間合いを保ち、離れていれば揺れる炎、近づかれたら火炎放射。当たると全部インフェルノ
   const m = e.mdl, a = e.ai; stTrackMe(dt);
-  if (!e.ifr || e.ifr.at !== ST.fightAt) { e.ifr = {at:ST.fightAt}; ST.inf = []; ST.ifL = null; ST.ifTouch = null; ST.ifWallAt = ST.only ? -99 : t; /* 炎の壁は戦いが始まって10秒は使わない（練習ではすぐ使う） */ a.bigCd = undefined; ifPrep(e); a.cd = 1.0; }
+  if (!e.ifr || e.ifr.at !== ST.fightAt) { e.ifr = {at:ST.fightAt}; ST.inf = []; ST.ifL = null; ST.ifTouch = null; ST.ifWallPend = 0; ST.ifWallAt = ST.only ? -99 : t; /* 炎の壁は戦いが始まって10秒は使わない（練習ではすぐ使う） */ a.bigCd = undefined; ifPrep(e); a.cd = 1.0; }
   ifInfTick(t, dt); ifBigTick(e, dt * k, t); /* 大技はふだんの攻撃と同時に */ m.update(t);
   const {dir, dist} = stToMe(e), x = a.act, mv = {...ST_BOSS[e.stKind].mv, spd:S.move || 5};
   stFace(e, x && x.lockD ? x.lockD : dir, dt * k, IF.turn);
@@ -7742,6 +7742,7 @@ function ifTick(e, dt, t, k){ // イフリート：プレイヤーと同じ速�
   m.shinR.rotation.z *= 1 - Math.min(1, dt * 8); m.shinL.rotation.z *= 1 - Math.min(1, dt * 8);
   if (tc) { ifTouchTick(e, tc, dt, t); return; }
   if (!x) {
+    if (ST.ifWallPend) { ifWall(e, t); return; } // 待っていた炎の壁
     ifPose(m, IF_POSE.idle, dt, 6); ifLeft(e, dt, t); a.cd -= dt * k; if (a.cd > 0 || t < e.flashUntil) return;
     const w = ifWeights(dist); if (a.last === 'iflame' && w.isway && !(ST.only && ST.only.length < 2)) w.iflame *= 0.4;
     const ws = Object.entries(w).filter(([, v]) => v > 0); if (!ws.length) return;
