@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 03:33 · ad96202</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 03:40 · 45ace22</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4370,11 +4370,13 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-15a', d:'12月15日', items:[
+    'イフリート：閃光弾は、持っている時と飛んでいる時の見た目を分けた。放すと大きく光って尾を引き、点滅がだんだん速くなる。まわりの輪が玉まで縮んだら爆発',
+    'イフリート：炎の玉が落ちてくるのを少し遅く。火の玉3つはまた曲がってくるように（撃って0.4秒後から）。そのかわり、曲がってくる範囲は弾の前方11m・35°に狭めた',
     'イフリート：揺れる炎はいつも左か右の片側から来るように（左右に分かれて真ん中が空くパターンはなくした）。真ん中を越えて逆側へも少し（1.5m）入ってくるので、炎を出した側と逆へ3mよければ当たらない',
     'イフリート：炎の壁は、割れ目が入ってから0.6秒後に燃えるように。ボスの後ろ側にも同時に割れ目が伸びる。次に使えるまでを10秒→7秒に',
     'イフリート：炎の玉を燃える赤い玉の見た目に。落ちた所に出る魔法陣を直径6m→8mに広げた',
     'イフリート：揺れる炎を幅8mに広げ、弾も少し速く。弾のすき間をなくしたので、炎を出した側と逆へよけないと当たる（1回の列で当たるのは1発だけ）',
-    'イフリート：閃光弾は2秒持ってから、手の前へゆっくり放して1秒後に爆発（こちらへは飛んでこない）。炎の玉は着弾までを速く。火の玉3つは誘導が始まるのを遅く（撃って0.8秒後から）',
+    'イフリート：閃光弾は2秒持ってから、手の前へゆっくり放して1秒後に爆発（こちらへは飛んでこない）。炎の玉は着弾までを少し速く（1.6〜3.2秒）',
     'ワイバーン：体力1000に。氷のブレスは1秒吐く（合計40のまま）。特殊行動「氷の薙ぎ払い」を追加：400削ると飛び上がって3連の氷の玉→崖の外から高台全体を往復で薙ぎ払う（30ダメージ×2と凍結）。できた氷のブロックの陰に隠れれば当たらない',
     'ストーリーに新しいボス：氷晶竜ワイバーン（直径30mの崖の上の高台。落ちたら即死）。氷に当たると凍結（3秒、移動と詠唱が半分）。攻撃は氷の玉・飛んで氷の玉・氷のブレス・突進の4つ。氷のブロックは玉を1回防ぐ盾になる。白い息を吐いて低く構えたら突進',
     'イフリート：体力800に。炎の壁はジャンプで越えられる足元の炎に（ロールではインフェルノを受ける）。通常攻撃は右手・大技は左手、炎の壁は最初の2秒だけ床に手をつく',
@@ -7696,11 +7698,11 @@ function ifBallHit(p, r){ if (P.downUntil) return false; const [mn, mx] = stMeBo
 function ifBall(){ return stFmWisp(IF.swR); } // 火の玉の見た目（鬼火。2026-12-14 ユーザーが案Cを選んだ）
 // ---------- 2026-12-15 仕様書の追加分：通常攻撃2（火の玉3つ）と、大技3種（炎の壁・閃光弾・炎の玉）。大技はふだんの攻撃とは別に、同時にしてくる ----------
 const IFX = { // 数値はここで調整
-  trN:3, trWait:0.6, trOff:[-3, 0, 3], trLat:0.45, trHomeAt:0.8, trHomeR:15, trHomeAng:50 * Math.PI / 180, trTurn:1.4, trSpd:13, trDmg:14, // 通常攻撃2：弾の数・出してから撃つまで・自分の所での横の位置（幅6m）・出す所の横の間・誘導が始まるまで（撃ってから）・誘導する範囲（前方の距離・角度）・曲がる速さ（ラジアン/秒）・速さ（m/秒）・ダメージ
+  trN:3, trWait:0.6, trOff:[-3, 0, 3], trLat:0.45, trHomeAt:0.4, trHomeR:11, trHomeAng:35 * Math.PI / 180, trTurn:1.4, trSpd:13, trDmg:14, // 通常攻撃2：弾の数・出してから撃つまで・自分の所での横の位置（幅6m）・出す所の横の間・誘導が始まるまで（撃ってから）・誘導する範囲（前方の距離・角度）・曲がる速さ（ラジアン/秒）・速さ（m/秒）・ダメージ
   bigFirst:[4, 6], bigCd:[5, 8],                                // 大技：戦いが始まってから最初の大技まで・次の大技まで（この間でランダム）
   wlTouch:2, wlTouchGo:0.55, wlSpd:8, wlMax:50, wlIgnite:0.6, wlLife:10, wlCd:7, wlDmg:25, wlW:0.35, wlLow:0.45, wlSeg:0.5, wlHitGap:1, // 炎の壁：床に手をついている時間・手をついてから割れ目が出るまで・引く速さ（m/秒）・最長・割れ目が入ってから燃え出すまで・引き終わってから消えるまで・使ってから次に使えるまで・ダメージ・当たりの幅（片側）・炎の高さ（見た目も当たりも。ジャンプで越えられる）・1かけらの長さ・同じ壁で続けて当たる間
   flHold:2, flFuse:1, flFwd:1.5, flUp:0.3, flT:3, flDot:0.6,       // 閃光弾：手に持っている時間・手を離れてから炸裂まで・手から前へ飛ぶ距離・上がる高さ・閃光の長さ・「見ている」とみなす向き（視線との内積）
-  bmHold:1, bmTMin:1.2, bmTMax:2.4, bmSpdK:11, bmR:4, bmLife:3, bmDmg:30, bmBallR:0.55}; // 炎の玉：持ってから投げるまで・飛ぶ時間（距離/bmSpdK を最短〜最長におさめる）・魔法陣の半径（直径8m。2026-12-15 ユーザー指示で6m→8m）・魔法陣が出ている時間・ダメージ・玉の当たりの大きさ
+  bmHold:1, bmTMin:1.6, bmTMax:3.2, bmSpdK:9, bmR:4, bmLife:3, bmDmg:30, bmBallR:0.55}; // 炎の玉：持ってから投げるまで・飛ぶ時間（距離/bmSpdK を最短〜最長におさめる）・魔法陣の半径（直径8m。2026-12-15 ユーザー指示で6m→8m）・魔法陣が出ている時間・ダメージ・玉の当たりの大きさ
 Object.assign(IF_ATK_JP, {itri:'火の玉3つ（少し誘導）', iwall:'大技：炎の壁', iflash:'大技：閃光弾', ibomb:'大技：炎の玉'});
 const IFX_BIG = ['iwall', 'iflash', 'ibomb'];
 const IFX_CRACK = new THREE.MeshBasicMaterial({color:'#3a0804'}), IFX_GLOW = new THREE.MeshBasicMaterial({color:'#ff5a1a'});
@@ -7708,7 +7710,7 @@ function ifxLeft(f){ return new THREE.Vector3(-f.z, 0, f.x); }
 function ifxHand(m){ m.g.updateMatrixWorld(true); return m.handL.getWorldPosition(new THREE.Vector3()); } // 大技は左手（2026-12-15 ユーザー指示：通常攻撃は右手、大技は左手）
 function ifxLeftSeq(t, seq){ ST.ifL = seq.map(([d, p]) => [t + d, p]); } // 左手の姿勢を時間で切りかえる [[この秒まで, 姿勢], …]
 
-/* 通常攻撃2：前に火の玉を3つ横に並べて出し、0.6秒後に撃つ。自分の所で幅6mに広がる。撃って0.8秒後から、前方15m・50°の中に自分がいれば少しずつ曲がってくる */
+/* 通常攻撃2：前に火の玉を3つ横に並べて出し、0.6秒後に撃つ。自分の所で幅6mに広がる。撃って0.4秒後から、弾の前方11m・35°の中に自分がいれば少しずつ曲がってくる */
 function ifTri(e, x, dt, t){
   const m = e.mdl, f = e.faceV, L = ifxLeft(f);
   if (!x.bs) { x.bs = []; m.orb.visible = true; stSnd('circle');
@@ -7770,12 +7772,18 @@ function ifFlash(e, t){
   const m = e.mdl; ifxLeftSeq(t, [[IFX.flHold, IF_POSE.holdL], [IFX.flHold + 0.35, IF_POSE.throwL]]); let from = null; // from：手を離れた所（ボスから見た位置）
   const g = new THREE.Group(), b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 0), new THREE.MeshBasicMaterial({color:'#fff7d0'})); g.add(b);
   const fl = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:0.9, depthWrite:false})); fl.visible = false; g.add(fl);
-  stFx(g, IFX.flHold + IFX.flFuse + 0.4, (F) => {
-    if (F.t < IFX.flHold) { b.position.copy(ifxHand(m)).y += 0.2; b.rotation.x += 0.15; const k = 1 + 0.4 * Math.sin(F.t * 25); b.scale.setScalar(k); b.material.color.set(Math.floor(F.t * 8) % 2 ? '#ffffff' : '#ffd27a'); return; } // 手に持っている（光ってチカチカ）
-    if (!from) { from = b.position.clone().sub(ST.bp); b.scale.setScalar(1); stSnd('swing'); }
+  // 持っている時と飛んでいる時を見分けられるように（2026-12-15 ユーザー指示）。持つ：小さい玉と、手のまわりをゆっくり回る薄い輪。飛ぶ：大きい玉・光のにじみ・尾・だんだん速い点滅・玉へ縮んでいく輪（縮みきったら爆発）
+  const mat = (c, o) => new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:o, side:THREE.DoubleSide, depthWrite:false}), halo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 1), mat('#ffe27a', 0.35)), hr = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.012, 4, 20, Math.PI * 1.6), mat('#ffd27a', 0.55)), cr = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 32), mat('#fff0a0', 0.9)), tr = []; let em = 0; halo.visible = cr.visible = false; g.add(halo); g.add(hr); g.add(cr);
+  const bit = (p, v, r, T) => { const q = new THREE.Mesh(IF_PG, mat(Math.random() < 0.5 ? '#ffffff' : '#ffe27a', 0.9)); q.position.copy(p); g.add(q); tr.push({q, v, r, t:0, T}); };
+  stFx(g, IFX.flHold + IFX.flFuse + 0.4, (F, fdt) => {
+    for (const o of tr.slice()) { o.t += fdt; const u = o.t / o.T; if (u >= 1) { g.remove(o.q); tr.splice(tr.indexOf(o), 1); continue; } o.q.position.addScaledVector(o.v, fdt); o.q.scale.setScalar(o.r * (1 - u * 0.8)); o.q.material.opacity = 0.9 * (1 - u); }
+    if (F.t < IFX.flHold) { b.position.copy(ifxHand(m)).y += 0.2; b.rotation.x += 0.15; b.scale.setScalar(0.7 + 0.12 * Math.sin(F.t * 14)); b.material.color.set(Math.floor(F.t * 4) % 2 ? '#ffe9b0' : '#e0a850'); hr.position.copy(b.position); hr.rotation.set(Math.PI / 2 + 0.35 * Math.sin(F.t * 2), 0.3 * Math.cos(F.t * 2), F.t * 3); return; } // 手に持っている（弱めにチカチカ）
+    if (!from) { from = b.position.clone().sub(ST.bp); hr.visible = false; halo.visible = cr.visible = true; stSnd('swing'); for (let i = 0; i < 14; i++) bit(b.position, new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(2.5), 0.06, 0.25); } // 放した瞬間に光がはじける
     const ft = F.t - IFX.flHold;
-    if (ft < IFX.flFuse) { const u = ft / IFX.flFuse; b.position.copy(ST.bp).add(from).addScaledVector(e.faceV, IFX.flFwd * u).y += IFX.flUp * u + Math.sin(u * Math.PI) * 0.25; /* ボスが歩いても、いつも手の前 */ b.rotation.x += 0.12; b.material.color.set(Math.floor(ft * 16) % 2 ? '#ffffff' : '#ffb04a'); return; }
-    if (!F.boom) { F.boom = 1; b.visible = false; fl.visible = true; fl.position.copy(b.position); stSnd('big');
+    if (ft < IFX.flFuse) { const u = ft / IFX.flFuse; b.position.copy(ST.bp).add(from).addScaledVector(e.faceV, IFX.flFwd * u).y += IFX.flUp * u + Math.sin(u * Math.PI) * 0.25; /* ボスが歩いても、いつも手の前 */ b.rotation.x += 0.12; b.rotation.z += 0.08;
+      const on = Math.floor(ft * 5 + ft * ft * 11) % 2; b.scale.setScalar(1.5 + u + (on ? 0.35 : 0)); b.material.color.set(on ? '#ffffff' : '#ffb04a'); halo.position.copy(b.position); halo.scale.setScalar((2.6 + u * 2) * (on ? 1.25 : 1)); halo.material.opacity = on ? 0.5 : 0.25; // だんだん速く点滅
+      cr.position.copy(b.position); cr.quaternion.copy(cam.quaternion); cr.scale.setScalar(1.1 - 0.85 * u); em += fdt * 70; while (em > 1) { em--; bit(b.position, new THREE.Vector3(Math.random() - 0.5, -0.3 - Math.random() * 0.5, Math.random() - 0.5).multiplyScalar(0.5).addScaledVector(e.faceV, -1.6), 0.07 + Math.random() * 0.05, 0.45); } return; }
+    if (!F.boom) { F.boom = 1; b.visible = halo.visible = cr.visible = false; fl.visible = true; fl.position.copy(b.position); stSnd('big');
       const at = b.position.clone(), look = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
       if (!P.downUntil && look.dot(at.clone().sub(cam.position).normalize()) > IFX.flDot && sightClear(cam.position, at)) { const d = IFX.flT * (S.statusRes || 1); P.flashUntil = Math.max(P.flashUntil || 0, now() + d); P.flashLen = d; note('閃光！'); } }
     const u = (ft - IFX.flFuse) / 0.4; fl.scale.setScalar(0.3 + u * 3.5); fl.material.opacity = 0.9 * (1 - u);
@@ -7790,7 +7798,7 @@ function ifMeteor(r){ const g = new THREE.Group(), core = new THREE.Group(), fl 
   for (let i = 0; i < 11; i++) { const a = i * 2.4, h = i < 3 ? 0.75 : 0.5 - (i - 3) / 8 * 0.9, w = Math.sqrt(1 - h * h), m = new THREE.Mesh(IF_MG[2], IF_PM[i % 3]); m.userData = {x:Math.cos(a) * w * r * 0.95, y:h * r, z:Math.sin(a) * w * r * 0.95, ph:i * 1.7}; g.add(m); fl.push(m); }
   g.userData.tick = (dt, t) => { core.rotation.x += dt * 3; core.rotation.z += dt * 1.7; for (const m of fl) { const u = m.userData, k = 0.7 + 0.45 * Math.sin(t * 13 + u.ph) + 0.15 * Math.sin(t * 29 + u.ph * 2), H = r * 1.1 * k; m.scale.set(r * 0.5, H, r * 0.5); m.position.set(u.x, u.y + H * 0.4, u.z); m.rotation.z = -u.x * 0.35 / r; m.rotation.x = u.z * 0.35 / r; } };
   return g; }
-/* 炎の玉：大きな火の玉を1秒持ってから、自分の所へふんわり投げる（1.2〜2.4秒で届く）。床に落ちると3秒間、直径8mの魔法陣が出て、中にいると燃える。ダメージ30 */
+/* 炎の玉：大きな火の玉を1秒持ってから、自分の所へふんわり投げる（1.6〜3.2秒で届く）。床に落ちると3秒間、直径8mの魔法陣が出て、中にいると燃える。ダメージ30 */
 function ifBomb(e, t){
   ifxLeftSeq(t, [[IFX.bmHold, IF_POSE.holdL], [IFX.bmHold + 0.35, IF_POSE.throwL]]);
   const m = e.mdl, ball = ifMeteor(IFX.bmBallR), g = new THREE.Group(), tr = []; let em = 0; g.add(ball); ball.scale.setScalar(0.01); stSnd('circle');
