@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 00:51 · 32899cb</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 00:53 · 7e8b2c7</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4369,7 +4369,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-14b', d:'12月14日', items:[
-    'イフリート：インフェルノは止まるまでダメージが続くように（1.5秒止まると消える）。重ねて当たった時は上書きせず、両方のダメージが入る',
+    'イフリート：インフェルノは止まるまでダメージが続くように（1.5秒止まると消える）。重ねて当たった時は上書きせず、両方のダメージが入る。体力バーの上にインフェルノのアイコン（🔥）が出る。円は止まっている間に減り、数字は重ねがけの数',
     'イフリート：戦いが始まった時に体が地面に埋まっていたのを直した',
     'イフリート：揺れる炎の弾を鬼火の見た目に。弾は横一列に寄せて出し、出すのと撃つまでを少しゆっくりに。広がる幅は6m。撃つ時に両手を前へ押し出すモーションを追加。炎の形をトゲトゲから丸いしずく型に']},
   {v:'2026-12-14a', d:'12月14日', items:[
@@ -7585,6 +7585,7 @@ function ifInfTick(t, dt){ const L = ST.inf; if (!L || !L.length) return;
   for (const f of L) if (f.next < t - 0.5) f.next = t; // ほかのタブを見ていた間などの止まっていた分は、まとめて受けない
   for (const f of L.slice()) while (f.n > 0 && t >= f.next) { f.n--; f.next += IF.infTick; const iv = P.invulUntil; P.invulUntil = 0; stHurt(f.per, false, null); P.invulUntil = iv; /* 燃えているダメージはロールの無敵でも止まらない */ }
   for (let i = L.length - 1; i >= 0; i--) if (L[i].n <= 0) L.splice(i, 1); }
+window.stInfStatus = t => ST.inf && ST.inf.length && ST.st === 'fight' ? ['inferno', t + Math.max(0, IF.infStill - (ST.infS || 0)), ST.inf.length] : null; // 体力バーの上のアイコン：円は止まっている間に減る（動くと満タンに戻る）。数字は重ねがけの数
 function ifBar(){ const L = ST.inf; if (!L || !L.length) return ''; let s = 0; for (const f of L) s += f.per / IF.infTick;
   return `　<span style="color:#ff8a3a">🔥インフェルノ 毎秒${Math.round(s)}（止まって ${Math.max(0, IF.infStill - (ST.infS || 0)).toFixed(1)}秒で消える）</span>`; }
 function ifBallHit(p, r){ if (P.downUntil) return false; const [mn, mx] = stMeBox(); const cx = Math.max(mn[0], Math.min(p.x, mx[0])), cy = Math.max(mn[1], Math.min(p.y, mx[1])), cz = Math.max(mn[2], Math.min(p.z, mx[2])); return Math.hypot(p.x - cx, p.y - cy, p.z - cz) < r; }
@@ -8278,7 +8279,7 @@ function updateSpecial(dt, t){
 }
 const ST_DEF = [ // 自分に付いている状態異常：体力バーの上のアイコン（円が減っていく）と、画面の左右の端の色
   ['poison', '☠', '#5fd147', '毒'], ['rot', '🦠', '#b04ae0', '腐敗'], ['weak', '💔', '#e0608f', '衰弱'], ['curse', '🚫', '#c0213e', '回復阻害'], ['heavy', '⚓', '#c98a2e', '重圧'],
-  ['slow', '❄', '#7fd6ff', '氷結'], ['gslow', '🪨', '#b8a68a', '鈍重'], ['blind', '🌑', '#6b6b80', '目つぶし'], ['flash', '✷', '#ffffff', '閃光'], ['stun', '💫', '#ffd84d', 'スタン'], ['stagger', '🌀', '#ff9f43', 'スタッガー'], ['knockup', '⤒', '#ff8fd0', 'ノックアップ'], ['zap', '⚡', '#f2ff5a', '電気'], ['hex', '☾', '#9b4dff', '呪い'], ['reveal', '👁', '#ff6bd5', '位置バレ'], ['turret', '🎯', '#ff9b3d', 'ロックオン'], ['tslow', '🔻', '#ff9b3d', 'タレット'], ['sorg', '👁', '#b48cff', 'ソルガニール']];
+  ['slow', '❄', '#7fd6ff', '氷結'], ['gslow', '🪨', '#b8a68a', '鈍重'], ['blind', '🌑', '#6b6b80', '目つぶし'], ['flash', '✷', '#ffffff', '閃光'], ['stun', '💫', '#ffd84d', 'スタン'], ['stagger', '🌀', '#ff9f43', 'スタッガー'], ['knockup', '⤒', '#ff8fd0', 'ノックアップ'], ['zap', '⚡', '#f2ff5a', '電気'], ['hex', '☾', '#9b4dff', '呪い'], ['reveal', '👁', '#ff6bd5', '位置バレ'], ['turret', '🎯', '#ff9b3d', 'ロックオン'], ['tslow', '🔻', '#ff9b3d', 'タレット'], ['sorg', '👁', '#b48cff', 'ソルガニール'], ['inferno', '🔥', '#ff6a2a', 'インフェルノ']];
 const stTot = {}; let stSig = '';
 recalc(); syncOpts(); renderHints();
 requestAnimationFrame(step);
@@ -8840,6 +8841,7 @@ function myStatuses(){ // [key, 終わる時刻, スタック]
   if (t < (P.revealedUntil || 0)) out.push(['reveal', P.revealedUntil, 0]);
   if (t < (P.tslowUntil || 0)) out.push(['tslow', P.tslowUntil, 0]);
   if (t < (P.sorgUntil || 0)) out.push(['sorg', P.sorgUntil, Math.round((P.sorgK || 0) * 100)]); // 相手のソルガニールに見られている（数字は溜まり具合%） // セントリーの光線に当たった
+  if (window.stInfStatus) { const x = window.stInfStatus(t); if (x) out.push(x); } // イフリートのインフェルノ（src/story.js）
   if (t < (P.turLockUntil || 0)) out.push(['turret', P.turLockUntil, 0]); // タレットに狙われている // 索敵などで位置を知られている
   return out;
 }
