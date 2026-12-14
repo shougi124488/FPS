@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 01:39 · f7a942d</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 01:43 · d4c3dab</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4370,6 +4370,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-15a', d:'12月15日', items:[
+    'ワイバーン：体力1000に。氷のブレスは1秒吐く（合計40のまま）。特殊行動「氷の薙ぎ払い」を追加：400削ると飛び上がって3連の氷の玉→崖の外から高台全体を往復で薙ぎ払う（30ダメージ×2と凍結）。できた氷のブロックの陰に隠れれば当たらない',
     'ストーリーに新しいボス：氷晶竜ワイバーン（直径30mの崖の上の高台。落ちたら即死）。氷に当たると凍結（3秒、移動と詠唱が半分）。攻撃は氷の玉・飛んで氷の玉・氷のブレス・突進の4つ。氷のブロックは玉を1回防ぐ盾になる。白い息を吐いて低く構えたら突進',
     'イフリート：体力800に。炎の壁はジャンプで越えられる足元の炎に（ロールではインフェルノを受ける）。通常攻撃は右手・大技は左手、炎の壁は最初の2秒だけ床に手をつく',
     'イフリート：攻撃を追加。「火の玉3つ」（前に3つ並べて0.6秒後に撃つ。自分の所で幅6mに広がり、撃って0.4秒後から少し曲がってくる）と、ふだんの攻撃と同時にしてくる大技3種：「炎の壁」（地面の割れ目を自分へ向けて1秒8mでまっすぐ引く。最長50m、壁で止まる。炎は足元だけ。引き終わって10秒で消える。戦いが始まって10秒は使わない。ダメージ25）、「閃光弾」（1秒手に持ってから投げ、0.5秒後に炸裂。見ていると3秒閃光）、「炎の玉」（1秒持ってからふんわり投げる。投げた時にいた所へ、近いと2秒・遠いと4秒で落ちてくる。床に落ちると3秒間、直径6mの魔法陣が出て、中にいると燃える。ダメージ30）。閃光弾のほかは、当たるとインフェルノ']},
@@ -6642,7 +6643,7 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
     mv:{spd:3.6, strafe:2.6, near:8, far:13, tooFar:99}},
   ifrit:{n:'炎の魔人 イフリート', hp:800, sz:1, gold:[360, 120], cards:[2, 1], drop:{C:45, R:38, E:14, L:3}, dmg:1, col:'#ff8a3a', model:'ifrit', // 2026-12-14 ユーザー指定：遠距離型（離れて揺れる炎、近づかれたら火炎放射で追い返す）・動く速さはプレイヤーと同じ（spd は使わず S.move）・攻撃は全部インフェルノ（IF）
     mv:{spd:5, strafe:3, near:9, far:14, tooFar:99}},
-  wyvern:{n:'氷晶竜 ワイバーン', hp:900, sz:1.9, gold:[420, 140], cards:[2, 1], drop:{C:40, R:40, E:16, L:4}, dmg:1, col:'#8fe6ff', model:'wyvern', // 2026-12-15 ユーザーの手書き仕様書：氷の玉で凍結・突進で吹っ飛び・崖の上の高台（落ちたら即死）。数値は WY
+  wyvern:{n:'氷晶竜 ワイバーン', hp:1000, sz:1.9, gold:[420, 140], cards:[2, 1], drop:{C:40, R:40, E:16, L:4}, dmg:1, col:'#8fe6ff', model:'wyvern', /* 体力1000：2026-12-15 ユーザー指示 */ // 2026-12-15 ユーザーの手書き仕様書：氷の玉で凍結・突進で吹っ飛び・崖の上の高台（落ちたら即死）。数値は WY
     mv:{spd:4.5, strafe:2.6, near:8, far:14, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
 const SH = {cd:[1.3, 0.85], // 次の攻撃までの間 [通常, 怒り]（ふだんの動きの速さ・保つ距離は ST_BOSS の mv）
   ryWind:[0.9, 0.75], ryT:0.25, ryGo:3, ryGoCast:6, ryDmg:20,           // A 両手斬り（溜め・回る時間・回りながら進む距離・詠唱中の距離・回転の刃・最後の交差斬り）
@@ -7903,13 +7904,15 @@ const WY = { // 数値はここで調整（仕様書にない数字は仮）
   inT:2, inLand:0.5, inFar:46, inH:15, startR:8,                 // 登場：崖の外から飛んでくる時間・着地してから動き出すまで・出てくる所の遠さと高さ・降りる所（真ん中からの距離）。この間は無敵で攻撃しない
   b1Wind:0.6, gap:0.3, rec:0.5, ballR:0.45, ballSpd:24, ballDmg:40, // 氷吐き1：首を上に引く溜め・2発の間・撃ったあと・玉の半径・速さ・ダメージ
   flyH:4, flyWind:1, flyUp:0.7, flyDown:0.6, iceP:0.6,           // 氷吐き2：飛び上がる高さ・飛び始めてから撃つまで・上がりきるまで・降りる時間・床に当たった玉が氷のブロックになる確率（1発ごと）
-  brWind:1, brT:0.8, brTick:0.2, brN:4, brDmg:10, brLen:8, brAng:30 * Math.PI / 180, brH:2.5, brFrom:1.2, brRec:0.6, // 氷のブレス（振り下ろし）：首を上げる溜め・吐く時間・ダメージの間・回数・1回のダメージ（合計40）・届く距離・広がり（片側30°＝幅60°）・高さ・扇の始まり（体の中心から前へ）・あとの隙
+  brWind:1, brT:1, brTick:0.2, brN:5, brDmg:8, brLen:8, brAng:30 * Math.PI / 180, brH:2.5, brFrom:1.2, brRec:0.6, // 氷のブレス（振り下ろし）：首を上げる溜め・吐く時間・ダメージの間・回数・1回のダメージ（合計40）・届く距離・広がり（片側30°＝幅60°）・高さ・扇の始まり（体の中心から前へ）・あとの隙
   frzT:3,                                                        // 凍結：続く時間。移動と詠唱が −50%（main.js の FRZ_K）。重ねず、時間を延ばすだけ
   rsWind:1.5, rsLock:1, rsT:1.2, rsSpd:18, rsDmg:35, rsRec:0.9, rsPuff:[0.35, 0.95], rsLen:[-1.6, 3.0], rsW:0.95, rsH:2.6, // 突進：構え・始まる何秒前に向きを決めるか・続く時間・速さ・ダメージ・あとの隙・構えの間に白い息を出す時（前兆だけ。当たりなし）・体の当たり（うしろ〜前・片側の幅・高さ）
   kbSpd:20, kbT:0.6, kbUp:6,                                     // 突進の吹っ飛び：速さ・時間・上へ
+  spHp:0.6, spUp:1, spH:6, spGap:0.5, spBack:2, spOut:17, spFly:4, spDown:0.7, spLow:4, spSweep:2, spAng:65 * Math.PI / 180, spLen:35, spDmg:30, spTop:3.5, // 特殊行動1（氷の薙ぎ払い）：体力がこの割合を切ったら（1000のうち400削られたら）・飛び上がる時間・高さ・3連の玉の間・自分の何m後ろをねらうか・縁の外の所（真ん中からの距離）・そこまで飛ぶ時間・降りる時間・薙ぐ時の高さ・片道の時間・角度（片側）・届く距離・ダメージ（行きと帰りで1回ずつ＝合計60）・当たる高さ
   iceW:1.2, iceH:1.6, iceMax:6, iceLife:20,                      // 氷のブロック：幅・高さ・同時に出る数・溶けるまで
   R:15, kill:8};                                                 // 高台の半径（直径30m）・床から何m下に落ちたら即死か
-const WY_ATK_JP = {wice1:'氷吐き1（地上から2発）', wice2:'氷吐き2（飛んで2発・氷のブロック）', wbrz:'氷のブレス（振り下ろし）', wrush:'突進'};
+const WY_ATK_JP = {wice1:'氷吐き1（地上から2発）', wice2:'氷吐き2（飛んで2発・氷のブロック）', wbrz:'氷のブレス（振り下ろし）', wrush:'突進', wsp:'特殊行動：氷の薙ぎ払い'};
+const WY_GATES = [[1, 0], [-1, 0], [0, 1], [0, -1]]; // 東・西・南・北
 const WY_START = [ST_C[0], ST_C[1], ST_C[2] + 10], WY_SKY = new THREE.Color('#2a4468');
 
 /* ステージ：直径30mの丸い高台。まわりは崖で、さくも見えない壁もない */
@@ -7934,6 +7937,7 @@ function stArena(cliff){ // 闘技場を切りかえる（cliff：崖の上の�
 const WY_OCT = new THREE.OctahedronGeometry(1, 0), WY_ICO = new THREE.IcosahedronGeometry(1, 0), WY_ICOE = new THREE.EdgesGeometry(WY_ICO), WY_EDGE = new THREE.LineBasicMaterial({color:'#ffffff'});
 const WY_BALLM = new THREE.MeshBasicMaterial({color:'#8fe6ff', transparent:true, opacity:0.65, depthWrite:false}), WY_TAILM = new THREE.MeshBasicMaterial({color:'#c8f4ff', transparent:true, opacity:0.35, depthWrite:false}), WY_ICEM = new THREE.MeshPhongMaterial({color:'#a8e8ff', emissive:'#1c4a66', flatShading:true, shininess:40, transparent:true, opacity:0.82}), WY_SHARDM = new THREE.MeshBasicMaterial({color:'#d8f8ff', transparent:true, opacity:0.85});
 const WY_BRM = ['#ffffff', '#d8f6ff', '#a4e6ff'].map(c => new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:0.55, depthWrite:false}));
+const WY_BEAMG = new THREE.CylinderGeometry(0.15, 1.5, 1, 10, 1, true), WY_LINEG = new THREE.BoxGeometry(1, 0.06, 0.7); // 薙ぎ払いのブレス（細い方が口）・床の線
 const WY_ICEG = new THREE.CylinderGeometry(WY.iceW * 0.5, WY.iceW * 0.66, WY.iceH, 6), WY_ICEE = new THREE.EdgesGeometry(WY_ICEG);
 function wyShatter(at, n, sp){ // 割れた氷のかけら（見た目だけ）
   const g = new THREE.Group(), L = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(WY_OCT, WY_SHARDM), a = Math.random() * Math.PI * 2; m.position.copy(at).add(new THREE.Vector3((Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 0.6)); m.scale.set(0.07, 0.07 + Math.random() * 0.16, 0.07); g.add(m); L.push({m, v:new THREE.Vector3(Math.cos(a) * sp * Math.random(), sp * (0.4 + Math.random() * 0.8), Math.sin(a) * sp * Math.random())}); }
@@ -7941,26 +7945,26 @@ function wyShatter(at, n, sp){ // 割れた氷のかけら（見た目だけ）
 function wyIceRm(b){ const i = (ST.ice || []).indexOf(b); if (i < 0) return; ST.ice.splice(i, 1); scene.remove(b.m); const j = boxes.indexOf(b); if (j >= 0) boxes.splice(j, 1); gridBuild(); }
 function wyIceClear(){ for (const b of (ST.ice || []).slice()) wyIceRm(b); ST.ice = []; }
 function wyIceBreak(b){ wyShatter(b.m.position.clone(), 16, 5); stSnd('big'); wyIceRm(b); }
-function wyIceAt(x, z, d){ // 床の (x, z) に氷のブロックを作る。自分やボスの体に重なる時は、玉の進む向きへずらす
+function wyIceAt(x, z, d, force){ // 床の (x, z) に氷のブロックを作る。自分やボスの体に重なる時は、玉の進む向きへずらす
   const h = WY.iceW / 2, cy = ST_C[1], f = new THREE.Vector3(d.x, 0, d.z); if (f.lengthSq() < 1e-4) f.set(1, 0, 0); f.normalize();
   const over = () => (Math.abs(x - P.pos[0]) < h + PR + 0.05 && Math.abs(z - P.pos[2]) < h + PR + 0.05) || (Math.abs(x - ST.bp.x) < h + stBR() + 0.1 && Math.abs(z - ST.bp.z) < h + stBR() + 0.1);
-  for (let i = 0; i < 12 && over(); i++) { x += f.x * 0.25; z += f.z * 0.25; }
-  if (over() || Math.hypot(x - ST_C[0], z - ST_C[2]) > WY.R - 0.9 || ST.ice.some(b => Math.hypot(b.x - x, b.z - z) < WY.iceW)) return null; // 縁の外・ほかのブロックの上には作らない
-  while (ST.ice.length >= WY.iceMax) { wyShatter(ST.ice[0].m.position.clone(), 8, 3); wyIceRm(ST.ice[0]); } // 多すぎる時は古い物から割れる
+  for (let i = 0; i < 12 && !force && over(); i++) { x += f.x * 0.25; z += f.z * 0.25; }
+  if (!force && over() || Math.hypot(x - ST_C[0], z - ST_C[2]) > WY.R - 0.9 || !force && ST.ice.some(b => Math.hypot(b.x - x, b.z - z) < WY.iceW)) return null; // 縁の外・ほかのブロックの上には作らない
+  while (ST.ice.length >= WY.iceMax) { const q = ST.ice.find(b => !b.keep) || ST.ice[0]; wyShatter(q.m.position.clone(), 8, 3); wyIceRm(q); } // 多すぎる時は古い物から割れる
   const m = new THREE.Mesh(WY_ICEG, WY_ICEM); m.add(new THREE.LineSegments(WY_ICEE, WY_EDGE)); m.position.set(x, cy + WY.iceH / 2, z); m.rotation.y = Math.random() * 3; scene.add(m);
   const b = {mn:[x - h, cy, z - h], mx:[x + h, cy + WY.iceH, z + h], t:0, st:true, ice:1, m, x, z, born:now()}; ST.ice.push(b); boxes.push(b); gridBuild(); return b; }
-function wyIceTick(t){ for (const b of ST.ice.slice()) { const a = t - b.born, k = Math.min(1, 0.2 + a * 5) * Math.min(1, Math.max(0.02, (WY.iceLife - a) / 1.5)); b.m.scale.set(1, k, 1); b.m.position.y = ST_C[1] + WY.iceH / 2 * k; if (a >= WY.iceLife) wyIceRm(b); } } // 生える・溶ける
+function wyIceTick(t){ for (const b of ST.ice.slice()) { const a = b.keep ? Math.min(t - b.born, WY.iceLife - 1.5) : t - b.born, k = Math.min(1, 0.2 + a * 5) * Math.min(1, Math.max(0.02, (WY.iceLife - a) / 1.5)); b.m.scale.set(1, k, 1); b.m.position.y = ST_C[1] + WY.iceH / 2 * k; if (a >= WY.iceLife) wyIceRm(b); } } // 生える・溶ける
 
 /* 凍結：移動と詠唱が半分（main.js が P.frzUntil を見る）。かかり直したら時間を延ばすだけ */
 function wyFreeze(){ if (now() >= (P.frzUntil || 0)) note('凍結！ 移動と詠唱が半分に'); P.frzUntil = Math.max(P.frzUntil || 0, now() + WY.frzT * (S.statusRes || 1)); }
-function wyBall(o, d, mk){ // 氷の玉：まっすぐ速い。mk：床に当たった所に氷のブロックを作ることがある（氷吐き2）
+function wyBall(o, d, mk){ // 氷の玉：まっすぐ速い。mk：true＝床に当たった所に氷のブロックを作ることがある（氷吐き2）、{x, z}＝その所に必ず作る（特殊行動。自分や別のブロックに当たっても）
   const g = new THREE.Group(), b = new THREE.Mesh(WY_ICO, WY_BALLM); b.scale.setScalar(WY.ballR); b.add(new THREE.LineSegments(WY_ICOE, WY_EDGE)); g.add(b); const core = new THREE.Mesh(WY_ICO, WY_SHARDM); core.scale.setScalar(WY.ballR * 0.5); g.add(core);
   for (let i = 1; i <= 4; i++) { const q = new THREE.Mesh(WY_ICO, WY_TAILM); q.position.copy(d).multiplyScalar(-0.38 * i); q.scale.setScalar(WY.ballR * (0.85 - i * 0.17)); g.add(q); } g.position.copy(o); stSnd('swing');
   return stFx(g, 3, (F, dt) => { b.rotation.x += dt * 9; b.rotation.y += dt * 6; const L = WY.ballSpd * dt, n = Math.max(1, Math.ceil(L / 0.2)), s = L / n, da = [d.x, d.y, d.z];
     for (let i = 0; i < n; i++) { const p = g.position, oa = [p.x, p.y, p.z]; let h = null, ht = Infinity; for (const x of boxesSeg(oa, da, s)) { const t = segBox(oa, da, s, x.mn, x.mx, x.ice ? WY.ballR * 0.6 : 0); if (t < ht) { ht = t; h = x; } }
-      if (h) { p.addScaledVector(d, ht); stFxRm(F); if (h.ice) { wyIceBreak(h); return; } wyShatter(p.clone(), 9, 4); if (mk && h.fl && d.y < 0 && p.y > ST_C[1] - 0.1 && Math.random() < WY.iceP) wyIceAt(p.x, p.z, d); return; }
+      if (h) { p.addScaledVector(d, ht); stFxRm(F); if (h.ice && !h.keep) wyIceBreak(h); else wyShatter(p.clone(), 9, 4); if (mk && mk.x !== undefined) { wyIceForce(mk); return; } if (h.ice) return; if (mk && h.fl && d.y < 0 && p.y > ST_C[1] - 0.1 && Math.random() < WY.iceP) wyIceAt(p.x, p.z, d); return; }
       p.addScaledVector(d, s);
-      if (ifBallHit(p, WY.ballR)) { const inv = now() < P.invulUntil; stHurt(WY.ballDmg, false, new THREE.Vector3(d.x, 0, d.z).normalize()); if (!inv) wyFreeze(); wyShatter(p.clone(), 9, 4); stFxRm(F); return; } } }); }
+      if (ifBallHit(p, WY.ballR)) { const inv = now() < P.invulUntil; stHurt(WY.ballDmg, false, new THREE.Vector3(d.x, 0, d.z).normalize()); if (!inv) wyFreeze(); wyShatter(p.clone(), 9, 4); stFxRm(F); if (mk && mk.x !== undefined) wyIceForce(mk); return; } } }); }
 function wyMouth(e){ stPlace(e); e.mdl.g.updateMatrixWorld(true); return e.mdl.hit.bite.getWorldPosition(new THREE.Vector3()); }
 function wyShoot(e, mk){ const o = wyMouth(e); wyBall(o, stChest().sub(o).normalize(), mk); }
 function wyPuff(e){ // 突進の前兆：口から白い息が少し「フッ」と出る（当たりなし・口の前1〜1.5mで消える）
@@ -7992,7 +7996,7 @@ function wyIn(v){ const x = v.x - ST_C[0], z = v.z - ST_C[2], r = Math.hypot(x, 
 function wyStep(dx, dz){ const b = ST.bp, r = stBR(), h = 2.6; let ok = true; const c = bodyHit(b.x, b.y + 0.05, b.z, r, h); if (c && c.ice) wyIceBreak(c); // 体に重なった氷は割る（着地した所など）
   if (!bodyHit(b.x + dx, b.y + 0.05, b.z, r, h)) b.x += dx; else ok = false; if (!bodyHit(b.x, b.y + 0.05, b.z + dz, r, h)) b.z += dz; else ok = false; return !wyIn(b) && ok; }
 function wyWeights(dist){ const w = dist < 7 ? {wrush:4, wice1:1, wice2:1.5} : dist > 10 ? {wrush:1.2, wice1:3, wice2:2.5} : {wrush:2, wice1:2, wice2:2}; w.wbrz = dist >= 6 && dist <= 10 ? 5 : 0; // 氷のブレスは8m前後で出やすい
-  if (ST.only) for (const k in w) w[k] = ST.only.includes(k) ? 1 : 0; return w; }
+  if (ST.only) w.wsp = 0; /* 練習では体力に関係なく出せる */ if (ST.only) for (const k in w) w[k] = ST.only.includes(k) ? 1 : 0; return w; }
 function wyTick(e, dt, t, k){ // ワイバーン：間合いを保って歩き、氷の玉を吐く・飛んで吐く・氷のブレス・突進
   const m = e.mdl, a = e.ai, T = t - ST.fightAt; stTrackMe(dt); wyIceTick(t);
   if (!e.wy) { e.wy = {ph:0}; a.cd = 0.8; }
@@ -8004,7 +8008,8 @@ function wyTick(e, dt, t, k){ // ワイバーン：間合いを保って歩き�
     wyPose(m, u < 0.88 ? 'fly' : 'land', dt, 8, {flap:u < 1 ? Math.sin(T * 13) * 0.55 : 0}); return; }
   if (!w.in) { w.in = 1; e.dmgK = null; ST.bp.y = y0; if (Math.hypot(ST.bp.x - ST_C[0], ST.bp.z - ST_C[2]) > WY.R) ST.bp.set(ST_C[0], y0, ST_C[2] - WY.startR); }
   const {dir, dist} = stToMe(e), x = a.act;
-  if (x) { x.t += dt * k; ({wice1:wyIce1, wice2:wyIce2, wbrz:wyBreath, wrush:wyRush})[x.k](e, x, dt * k, t, dir); return; }
+  if (x) { x.t += dt * k; ({wice1:wyIce1, wice2:wyIce2, wbrz:wyBreath, wrush:wyRush, wsp:wySpecial})[x.k](e, x, dt * k, t, dir); return; }
+  if (!w.sp && !ST.only && e.hp <= BOT_HP * WY.spHp) { a.act = {k:'wsp', t:0}; a.last = 'wsp'; return; } // 特殊行動1：今の攻撃が終わったらすぐ・1回だけ
   stFace(e, dir, dt * k, WY.turn); const v = stKeepDist(ST_BOSS[e.stKind].mv, dir, dist, a.sd || 1).multiplyScalar(dt * k), sp = Math.hypot(v.x, v.z) / Math.max(dt, 1e-4);
   if (!wyStep(v.x, v.z)) { w.bl = (w.bl || 0) + dt; if (w.bl > 0.4) { w.bl = 0; a.sd = -(a.sd || 1); } } if (Math.random() < dt * 0.25) a.sd = -(a.sd || 1);
   w.ph += dt * k * (1.5 + sp * 1.1); const g = Math.min(1, sp / 2.5); wyPose(m, 'idle', dt, 6, {sw:Math.sin(w.ph) * 0.4 * g, bob:-Math.abs(Math.cos(w.ph)) * 0.08 * g, flap:Math.sin(t * 2) * 0.05});
@@ -8024,7 +8029,7 @@ function wyIce2(e, x, dt, t, dir){ // 氷吐き2：羽ばたいて4m飛び上が
 function wyInFan(f){ // 氷のブレスの扇の中に自分がいるか（前方8m・左右30°・高さ2.5m）。氷のブロックの陰なら当たらない
   const o = ST.bp.clone().addScaledVector(f, WY.brFrom), dx = P.pos[0] - o.x, dz = P.pos[2] - o.z, r = Math.hypot(dx, dz); if (P.downUntil || P.pos[1] > ST_C[1] + WY.brH || P.pos[1] < ST_C[1] - PH) return false;
   if (r > WY.brLen || (r > 0.6 && (dx * f.x + dz * f.z) / r < Math.cos(WY.brAng))) return false; return r < 0.6 || stWallT([o.x, ST_C[1] + 1.1, o.z], [dx / r, 0, dz / r], r) === Infinity; }
-function wyBreath(e, x, dt, t, dir){ // 氷のブレス：首と頭を持ち上げて1秒ため、上から下へ振り下ろしながら前へ吐く。向きは溜め終わりに決まる。0.2秒ごとに4回（合計40）
+function wyBreath(e, x, dt, t, dir){ // 氷のブレス：首と頭を持ち上げて1秒ため、上から下へ振り下ろしながら前へ吐く。向きは溜め終わりに決まる。0.2秒ごとに5回（合計40）
   const T1 = WY.brWind, T2 = T1 + WY.brT, f = e.faceV;
   if (!x.g) { x.g = new THREE.Group(); x.ps = []; x.n = 0; x.em = 0; stSnd('circle');
     stFx(x.g, WY.brWind + WY.brT + 1, (F, fdt) => { for (const q of x.ps.slice()) { q.t += fdt; const u = q.t / q.T; if (u >= 1) { x.g.remove(q.m); x.ps.splice(x.ps.indexOf(q), 1); continue; } q.m.position.copy(q.a).lerp(q.b, u); q.m.scale.setScalar(q.in ? q.r * (1 - u * 0.7) : q.r * (0.4 + u * 1.6)); q.m.rotation.x += fdt * 6; } }); }
@@ -8049,6 +8054,41 @@ function wyRush(e, x, dt, t, dir){ // 突進：1.5秒構える（白い息が前
     if (!x.end && x.t >= W + WY.rsT) x.end = x.t; if (x.end) stSnd('big');
     x.ph = (x.ph || 0) + dt * 16; wyPose(e.mdl, 'rush', dt, 14, {sw:Math.sin(x.ph) * 0.6, bob:-Math.abs(Math.cos(x.ph)) * 0.1}); return; }
   wyPose(e.mdl, x.t < x.end + 0.35 ? 'land' : 'idle', dt, 8); if (x.t >= x.end + WY.rsRec) wyEnd(e); }
+/* 特殊行動1「氷の薙ぎ払い」：体力が400削られたら1回だけ。6mへ飛び上がって3連の氷の玉（落ちた所に必ずブロック）→ 東西南北のどれかの崖の外へ飛ぶ → 4mまで降りて、高台全体を右から左・左から右へ薙ぐ。ブロックの陰（ボスの反対側）にいれば当たらない */
+function wySpot(x, z){ // (x, z) の近くで、氷のブロックを置ける所（縁の内側・自分やほかのブロックと重ならない）
+  const C = ST_C, lim = WY.R - 1.1, g = WY.iceW / 2 + PR + 0.05, ok = (a, b) => Math.hypot(a - C[0], b - C[2]) <= lim && !(Math.abs(a - P.pos[0]) < g && Math.abs(b - P.pos[2]) < g) && !ST.ice.some(q => Math.hypot(q.x - a, q.z - b) < WY.iceW + 0.7);
+  const r = Math.hypot(x - C[0], z - C[2]); if (r > lim) { x = C[0] + (x - C[0]) / r * lim; z = C[2] + (z - C[2]) / r * lim; }
+  for (let d = 0; d < 9; d += 0.4) for (let i = 0; i < (d ? 16 : 1); i++) { const a = i / 16 * Math.PI * 2, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; if (ok(X, Z)) return [X, Z]; } return [x, z]; }
+function wyIceForce(q){ const [x, z] = wySpot(q.x, q.z), b = wyIceAt(x, z, new THREE.Vector3(1, 0, 0), true); if (b) b.keep = 1; return b; }
+function wyBlocked(r, dx, dz){ return stWallT([ST.bp.x, Math.max(ST_C[1] + 0.2, P.pos[1] + 1.1), ST.bp.z], [dx, 0, dz], r) < Infinity; } // ボスと自分の間に氷のブロックがあるか（横から見た高さは自分の胸）
+function wySweepFx(e, x, dt, f){ // 薙ぎ払いの見た目：口から伸びる太いブレスと、床を走る白い線。床の線と粒はブロックの所で止まる＝陰は安全
+  const o = wyMouth(e), far = ST.bp.clone().addScaledVector(f, WY.spLen).setY(ST_C[1] + 0.6), d = far.clone().sub(o), L = d.length(), k = 1 + 0.1 * Math.sin(now() * 45);
+  x.bm.visible = x.ln.visible = true; x.bm.position.copy(o).addScaledVector(d, 0.5); x.bm.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.clone().normalize()); x.bm.scale.set(k, L, k);
+  const r0 = Math.max(0, 17 - WY.R), len = Math.min(WY.spLen, stWallT([ST.bp.x, ST_C[1] + 0.8, ST.bp.z], [f.x, 0, f.z], WY.spLen)), end = Math.min(len, 17 + WY.R); x.ln.position.copy(ST.bp).setY(ST_C[1] + 0.05).addScaledVector(f, (r0 + end) / 2); x.ln.rotation.y = Math.atan2(-f.z, f.x); x.ln.scale.set(Math.max(0.1, end - r0), 1, k);
+  x.em += dt; while (x.em > 0.004) { x.em -= 0.004; const r = r0 + Math.random() * Math.max(0.1, end - r0), a = ST.bp.clone().addScaledVector(f, r).setY(ST_C[1] + 0.2 + Math.random() * 2); x.add({a, b:a.clone().addScaledVector(f, Math.min(1.6, Math.max(0, len - r))).add(new THREE.Vector3(0, 0.4, 0)), r:0.16 + Math.random() * 0.14, T:0.28}); } }
+function wySpecial(e, x, dt, t, dir){
+  const C = ST_C, f = e.faceV, T1 = WY.spUp, T2 = T1 + 0.3, T3 = T2 + WY.spGap * 2 + 0.5, T4 = T3 + WY.spFly, T5 = T4 + WY.spDown, T6 = T5 + 0.3, T7 = T6 + WY.spSweep, T8 = T7 + 0.15, T9 = T8 + WY.spSweep, T10 = T9 + 0.3, T11 = T10 + 1.6, sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, flap = Math.sin(x.t * 12) * 0.55;
+  if (!x.g) { e.wy.sp = 1; x.g = new THREE.Group(); x.ps = []; x.n = 0; x.em = 0; x.hit = {}; x.p0 = ST.bp.clone(); x.gate = WY_GATES[ST.wyGate ?? Math.floor(Math.random() * 4)]; stSnd('wind'); note('ワイバーンが舞い上がった！ 氷の陰に隠れろ');
+    x.bm = new THREE.Mesh(WY_BEAMG, WY_BRM[1]); x.ln = new THREE.Mesh(WY_LINEG, WY_BRM[0]); x.bm.visible = x.ln.visible = false; x.g.add(x.bm); x.g.add(x.ln);
+    x.add = q => { q.m = new THREE.Mesh(WY_ICO, WY_BRM[Math.floor(Math.random() * 3)]); q.m.position.copy(q.a); q.m.scale.setScalar(q.r); q.t = 0; x.g.add(q.m); x.ps.push(q); };
+    x.fx = stFx(x.g, 0, (F, fdt) => { for (const q of x.ps.slice()) { q.t += fdt; const u = q.t / q.T; if (u >= 1) { x.g.remove(q.m); x.ps.splice(x.ps.indexOf(q), 1); continue; } q.m.position.copy(q.a).lerp(q.b, u); q.m.scale.setScalar(q.r * (q.in ? 1 - u * 0.7 : 0.6 + u)); } }); }
+  x.bm.visible = x.ln.visible = false; const b = ST.bp;
+  if (x.t < T3) { // 6mまで飛び上がって、3連の氷の玉
+    stFace(e, dir, dt, 5); b.y = C[1] + WY.spH * sm(x.t / T1); const s = (x.t - T2) / WY.spGap, w = s - Math.round(Math.max(0, Math.min(2, s)));
+    wyPose(e.mdl, x.t < 0.4 ? 'fly' : s > -0.1 / WY.spGap && w > -0.12 && w < 0.35 ? 'flySpit' : s < 2.3 ? 'flyDraw' : 'fly', dt, 16, {flap});
+    while (x.n < 3 && x.t >= T2 + x.n * WY.spGap) { x.n++; const [tx, tz] = wySpot(P.pos[0] + dir.x * WY.spBack, P.pos[2] + dir.z * WY.spBack), o = wyMouth(e); wyBall(o, new THREE.Vector3(tx, C[1], tz).sub(o).normalize(), {x:tx, z:tz}); } return; }
+  const G = new THREE.Vector3(C[0] + x.gate[0] * WY.spOut, C[1] + WY.spH, C[2] + x.gate[1] * WY.spOut), In = new THREE.Vector3(-x.gate[0], 0, -x.gate[1]);
+  if (x.t < T4) { if (!x.p1) x.p1 = b.clone(); const u = (x.t - T3) / WY.spFly, go = G.clone().sub(x.p1).setY(0); b.copy(x.p1).lerp(G, sm(u)); b.y += Math.sin(x.t * 5) * 0.15; stFace(e, u < 0.75 && go.lengthSq() > 1 ? go.normalize() : In, dt, 4); wyPose(e.mdl, 'fly', dt, 8, {flap}); return; } // 縁の外へ飛んでいく
+  if (x.t < T6) { b.set(G.x, C[1] + WY.spH + (WY.spLow - WY.spH) * sm((x.t - T4) / WY.spDown), G.z); stFace(e, In.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -WY.spAng), dt, 5); wyPose(e.mdl, 'flyDraw', dt, 9, {flap:flap * 0.6}); // 4mまで降りて、右端を向いてためる
+    x.em += dt; while (x.em > 0.03) { x.em -= 0.03; const q = wyMouth(e); x.add({in:1, a:q.clone().add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(1.1)), b:q, r:0.12, T:0.25}); } return; }
+  if (x.t < T9) { b.set(G.x, C[1] + WY.spLow, G.z); const ps = x.t < T8 ? 0 : 1, u = ps ? (x.t - T8) / WY.spSweep : Math.min(1, (x.t - T6) / WY.spSweep), an = WY.spAng * (ps ? 1 - 2 * u : 2 * u - 1); // 行き：右→左、帰り：左→右（ボスから見て。角度は＋が左）
+    e.faceV = In.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), an); wyPose(e.mdl, 'flySpit', dt, 12, {flap:flap * 0.6}); if (x.ps0 !== ps) { x.ps0 = ps; x.an = an; stSnd('beam'); }
+    const dx = P.pos[0] - b.x, dz = P.pos[2] - b.z, r = Math.hypot(dx, dz), v = new THREE.Vector3(dx / r, 0, dz / r), pa = Math.atan2(In.z * v.x - In.x * v.z, In.x * v.x + In.z * v.z), m = (PR + 0.25) / r;
+    if (!x.hit[ps] && !P.downUntil && r < WY.spLen && P.pos[1] > C[1] - PH && P.pos[1] < C[1] + WY.spTop && pa > Math.min(x.an, an) - m && pa < Math.max(x.an, an) + m && !wyBlocked(r, v.x, v.z)) { x.hit[ps] = 1; const inv = now() < P.invulUntil; stHurt(WY.spDmg, false, v); if (!inv) wyFreeze(); } // 行きと帰りで1回ずつ
+    x.an = an; wySweepFx(e, x, dt, e.faceV); return; }
+  if (x.t < T10) { wyPose(e.mdl, 'fly', dt, 8, {flap}); return; }
+  if (!x.p2) { x.p2 = b.clone(); x.q2 = new THREE.Vector3(C[0] + x.gate[0] * 7, C[1], C[2] + x.gate[1] * 7); } const u = (x.t - T10) / (T11 - T10); b.copy(x.p2).lerp(x.q2, sm(u)); b.y = x.p2.y + (C[1] - x.p2.y) * sm(u * u); stFace(e, dir, dt, 4); wyPose(e.mdl, u < 0.85 ? 'fly' : 'land', dt, 9, {flap:u < 0.95 ? flap : 0}); // 高台へ戻って着地
+  if (u >= 1) { b.copy(x.q2); stSnd('big'); wyStep(0, 0); for (const q of ST.ice) if (q.keep) { q.keep = 0; q.born = Math.max(q.born, t - WY.iceLife + 4); } stFxRm(x.fx); wyEnd(e); } }
 function wyFell(){ if (!ST.cliff || P.downUntil || P.pos[1] > ST_C[1] - WY.kill) return; ST.fell = 1; P.hp = 0; P.downUntil = now() + 1.2; note('崖から落ちた…'); } // 床から8m下まで落ちたら即死
 
 /* ---------- 戦い ---------- */
