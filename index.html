@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 03:40 · 45ace22</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 03:43 · 18df43c</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4370,10 +4370,11 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-15a', d:'12月15日', items:[
+    'イフリート：炎の壁を決まった行動に。戦いが始まってすぐと、そのあと10秒ごとに必ず出す。20秒残るので、いつも2本ある中で戦う。割れ目が入ってから燃えるまでは1秒',
     'イフリート：閃光弾は、持っている時と飛んでいる時の見た目を分けた。放すと大きく光って尾を引き、点滅がだんだん速くなる。まわりの輪が玉まで縮んだら爆発',
     'イフリート：炎の玉が落ちてくるのを少し遅く。火の玉3つはまた曲がってくるように（撃って0.4秒後から）。そのかわり、曲がってくる範囲は弾の前方11m・35°に狭めた',
     'イフリート：揺れる炎はいつも左か右の片側から来るように（左右に分かれて真ん中が空くパターンはなくした）。真ん中を越えて逆側へも少し（1.5m）入ってくるので、炎を出した側と逆へ3mよければ当たらない',
-    'イフリート：炎の壁は、割れ目が入ってから0.6秒後に燃えるように。ボスの後ろ側にも同時に割れ目が伸びる。次に使えるまでを10秒→7秒に',
+    'イフリート：炎の壁は、先に割れ目が入ってから燃えるように。ボスの後ろ側にも同時に割れ目が伸びる',
     'イフリート：炎の玉を燃える赤い玉の見た目に。落ちた所に出る魔法陣を直径6m→8mに広げた',
     'イフリート：揺れる炎を幅8mに広げ、弾も少し速く。弾のすき間をなくしたので、炎を出した側と逆へよけないと当たる（1回の列で当たるのは1発だけ）',
     'イフリート：閃光弾は2秒持ってから、手の前へゆっくり放して1秒後に爆発（こちらへは飛んでこない）。炎の玉は着弾までを少し速く（1.6〜3.2秒）',
@@ -7700,12 +7701,12 @@ function ifBall(){ return stFmWisp(IF.swR); } // 火の玉の見た目（鬼火�
 const IFX = { // 数値はここで調整
   trN:3, trWait:0.6, trOff:[-3, 0, 3], trLat:0.45, trHomeAt:0.4, trHomeR:11, trHomeAng:35 * Math.PI / 180, trTurn:1.4, trSpd:13, trDmg:14, // 通常攻撃2：弾の数・出してから撃つまで・自分の所での横の位置（幅6m）・出す所の横の間・誘導が始まるまで（撃ってから）・誘導する範囲（前方の距離・角度）・曲がる速さ（ラジアン/秒）・速さ（m/秒）・ダメージ
   bigFirst:[4, 6], bigCd:[5, 8],                                // 大技：戦いが始まってから最初の大技まで・次の大技まで（この間でランダム）
-  wlTouch:2, wlTouchGo:0.55, wlSpd:8, wlMax:50, wlIgnite:0.6, wlLife:10, wlCd:7, wlDmg:25, wlW:0.35, wlLow:0.45, wlSeg:0.5, wlHitGap:1, // 炎の壁：床に手をついている時間・手をついてから割れ目が出るまで・引く速さ（m/秒）・最長・割れ目が入ってから燃え出すまで・引き終わってから消えるまで・使ってから次に使えるまで・ダメージ・当たりの幅（片側）・炎の高さ（見た目も当たりも。ジャンプで越えられる）・1かけらの長さ・同じ壁で続けて当たる間
+  wlTouch:2, wlTouchGo:0.55, wlSpd:8, wlMax:50, wlIgnite:1, wlFirst:0.9, wlEvery:10, wlLife:20, wlFade:0.8, wlDmg:25, wlW:0.35, wlLow:0.45, wlSeg:0.5, wlHitGap:1, // 炎の壁：床に手をついている時間・手をついてから割れ目が出るまで・引く速さ（m/秒）・最長・割れ目が入ってから燃え出すまで・戦いが始まってから最初の1回まで・そのあとの間（決まった行動。2026-12-15 ユーザー指示）・残る時間・消えかけの時間・ダメージ・当たりの幅（片側）・炎の高さ（見た目も当たりも。ジャンプで越えられる）・1かけらの長さ・同じ壁で続けて当たる間
   flHold:2, flFuse:1, flFwd:1.5, flUp:0.3, flT:3, flDot:0.6,       // 閃光弾：手に持っている時間・手を離れてから炸裂まで・手から前へ飛ぶ距離・上がる高さ・閃光の長さ・「見ている」とみなす向き（視線との内積）
   bmHold:1, bmTMin:1.6, bmTMax:3.2, bmSpdK:9, bmR:4, bmLife:3, bmDmg:30, bmBallR:0.55}; // 炎の玉：持ってから投げるまで・飛ぶ時間（距離/bmSpdK を最短〜最長におさめる）・魔法陣の半径（直径8m。2026-12-15 ユーザー指示で6m→8m）・魔法陣が出ている時間・ダメージ・玉の当たりの大きさ
-Object.assign(IF_ATK_JP, {itri:'火の玉3つ（少し誘導）', iwall:'大技：炎の壁', iflash:'大技：閃光弾', ibomb:'大技：炎の玉'});
-const IFX_BIG = ['iwall', 'iflash', 'ibomb'];
-const IFX_CRACK = new THREE.MeshBasicMaterial({color:'#3a0804'}), IFX_GLOW = new THREE.MeshBasicMaterial({color:'#ff5a1a'});
+Object.assign(IF_ATK_JP, {itri:'火の玉3つ（少し誘導）', iwall:'炎の壁（10秒ごと）', iflash:'大技：閃光弾', ibomb:'大技：炎の玉'});
+const IFX_BIG = ['iflash', 'ibomb']; // ランダムに出す大技（炎の壁は ifWallTick で10秒ごと）
+const IF_BOXG = new THREE.BoxGeometry(1, 1, 1), IFX_CRACK = new THREE.MeshBasicMaterial({color:'#3a0804'}), IFX_GLOW = new THREE.MeshBasicMaterial({color:'#ff5a1a'});
 function ifxLeft(f){ return new THREE.Vector3(-f.z, 0, f.x); }
 function ifxHand(m){ m.g.updateMatrixWorld(true); return m.handL.getWorldPosition(new THREE.Vector3()); } // 大技は左手（2026-12-15 ユーザー指示：通常攻撃は右手、大技は左手）
 function ifxLeftSeq(t, seq){ ST.ifL = seq.map(([d, p]) => [t + d, p]); } // 左手の姿勢を時間で切りかえる [[この秒まで, 姿勢], …]
@@ -7736,30 +7737,34 @@ function ifTri(e, x, dt, t){
 function ifBigTick(e, dt, t){
   const a = e.ai; if (a.bigCd === undefined) a.bigCd = IFX.bigFirst[0] + Math.random() * (IFX.bigFirst[1] - IFX.bigFirst[0]);
   a.bigCd -= dt; if (a.bigCd > 0 || t < e.flashUntil) return;
-  if (ST.ifWallPend || (ST.ifTouch && t < ST.ifTouch.until)) return;
-  let ks = IFX_BIG.filter(k => k !== 'iwall' || t >= (ST.ifWallAt || -99) + IFX.wlCd); // 炎の壁は使ってから7秒は使わない
+  if (ST.ifWallPend || (ST.ifTouch && t < ST.ifTouch.until) || t > ST.ifWallAt - IFX.flHold - 0.4) return; // 左手を使うので、炎の壁と重ならないようにする
+  let ks = IFX_BIG;
   if (ST.only) ks = ks.filter(k => ST.only.includes(k)); if (!ks.length) { a.bigCd = 1; return; }
   const k = ks[Math.floor(Math.random() * ks.length)]; a.bigCd = IFX.bigCd[0] + Math.random() * (IFX.bigCd[1] - IFX.bigCd[0]); if (ST.only) a.bigCd = Math.min(a.bigCd, 3);
-  ({iwall:ifWall, iflash:ifFlash, ibomb:ifBomb})[k](e, t);
+  ({iflash:ifFlash, ibomb:ifBomb})[k](e, t);
 }
 
-/* 炎の壁：床に左手をついてから、地面に細い割れ目を、自分へ向けてと、ちょうど逆側（ボスの後ろ）へ、同時にまっすぐ引く（1秒で8m・50mか壁で止まる）。割れ目が入ってから0.6秒後に、手の所から順に燃え出す（燃えるまでは当たらない。2026-12-15 ユーザー指示）。炎は足元だけで、視線は通る。いつでもジャンプで越えられる。ロールの無敵では防げない（インフェルノが付く）。引き終わって10秒で消える */
-function ifWall(e, t){ if (e.ai.act) { ST.ifWallPend = 1; return; } ST.ifWallPend = 0; ST.ifWallAt = t; ST.ifTouch = {t0:t, until:t + IFX.wlTouch}; } // まず最初の2秒だけ床に手をつく（ifTouchTick）。手がついたら ifWallGo。通常攻撃の最中なら、終わってすぐ（ifTick の !x）
+/* 炎の壁：床に左手をついてから、地面に細い割れ目を、自分へ向けてと、ちょうど逆側（ボスの後ろ）へ、同時にまっすぐ引く（1秒で8m・50mか壁で止まる）。割れ目が入ってから1秒後に、手の所から順に燃え出す（燃えるまでは当たらない。2026-12-15 ユーザー指示）。炎は足元だけで、視線は通る。いつでもジャンプで越えられる。ロールの無敵では防げない（インフェルノが付く）。出てから20秒で消える。10秒ごとに出るので、いつも2本ある（次の次が出るまでは消えない） */
+function ifWallTick(t){ if (t < ST.ifWallAt) return; ST.ifWallAt += IFX.wlEvery; ST.ifWallPend = 1; } // 決まった行動：戦いが始まってすぐと、そのあと10秒ごと。出すのが少し遅れても、次の予定はずらさない
+function ifWall(e, t){ ST.ifWallPend = 0; ST.ifTouch = {t0:t, until:t + IFX.wlTouch}; } // まず最初の2秒だけ床に手をつく（ifTouchTick）。手がついたら ifWallGo。通常攻撃の最中なら、終わってすぐ（ifTick の !x）
 function ifWallGo(e, h){
   stSnd('wind');
   const d = new THREE.Vector3(P.pos[0] - h.x, 0, P.pos[2] - h.z); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize();
-  const o = new THREE.Vector3(h.x, ST_C[1], h.z), W = {end:null, hitAt:-99}, g = new THREE.Group(), y0 = ST_C[1];
+  const o = new THREE.Vector3(h.x, ST_C[1], h.z), g = new THREE.Group(), y0 = ST_C[1];
+  const bar = (A, hgt, w, y, m) => { const q = new THREE.Mesh(IF_BOXG, m); q.userData = {A, hgt, w, y}; q.rotation.y = Math.atan2(-A.d.z, A.d.x); g.add(q); return q; };
   const arms = [d, d.clone().negate()].map(v => ({d:v, len:0, segs:[], max:Math.min(IFX.wlMax, stWallT([o.x, y0 + 0.3, o.z], [v.x, 0, v.z], IFX.wlMax))})); // 自分の側と、逆側
+  const bars = arms.flatMap(A => [bar(A, 0.02, 0.16, 0.012, IFX_CRACK), bar(A, 0.03, 0.06, 0.02, IFX_GLOW)]); // 割れ目（暗い線と光る線）
+  const W = {id:ST.ifWallN++, end:null, hitAt:-99, arms}, cap = arms.reduce((n, A) => n + Math.ceil(A.max / IFX.wlSeg) + 1, 0); g.userData.W = W;
+  const fl = [0, 1, 2].map(j => { const q = new THREE.InstancedMesh(IF_PG, IF_PM[j], cap); q.frustumCulled = false; q.count = 0; g.add(q); return q; }), M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), Sc = new THREE.Vector3(); // 炎は2本分ずっと出ているので、まとめて描く
   stFx(g, 0, (F, fdt) => {
-    if (W.end === null) { for (const A of arms) A.len = Math.min(A.max, A.len + IFX.wlSpd * fdt); if (arms.every(A => A.len >= A.max)) W.end = F.t; } // 両方引き終わってから数えるので、消えるのは同時
-    for (const A of arms) while (A.segs.length * IFX.wlSeg < A.len) { const i = A.segs.length, c = o.clone().addScaledVector(A.d, (i + 0.5) * IFX.wlSeg), s = new THREE.Group(); s.position.copy(c); s.rotation.y = Math.atan2(-d.z, d.x); g.add(s);
-      const cr = new THREE.Mesh(new THREE.BoxGeometry(IFX.wlSeg * 1.02, 0.02, 0.16), IFX_CRACK); cr.position.y = 0.012; s.add(cr); const gl = new THREE.Mesh(new THREE.BoxGeometry(IFX.wlSeg * 1.02, 0.03, 0.06), IFX_GLOW); gl.position.y = 0.02; s.add(gl); // 割れ目
-      const fl = []; for (let j = 0; j < 3; j++) { const p = new THREE.Mesh(IF_PG, IF_PM[j % 3]); p.visible = false; p.position.set((j - 1) * 0.16, 0, (Math.random() - 0.5) * 0.18); s.add(p); fl.push({m:p, ph:Math.random() * 6}); }
-      A.segs.push({s, born:F.t, fl}); }
-    const gone = W.end !== null && F.t > W.end + IFX.wlLife, fade = W.end !== null ? Math.max(0, Math.min(1, (W.end + IFX.wlLife - F.t) / 0.8)) : 1;
-    for (const A of arms) for (const q of A.segs) { const age = Math.max(0, F.t - q.born - IFX.wlIgnite), h = IFX.wlLow * Math.min(1, age * 4) * fade; q.h = h; // 見た目も当たりも足元の炎だけ（視線は通る・いつでもジャンプで越えられる）
-      q.fl.forEach((u, j) => { u.m.visible = age > 0; const k = 0.85 + 0.25 * Math.sin(F.t * 12 + u.ph); u.m.scale.set(0.14 * k + 0.02, Math.max(0.01, h * 0.55 * k), 0.12 * k + 0.02); u.m.position.y = h * 0.5 * k; u.m.rotation.y += fdt * 3; }); }
-    if (gone) { stFxRm(F); return; }
+    for (const A of arms) { A.len = Math.min(A.max, A.len + IFX.wlSpd * fdt); while (A.segs.length * IFX.wlSeg < A.len) A.segs.push({c:o.clone().addScaledVector(A.d, (A.segs.length + 0.5) * IFX.wlSeg), born:F.t, h:0, ph:[0, 1, 2].map(() => Math.random() * 6), z:[0, 1, 2].map(() => (Math.random() - 0.5) * 0.18)}); }
+    for (const q of bars) { const u = q.userData; q.position.copy(o).addScaledVector(u.A.d, u.A.len / 2).y += u.y; q.scale.set(Math.max(0.01, u.A.len), u.hgt, u.w); }
+    if (W.end === null && F.t >= IFX.wlLife && (ST.ifWallN - W.id > 2 || F.t > IFX.wlLife + 6)) W.end = F.t; // 20秒たって、次の次が出ていたら消える
+    const fade = W.end === null ? 1 : 1 - (F.t - W.end) / IFX.wlFade; if (fade <= 0) { fl.forEach(q => q.dispose()); stFxRm(F); return; }
+    if (fade < 1) bars.forEach(q => { q.scale.z = q.userData.w * fade; });
+    let n = 0; for (const A of arms) for (const q of A.segs) { const age = F.t - q.born - IFX.wlIgnite; if (age <= 0) { q.h = 0; continue; } const h = q.h = IFX.wlLow * Math.min(1, age * 4) * fade; // 見た目も当たりも足元の炎だけ（視線は通る・いつでもジャンプで越えられる）
+      for (let j = 0; j < 3; j++) { const k = 0.85 + 0.25 * Math.sin(F.t * 12 + q.ph[j]); V.set(q.c.x + d.x * (j - 1) * 0.16 - d.z * q.z[j], q.c.y + h * 0.5 * k, q.c.z + d.z * (j - 1) * 0.16 + d.x * q.z[j]); Sc.set(0.14 * k + 0.02, Math.max(0.01, h * 0.55 * k), 0.12 * k + 0.02); fl[j].setMatrixAt(n, M.compose(V, Qn.setFromAxisAngle(UP, age * 3), Sc)); } n++; }
+    for (const q of fl) { q.count = n; q.instanceMatrix.needsUpdate = true; }
     // 当たり：割れ目の線からの距離が幅の中で、足元が炎の高さより低い
     const px = P.pos[0] - o.x, pz = P.pos[2] - o.z, perp = Math.abs(px * d.z - pz * d.x);
     for (const A of arms) { const along = px * A.d.x + pz * A.d.z; if (!P.downUntil && along > -0.3 && along < A.len + 0.3 && perp < IFX.wlW + PR && F.t - W.hitAt >= IFX.wlHitGap) { const q = A.segs[Math.max(0, Math.min(A.segs.length - 1, Math.floor(along / IFX.wlSeg)))];
@@ -7844,8 +7849,8 @@ function ifWeights(dist){ const w = dist < IF.ftNear ? {iflame:4, isway:1, itri:
   if (ST.only) { for (const k in w) if (!ST.only.includes(k)) w[k] = 0; for (const k of ST.only) if (!w[k] && k in w) w[k] = 1; } return w; }
 function ifTick(e, dt, t, k){ // イフリート：プレイヤーと同じ速さで間合いを保ち、離れていれば揺れる炎、近づかれたら火炎放射。当たると全部インフェルノ
   const m = e.mdl, a = e.ai; stTrackMe(dt);
-  if (!e.ifr || e.ifr.at !== ST.fightAt) { e.ifr = {at:ST.fightAt}; ST.inf = []; ST.ifL = null; ST.ifTouch = null; ST.ifWallPend = 0; ST.ifWallAt = ST.only ? -99 : t; /* 炎の壁は戦いが始まって10秒は使わない（練習ではすぐ使う） */ a.bigCd = undefined; ifPrep(e); a.cd = 1.0; }
-  ifInfTick(t, dt); ifBigTick(e, dt * k, t); /* 大技はふだんの攻撃と同時に */ m.update(t);
+  if (!e.ifr || e.ifr.at !== ST.fightAt) { e.ifr = {at:ST.fightAt}; ST.inf = []; ST.ifL = null; ST.ifTouch = null; ST.ifWallPend = 0; ST.ifWallN = 0; ST.ifWallAt = ST.only && !ST.only.includes('iwall') ? Infinity : t + IFX.wlFirst; a.bigCd = undefined; ifPrep(e); a.cd = 1.0; }
+  ifInfTick(t, dt); ifWallTick(t); ifBigTick(e, dt * k, t); /* 大技はふだんの攻撃と同時に */ m.update(t);
   const {dir, dist} = stToMe(e), x = a.act, mv = {...ST_BOSS[e.stKind].mv, spd:S.move || 5};
   stFace(e, x && x.lockD ? x.lockD : dir, dt * k, IF.turn);
   let v;
