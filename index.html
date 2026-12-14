@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 03:12 · 1606aaf</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 03:17 · 2e3ef0a</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4370,6 +4370,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-15a', d:'12月15日', items:[
+    'イフリート：揺れる炎が左右に分かれて来る時、真ん中寄りにも揺れて入ってくるように（真ん中でじっとしていれば当たらない）',
     'イフリート：炎の壁は、割れ目が入ってから0.6秒後に燃えるように。ボスの後ろ側にも同時に割れ目が伸びる。次に使えるまでを10秒→7秒に',
     'イフリート：炎の玉を燃える赤い玉の見た目に。落ちた所に出る魔法陣を直径6m→8mに広げた',
     'イフリート：揺れる炎を幅8mに広げ、弾も少し速く。弾のすき間をなくしたので、炎を出した側と逆へよけないと当たる（1回の列で当たるのは1発だけ）',
@@ -7671,7 +7672,7 @@ const IF = { // 数値はここで調整
   cd:[1.0, 1.6], mvAct:0.6, turn:4,                          // 次の攻撃までの間（この間でランダム）・攻撃中に動く速さの倍率・向きを変える速さ。ふだんの速さはプレイヤーの移動速度と同じ（S.move）
   infT:4, infTick:0.25, infStill:1.5,                        // インフェルノ（すべての攻撃）：infT 秒で元のダメージになる速さで、infTick 秒ごとに止まるまで受け続ける。重ねて当たると全部足される（2026-12-15 ユーザー指示）。infStill 秒止まると全部消える（止まっている間もダメージは入る）
   swOut:0.8, swWait:1.1, swSpd:15, swR:0.32, swDmg:14, swSway:0.35, swSym:0.3, // 1 揺れる炎：全部出し終わるまでの時間（弾の数は swOff の数）・出し終わってから一斉に撃つまで・速さ・大きさ（半径）・ダメージ・揺れる幅（m。全部そろって揺れるので、すき間は変わらない）・左右対称のパターンの出る割合
-  swOff:[-0.3, 0.7, 1.7, 2.7, 3.7, 4.7, 5.7, 6.7, 7.7], swOffSym:[-4, -3.2, -2.4, -1.6, 1.6, 2.4, 3.2, 4], swLat:[0.3, 0.13], swLatSym:[0.13, 0.12], swUp:1.55, swPull:0.35, // 自分の所で弾が通る横の位置（m。出した側が＋）。どの距離にいても自分の所でちょうど幅8m（2026-12-15 ユーザー指示で6m→8m・正しい側によけないと食らう）。弾の間は 2×(swR＋PR)＝1.24m より狭く＝すり抜けられない／対称のパターン（真ん中が空く）／出す所の横の位置 [最初, 1個ごとに足す]・対称の時 [内側, 1個ごとに足す]
+  swOff:[-0.3, 0.7, 1.7, 2.7, 3.7, 4.7, 5.7, 6.7, 7.7], swOffSym:[-4, -3.05, -2.1, -1.2, 1.2, 2.1, 3.05, 4], swLat:[0.3, 0.13], swLatSym:[0.13, 0.12], swUp:1.55, swPull:0.35, // 自分の所で弾が通る横の位置（m。出した側が＋）。どの距離にいても自分の所でちょうど幅8m（2026-12-15 ユーザー指示で6m→8m・正しい側によけないと食らう）。弾の間は 2×(swR＋PR)＝1.24m より狭く＝すり抜けられない／対称のパターン（真ん中が空く）は、swSway だけ外から揺れて入ってきて、自分の所でちょうどこの位置になる。真ん中から左右に約0.6mまでは当たらない（2026-12-15 ユーザー指示：中央側にも来る）／出す所の横の位置 [最初, 1個ごとに足す]・対称の時 [内側, 1個ごとに足す]
   ftNear:5, ftCharge:1.5, ftLock:0.35, ftSlow:0.5, ftRange:8, ftAng:0.45, ftT:0.6, ftDmg:26, // 2 近距離の炎（火炎放射）：この距離より近いと使う・溜め・撃つ何秒前に向きを止めるか・溜め中の移動速度の倍率・届く距離・広がり（片側の角度・ラジアン）・噴き出す時間・ダメージ
   rec:{isway:0.4, iflame:0.8, itri:0.4}};                              // 攻撃のあとの隙（秒）
 const IF_ATK_JP = {isway:'揺れる炎', iflame:'近距離の炎（火炎放射）'};
@@ -7878,8 +7879,8 @@ function ifSway(e, x, dt, t, dir){ // 1 揺れる炎：片側に火の玉を横�
   if (x.t < T1) { for (const b of x.bs) { b.p.copy(slot(b.i)); b.g.position.copy(b.p).y += Math.sin(t * 9 + b.ph) * 0.06; b.g.scale.setScalar(Math.min(1, b.g.scale.x + dt * 6)); b.g.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), f); b.g.userData.orbit.rotation.x += dt * 8; } return; }
   if (!x.go) { x.go = 1; m.orb.visible = false; stSnd('swing'); // 一斉に撃つ：その時の自分の所を中心に、横へずらした所へまっすぐ（揺れながら）
     const me = new THREE.Vector3(P.pos[0], P.pos[1] + 1.0, P.pos[2]), dd = me.clone().sub(ST.bp).setY(0).normalize(), side = stLeft(dd);
-    x.bs.forEach((b, i) => { const tg = me.clone().addScaledVector(side, x.sym ? off[i] : x.s * off[i]), d = tg.sub(b.p).normalize(); b.d = d; b.lat = new THREE.Vector3(-d.z, 0, d.x).normalize(); b.t = 0; b.o = b.p.clone(); b.g.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), d); stFxRm(b.f);
-      b.f = stFx(b.g, 4, (F, fdt) => { if (F.done) return; b.t += fdt; const sw = Math.sin(b.t * 10 + x.ph) * IF.swSway * Math.min(1, b.t * 3), np = b.o.clone().addScaledVector(b.d, IF.swSpd * b.t).addScaledVector(b.lat, sw), seg = np.clone().sub(b.g.position), sl = seg.length();
+    x.bs.forEach((b, i) => { const sg = Math.sign(off[i]), tg = me.clone().addScaledVector(side, x.sym ? off[i] + sg * IF.swSway : x.s * off[i]).sub(b.p), ln = tg.length(), d = tg.normalize(); b.d = d; b.sg = x.sym ? sg * Math.sign(side.x * -d.z + side.z * d.x) : 1; b.sp = x.sym ? -Math.PI / 2 - ln / IF.swSpd * 10 : x.ph; /* 対称の時：左右が逆向きに揺れ、自分の所で一番内側に来る */ b.lat = new THREE.Vector3(-d.z, 0, d.x).normalize(); b.t = 0; b.o = b.p.clone(); b.g.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), d); stFxRm(b.f);
+      b.f = stFx(b.g, 4, (F, fdt) => { if (F.done) return; b.t += fdt; const sw = b.sg * Math.sin(b.t * 10 + b.sp) * IF.swSway * Math.min(1, b.t * 3), np = b.o.clone().addScaledVector(b.d, IF.swSpd * b.t).addScaledVector(b.lat, sw), seg = np.clone().sub(b.g.position), sl = seg.length();
         if (sl > 1e-4 && stWallT([b.g.position.x, b.g.position.y, b.g.position.z], [seg.x / sl, seg.y / sl, seg.z / sl], sl) < Infinity) { spark(np.clone()); F.done = 1; F.dur = F.t + 0.01; return; }
         const p0 = b.g.position.clone(), ns = Math.max(1, Math.ceil(sl / 0.15)); let hp = null; for (let j = 1; j <= ns; j++) { const q = p0.clone().lerp(np, j / ns); if (ifBallHit(q, IF.swR)) { hp = q; break; } } // 速く動いてもすり抜けないように細かく調べる
         b.g.position.copy(np); b.g.userData.tail.scale.y = 1 + 0.25 * Math.sin(b.t * 30); b.g.userData.orbit.rotation.x += fdt * 8;
