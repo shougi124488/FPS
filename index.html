@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-13 00:03 · ee0481d</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-14 16:19 · 6c83cf5</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4358,6 +4358,8 @@ function applyCross(){ const el = $('#cross'); if (el) el.innerHTML = chSvg(CH.s
 applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
+  {v:'2026-12-14a', d:'12月14日', items:[
+    'ストーリー（お試し中）：第4章のボス「炎の魔人 イフリート」を追加。離れて「揺れる炎」（火の玉4つ。出した側へ多く飛ぶので逆側へ逃げる）、近づくと両手に炎を溜めて火炎放射。当たるとインフェルノ（ダメージが4秒かけて入る。1.5秒止まると消える）']},
   {v:'2026-12-12a', d:'12月12日', items:[
     'マップ13：外側の囲いをピンクからほかの壁と同じ石の見た目に変え、上も天井でふさいだ',
     '新しい対戦マップを3つ追加：マップ11・マップ12・マップ13（中央で左右対称。マップ11には細い柱、マップ13には外側の囲いと白樺の椅子がある）',
@@ -6408,6 +6410,98 @@ ST_BOSS_CIRCLE.hourglass = o => {
   g.userData.spin = dt => { outer.rotation.z -= dt * 0.5; sm.rotation.z += dt * 0.8; }; // 外の目盛りは時計回り、六芒星は逆
   g.userData.open = k => { hg.scale.y = Math.max(0.05, k); }; return g;
 };
+
+// ===== イフリート（炎の魔人・炎角の術士） =====
+// stFireMage(o)：前が +x、足元が y=0、身長およそ 1.9m（人と同じくらい）。o.ghost：半透明の版
+//   返り値 {g, body, chest, head, armR, armL, foreR, foreL, handR, handL, orb, legR, legL, shinR, shinL, eye, update}
+//   腕：rotation.z+ で前へ振る（0 で垂れ下がり）、rotation.x で横に開く（右 x−、左 x+）。脚も z+ で前、すね z− で曲げ
+//   orb：左手の火の玉（orb.visible で出し入れ、orb.userData.hit が当たり位置）。update(t) を毎フレーム呼ぶと炎がゆらめく
+const ST_FM_NAME = 'イフリート';
+const ST_FM = {skin:'#241a1a', dark:'#120c0c', robe:'#5a1416', robeD:'#36090c', trim:'#8a5a2a', horn:'#3a2a26', eye:'#ffcf5a', rune:'#ff8a2a', ghost:'#3a2a5c'};
+function stFmBasic(c, op){ return new THREE.MeshBasicMaterial({color:c, transparent:op < 1, opacity:op || 1, depthWrite:!(op < 1)}); }
+function stFmTongue(sz, h){ // 炎の舌1枚（外が赤、中が橙、芯が黄色の5角すい）
+  const g = new THREE.Group();
+  [['#c81e14',0.85,0.55,1.8],['#ff6a14',0.92,0.38,1.4],['#ffc94a',1,0.2,0.95]].forEach(([c,op,r,hh],i) => {
+    const m = new THREE.Mesh(new THREE.ConeGeometry(r*sz, hh*sz*h, 5), stFmBasic(c, op)); m.position.y = hh*sz*h/2 - 0.05*sz; m.rotation.y = i*0.9; g.add(m); });
+  return g;
+}
+function stFmFlame(sz, list, lean){ // 炎のかたまり（大1＋小2）
+  const g = new THREE.Group(); g.add(stFmTongue(sz, 1));
+  [[0.35,0.85,0.5],[-0.35,0.8,-0.6]].forEach(([dz,k,ry]) => { const t = stFmTongue(sz*0.7, k); t.position.set(-0.12*sz, 0, dz*sz); t.rotation.set(dz*0.9, ry, -0.25); g.add(t); });
+  if (lean) g.rotation.z = lean;
+  list.push({o:g, ph:Math.random()*6, sp:6 + Math.random()*4}); return g;
+}
+function stFireMage(o){
+  o = o || {}; const L = ST_FM, g = new THREE.Group(), fl = [];
+  const P = (c, em) => new THREE.MeshPhongMaterial({color:c, emissive:em || '#000', flatShading:true, shininess:0, specular:'#000'});
+  const ms = P(L.skin, '#200800'), md = P(L.dark), mr = P(L.robe), mrd = P(L.robeD), mt = P(L.trim), mh = P(L.horn);
+  const eye = stFmBasic(L.eye, 1), rune = stFmBasic(L.rune, 1);
+  const add = (p, geo, m, x, y, z, sx, sy, sz, rx, ry, rz) => { const me = new THREE.Mesh(geo, m); me.position.set(x||0, y||0, z||0); me.scale.set(sx||1, sy||1, sz||1); me.rotation.set(rx||0, ry||0, rz||0); p.add(me); return me; };
+  const body = new THREE.Group(); body.position.y = 0.95; g.add(body);
+  add(body, new THREE.IcosahedronGeometry(0.2, 0), md, 0, 0, 0, 0.8, 0.7, 1.15);
+  // ローブの裾（下に広がる7角すい台、裾は燃えている）
+  const sk = add(body, new THREE.CylinderGeometry(0.22, 0.44, 0.88, 7, 1, true), mr, 0, -0.46, 0, 0.92, 1, 1); sk.material = mr.clone(); sk.material.side = THREE.DoubleSide;
+  add(body, new THREE.CylinderGeometry(0.43, 0.46, 0.08, 7, 1, true), mrd, 0, -0.86, 0, 0.92, 1, 1).material.side = THREE.DoubleSide;
+  add(body, new THREE.CylinderGeometry(0.235, 0.235, 0.08, 7), mt, 0, 0.02, 0, 0.92, 1, 1);
+  for (let i = 0; i < 10; i++) { const t = i/10*Math.PI*2 + 0.3, f = stFmFlame(0.15, fl); f.position.set(Math.cos(t)*0.4, -0.92, Math.sin(t)*0.43); body.add(f); }
+  // 胸：ローブ＋胸元の黒い肌と炎の紋
+  const chest = new THREE.Group(); chest.position.y = 0.08; body.add(chest);
+  add(chest, new THREE.CylinderGeometry(0.32, 0.21, 0.55, 6), mr, 0, 0.28, 0, 0.64, 1, 1);
+  add(chest, new THREE.BoxGeometry(0.06, 0.34, 0.16), ms, 0.19, 0.36, 0, 1, 1, 1, 0, 0, 0.12);
+  add(chest, new THREE.OctahedronGeometry(0.05, 0), rune, 0.225, 0.38, 0, 0.4, 1.2, 1);
+  add(chest, new THREE.CylinderGeometry(0.17, 0.13, 0.12, 6, 1, true), mrd, -0.02, 0.6, 0, 1, 1, 1).material.side = THREE.DoubleSide; // 襟
+  // 頭
+  const head = new THREE.Group(); head.position.y = 0.64; chest.add(head);
+  add(head, new THREE.DodecahedronGeometry(0.14, 0), ms, 0, 0.13, 0, 1, 1.15, 0.92);
+  add(head, new THREE.ConeGeometry(0.07, 0.14, 4), ms, 0.08, 0.02, 0, 1, 1, 1.3, 0, 0, Math.PI*0.9); // あご
+  [1, -1].forEach(s => {
+    add(head, new THREE.BoxGeometry(0.03, 0.022, 0.05), eye, 0.13, 0.15, 0.052*s, 1, 1, 1, 0, 0, -0.15);
+    const h1 = new THREE.Group(); h1.position.set(0.0, 0.24, 0.08*s); h1.rotation.set(-0.55*s, 0, -0.35); head.add(h1); // 角（2段で後ろに反る）
+    add(h1, new THREE.CylinderGeometry(0.03, 0.045, 0.18, 4), mh, 0, 0.09, 0);
+    const h2 = new THREE.Group(); h2.position.y = 0.18; h2.rotation.z = -0.55; h1.add(h2);
+    add(h2, new THREE.ConeGeometry(0.03, 0.2, 4), mh, 0, 0.1, 0);
+  });
+  const mane = stFmFlame(0.27, fl, -0.45); mane.position.set(-0.05, 0.2, 0); head.add(mane);
+  [1, -1].forEach(s => { const f = stFmFlame(0.16, fl, -0.7); f.position.set(-0.09, 0.12, 0.08*s); f.rotation.x = 0.45*s; head.add(f); });
+  // 腕：肩当て＋袖、手は黒く燃えている
+  const arm = {};
+  [['R', 1], ['L', -1]].forEach(([k, s]) => {
+    const a = new THREE.Group(); a.position.set(0, 0.52, 0.34*s); chest.add(a);
+    add(a, new THREE.DodecahedronGeometry(0.12, 0), md, 0, 0.03, 0.02*s, 1.05, 0.75, 1);
+    const sf = stFmFlame(0.13, fl, -0.4); sf.position.set(-0.02, 0.09, 0.03*s); a.add(sf);
+    add(a, new THREE.CylinderGeometry(0.085, 0.075, 0.32, 5), mr, 0, -0.17, 0);
+    const f = new THREE.Group(); f.position.y = -0.33; a.add(f);
+    add(f, new THREE.CylinderGeometry(0.075, 0.13, 0.3, 6, 1, true), mr, 0, -0.15, 0).material = (() => { const m = mr.clone(); m.side = THREE.DoubleSide; return m; })();
+    add(f, new THREE.CylinderGeometry(0.13, 0.135, 0.04, 6, 1, true), mt, 0, -0.3, 0).material.side = THREE.DoubleSide;
+    add(f, new THREE.CylinderGeometry(0.05, 0.045, 0.28, 5), ms, 0, -0.16, 0);
+    const hd = new THREE.Group(); hd.position.y = -0.33; f.add(hd);
+    add(hd, new THREE.IcosahedronGeometry(0.065, 0), ms, 0, 0, 0, 1, 1.15, 0.8);
+    [-1, 0, 1].forEach(i => add(hd, new THREE.ConeGeometry(0.014, 0.08, 4), mh, 0.02, -0.08, i*0.028, 1, 1, 1, Math.PI, 0, 0)); // 爪
+    const hf = stFmFlame(0.11, fl); hf.position.y = 0.02; hd.add(hf);
+    arm[k] = {a, f, hd};
+  });
+  // 火の玉（左手）
+  const orb = new THREE.Group(); orb.position.set(0.13, -0.08, 0); arm.L.hd.add(orb);
+  add(orb, new THREE.SphereGeometry(0.09, 6, 4), stFmBasic('#ffd35a', 1));
+  add(orb, new THREE.SphereGeometry(0.14, 6, 4), stFmBasic('#ff5a1a', 0.45));
+  const of = stFmFlame(0.09, fl); of.position.y = 0.05; orb.add(of);
+  orb.userData.hit = orb;
+  // 脚（ほぼローブの中）
+  const leg = {};
+  [['R', 1], ['L', -1]].forEach(([k, s]) => {
+    const l = new THREE.Group(); l.position.set(0, -0.02, 0.12*s); body.add(l);
+    add(l, new THREE.CylinderGeometry(0.1, 0.08, 0.45, 5), md, 0, -0.22, 0);
+    const sh = new THREE.Group(); sh.position.y = -0.45; l.add(sh);
+    add(sh, new THREE.CylinderGeometry(0.08, 0.06, 0.43, 5), md, 0, -0.22, 0);
+    add(sh, new THREE.BoxGeometry(0.24, 0.07, 0.11), ms, 0.06, -0.465, 0);
+    leg[k] = {l, sh};
+  });
+  const update = t => fl.forEach(f => { const k = 1 + 0.18*Math.sin(t*f.sp + f.ph); f.o.scale.set(2 - k, k, 2 - k); });
+  update(0.3);
+  g.userData.mats = [ms]; g.userData.edge = rune; g.userData.update = update;
+  if (o.ghost) { const gm = new THREE.MeshBasicMaterial({color:L.ghost, transparent:true, opacity:0.5, depthWrite:false}); g.traverse(m => { if (m.isMesh && m.material !== eye) m.material = gm; }); g.userData.mats = [gm]; }
+  return {g, body, chest, head, armR:arm.R.a, armL:arm.L.a, foreR:arm.R.f, foreL:arm.L.f, handR:arm.R.hd, handL:arm.L.hd, orb, legR:leg.R.l, legL:leg.L.l, shinR:leg.R.sh, shinL:leg.L.sh, eye, update};
+}
 /* ---------- ストーリーモード（1人用・src/story.js） ----------
    入口：storyMode.start()（Tab の「ストーリー」・タイトル画面のボタン）。終わる：storyMode.stop()
    流れ：ハブ（章を選ぶ・ショップ）→ 会話 → ボス戦 → 報酬（お金＋カードの強制追加）→ ハブ。倒したボスは何度でも周回できる（お金がたまる）
@@ -6428,7 +6522,9 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
   golem:{n:'結晶のゴーレム', hp:600, sz:2.65, gold:[220, 80], cards:[2, 1], drop:{C:60, R:32, E:7, L:1}, dmg:1, col:'#c79bff', model:'golem', // 2026-12-11 ユーザー指定：ギミックなし・そのかわり硬い（体力800）
     mv:{spd:3.8, strafe:1.2, near:5, far:8, tooFar:99}},
   hourglass:{n:'時の砂', hp:700, sz:1.6, gold:[300, 100], cards:[2, 1], drop:{C:50, R:36, E:12, L:2}, dmg:1, col:'#7fd8ff', model:'hourglass', // 2026-12-12 ユーザー指定：遠距離型・体力700・砂時計の特殊効果（HG）
-    mv:{spd:3.6, strafe:2.6, near:8, far:13, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
+    mv:{spd:3.6, strafe:2.6, near:8, far:13, tooFar:99}},
+  ifrit:{n:'炎の魔人 イフリート', hp:600, sz:1, gold:[360, 120], cards:[2, 1], drop:{C:45, R:38, E:14, L:3}, dmg:1, col:'#ff8a3a', model:'ifrit', // 2026-12-14 ユーザー指定：遠距離型（離れて揺れる炎、近づかれたら火炎放射で追い返す）・動く速さはプレイヤーと同じ（spd は使わず S.move）・攻撃は全部インフェルノ（IF）
+    mv:{spd:5, strafe:3, near:9, far:14, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
 const SH = {cd:[1.3, 0.85], // 次の攻撃までの間 [通常, 怒り]（ふだんの動きの速さ・保つ距離は ST_BOSS の mv）
   ryWind:[0.9, 0.75], ryT:0.25, ryGo:3, ryGoCast:6, ryDmg:20,           // A 両手斬り（溜め・回る時間・回りながら進む距離・詠唱中の距離・回転の刃・最後の交差斬り）
   nnWind:[0.85, 0.7], nnTrack:0.3, nnT:0.24, nnStep:2.2, nnBias:0, nnDmg:22,                                   // B 斜め斬り（振りかぶり・そのうち向きを追う割合（あとは固定）・振り下ろす時間・踏み込む距離・ダメージ）。怒ると2回
@@ -6493,7 +6589,13 @@ const ST_CH = [
     ['師匠', 'あれは時の砂。砂が落ちきると時計がひっくり返り、しばらく呪いがかかる。その間に魔力を補充すると衰弱するぞ。'],
     ['師匠', '衰弱は重なる。補充を繰り返せば、次の一撃で終わりだ。魔力の残りをよく見ておけ。'],
     ['師匠', '光線は赤い核から来る。止まって詠唱していると狙い撃ちだ。宙に輪が出たら、撃ち落とせ。']],
-   post:[['', '砂時計は砕け、止まっていた時がふたたび流れ出した。（ストーリーはここまで。続きは今後追加）']]}];
+   post:[['', '砂時計は砕け、止まっていた時がふたたび流れ出した。']]},
+  {boss:'ifrit', t:'第4章　炎の祭壇', pre:[
+    ['', '広間の奥の祭壇。角の生えた炎の魔人が、燃えるローブをひるがえして振り向いた。'],
+    ['師匠', 'イフリートだ。あいつの炎に触れると燃え移る。燃えている間はじわじわ体力が減るぞ。'],
+    ['師匠', '燃えたら1.5秒、足を止めろ。止まれば火は消える。ただし止まっている間も焼かれるからな。'],
+    ['師匠', '近づきすぎると両手から炎を噴き出してくる。両手が燃え上がったら、横へ逃げるか離れろ。']],
+   post:[['', '魔人の炎はしぼみ、祭壇にはくすぶる灰だけが残った。（ストーリーはここまで。続きは今後追加）']]}];
 /* ============================================================ */
 
 const ST_C = [22, 1, -80], ST_W = 22;                     // 闘技場の中心（床の高さ1）と半分の広さ
@@ -6637,7 +6739,7 @@ function stMeshT(m, o, d, len, pad){ // 線分（o から d へ len）がメッ�
 function stBossMake(kind){
   if (ST.bosses[kind]) return ST.bosses[kind];
   const e = makeEnemy('target', '#888888'); scene.remove(e.g); // 人型の代わりにボスの見た目を使う（src/storymodel.js）
-  const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : ST_BOSS[kind].model === 'hourglass' ? stHourglass() : stAssassin();
+  const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : ST_BOSS[kind].model === 'hourglass' ? stHourglass() : ST_BOSS[kind].model === 'ifrit' ? stFireMage() : stAssassin();
   e.g = mdl.g; e.mdl = mdl; mdl.eye0 = mdl.eye.color.getHex(); e.g.add(e.stunRing); e.stunRing.position.y = 1.88 * ST_BOSS[kind].sz + 0.2; e.stunRing.scale.setScalar(ST_BOSS[kind].sz); scene.add(e.g);
   if (ST_BOSS[kind].model === 'golem') { e.dmgK = at => glDmgK(e, at); mdl.hamHome = {par:mdl.hammer.parent, p:mdl.hammer.position.clone(), q:mdl.hammer.quaternion.clone()}; // 背中が弱点（ほかは50%カット）・投げたハンマーを戻す所
     const br = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), mdl.g.userData.mats[1]); br.position.set(-0.5, 0.5, 0); br.scale.set(0.8, 1.1, 1.25); mdl.chest.add(br); mdl.backRock = br; br.geometry.computeBoundingBox(); e.extraT = (o, d, len, pad) => stMeshT(br, o, d, len, pad); } // 背中の大きな岩（弱点）
@@ -7431,6 +7533,98 @@ function hgRot(e, x, dt, t, dir){ // 5 回転薙ぎ払い：核から足元へ�
 function hgBar(e){ const h = e.hg, t = now(); if (!h || h.at !== ST.fightAt) return ''; // 体力バーの下：砂が落ちきるまでの秒数と、呪いの残り
   const left = HG.cyc - ((t - h.t0) % HG.cyc), cu = h.curseUntil - t;
   return `　<span style="color:#e8c98a">⌛ ${left.toFixed(1)}秒</span>` + (cu > 0 ? `　<span style="color:#c46bff">衰弱の呪い ${cu.toFixed(1)}秒（補充すると衰弱${h.wk}）</span>` : ''); }
+/* ---------- 第4章 イフリート（炎の魔人）：2026-12-14 ユーザーの手書きメモの仕様 ---------- */
+const IF = { // 数値はここで調整
+  cd:[1.0, 1.6], mvAct:0.6, turn:4,                          // 次の攻撃までの間（この間でランダム）・攻撃中に動く速さの倍率・向きを変える速さ。ふだんの速さはプレイヤーの移動速度と同じ（S.move）
+  infT:4, infTick:0.25, infStill:1.5,                        // インフェルノ（すべての攻撃）：元のダメージを infT 秒かけて infTick 秒ごとに受ける。infStill 秒止まると消える（止まっている間もダメージは入る）
+  swN:4, swGap:0.1, swWait:0.7, swSpd:13, swR:0.32, swDmg:14, swSway:0.35, swSym:0.3, // 1 揺れる炎：弾の数・1個ずつ出す間・出し終わってから一斉に撃つまで・速さ・大きさ（半径）・ダメージ・揺れる幅（m）・左右対称のパターンの出る割合
+  swOff:[-0.8, 0.5, 1.8, 3.2], swOffSym:[-2, -1.1, 1.1, 2], // 自分の所で弾が通る横の位置（m。出した側が＋）。どの距離にいても自分の所でちょうど幅4mに広がる（遠いほど広がる角度が小さい）／左右対称のパターン（真ん中が空く）
+  ftNear:5, ftCharge:1.5, ftLock:0.35, ftSlow:0.5, ftRange:8, ftAng:0.45, ftT:0.6, ftDmg:26, // 2 近距離の炎（火炎放射）：この距離より近いと使う・溜め・撃つ何秒前に向きを止めるか・溜め中の移動速度の倍率・届く距離・広がり（片側の角度・ラジアン）・噴き出す時間・ダメージ
+  rec:{isway:0.4, iflame:0.8}};                              // 攻撃のあとの隙（秒）
+const IF_ATK_JP = {isway:'揺れる炎', iflame:'近距離の炎（火炎放射）'};
+const IF_BALLG = new THREE.SphereGeometry(1, 6, 4), IF_PG = new THREE.IcosahedronGeometry(1, 0);
+const IF_PM = ['#fff0a0', '#ffc94a', '#ff7a1a', '#d8261a'].map(c => new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:0.8, depthWrite:false}));
+function ifInfHit(dmg){ // 攻撃が当たった：その場ではダメージを受けず、インフェルノ（4秒かけて0.25秒ごと）になる
+  if (P.downUntil) return; if (now() < P.invulUntil) { note('無敵'); return; }
+  const n = Math.round(IF.infT / IF.infTick), first = !(ST.inf && ST.inf.length); ST.inf = ST.inf || [];
+  ST.inf.push({per:dmg / n, n, next:now() + IF.infTick}); ST.infS = 0; /* 当たった時から数え直す */ if (first) note('インフェルノ！ 1.5秒止まると消える');
+}
+function ifInfTick(t, dt){ const L = ST.inf; if (!L || !L.length) return;
+  ST.infS = P.stillT > 0 ? (ST.infS || 0) + dt : 0; // 止まっている時間（燃えてから数える）
+  if (ST.infS >= IF.infStill) { L.length = 0; note('インフェルノが消えた'); return; }
+  for (const f of L.slice()) while (f.n > 0 && t >= f.next) { f.n--; f.next += IF.infTick; const iv = P.invulUntil; P.invulUntil = 0; stHurt(f.per, false, null); P.invulUntil = iv; /* 燃えているダメージはロールの無敵でも止まらない */ }
+  for (let i = L.length - 1; i >= 0; i--) if (L[i].n <= 0) L.splice(i, 1); }
+function ifBar(){ const L = ST.inf; if (!L || !L.length) return ''; let s = 0; for (const f of L) s += f.per * f.n;
+  return `　<span style="color:#ff8a3a">🔥インフェルノ 残り${Math.ceil(s)}（止まって ${Math.max(0, IF.infStill - (ST.infS || 0)).toFixed(1)}秒で消える）</span>`; }
+function ifBallHit(p, r){ if (P.downUntil) return false; const [mn, mx] = stMeBox(); const cx = Math.max(mn[0], Math.min(p.x, mx[0])), cy = Math.max(mn[1], Math.min(p.y, mx[1])), cz = Math.max(mn[2], Math.min(p.z, mx[2])); return Math.hypot(p.x - cx, p.y - cy, p.z - cz) < r; }
+function ifBall(){ const g = new THREE.Group(), r = IF.swR; // 火の玉（芯が黄色、まわりが橙の6角の玉＋うしろへなびく炎）
+  const a = new THREE.Mesh(IF_BALLG, IF_PM[0]); a.scale.setScalar(r * 0.6); const b = new THREE.Mesh(IF_BALLG, IF_PM[2]); b.scale.setScalar(r); g.add(a, b);
+  const tl = stFmTongue(r * 1.2, 1.4); tl.rotation.z = Math.PI / 2; tl.position.x = 0.1; g.add(tl); g.userData.tail = tl; return g; }
+function ifPose(m, p, dt, rate){ const k = Math.min(1, dt * rate); for (const [j, ax, v] of p) m[j].rotation[ax] += (v - m[j].rotation[ax]) * k; }
+const IF_POSE = {
+  idle:[['armR', 'z', 0.15], ['armL', 'z', 0.15], ['armR', 'x', -0.12], ['armL', 'x', 0.12], ['foreR', 'z', 0.3], ['foreL', 'z', 0.3], ['chest', 'z', 0], ['chest', 'y', 0]],
+  cast:[['armL', 'z', 1.35], ['armL', 'x', 0.35], ['foreL', 'z', 0.4], ['armR', 'z', 0.25], ['armR', 'x', -0.3], ['foreR', 'z', 0.5], ['chest', 'y', 0.35], ['chest', 'z', 0.08]],
+  throw:[['armL', 'z', 1.6], ['armL', 'x', -0.1], ['foreL', 'z', 0], ['armR', 'z', 0.1], ['armR', 'x', -0.3], ['foreR', 'z', 0.3], ['chest', 'y', -0.25], ['chest', 'z', -0.12]],
+  charge:[['armR', 'z', 0.9], ['armL', 'z', 0.9], ['armR', 'x', 0.25], ['armL', 'x', -0.25], ['foreR', 'z', 1.3], ['foreL', 'z', 1.3], ['chest', 'z', 0.15], ['chest', 'y', 0]],
+  blow:[['armR', 'z', 1.5], ['armL', 'z', 1.5], ['armR', 'x', 0.12], ['armL', 'x', -0.12], ['foreR', 'z', 0.1], ['foreL', 'z', 0.1], ['chest', 'z', -0.18], ['chest', 'y', 0]]};
+function ifPrep(e){ const m = e.mdl; m.orb.visible = false; m.handL.scale.setScalar(1); m.handR.scale.setScalar(1); ifPose(m, IF_POSE.idle, 1, Infinity); }
+function ifWeights(dist){ const w = dist < IF.ftNear ? {iflame:4, isway:1} : {isway:3, iflame:0};
+  if (ST.only) { for (const k in w) if (!ST.only.includes(k)) w[k] = 0; for (const k of ST.only) if (!w[k] && k in w) w[k] = 1; } return w; }
+function ifTick(e, dt, t, k){ // イフリート：プレイヤーと同じ速さで間合いを保ち、離れていれば揺れる炎、近づかれたら火炎放射。当たると全部インフェルノ
+  const m = e.mdl, a = e.ai; stTrackMe(dt);
+  if (!e.ifr || e.ifr.at !== ST.fightAt) { e.ifr = {at:ST.fightAt}; ST.inf = []; ifPrep(e); a.cd = 1.0; }
+  ifInfTick(t, dt); m.update(t);
+  const {dir, dist} = stToMe(e), x = a.act, mv = {...ST_BOSS[e.stKind].mv, spd:S.move || 5};
+  stFace(e, x && x.lockD ? x.lockD : dir, dt * k, IF.turn);
+  let v;
+  if (x && x.k === 'iflame' && !x.fire) { v = dist > 2.5 ? dir.clone().multiplyScalar(mv.spd * IF.ftSlow) : new THREE.Vector3(); } // 溜め中は移動速度−50%で詰めてくる
+  else { v = stKeepDist(mv, dir, dist, a.sd || 1).multiplyScalar(x ? (x.fire ? 0 : IF.mvAct) : 1); }
+  v.multiplyScalar(dt * k); const sp = Math.hypot(v.x, v.z) / Math.max(dt, 1e-4);
+  if (!stStep(e, v.x, v.z)) a.sd = -(a.sd || 1); if (Math.random() < dt * 0.3) a.sd = -(a.sd || 1);
+  { const u = m.run || (m.run = {ph:0}); u.ph += dt * (2 + sp * 1.6); const s = Math.sin(u.ph), w = Math.min(1, sp / 3); m.legR.rotation.z = s * 0.5 * w; m.legL.rotation.z = -s * 0.5 * w; m.body.position.y = 0.95 - Math.abs(Math.cos(u.ph)) * 0.05 * w; } // 歩き（ローブの中で脚が動く）
+  if (!x) {
+    ifPose(m, IF_POSE.idle, dt, 6); a.cd -= dt * k; if (a.cd > 0 || t < e.flashUntil) return;
+    const w = ifWeights(dist); if (a.last === 'iflame' && w.isway && !(ST.only && ST.only.length < 2)) w.iflame *= 0.4;
+    const ws = Object.entries(w).filter(([, v]) => v > 0); if (!ws.length) return;
+    const pick = stWeighted(ws); a.act = {k:pick, t:0, bh:{}}; a.last = pick; return;
+  }
+  x.t += dt * k; (x.k === 'isway' ? ifSway : ifFlame)(e, x, dt * k, t, dir, dist);
+}
+function ifEnd(e, x){ const a = e.ai; if (x.cf) stFxRm(x.cf); a.act = null; ifPrep(e); a.cd = IF.cd[0] + Math.random() * (IF.cd[1] - IF.cd[0]) + (IF.rec[x.k] || 0); }
+function ifSway(e, x, dt, t, dir){ // 1 揺れる炎：片側に火の玉を0.1秒ごとに1つずつ4つ出し、0.7秒後に一斉に撃つ。出した側へ多く飛ぶ（幅4mほど）ので逆側へ逃げる。左右対称（真ん中が空く）のパターンもある
+  const m = e.mdl, f = e.faceV, L = stLeft(f), T0 = IF.swN * IF.swGap, T1 = T0 + IF.swWait;
+  if (!x.bs) { x.sym = Math.random() < IF.swSym; x.s = Math.random() < 0.5 ? 1 : -1; x.bs = []; m.orb.visible = true; stSnd('circle'); }
+  ifPose(m, x.t < T1 ? IF_POSE.cast : IF_POSE.throw, dt, x.t < T1 ? 8 : 14);
+  const slot = i => { const lat = x.sym ? [-1.5, -0.7, 0.7, 1.5][i] : x.s * (0.6 + 0.45 * i), up = x.sym ? 1.7 + 0.25 * (i % 2) : 1.35 + 0.22 * i; return ST.bp.clone().addScaledVector(f, 0.7).addScaledVector(L, lat).setY(ST_C[1] + up); };
+  while (x.bs.length < IF.swN && x.t >= x.bs.length * IF.swGap) { const g = ifBall(), p = slot(x.bs.length); g.position.copy(p); g.scale.setScalar(0.01); x.bs.push({g, p, i:x.bs.length, ph:Math.random() * 6, f:stFx(g, 0)}); }
+  if (x.t < T1) { for (const b of x.bs) { b.p.copy(slot(b.i)); b.g.position.copy(b.p).y += Math.sin(t * 9 + b.ph) * 0.06; b.g.scale.setScalar(Math.min(1, b.g.scale.x + dt * 6)); } return; }
+  if (!x.go) { x.go = 1; m.orb.visible = false; stSnd('swing'); // 一斉に撃つ：その時の自分の所を中心に、横へずらした所へまっすぐ（揺れながら）
+    const me = new THREE.Vector3(P.pos[0], P.pos[1] + 1.0, P.pos[2]), dd = me.clone().sub(ST.bp).setY(0).normalize(), side = stLeft(dd), off = x.sym ? IF.swOffSym : IF.swOff;
+    x.bs.forEach((b, i) => { const tg = me.clone().addScaledVector(side, x.sym ? off[i] : x.s * off[i]), d = tg.sub(b.p).normalize(); b.d = d; b.lat = new THREE.Vector3(-d.z, 0, d.x).normalize(); b.t = 0; b.o = b.p.clone(); b.g.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), d); stFxRm(b.f);
+      b.f = stFx(b.g, 4, (F, fdt) => { if (F.done) return; b.t += fdt; const sw = Math.sin(b.t * 10 + b.ph) * IF.swSway * Math.min(1, b.t * 3), np = b.o.clone().addScaledVector(b.d, IF.swSpd * b.t).addScaledVector(b.lat, sw), seg = np.clone().sub(b.g.position), sl = seg.length();
+        if (sl > 1e-4 && stWallT([b.g.position.x, b.g.position.y, b.g.position.z], [seg.x / sl, seg.y / sl, seg.z / sl], sl) < Infinity) { spark(np.clone()); F.done = 1; F.dur = F.t + 0.01; return; }
+        const p0 = b.g.position.clone(), ns = Math.max(1, Math.ceil(sl / 0.15)); let hp = null; for (let j = 1; j <= ns; j++) { const q = p0.clone().lerp(np, j / ns); if (ifBallHit(q, IF.swR)) { hp = q; break; } } // 速く動いてもすり抜けないように細かく調べる
+        b.g.position.copy(np); b.g.userData.tail.scale.y = 1 + 0.25 * Math.sin(b.t * 30);
+        if (hp) { ifInfHit(IF.swDmg * ST_BOSS[ST.boss.stKind].dmg); spark(np.clone()); F.done = 1; F.dur = F.t + 0.01; } }); }); }
+  if (x.t >= T1 + 0.35) ifEnd(e, x);
+}
+function ifFlame(e, x, dt, t, dir, dist){ // 2 近距離の炎（火炎放射）：近づかれたら、両手に炎を溜めて（1.5秒・その間は移動速度−50%）前へ扇形に火炎放射。届く距離8m。横へ外れるか8mより離れる
+  const m = e.mdl, C = IF.ftCharge;
+  if (!x.g) { x.g = new THREE.Group(); x.cf = stFx(x.g, 0); x.ps = []; stSnd('wind'); }
+  if (x.t < C) { ifPose(m, IF_POSE.charge, dt, 6); const q = x.t / C; m.handL.scale.setScalar(1 + 1.2 * q + 0.1 * Math.sin(t * 30)); m.handR.scale.copy(m.handL.scale);
+    if (x.t >= C - IF.ftLock && !x.lockD) x.lockD = dir.clone(); return; }
+  if (!x.fire) { x.fire = 1; x.lockD = x.lockD || dir.clone(); e.faceV = x.lockD.clone(); stSnd('big'); }
+  ifPose(m, IF_POSE.blow, dt, 16); m.handL.scale.setScalar(1.6); m.handR.scale.setScalar(1.6);
+  const d = x.lockD, o = ST.bp.clone().addScaledVector(d, 0.55).setY(ST_C[1] + 1.25), on = x.t < C + IF.ftT;
+  if (on) { const n = Math.ceil(dt * 260); for (let i = 0; i < n; i++) { const a = (Math.random() * 2 - 1) * IF.ftAng * 0.9, sp = 15 + Math.random() * 4, v = d.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a).multiplyScalar(sp); v.y = (Math.random() - 0.6) * 2.2;
+    const p = new THREE.Mesh(IF_PG, IF_PM[0]); p.position.copy(o); p.rotation.set(Math.random() * 3, Math.random() * 3, 0); x.g.add(p); x.ps.push({m:p, v, age:0, life:IF.ftRange / sp}); } }
+  for (const p of x.ps.slice()) { p.age += dt; const u = p.age / p.life; if (u >= 1) { x.g.remove(p.m); x.ps.splice(x.ps.indexOf(p), 1); continue; }
+    p.m.position.addScaledVector(p.v, dt); if (p.m.position.y < ST_C[1] + 0.1) { p.m.position.y = ST_C[1] + 0.1; p.v.y = Math.abs(p.v.y) * 0.3; } p.m.material = IF_PM[Math.min(3, Math.floor(u * 4.4))]; p.m.scale.setScalar(0.12 + u * 0.75); p.m.rotation.x += dt * 5; }
+  if (on && !x.bh.f) { const me = new THREE.Vector3(P.pos[0] - ST.bp.x, 0, P.pos[2] - ST.bp.z), r = me.length(), ang = r > 1e-3 ? Math.acos(Math.max(-1, Math.min(1, me.dot(d) / r))) : 0;
+    const reach = Math.min(IF.ftRange, (x.t - C) * 17 + 0.5); // 炎の先が届いている所まで
+    if (r - PR < reach && (ang < IF.ftAng || r < 1.2 + PR) && P.pos[1] < ST_C[1] + 3.2) { const wt = stWallT([o.x, o.y, o.z], [me.x / r, 0, me.z / r], r); if (wt >= r - 0.6) { x.bh.f = 1; ifInfHit(IF.ftDmg * ST_BOSS[ST.boss.stKind].dmg); } } }
+  if (!on && !x.ps.length) ifEnd(e, x);
+}
 function stGroundWave(c, max, spd, dmg, minR){ // 地面を伝って広がる輪（オレンジ）：ジャンプしていればかわせる
   const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 4, 64), new THREE.MeshBasicMaterial({color:ST_TONE.jump})); m.rotation.x = Math.PI / 2; m.position.set(c.x, ST_C[1] + 0.1, c.z);
   stFx(m, max / spd, f => { const r = 0.3 + f.t * spd; f.m.scale.set(r, r, 1);
@@ -7449,7 +7643,7 @@ function stFight(ci){
   for (const k in ST.bosses) { ST.bosses[k].on = false; ST.bosses[k].g.visible = false; }
   const e = stBossMake(ch.boss); resetEnemy(e); e.on = true; e.g.visible = true; e.g.scale.setScalar(1); e.hpK = cfg.hp / BOT_HP; e.hp = BOT_HP; e.armor = 0;
   stArmsBack(e.mdl); P.gslowUntil = 0; P.kuG = 0; // 投げたままのハンマーを手に戻す
-  e.ai = {cd:2.2, act:null, ph:1, n:0, last:'', sd:1}; e.faceV = new THREE.Vector3(0, 0, 1); e.mdl.eye.color.setHex(e.mdl.eye0); e.spinA = 0; e.ai.used = new Set(); stSheathe(e.mdl, 0); stAnim(e.mdl, ST_POSE.idle, 1, Infinity); if (ch.boss === 'hourglass') hgPose(e); /* 登場の時から宙に浮かせる（床に埋まらない） */
+  e.ai = {cd:2.2, act:null, ph:1, n:0, last:'', sd:1}; e.faceV = new THREE.Vector3(0, 0, 1); e.mdl.eye.color.setHex(e.mdl.eye0); e.spinA = 0; e.ai.used = new Set(); stSheathe(e.mdl, 0); stAnim(e.mdl, ST_POSE.idle, 1, Infinity); if (ch.boss === 'hourglass') hgPose(e); if (ch.boss === 'ifrit') { ifPrep(e); e.ifr = null; } /* 登場の時から宙に浮かせる（床に埋まらない） */
   ST.bp.set(...ST_BSTART); e.pos.copy(ST.bp); e.g.position.copy(e.pos);
   ST.boss = e; ST.kb = null; ST.kuReq = null; stClear(); stApplyDeck(); toSpawn(); stPlaceMe();
   P.downUntil = 0; P.undyingUsed = 0; P.phoenixUsed = 0; P.hp = S.maxHp; P.ammo = S.mag; P.charges = S.charges; P.cdT = 0; // ロールは満タンで始まる
@@ -7458,7 +7652,7 @@ function stFight(ci){
 function stPlaceMe(){ P.pos = [...ST_PSTART]; P.vel = [0, 0, 0]; P.yaw = 0; P.pitch = 0; }
 function stArmsBack(m){ // 武器を元に戻す：投げたままのハンマーを手に・引っこめたままの剣の刃を出す
   const h = m.hamHome; if (h && m.hammer.parent !== h.par) { h.par.attach(m.hammer); m.hammer.position.copy(h.p); } m.thrown = 0; m.hroll = 0; if (h) m.hammer.quaternion.copy(h.q); if (m.bladeL) { stSheathe(m, 0); stGtSplit(m, 1); } }
-function stEndFight(){ const e = ST.boss, hw = document.getElementById('hgweak'); if (hw) hw.style.display = 'none'; if (e) { stArmsBack(e.mdl); e.on = false; e.g.visible = false; e.ai = null; } ST.boss = null; stClear(); stBarEl.style.display = 'none'; }
+function stEndFight(){ ST.inf = null; const e = ST.boss, hw = document.getElementById('hgweak'); if (hw) hw.style.display = 'none'; if (e) { stArmsBack(e.mdl); e.on = false; e.g.visible = false; e.ai = null; } ST.boss = null; stClear(); stBarEl.style.display = 'none'; }
 function stWin(){
   if (ST.prac) { const time = now() - ST.fightAt; stEndFight(); ST.res = {win:true, prac:true, time}; ST.st = 'result'; if (locked()) document.exitPointerLock(); stRender(); return; } // 練習：報酬なし・セーブしない
   const ch = ST_CH[ST.ch], cfg = ST_BOSS[ch.boss], first = !(SV.clears[ch.boss] > 0), time = now() - ST.fightAt;
@@ -7480,7 +7674,7 @@ function stFightTick(dt, t){
   e.free = false; e.kv = [0, 0, 0]; e.pull = null; // ボスは吹き飛ばない・引き寄せられない
   if (e.ai.ph === 1 && e.stKind === 'shade' && e.hp <= BOT_HP * ST_RAGE) { /* 怒りは影の忍だけ（2026-12-11 ユーザー指定） */ e.ai.ph = 2; e.mdl.eye.color.set('#ff3b3b'); note(ST_BOSS[e.stKind].n + ' が怒った！'); }
   const k = t < e.stunUntil ? 0 : t < e.slowUntil ? e.slowF : 1, prev = ST.bp.clone();
-  if (t > ST.fightAt + 1.2) (({golem:glTick, hourglass:hgTick})[e.stKind] || shTick)(e, dt, t, k); glKbTick(dt);
+  if (t > ST.fightAt + 1.2) (({golem:glTick, hourglass:hgTick, ifrit:ifTick})[e.stKind] || shTick)(e, dt, t, k); glKbTick(dt);
   e.vel.copy(ST.bp).sub(prev).divideScalar(Math.max(dt, 1e-4)); e.pos.copy(ST.bp); e.g.position.copy(e.pos);
   const f = e.faceV || new THREE.Vector3(1, 0, 0); e.g.rotation.y = Math.atan2(-f.z, f.x) + (e.spinA || 0);
   { const r = 0.32 * e.sz + PR, dx = P.pos[0] - e.pos.x, dz = P.pos[2] - e.pos.z, d = Math.hypot(dx, dz); // ボスの体はすり抜けられない
@@ -7513,7 +7707,7 @@ document.head.appendChild(stCss);
 function stBar(e){
   const cfg = ST_BOSS[e.stKind], p = Math.max(0, e.hp / BOT_HP);
   stBarEl.style.display = 'block';
-  stBarEl.innerHTML = `<div class="bn" style="color:${cfg.col}">${cfg.n}${stRage(e) ? '　<span style="color:#ff5a5a">怒り</span>' : ''}</div><div class="bg"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="bs">${Math.ceil(p * cfg.hp)} / ${cfg.hp}　${e.hb.lastChild.textContent || ''}${e.hg ? hgBar(e) : ''}</div>`;
+  stBarEl.innerHTML = `<div class="bn" style="color:${cfg.col}">${cfg.n}${stRage(e) ? '　<span style="color:#ff5a5a">怒り</span>' : ''}</div><div class="bg"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="bs">${Math.ceil(p * cfg.hp)} / ${cfg.hp}　${e.hb.lastChild.textContent || ''}${e.hg ? hgBar(e) : ''}${e.stKind === 'ifrit' ? ifBar() : ''}</div>`;
 }
 const stCardBox = (id, cls, extra) => { const c = stCard(id); return `<div class="cd ${cls || ''}"><b>${c.n}</b> ${stRar(c)}<div class="sx">${c.fx || ''}</div><ul>${modLines(c, 1)}</ul>${extra || ''}</div>`; };
 const stUnlocked = i => ST_TRIAL || i === 0 || (SV.clears[ST_CH[i - 1].boss] || 0) > 0;
@@ -7544,7 +7738,7 @@ function stView(){
     btn:[['reroll', `品を入れ替える（${ST_REROLL}G）`], ['back', 'もどる', 'go']]};
   // 出撃画面
   const ci = Math.max(0, Math.min(ST_CH.length - 1, ST.sel || 0)), ch = ST_CH[ci], cfg = ST_BOSS[ch.boss], n = SV.clears[ch.boss] || 0;
-  const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = ({golem:GL_ATK_JP, hourglass:HG_ATK_JP})[cfg.model] || ST_ATK_JP;
+  const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = ({golem:GL_ATK_JP, hourglass:HG_ATK_JP, ifrit:IF_ATK_JP})[cfg.model] || ST_ATK_JP;
   return {h:`出撃 <small>所持 ${SV.gold}G</small>`, body:`<div class="bb" style="justify-content:flex-start;margin:0 0 6px">${tabs}</div>
     <div class="ch"><div><b style="color:${cfg.col};font-size:18px">${cfg.n}</b><div class="sx">${ch.t}・体力 ${cfg.hp}・${n ? `撃破 ${n}回・最速 ${SV.best[ch.boss]}秒・周回の報酬 ${cfg.gold[1]}G＋カード${cfg.cards[1]}枚` : `初撃破の報酬 ${cfg.gold[0]}G＋カード${cfg.cards[0]}枚`}${(SV.deaths || {})[ch.boss] ? `・敗北 ${SV.deaths[ch.boss]}回（最高で残り ${Math.ceil(((SV.bestLeft || {})[ch.boss] ?? 1) * 100)}%）` : ''}</div>
       <div class="sx" style="margin-top:4px">予告の色：<b style="color:${ST_TONE.roll}">赤</b> ロール・移動でかわす　<b style="color:${ST_TONE.jump}">オレンジ</b> ジャンプでかわす　<b style="color:${ST_TONE.cast}">紫</b> 詠唱していなければ当たらない</div></div></div>
