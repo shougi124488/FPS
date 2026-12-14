@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 01:09 · 3d89c0f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 01:21 · c2223a0</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4369,12 +4369,15 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-15a', d:'12月15日', items:[
-    'イフリート：攻撃を追加。「火の玉3つ」（前に3つ並べて0.6秒後に撃つ。自分の所で幅6mに広がり、撃って0.4秒後から少し曲がってくる）と、ふだんの攻撃と同時にしてくる大技3種：「炎の壁」（地面の割れ目を自分へ向けて1秒8mでまっすぐ引く。最長50m、壁で止まる。炎は足元だけ。引かれて1秒はジャンプで越えられ、そのあとは越えられない。引き終わって10秒で消える。戦いが始まって10秒は使わない。ダメージ25）、「閃光弾」（1秒手に持ってから投げ、0.5秒後に炸裂。見ていると3秒閃光）、「炎の玉」（1秒持ってからふんわり投げる。投げた時にいた所へ、近いと2秒・遠いと4秒で落ちてくる。床に落ちると3秒間、直径6mの魔法陣が出て、中にいると燃える。ダメージ30）。閃光弾のほかは、当たるとインフェルノ']},
+    'イフリート：体力800に。炎の壁はジャンプで越えられる足元の炎に（ロールではインフェルノを受ける）。通常攻撃は右手・大技は左手、炎の壁は床に手をついてから走る',
+    'イフリート：攻撃を追加。「火の玉3つ」（前に3つ並べて0.6秒後に撃つ。自分の所で幅6mに広がり、撃って0.4秒後から少し曲がってくる）と、ふだんの攻撃と同時にしてくる大技3種：「炎の壁」（地面の割れ目を自分へ向けて1秒8mでまっすぐ引く。最長50m、壁で止まる。炎は足元だけ。引き終わって10秒で消える。戦いが始まって10秒は使わない。ダメージ25）、「閃光弾」（1秒手に持ってから投げ、0.5秒後に炸裂。見ていると3秒閃光）、「炎の玉」（1秒持ってからふんわり投げる。投げた時にいた所へ、近いと2秒・遠いと4秒で落ちてくる。床に落ちると3秒間、直径6mの魔法陣が出て、中にいると燃える。ダメージ30）。閃光弾のほかは、当たるとインフェルノ']},
   {v:'2026-12-14b', d:'12月14日', items:[
     'イフリート：インフェルノは止まるまでダメージが続くように（1.5秒止まると消える）。重ねて当たった時は上書きせず、両方のダメージが入る。体力バーの上にインフェルノのアイコン（🔥）が出る。円は止まっている間に減り、数字は重ねがけの数',
     'イフリート：戦いが始まった時に体が地面に埋まっていたのを直した',
     'イフリート：揺れる炎の弾を鬼火の見た目に。弾は横一列に寄せて出し、出すのと撃つまでを少しゆっくりに。広がる幅は6m。撃つ時に両手を前へ押し出すモーションを追加。炎の形をトゲトゲから丸いしずく型に']},
   {v:'2026-12-14a', d:'12月14日', items:[
+    'ストーリー：カードは今は出ないように（ボス撃破のカード・ショップ・初期カードなし）。あとで「このボスを倒したらこのカード」の形にする',
+    'イフリート：揺れる炎の弾を鬼火の見た目に・広がる幅を6mに・弾を出す所を寄せて、出すのと撃つまでを少しゆっくりに。炎の形をトゲトゲから丸いしずく型に',
     '部屋主が部屋を解散できるように：Tab の「部屋主」タブの「部屋を解散」→「解散する」で、全員が部屋から出て射撃訓練場に戻ります。部屋主との接続が切れた時も、自動で部屋から出るように',
     'ストーリー（お試し中）：第4章のボス「炎の魔人 イフリート」を追加。離れて「揺れる炎」（火の玉4つ。出した側へ多く飛ぶので逆側へ逃げる）、近づくと両手に炎を溜めて火炎放射。当たるとインフェルノ（ダメージが4秒かけて入る。1.5秒止まると消える）']},
   {v:'2026-12-12a', d:'12月12日', items:[
@@ -6543,6 +6546,7 @@ function stFireMage(o){
 
 /* ================= 調整用（ここを変える） ================= */
 const ST_TRIAL = true; // お試し中：全部の章（ボス）を最初から選べて、ボス戦の前後の会話を飛ばす。正式に出す時は false
+const ST_NOCARD = true; // カードなし（ユーザー指示 2026-12-14）：ボスのドロップ・ショップ・初期カード・持っているカードは全部出さない・使わない（セーブのカードは消さずに残す）。あとで「このボスを倒したらこのカード」にする時に false
 const ST_PRICE = {C:40, R:120, E:300, L:700}; // ショップの値段（レア度ごと）。カードごとに決めたい時は ST_PRICE_ID に
 const ST_PRICE_ID = {};
 const ST_REROLL = 30;                         // ショップの品を入れ替える値段
@@ -6555,7 +6559,7 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
     mv:{spd:3.8, strafe:1.2, near:5, far:8, tooFar:99}},
   hourglass:{n:'時の砂', hp:700, sz:1.6, gold:[300, 100], cards:[2, 1], drop:{C:50, R:36, E:12, L:2}, dmg:1, col:'#7fd8ff', model:'hourglass', // 2026-12-12 ユーザー指定：遠距離型・体力700・砂時計の特殊効果（HG）
     mv:{spd:3.6, strafe:2.6, near:8, far:13, tooFar:99}},
-  ifrit:{n:'炎の魔人 イフリート', hp:600, sz:1, gold:[360, 120], cards:[2, 1], drop:{C:45, R:38, E:14, L:3}, dmg:1, col:'#ff8a3a', model:'ifrit', // 2026-12-14 ユーザー指定：遠距離型（離れて揺れる炎、近づかれたら火炎放射で追い返す）・動く速さはプレイヤーと同じ（spd は使わず S.move）・攻撃は全部インフェルノ（IF）
+  ifrit:{n:'炎の魔人 イフリート', hp:800, sz:1, gold:[360, 120], cards:[2, 1], drop:{C:45, R:38, E:14, L:3}, dmg:1, col:'#ff8a3a', model:'ifrit', // 2026-12-14 ユーザー指定：遠距離型（離れて揺れる炎、近づかれたら火炎放射で追い返す）・動く速さはプレイヤーと同じ（spd は使わず S.move）・攻撃は全部インフェルノ（IF）
     mv:{spd:5, strafe:3, near:9, far:14, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
 const SH = {cd:[1.3, 0.85], // 次の攻撃までの間 [通常, 怒り]（ふだんの動きの速さ・保つ距離は ST_BOSS の mv）
   ryWind:[0.9, 0.75], ryT:0.25, ryGo:3, ryGoCast:6, ryDmg:20,           // A 両手斬り（溜め・回る時間・回りながら進む距離・詠唱中の距離・回転の刃・最後の交差斬り）
@@ -6659,6 +6663,7 @@ function stCanHave(id, deck){
 }
 function stWeighted(list){ let s = 0; for (const [, w] of list) s += w; let r = Math.random() * s; for (const [x, w] of list) if ((r -= w) < 0) return x; return list.length ? list[list.length - 1][0] : null; }
 function stDrop(drop){ // 強制で増えるカードを1枚決める
+  if (ST_NOCARD) return null;
   const ok = ST_POOL.filter(([id, w]) => w > 0 && stCanHave(id, SV.deck));
   for (let k = 0; k < 6; k++) { const rar = stWeighted(Object.entries(drop).filter(([, w]) => w > 0)); const c = ok.filter(([id]) => stR(stCard(id)) === rar); if (c.length) return stWeighted(c); }
   return ok.length ? stWeighted(ok) : null;
@@ -6673,11 +6678,12 @@ function stFixLoad(){ // 持っていくカード（SV.load）を所持カード
 }
 const stGain = id => { SV.deck.push(id); stFixLoad(); if (SV.load.length < ST_LOADOUT) SV.load.push(id); }; // 手に入れたカード：所持に足し、持っていく枠が空いていれば入れる
 function stApplyDeck(){
-  stFixLoad(); active.clear(); order.length = 0; for (const id of SV.load) if (stCard(id)) { active.set(id, (active.get(id) || 0) + 1); order.push(id); }
+  stFixLoad(); active.clear(); order.length = 0; if (!ST_NOCARD) for (const id of SV.load) if (stCard(id)) { active.set(id, (active.get(id) || 0) + 1); order.push(id); }
   recalc(); P.hp = S.maxHp; P.ammo = S.mag; P.reloading = false; P.castT = 0; P.casting = false;
   if (menuOpen) renderMenu();
 }
 function stRefreshShop(){
+  if (ST_NOCARD) { SV.shop = []; return; }
   const ids = [...new Set([...ST_POOL.filter(x => x[1] > 0).map(x => x[0]), ...ST_SHOP_ONLY])].filter(id => stCard(id) && stR(stCard(id)) !== 'C');
   const out = [];
   for (let k = 0; k < 30 && out.length < ST_SHOP_N; k++) { const rar = stWeighted(Object.entries(ST_SHOP_RAR)); const c = ids.filter(id => stR(stCard(id)) === rar && !out.includes(id)); if (c.length) out.push(c[Math.floor(Math.random() * c.length)]); }
@@ -7596,14 +7602,15 @@ function ifBall(){ return stFmWisp(IF.swR); } // 火の玉の見た目（鬼火�
 const IFX = { // 数値はここで調整
   trN:3, trWait:0.6, trOff:[-3, 0, 3], trLat:0.45, trHomeAt:0.4, trHomeR:15, trHomeAng:50 * Math.PI / 180, trTurn:1.4, trDmg:14, // 通常攻撃2：弾の数・出してから撃つまで・自分の所での横の位置（幅6m）・出す所の横の間・誘導が始まるまで（撃ってから）・誘導する範囲（前方の距離・角度）・曲がる速さ（ラジアン/秒）・ダメージ。速さは揺れる炎と同じ（IF.swSpd）
   bigFirst:[4, 6], bigCd:[5, 8],                                // 大技：戦いが始まってから最初の大技まで・次の大技まで（この間でランダム）
-  wlSpd:8, wlMax:50, wlJump:1, wlLife:10, wlCd:10, wlDmg:25, wlW:0.55, wlLow:0.45, wlH:2.6, wlSeg:0.5, wlHitGap:1, // 炎の壁：引く速さ（m/秒）・最長・引かれてからジャンプで越えられる時間・引き終わってから消えるまで・使ってから次に使えるまで・ダメージ・当たりの幅（片側）・越えられる間の高さ・そのあとの当たりの高さ（見た目は足元だけ）・1かけらの長さ・同じ壁で続けて当たる間
+  wlTouch:1.5, wlTouchGo:0.55, wlSpd:8, wlMax:50, wlLife:10, wlCd:10, wlDmg:25, wlW:0.35, wlLow:0.45, wlSeg:0.5, wlHitGap:1, // 炎の壁：床に手をついている時間・手をついてから割れ目が出るまで・引く速さ（m/秒）・最長・引き終わってから消えるまで・使ってから次に使えるまで・ダメージ・当たりの幅（片側）・炎の高さ（見た目も当たりも。ジャンプで越えられる）・1かけらの長さ・同じ壁で続けて当たる間
   flHold:1, flFuse:0.5, flT:3, flDot:0.6,                        // 閃光弾：手に持っている時間・投げてから炸裂まで・閃光の長さ・「見ている」とみなす向き（視線との内積）
   bmHold:1, bmTMin:2, bmTMax:4, bmSpdK:7, bmR:3, bmLife:3, bmDmg:30, bmBallR:0.55}; // 炎の玉：持ってから投げるまで・飛ぶ時間（距離/bmSpdK を最短〜最長におさめる）・魔法陣の半径（直径6m）・魔法陣が出ている時間・ダメージ・玉の当たりの大きさ
 Object.assign(IF_ATK_JP, {itri:'火の玉3つ（少し誘導）', iwall:'大技：炎の壁', iflash:'大技：閃光弾', ibomb:'大技：炎の玉'});
 const IFX_BIG = ['iwall', 'iflash', 'ibomb'];
 const IFX_CRACK = new THREE.MeshBasicMaterial({color:'#3a0804'}), IFX_GLOW = new THREE.MeshBasicMaterial({color:'#ff5a1a'});
 function ifxLeft(f){ return new THREE.Vector3(-f.z, 0, f.x); }
-function ifxHand(m){ m.g.updateMatrixWorld(true); return m.handR.getWorldPosition(new THREE.Vector3()); }
+function ifxHand(m){ m.g.updateMatrixWorld(true); return m.handL.getWorldPosition(new THREE.Vector3()); } // 大技は左手（2026-12-15 ユーザー指示：通常攻撃は右手、大技は左手）
+function ifxLeftSeq(t, seq){ ST.ifL = seq.map(([d, p]) => [t + d, p]); } // 左手の姿勢を時間で切りかえる [[この秒まで, 姿勢], …]
 
 /* 通常攻撃2：前に火の玉を3つ横に並べて出し、0.6秒後に撃つ。自分の所で幅6mに広がる。撃って0.4秒後から、前方15m・50°の中に自分がいれば少しずつ曲がってくる */
 function ifTri(e, x, dt, t){
@@ -7611,7 +7618,7 @@ function ifTri(e, x, dt, t){
   if (!x.bs) { x.bs = []; m.orb.visible = true; stSnd('circle');
     for (let i = 0; i < IFX.trN; i++) { const g = ifBall(); g.scale.setScalar(0.01); x.bs.push({g, i, ph:Math.random() * 6, f:stFx(g, 0)}); } }
   const slot = i => ST.bp.clone().addScaledVector(f, 0.7).addScaledVector(L, (i - 1) * IFX.trLat).setY(ST_C[1] + IF.swUp);
-  ifPose(m, x.t < IFX.trWait - IF.swPull ? IF_POSE.cast : x.t < IFX.trWait ? IF_POSE.pull : IF_POSE.throw, dt, x.t < IFX.trWait ? 10 : 30);
+  ifPose(m, x.t < IFX.trWait - IF.swPull ? IF_POSE.castR : x.t < IFX.trWait ? IF_POSE.pullR : IF_POSE.throwR, dt, x.t < IFX.trWait ? 10 : 30);
   if (x.t < IFX.trWait) { for (const b of x.bs) { b.g.position.copy(slot(b.i)).y += Math.sin(t * 9 + b.ph) * 0.06; b.g.scale.setScalar(Math.min(1, b.g.scale.x + dt * 6)); b.g.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), f); b.g.userData.orbit.rotation.x += dt * 8; } return; }
   if (!x.go) { x.go = 1; m.orb.visible = false; stSnd('swing');
     const me = new THREE.Vector3(P.pos[0], P.pos[1] + 1.0, P.pos[2]), side = ifxLeft(me.clone().sub(ST.bp).setY(0).normalize());
@@ -7631,17 +7638,19 @@ function ifTri(e, x, dt, t){
 function ifBigTick(e, dt, t){
   const a = e.ai; if (a.bigCd === undefined) a.bigCd = IFX.bigFirst[0] + Math.random() * (IFX.bigFirst[1] - IFX.bigFirst[0]);
   a.bigCd -= dt; if (a.bigCd > 0 || t < e.flashUntil) return;
-  let ks = IFX_BIG.filter(k => k !== 'iwall' || t >= (ST.ifWallAt || -99) + IFX.wlCd); // 炎の壁は使ってから10秒は使わない
+  if (ST.ifTouch && t < ST.ifTouch.until) return;
+  let ks = IFX_BIG.filter(k => k !== 'iwall' || (t >= (ST.ifWallAt || -99) + IFX.wlCd && !a.act)); // 炎の壁は使ってから10秒は使わない・通常攻撃の最中には出さない（床に手をつくため）
   if (ST.only) ks = ks.filter(k => ST.only.includes(k)); if (!ks.length) { a.bigCd = 1; return; }
   const k = ks[Math.floor(Math.random() * ks.length)]; a.bigCd = IFX.bigCd[0] + Math.random() * (IFX.bigCd[1] - IFX.bigCd[0]); if (ST.only) a.bigCd = Math.min(a.bigCd, 3);
   ({iwall:ifWall, iflash:ifFlash, ibomb:ifBomb})[k](e, t);
 }
 
-/* 炎の壁：地面に細い割れ目を、自分へ向けてまっすぐ引く（1秒で8m・50mか壁で止まる）。炎は足元だけで、視線は通る。引かれてから1秒はジャンプで越えられ、そのあとはジャンプしても当たる。引き終わって10秒で消える */
-function ifWall(e, t){
-  ST.ifWallAt = t; stSnd('wind');
-  const d = new THREE.Vector3(P.pos[0] - ST.bp.x, 0, P.pos[2] - ST.bp.z); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize();
-  const o = ST.bp.clone().setY(ST_C[1]).addScaledVector(d, 0.8), W = {o, d, len:0, end:null, segs:[], hitAt:-99}, g = new THREE.Group(), y0 = ST_C[1];
+/* 炎の壁：床に左手をついてから、地面に細い割れ目を、自分へ向けてまっすぐ引く（1秒で8m・50mか壁で止まる）。炎は足元だけで、視線は通る。いつでもジャンプで越えられる。ロールの無敵では防げない（インフェルノが付く）。引き終わって10秒で消える */
+function ifWall(e, t){ ST.ifWallAt = t; ST.ifTouch = {t0:t, until:t + IFX.wlTouch}; } // まず床に手をつく（ifTouchTick）。手がついたら ifWallGo
+function ifWallGo(e, h){
+  stSnd('wind');
+  const d = new THREE.Vector3(P.pos[0] - h.x, 0, P.pos[2] - h.z); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize();
+  const o = new THREE.Vector3(h.x, ST_C[1], h.z), W = {o, d, len:0, end:null, segs:[], hitAt:-99}, g = new THREE.Group(), y0 = ST_C[1];
   const wt = stWallT([o.x, y0 + 0.3, o.z], [d.x, 0, d.z], IFX.wlMax); W.max = Math.min(IFX.wlMax, wt);
   stFx(g, 0, (F, fdt) => {
     if (W.end === null) { W.len = Math.min(W.max, W.len + IFX.wlSpd * fdt); if (W.len >= W.max) W.end = F.t; }
@@ -7650,19 +7659,19 @@ function ifWall(e, t){
       const fl = []; for (let j = 0; j < 3; j++) { const p = new THREE.Mesh(IF_PG, IF_PM[j % 3]); p.position.set((j - 1) * 0.16, 0, (Math.random() - 0.5) * 0.18); s.add(p); fl.push({m:p, ph:Math.random() * 6}); }
       W.segs.push({s, born:F.t, fl}); }
     const gone = W.end !== null && F.t > W.end + IFX.wlLife, fade = W.end !== null ? Math.max(0, Math.min(1, (W.end + IFX.wlLife - F.t) / 0.8)) : 1;
-    for (const q of W.segs) { const age = F.t - q.born, h = IFX.wlLow * Math.min(1, age * 4) * (age < IFX.wlJump ? 1 : 1.3) * fade; q.h = age < IFX.wlJump ? h : IFX.wlH * fade; // 見た目は足元の炎だけ（視線は通る）。引かれて1秒たつと、ジャンプしても当たる高さになる
+    for (const q of W.segs) { const age = F.t - q.born, h = IFX.wlLow * Math.min(1, age * 4) * fade; q.h = h; // 見た目も当たりも足元の炎だけ（視線は通る・いつでもジャンプで越えられる）
       q.fl.forEach((u, j) => { const k = 0.85 + 0.25 * Math.sin(F.t * 12 + u.ph); u.m.scale.set(0.14 * k + 0.02, Math.max(0.01, h * 0.55 * k), 0.12 * k + 0.02); u.m.position.y = h * 0.5 * k; u.m.rotation.y += fdt * 3; }); }
     if (gone) { stFxRm(F); return; }
     // 当たり：割れ目の線からの距離が幅の中で、足元が炎の高さより低い
     const px = P.pos[0] - o.x, pz = P.pos[2] - o.z, along = px * d.x + pz * d.z, perp = Math.abs(px * d.z - pz * d.x);
     if (!P.downUntil && along > -0.3 && along < W.len + 0.3 && perp < IFX.wlW + PR && F.t - W.hitAt >= IFX.wlHitGap) { const q = W.segs[Math.max(0, Math.min(W.segs.length - 1, Math.floor(along / IFX.wlSeg)))];
-      if (q && P.pos[1] - y0 < q.h - 0.05) { W.hitAt = F.t; ifInfHit(IFX.wlDmg * ST_BOSS[ST.boss.stKind].dmg); } }
+      if (q && P.pos[1] - y0 < q.h - 0.05) { W.hitAt = F.t; const iv = P.invulUntil; P.invulUntil = 0; ifInfHit(IFX.wlDmg * ST_BOSS[ST.boss.stKind].dmg); P.invulUntil = iv; } } // ロールの無敵でも、炎の壁のインフェルノは付く（ジャンプなら越えられる）
   });
 }
 
 /* 閃光弾：1秒手に持ってからプレイヤーへ投げて、0.5秒後に炸裂。その時に見ていると3秒閃光 */
 function ifFlash(e, t){
-  const m = e.mdl; let from = null, to = null; // 1秒持ってから投げて、0.5秒後に自分の少し手前で炸裂
+  const m = e.mdl; ifxLeftSeq(t, [[IFX.flHold, IF_POSE.holdL], [IFX.flHold + 0.35, IF_POSE.throwL]]); let from = null, to = null; // 1秒持ってから投げて、0.5秒後に自分の少し手前で炸裂
   const g = new THREE.Group(), b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 0), new THREE.MeshBasicMaterial({color:'#fff7d0'})); g.add(b);
   const fl = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:0.9, depthWrite:false})); fl.visible = false; g.add(fl);
   stFx(g, IFX.flHold + IFX.flFuse + 0.4, (F) => {
@@ -7679,6 +7688,7 @@ function ifFlash(e, t){
 
 /* 炎の玉：大きな火の玉を1秒持ってから、自分の所へふんわり投げる（2〜4秒で届く）。床に落ちると3秒間、直径6mの魔法陣が出て、中にいると燃える。ダメージ30 */
 function ifBomb(e, t){
+  ifxLeftSeq(t, [[IFX.bmHold, IF_POSE.holdL], [IFX.bmHold + 0.35, IF_POSE.throwL]]);
   const m = e.mdl, ball = stFmWisp(IFX.bmBallR), g = new THREE.Group(); g.add(ball); ball.scale.setScalar(0.01); stSnd('circle');
   const B = {hit:false}, circ = new THREE.Group(); circ.visible = false; g.add(circ);
   const cm = new THREE.MeshBasicMaterial({color:'#ff5a1a', transparent:true, opacity:0.85, side:THREE.DoubleSide, depthWrite:false}), cm2 = new THREE.MeshBasicMaterial({color:'#ffc94a', transparent:true, opacity:0.75, side:THREE.DoubleSide, depthWrite:false});
@@ -7705,35 +7715,55 @@ const IF_POSE = {
   pull:[['armL', 'z', 0.45], ['armL', 'x', 0.15], ['foreL', 'z', 1.75], ['armR', 'z', 0.45], ['armR', 'x', -0.15], ['foreR', 'z', 1.75], ['chest', 'y', 0], ['chest', 'z', 0.16]], // 撃つ前に両手を胸の前へ引く
   throw:[['armL', 'z', 1.58], ['armL', 'x', 0.08], ['foreL', 'z', 0.02], ['armR', 'z', 1.58], ['armR', 'x', -0.08], ['foreR', 'z', 0.02], ['chest', 'y', 0], ['chest', 'z', -0.2]], // 両手を前へ押し出す（2026-12-14 ユーザー指示）
   charge:[['armR', 'z', 0.9], ['armL', 'z', 0.9], ['armR', 'x', 0.25], ['armL', 'x', -0.25], ['foreR', 'z', 1.3], ['foreL', 'z', 1.3], ['chest', 'z', 0.15], ['chest', 'y', 0]],
+  castR:[['armR', 'z', 1.35], ['armR', 'x', -0.35], ['foreR', 'z', 0.4], ['chest', 'y', -0.35], ['chest', 'z', 0.08]], // 通常攻撃は右手だけ（左手は ifLeft）
+  pullR:[['armR', 'z', 0.45], ['armR', 'x', -0.15], ['foreR', 'z', 1.75], ['chest', 'y', 0], ['chest', 'z', 0.16]],
+  throwR:[['armR', 'z', 1.58], ['armR', 'x', -0.08], ['foreR', 'z', 0.02], ['chest', 'y', 0], ['chest', 'z', -0.2]],
+  restL:[['armL', 'z', 0.15], ['armL', 'x', 0.12], ['foreL', 'z', 0.3]],
+  holdL:[['armL', 'z', 2.6], ['armL', 'x', 0.35], ['foreL', 'z', 0.25]], // 大技：左手を上げて持つ
+  throwL:[['armL', 'z', 1.5], ['armL', 'x', 0.1], ['foreL', 'z', 0.05]], // 大技：左手で投げる
+  touch:[['chest', 'z', -0.9], ['chest', 'y', 0], ['armL', 'z', 0.8], ['armL', 'x', 0.3], ['foreL', 'z', 0], ['armR', 'z', 0.4], ['armR', 'x', -0.25], ['foreR', 'z', 0.9], ['legR', 'z', 1.5], ['shinR', 'z', -1.6], ['legL', 'z', -0.3], ['shinL', 'z', -1.5]], // 炎の壁：片ひざをついて左手を床につける
   blow:[['armR', 'z', 1.5], ['armL', 'z', 1.5], ['armR', 'x', 0.12], ['armL', 'x', -0.12], ['foreR', 'z', 0.1], ['foreL', 'z', 0.1], ['chest', 'z', -0.18], ['chest', 'y', 0]]};
-function ifPrep(e, soft){ const m = e.mdl; m.orb.visible = false; m.handL.scale.setScalar(1); m.handR.scale.setScalar(1); if (!soft) { ifPose(m, IF_POSE.idle, 1, Infinity); m.body.position.y = 0.95; } } // soft：攻撃の終わり（姿勢はふだんの動きでなめらかに戻す）
+function ifPrep(e, soft){ const m = e.mdl; if (m.orb.parent !== m.handR) m.handR.add(m.orb); /* 通常攻撃の火は右手 */ m.orb.visible = false; m.handL.scale.setScalar(1); m.handR.scale.setScalar(1); if (!soft) { ifPose(m, IF_POSE.idle, 1, Infinity); m.body.position.y = 0.95; } } // soft：攻撃の終わり（姿勢はふだんの動きでなめらかに戻す）
 function ifWeights(dist){ const w = dist < IF.ftNear ? {iflame:4, isway:1, itri:1} : {isway:2, itri:2, iflame:0}; // itri：通常攻撃2（2026-12-15 仕様書）
   if (ST.only) { for (const k in w) if (!ST.only.includes(k)) w[k] = 0; for (const k of ST.only) if (!w[k] && k in w) w[k] = 1; } return w; }
 function ifTick(e, dt, t, k){ // イフリート：プレイヤーと同じ速さで間合いを保ち、離れていれば揺れる炎、近づかれたら火炎放射。当たると全部インフェルノ
   const m = e.mdl, a = e.ai; stTrackMe(dt);
-  if (!e.ifr || e.ifr.at !== ST.fightAt) { e.ifr = {at:ST.fightAt}; ST.inf = []; ST.ifWallAt = ST.only ? -99 : t; /* 炎の壁は戦いが始まって10秒は使わない（練習ではすぐ使う） */ a.bigCd = undefined; ifPrep(e); a.cd = 1.0; }
+  if (!e.ifr || e.ifr.at !== ST.fightAt) { e.ifr = {at:ST.fightAt}; ST.inf = []; ST.ifL = null; ST.ifTouch = null; ST.ifWallAt = ST.only ? -99 : t; /* 炎の壁は戦いが始まって10秒は使わない（練習ではすぐ使う） */ a.bigCd = undefined; ifPrep(e); a.cd = 1.0; }
   ifInfTick(t, dt); ifBigTick(e, dt * k, t); /* 大技はふだんの攻撃と同時に */ m.update(t);
   const {dir, dist} = stToMe(e), x = a.act, mv = {...ST_BOSS[e.stKind].mv, spd:S.move || 5};
   stFace(e, x && x.lockD ? x.lockD : dir, dt * k, IF.turn);
   let v;
   if (x && x.k === 'iflame' && !x.fire) { v = dist > 2.5 ? dir.clone().multiplyScalar(mv.spd * IF.ftSlow) : new THREE.Vector3(); } // 溜め中は移動速度−50%で詰めてくる
   else { v = stKeepDist(mv, dir, dist, a.sd || 1).multiplyScalar(x ? (x.fire ? 0 : IF.mvAct) : 1); }
+  const tc = ST.ifTouch && t < ST.ifTouch.until ? ST.ifTouch : null; if (tc) v = new THREE.Vector3(); // 床に手をついている間は止まる
   v.multiplyScalar(dt * k); const sp = Math.hypot(v.x, v.z) / Math.max(dt, 1e-4);
   if (!stStep(e, v.x, v.z)) a.sd = -(a.sd || 1); if (Math.random() < dt * 0.3) a.sd = -(a.sd || 1);
   { const u = m.run || (m.run = {ph:0}); u.ph += dt * (2 + sp * 1.6); const s = Math.sin(u.ph), w = Math.min(1, sp / 3); m.legR.rotation.z = s * 0.5 * w; m.legL.rotation.z = -s * 0.5 * w; m.body.position.y = 0.95 - Math.abs(Math.cos(u.ph)) * 0.05 * w; } // 歩き（ローブの中で脚が動く）
+  m.shinR.rotation.z *= 1 - Math.min(1, dt * 8); m.shinL.rotation.z *= 1 - Math.min(1, dt * 8);
+  if (tc) { ifTouchTick(e, tc, dt, t); return; }
   if (!x) {
-    ifPose(m, IF_POSE.idle, dt, 6); a.cd -= dt * k; if (a.cd > 0 || t < e.flashUntil) return;
+    ifPose(m, IF_POSE.idle, dt, 6); ifLeft(e, dt, t); a.cd -= dt * k; if (a.cd > 0 || t < e.flashUntil) return;
     const w = ifWeights(dist); if (a.last === 'iflame' && w.isway && !(ST.only && ST.only.length < 2)) w.iflame *= 0.4;
     const ws = Object.entries(w).filter(([, v]) => v > 0); if (!ws.length) return;
     const pick = stWeighted(ws); a.act = {k:pick, t:0, bh:{}}; a.last = pick; return;
   }
-  x.t += dt * k; ({isway:ifSway, iflame:ifFlame, itri:ifTri})[x.k](e, x, dt * k, t, dir, dist);
+  x.t += dt * k; ({isway:ifSway, iflame:ifFlame, itri:ifTri})[x.k](e, x, dt * k, t, dir, dist); ifLeft(e, dt, t);
+}
+function ifLeft(e, dt, t){ // 左手：大技で持つ・投げる。それ以外の攻撃中は下ろしておく（火炎放射は両手）
+  const m = e.mdl, x = e.ai.act, q = ST.ifL && ST.ifL.find(([u]) => t < u);
+  if (q) ifPose(m, q[1], dt, 12); else if (x && x.k !== 'iflame') ifPose(m, IF_POSE.restL, dt, 8); }
+function ifTouchTick(e, tc, dt, t){ // 炎の壁：片ひざをついて左手を床につける（IFX.wlTouch 秒）。手をついた所から割れ目が走る
+  const m = e.mdl, u0 = Math.min(1, (t - tc.t0) / 0.3), u1 = Math.min(1, (tc.until - t) / 0.35), u = Math.sin(Math.max(0, Math.min(u0, u1)) * Math.PI / 2);
+  const base = {}; for (const [j, ax, v] of IF_POSE.idle) base[j + ax] = v;
+  for (const [j, ax, v] of IF_POSE.touch) { const b = base[j + ax] || 0; m[j].rotation[ax] = b + (v - b) * u; }
+  m.body.position.y = 0.95 - 0.5 * u;
+  if (!tc.go && t >= tc.t0 + IFX.wlTouchGo) { tc.go = 1; m.g.updateMatrixWorld(true); const h = m.handL.getWorldPosition(new THREE.Vector3()); ifWallGo(e, h); }
 }
 function ifEnd(e, x){ const a = e.ai; if (x.cf) stFxRm(x.cf); a.act = null; ifPrep(e, true); a.cd = IF.cd[0] + Math.random() * (IF.cd[1] - IF.cd[0]) + (IF.rec[x.k] || 0); }
 function ifSway(e, x, dt, t, dir){ // 1 揺れる炎：片側に火の玉を0.1秒ごとに1つずつ4つ出し、0.7秒後に一斉に撃つ。出した側へ多く飛ぶ（幅4mほど）ので逆側へ逃げる。左右対称（真ん中が空く）のパターンもある
   const m = e.mdl, f = e.faceV, L = stLeft(f), T0 = IF.swN * IF.swGap, T1 = T0 + IF.swWait;
   if (!x.bs) { x.sym = Math.random() < IF.swSym; x.s = Math.random() < 0.5 ? 1 : -1; x.bs = []; m.orb.visible = true; stSnd('circle'); }
-  ifPose(m, x.t < T1 - IF.swPull ? IF_POSE.cast : x.t < T1 ? IF_POSE.pull : IF_POSE.throw, dt, x.t < T1 - IF.swPull ? 8 : x.t < T1 ? 12 : 30);
+  ifPose(m, x.t < T1 - IF.swPull ? IF_POSE.castR : x.t < T1 ? IF_POSE.pullR : IF_POSE.throwR, dt, x.t < T1 - IF.swPull ? 8 : x.t < T1 ? 12 : 30);
   const slot = i => { const lat = x.sym ? [-IF.swLatSym[0], -IF.swLatSym[1], IF.swLatSym[1], IF.swLatSym[0]][i] : x.s * (IF.swLat[0] + IF.swLat[1] * i), up = IF.swUp; /* 横一列（2026-12-14 ユーザー指示：斜めでなく横に並べて寄せる） */ return ST.bp.clone().addScaledVector(f, 0.7).addScaledVector(L, lat).setY(ST_C[1] + up); };
   while (x.bs.length < IF.swN && x.t >= x.bs.length * IF.swGap) { const g = ifBall(), p = slot(x.bs.length); g.position.copy(p); g.scale.setScalar(0.01); x.bs.push({g, p, i:x.bs.length, ph:Math.random() * 6, f:stFx(g, 0)}); }
   if (x.t < T1) { for (const b of x.bs) { b.p.copy(slot(b.i)); b.g.position.copy(b.p).y += Math.sin(t * 9 + b.ph) * 0.06; b.g.scale.setScalar(Math.min(1, b.g.scale.x + dt * 6)); b.g.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), f); b.g.userData.orbit.rotation.x += dt * 8; } return; }
@@ -7866,7 +7896,7 @@ function stView(){
     return {h:'ストーリー', body:`<div class="sx">進み具合はこのブラウザに自動でセーブされます（ボスを倒した・負けた・買った時など）。</div>
       ${has ? `<div class="ch"><div><b>セーブデータ</b><div class="sx">所持 ${b.gold}G・カード ${b.deck.length}枚・撃破 ${Object.values(b.clears).reduce((a, n) => a + n, 0)}回${b.at ? '・最後のセーブ ' + new Date(b.at).toLocaleString('ja-JP') : ''}</div></div><button class="go" data-s="load">続きから</button></div>` : ''}
       <div class="ch"><div><b>はじめから</b><div class="sx">初期カード ${stCfg().start.length ? stCfg().start.length + '枚（初期カード設定）' : 'なし（コモン1枚がランダムで配られる）'}${has ? '・<span style="color:#ff8a8a">いまのセーブは消えます（控えは残る）</span>' : ''}</div></div><button class="${has ? 'warn' : 'go'}" data-s="newgame">${has && ST.resetArm > now() ? '本当に？（もう一度押す）' : 'はじめから'}</button></div>`,
-      btn:[['exit', '訓練場に戻る'], ['savebox', 'セーブの書き出し・読み込み'], ['cfg', '初期カード設定']]}; }
+      btn:[['exit', '訓練場に戻る'], ['savebox', 'セーブの書き出し・読み込み'], ...(ST_NOCARD ? [] : [['cfg', '初期カード設定']])]}; }
   if (ST.view === 'cfg') { const st = stCfg().start, cats = CATS.map(([c, n, col]) => `<div style="margin-top:6px;color:${col};font-weight:900">${n}</div><div class="deck">${CARDS.filter(x => x.c === c).map(x => `<span data-s="cfgadd" data-c="${x.id}" style="cursor:pointer;border-left:3px solid ${RARITY[stR(x)][1]}" title="${x.fx || ''}">${x.n}</span>`).join('')}</div>`).join('');
     return {h:'初期カード設定', body:`<div class="sx">「はじめから」を選んだ時に最初から持っているカード。下の一覧を押すと足し、上のカードを押すと外す（いまのセーブは変わらない）。</div>
       <div style="margin-top:6px">初期カード（${st.length}枚）${stDeckChips(st, true)}</div><div style="max-height:44vh;overflow:auto">${cats}</div>`, btn:[['cfgclear', '全部外す', 'warn'], ['title', 'もどる', 'go']]}; }
@@ -7879,13 +7909,13 @@ function stView(){
   const ci = Math.max(0, Math.min(ST_CH.length - 1, ST.sel || 0)), ch = ST_CH[ci], cfg = ST_BOSS[ch.boss], n = SV.clears[ch.boss] || 0;
   const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = ({golem:GL_ATK_JP, hourglass:HG_ATK_JP, ifrit:IF_ATK_JP})[cfg.model] || ST_ATK_JP;
   return {h:`出撃 <small>所持 ${SV.gold}G</small>`, body:`<div class="bb" style="justify-content:flex-start;margin:0 0 6px">${tabs}</div>
-    <div class="ch"><div><b style="color:${cfg.col};font-size:18px">${cfg.n}</b><div class="sx">${ch.t}・体力 ${cfg.hp}・${n ? `撃破 ${n}回・最速 ${SV.best[ch.boss]}秒・周回の報酬 ${cfg.gold[1]}G＋カード${cfg.cards[1]}枚` : `初撃破の報酬 ${cfg.gold[0]}G＋カード${cfg.cards[0]}枚`}${(SV.deaths || {})[ch.boss] ? `・敗北 ${SV.deaths[ch.boss]}回（最高で残り ${Math.ceil(((SV.bestLeft || {})[ch.boss] ?? 1) * 100)}%）` : ''}</div>
+    <div class="ch"><div><b style="color:${cfg.col};font-size:18px">${cfg.n}</b><div class="sx">${ch.t}・体力 ${cfg.hp}・${n ? `撃破 ${n}回・最速 ${SV.best[ch.boss]}秒・周回の報酬 ${cfg.gold[1]}G${ST_NOCARD ? '' : `＋カード${cfg.cards[1]}枚`}` : `初撃破の報酬 ${cfg.gold[0]}G${ST_NOCARD ? '' : `＋カード${cfg.cards[0]}枚`}`}${(SV.deaths || {})[ch.boss] ? `・敗北 ${SV.deaths[ch.boss]}回（最高で残り ${Math.ceil(((SV.bestLeft || {})[ch.boss] ?? 1) * 100)}%）` : ''}</div>
       <div class="sx" style="margin-top:4px">予告の色：<b style="color:${ST_TONE.roll}">赤</b> ロール・移動でかわす　<b style="color:${ST_TONE.jump}">オレンジ</b> ジャンプでかわす　<b style="color:${ST_TONE.cast}">紫</b> 詠唱していなければ当たらない</div></div></div>
-    <div style="margin-top:8px">持っていくカード（${SV.load.length} / ${ST_LOADOUT}枚・押すと外す）</div><div class="deck">${SV.load.map(id => `<span data-s="unequip" data-c="${id}" style="cursor:pointer;background:#ffe27a;color:#111" title="${(stCard(id) || {}).fx || ''}">${(stCard(id) || {n:id}).n} ✕</span>`).join('') || '<span>なし</span>'}</div>
-    <div style="margin-top:6px">所持カード（${SV.deck.length}枚・押すと持っていく。ボスを倒すと増える）</div><div class="deck">${Object.entries(SV.deck.reduce((o, id) => (o[id] = (o[id] || 0) + 1, o), {})).map(([id, n]) => { const left = n - stCount(SV.load, id); return `<span data-s="equip" data-c="${id}" style="cursor:pointer;${left ? '' : 'opacity:.4'}" title="${(stCard(id) || {}).fx || ''}">${(stCard(id) || {n:id}).n}${n > 1 ? '×' + n : ''}</span>`; }).join('') || '<span>なし</span>'}</div>
+    ${ST_NOCARD ? '<div class="sx" style="margin-top:8px">カード：今はなし（ボスごとに決まったカードが出るように作り直し中）</div>' : `<div style="margin-top:8px">持っていくカード（${SV.load.length} / ${ST_LOADOUT}枚・押すと外す）</div><div class="deck">${SV.load.map(id => `<span data-s="unequip" data-c="${id}" style="cursor:pointer;background:#ffe27a;color:#111" title="${(stCard(id) || {}).fx || ''}">${(stCard(id) || {n:id}).n} ✕</span>`).join('') || '<span>なし</span>'}</div>
+    <div style="margin-top:6px">所持カード（${SV.deck.length}枚・押すと持っていく。ボスを倒すと増える）</div><div class="deck">${Object.entries(SV.deck.reduce((o, id) => (o[id] = (o[id] || 0) + 1, o), {})).map(([id, n]) => { const left = n - stCount(SV.load, id); return `<span data-s="equip" data-c="${id}" style="cursor:pointer;${left ? '' : 'opacity:.4'}" title="${(stCard(id) || {}).fx || ''}">${(stCard(id) || {n:id}).n}${n > 1 ? '×' + n : ''}</span>`; }).join('') || '<span>なし</span>'}</div>`}
     <div class="sx" style="margin-top:4px">${stStatsLine()}</div>
     <div style="margin-top:8px">練習（押して選ぶ・選んだ攻撃だけをくり返す。報酬・記録なし）</div><div class="deck">${Object.entries(atk).map(([k, v]) => `<span data-s="prac" data-c="${k}" style="cursor:pointer;${(ST.pracSel || []).includes(k) ? 'background:#7ad7ff;color:#111' : ''}">${v}</span>`).join('')}</div>`,
-    btn:[['title', 'タイトルへ'], ['shop', 'ショップ'], ['pracgo', '練習（選んだ攻撃だけ）'], ['fight', `出撃（Enter）`, 'go']]};
+    btn:[['title', 'タイトルへ'], ...(ST_NOCARD ? [] : [['shop', 'ショップ']]), ['pracgo', '練習（選んだ攻撃だけ）'], ['fight', `出撃（Enter）`, 'go']]};
 }
 function stRender(){
   if (!ST.on || ST.st === 'fight') { stEl.hidden = true; return; }
@@ -7907,6 +7937,7 @@ function stAct(k, i, c){
   if (k === 'retry') { stFight(ST.ch); return; }
   if (k === 'hub' || k === 'back') { stHub(); return; }
   if (k === 'cont') { const r = ST.res; ST.res = null; if (r && r.post) stTalk(r.post, ST_CH[ST.ch].t, stHub); else stHub(); return; }
+  if (ST_NOCARD && (k === 'shop' || k === 'cfg' || k === 'buy' || k === 'reroll' || k === 'equip')) return; // カードなしの間は開かない
   if (k === 'shop') { ST.view = 'shop'; stRender(); return; }
   if (k === 'buy') { stBuy(i); return; }
   if (k === 'reroll') { if (SV.gold < ST_REROLL) { note('お金が足りません'); return; } SV.gold -= ST_REROLL; stRefreshShop(); stSave(); stRender(); return; }
