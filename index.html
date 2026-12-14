@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 00:45 · 715bc2d</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 00:51 · 32899cb</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4369,6 +4369,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-14b', d:'12月14日', items:[
+    'イフリート：インフェルノは止まるまでダメージが続くように（1.5秒止まると消える）。重ねて当たった時は上書きせず、両方のダメージが入る',
     'イフリート：戦いが始まった時に体が地面に埋まっていたのを直した',
     'イフリート：揺れる炎の弾を鬼火の見た目に。弾は横一列に寄せて出し、出すのと撃つまでを少しゆっくりに。広がる幅は6m。撃つ時に両手を前へ押し出すモーションを追加。炎の形をトゲトゲから丸いしずく型に']},
   {v:'2026-12-14a', d:'12月14日', items:[
@@ -7565,7 +7566,7 @@ function hgBar(e){ const h = e.hg, t = now(); if (!h || h.at !== ST.fightAt) ret
 /* ---------- 第4章 イフリート（炎の魔人）：2026-12-14 ユーザーの手書きメモの仕様 ---------- */
 const IF = { // 数値はここで調整
   cd:[1.0, 1.6], mvAct:0.6, turn:4,                          // 次の攻撃までの間（この間でランダム）・攻撃中に動く速さの倍率・向きを変える速さ。ふだんの速さはプレイヤーの移動速度と同じ（S.move）
-  infT:4, infTick:0.25, infStill:1.5,                        // インフェルノ（すべての攻撃）：元のダメージを infT 秒かけて infTick 秒ごとに受ける。infStill 秒止まると消える（止まっている間もダメージは入る）
+  infT:4, infTick:0.25, infStill:1.5,                        // インフェルノ（すべての攻撃）：infT 秒で元のダメージになる速さで、infTick 秒ごとに止まるまで受け続ける。重ねて当たると全部足される（2026-12-15 ユーザー指示）。infStill 秒止まると全部消える（止まっている間もダメージは入る）
   swN:4, swGap:0.2, swWait:1.1, swSpd:13, swR:0.32, swDmg:14, swSway:0.35, swSym:0.3, // 1 揺れる炎：弾の数・1個ずつ出す間・出し終わってから一斉に撃つまで・速さ・大きさ（半径）・ダメージ・揺れる幅（m）・左右対称のパターンの出る割合
   swOff:[-1.2, 0.3, 2.4, 4.8], swOffSym:[-3, -1.6, 1.6, 3], swLat:[0.3, 0.25], swLatSym:[0.38, 0.13], swUp:1.55, swPull:0.35, // 自分の所で弾が通る横の位置（m。出した側が＋）。どの距離にいても自分の所でちょうど幅6mに（2026-12-14 ユーザー指示で4m→6m）／出す所の横の位置 [最初, 1個ごとに足す]・対称の時 [外, 内]（ユーザー指示で寄せた）。どの距離にいても自分の所でちょうど幅6mに広がる（遠いほど広がる角度が小さい）／左右対称のパターン（真ん中が空く）
   ftNear:5, ftCharge:1.5, ftLock:0.35, ftSlow:0.5, ftRange:8, ftAng:0.45, ftT:0.6, ftDmg:26, // 2 近距離の炎（火炎放射）：この距離より近いと使う・溜め・撃つ何秒前に向きを止めるか・溜め中の移動速度の倍率・届く距離・広がり（片側の角度・ラジアン）・噴き出す時間・ダメージ
@@ -7573,18 +7574,19 @@ const IF = { // 数値はここで調整
 const IF_ATK_JP = {isway:'揺れる炎', iflame:'近距離の炎（火炎放射）'};
 const IF_BALLG = new THREE.SphereGeometry(1, 6, 4), IF_PG = new THREE.IcosahedronGeometry(1, 0);
 const IF_PM = ['#fff0a0', '#ffc94a', '#ff7a1a', '#d8261a'].map(c => new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:0.8, depthWrite:false}));
-function ifInfHit(dmg){ // 攻撃が当たった：その場ではダメージを受けず、インフェルノ（4秒かけて0.25秒ごと）になる
+function ifInfHit(dmg){ // 攻撃が当たった：その場ではダメージを受けず、インフェルノ（止まるまで0.25秒ごと。重ねて当たると全部足される）になる
   if (P.downUntil) return; if (now() < P.invulUntil) { note('無敵'); return; }
   const n = Math.round(IF.infT / IF.infTick), first = !(ST.inf && ST.inf.length); ST.inf = ST.inf || [];
-  ST.inf.push({per:dmg / n, n, next:now() + IF.infTick}); ST.infS = 0; /* 当たった時から数え直す */ if (first) note('インフェルノ！ 1.5秒止まると消える');
+  ST.inf.push({per:dmg / n, n:Infinity, next:now() + IF.infTick}); ST.infS = 0; /* 当たった時から数え直す */ if (first) note('インフェルノ！ 1.5秒止まると消える');
 }
 function ifInfTick(t, dt){ const L = ST.inf; if (!L || !L.length) return;
   ST.infS = P.stillT > 0 ? (ST.infS || 0) + dt : 0; // 止まっている時間（燃えてから数える）
   if (ST.infS >= IF.infStill) { L.length = 0; note('インフェルノが消えた'); return; }
+  for (const f of L) if (f.next < t - 0.5) f.next = t; // ほかのタブを見ていた間などの止まっていた分は、まとめて受けない
   for (const f of L.slice()) while (f.n > 0 && t >= f.next) { f.n--; f.next += IF.infTick; const iv = P.invulUntil; P.invulUntil = 0; stHurt(f.per, false, null); P.invulUntil = iv; /* 燃えているダメージはロールの無敵でも止まらない */ }
   for (let i = L.length - 1; i >= 0; i--) if (L[i].n <= 0) L.splice(i, 1); }
-function ifBar(){ const L = ST.inf; if (!L || !L.length) return ''; let s = 0; for (const f of L) s += f.per * f.n;
-  return `　<span style="color:#ff8a3a">🔥インフェルノ 残り${Math.ceil(s)}（止まって ${Math.max(0, IF.infStill - (ST.infS || 0)).toFixed(1)}秒で消える）</span>`; }
+function ifBar(){ const L = ST.inf; if (!L || !L.length) return ''; let s = 0; for (const f of L) s += f.per / IF.infTick;
+  return `　<span style="color:#ff8a3a">🔥インフェルノ 毎秒${Math.round(s)}（止まって ${Math.max(0, IF.infStill - (ST.infS || 0)).toFixed(1)}秒で消える）</span>`; }
 function ifBallHit(p, r){ if (P.downUntil) return false; const [mn, mx] = stMeBox(); const cx = Math.max(mn[0], Math.min(p.x, mx[0])), cy = Math.max(mn[1], Math.min(p.y, mx[1])), cz = Math.max(mn[2], Math.min(p.z, mx[2])); return Math.hypot(p.x - cx, p.y - cy, p.z - cz) < r; }
 function ifBall(){ return stFmWisp(IF.swR); } // 火の玉の見た目（鬼火。2026-12-14 ユーザーが案Cを選んだ）
 function ifPose(m, p, dt, rate){ const k = Math.min(1, dt * rate); for (const [j, ax, v] of p) m[j].rotation[ax] += (v - m[j].rotation[ax]) * k; }
