@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 00:42 · b07037e</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 00:45 · 715bc2d</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4369,6 +4369,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-14b', d:'12月14日', items:[
+    'イフリート：戦いが始まった時に体が地面に埋まっていたのを直した',
     'イフリート：揺れる炎の弾を鬼火の見た目に。弾は横一列に寄せて出し、出すのと撃つまでを少しゆっくりに。広がる幅は6m。撃つ時に両手を前へ押し出すモーションを追加。炎の形をトゲトゲから丸いしずく型に']},
   {v:'2026-12-14a', d:'12月14日', items:[
     '部屋主が部屋を解散できるように：Tab の「部屋主」タブの「部屋を解散」→「解散する」で、全員が部屋から出て射撃訓練場に戻ります。部屋主との接続が切れた時も、自動で部屋から出るように',
@@ -7594,7 +7595,7 @@ const IF_POSE = {
   throw:[['armL', 'z', 1.58], ['armL', 'x', 0.08], ['foreL', 'z', 0.02], ['armR', 'z', 1.58], ['armR', 'x', -0.08], ['foreR', 'z', 0.02], ['chest', 'y', 0], ['chest', 'z', -0.2]], // 両手を前へ押し出す（2026-12-14 ユーザー指示）
   charge:[['armR', 'z', 0.9], ['armL', 'z', 0.9], ['armR', 'x', 0.25], ['armL', 'x', -0.25], ['foreR', 'z', 1.3], ['foreL', 'z', 1.3], ['chest', 'z', 0.15], ['chest', 'y', 0]],
   blow:[['armR', 'z', 1.5], ['armL', 'z', 1.5], ['armR', 'x', 0.12], ['armL', 'x', -0.12], ['foreR', 'z', 0.1], ['foreL', 'z', 0.1], ['chest', 'z', -0.18], ['chest', 'y', 0]]};
-function ifPrep(e, soft){ const m = e.mdl; m.orb.visible = false; m.handL.scale.setScalar(1); m.handR.scale.setScalar(1); if (!soft) ifPose(m, IF_POSE.idle, 1, Infinity); } // soft：攻撃の終わり（姿勢はふだんの動きでなめらかに戻す）
+function ifPrep(e, soft){ const m = e.mdl; m.orb.visible = false; m.handL.scale.setScalar(1); m.handR.scale.setScalar(1); if (!soft) { ifPose(m, IF_POSE.idle, 1, Infinity); m.body.position.y = 0.95; } } // soft：攻撃の終わり（姿勢はふだんの動きでなめらかに戻す）
 function ifWeights(dist){ const w = dist < IF.ftNear ? {iflame:4, isway:1} : {isway:3, iflame:0};
   if (ST.only) { for (const k in w) if (!ST.only.includes(k)) w[k] = 0; for (const k of ST.only) if (!w[k] && k in w) w[k] = 1; } return w; }
 function ifTick(e, dt, t, k){ // イフリート：プレイヤーと同じ速さで間合いを保ち、離れていれば揺れる炎、近づかれたら火炎放射。当たると全部インフェルノ
