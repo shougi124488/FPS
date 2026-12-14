@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-14 16:19 · 6c83cf5</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-14 20:50 · 3de7b4f</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -3769,13 +3769,23 @@ function gTeamKick(id){ // 部屋から追い出す
   if (c) { try { c.send({t:'kk', id:NET.id}); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 400); }
   netDrop(id); gBroadcast(); note(gName(id) + ' を部屋から外しました');
 }
-function gKicked(){ // 部屋主に外された
-  NET.kicked = true;
-  NET.status = '部屋主に部屋から外されました'; try { NET.peer && NET.peer.destroy(); } catch (e) {}
+function gKicked(){ netLeave('部屋主に部屋から外されました'); } // 部屋主に外された
+function netLeave(t, wait){ // 部屋から出て、オフラインの射撃訓練場に戻る（外された・解散・切断）。wait ミリ秒後に接続を閉じる
+  if (!NET.on) return;
+  const peer = NET.peer, rs = [...NET.remotes.values()]; setTimeout(() => { try { peer && peer.destroy(); } catch (e) {} }, wait || 0);
+  NET.on = false; NET.host = false; NET.peer = null; NET.conns = []; NET.hostConn = null; NET.hostFast = null; NET.fast.clear(); NET.noPvp = false; NET.outShots = []; NET.outDead = []; NET.status = t; netUi.was = false; netCloseAsk = false;
   for (const id of [...NET.remotes.keys()]) netDrop(id);
-  NET.on = false; NET.host = false; NET.conns = []; NET.hostConn = null; NET.hostFast = null;
-  gApply({mode:'duel', on:false, phase:'lobby', settings:GAME.settings, team:GAME.team, players:{}, matches:[]}, false);
-  P.spec = false; P.follow = null; P.fpv = 0; if (arena >= 0) loadArena(-1); toSpawn(); netUi(); note('部屋主に部屋から外されました');
+  for (const r of rs) if (r.hcM) scene.remove(r.hcM);
+  for (const s of NET.rshots.slice()) netRsKill(s);
+  NET.log = [];
+  gApply({mode:'duel', on:false, phase:'lobby', settings:GAME.settings, team:{A:[], B:[], S:[]}, players:{}, matches:[]}, false);
+  P.spec = false; P.follow = null; P.fpv = 0; if (arena >= 0) loadArena(-1); toSpawn();
+  if (NET.sv) { target.on = NET.sv.t; bots.forEach((b, i) => { b.on = NET.sv.b[i]; }); ally.on = NET.sv.a; NET.sv = null; } // 部屋に入る前の的・ボットに戻す
+  netUi(); if (typeof renderZone === 'function') try { renderZone(); } catch (e) {} note(t); noteT = now() + 4;
+}
+function netClose(){ // 部屋主が部屋を解散する：全員に知らせてから、自分も出る
+  if (!NET.on || !NET.host) return;
+  netSend({t:'close'}); netLeave('部屋を解散しました', 500); // 知らせが届くまで少し待ってから接続を閉じる
 }
 function gTeamStart(){
   if (!NET.on || !NET.host) { note('部屋主だけが開始できます'); return; }
@@ -4359,6 +4369,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-14a', d:'12月14日', items:[
+    '部屋主が部屋を解散できるように：Tab の「部屋主」タブの「部屋を解散」→「解散する」で、全員が部屋から出て射撃訓練場に戻ります。部屋主との接続が切れた時も、自動で部屋から出るように',
     'ストーリー（お試し中）：第4章のボス「炎の魔人 イフリート」を追加。離れて「揺れる炎」（火の玉4つ。出した側へ多く飛ぶので逆側へ逃げる）、近づくと両手に炎を溜めて火炎放射。当たるとインフェルノ（ダメージが4秒かけて入る。1.5秒止まると消える）']},
   {v:'2026-12-12a', d:'12月12日', items:[
     'マップ13：外側の囲いをピンクからほかの壁と同じ石の見た目に変え、上も天井でふさいだ',
@@ -5183,6 +5194,7 @@ function pvDraw(){
 /* ---------- オンライン対戦（試作）：PeerJS（WebRTC）でホストが中継する ---------- */
 const NET = {rsMap:new Map(), on:false, host:false, peer:null, conns:[], hostConn:null, fast:new Map(), hostFast:null, id:'', code:'', remotes:new Map(), rshots:[], sendT:0, status:'', log:[]};
 const NET_PREFIX = 'madan-fps-', NET_RATE = 1 / 60; // 1秒に60回送る
+const NET_QUIET = 15; // 部屋主から何秒何も届かなければ、切れたとみなして部屋から出るか
 const NET_COLORS = ['#ff7a5c', '#5cb8ff', '#b06bff', '#5cff9a', '#ffd84d', '#ff5cc8', '#9affff', '#ffa94d'];
 function netLog(t){ NET.log.push(t); if (NET.log.length > 6) NET.log.shift(); netUi(); console.log('[net]', t); }
 function netLoadLib(){
@@ -5196,7 +5208,8 @@ function netLoadLib(){
 function netColor(id){ let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return NET_COLORS[h % NET_COLORS.length]; }
 function myName(){ const v = (($('#nname') || {}).value || '').replace(/[<>&"]/g, '').trim().slice(0, 12); return v || 'プレイヤー'; }
 function netEnterOnline(){ // 対戦中は的とボットを片付ける。待っている間はみんな同じ射撃訓練場
-  NET.on = true; if (arena >= 0 && !GAME.on) loadArena(-1);
+  if (!NET.on) NET.sv = {t:target.on || !!target.arenaOff, b:bots.map(b => b.on || !!b.arenaOff), a:ally.on || !!ally.arenaOff}; // 部屋を出た時に戻す
+  NET.on = true; NET.quiet = 0; if (arena >= 0 && !GAME.on) loadArena(-1);
   note(NET.host ? `部屋 ${NET.code} を作りました` : `部屋 ${NET.code} に入りました！`); target.on = false; for (const b of bots) b.on = false; ally.on = false;
   if (!NET.host || arena >= 0) toSpawn(); // 参加者は少し離れた場所（対戦マップでは反対側）から
   netUi(); if (typeof renderZone === 'function') try { renderZone(); } catch (e) {}
@@ -5208,19 +5221,20 @@ async function netHostStart(){
     const peer = new Peer(NET_PREFIX + code); NET.peer = peer; NET.host = true; NET.code = code;
     peer.on('open', id => { NET.id = id; NET.status = `部屋を作りました。コード：${code}\n友達にこのコードを伝えて「部屋に入る」で入ってもらいます。`; netEnterOnline(); netLog('ホストとして待機中'); });
     peer.on('connection', c => {
+      if (NET.peer !== peer) { c.on('open', () => c.close()); return; } // 解散した部屋
       if (c.label === 'fast') { // 位置などを送る「届かなくてもいい・順番待ちしない」通り道
         c.on('open', () => { NET.fast.set(c.peer, c); }); c.on('data', m => netRecv(m, c)); c.on('close', () => { if (NET.fast.get(c.peer) === c) NET.fast.delete(c.peer); }); c.on('error', () => {}); return;
       }
       c.on('open', () => { NET.conns.push(c); netLog('参加：' + c.peer.slice(-4)); netSend({t:'hello', id:NET.id}); if (arena >= 0) c.send({t:'map', id:NET.id, i:arena}); });
       c.on('data', m => netRecv(m, c));
-      c.on('close', () => { NET.conns = NET.conns.filter(x => x !== c); netDrop(c.peer); netRelay({t:'bye', id:c.peer}, null); netLog('退出：' + c.peer.slice(-4)); });
+      c.on('close', () => { if (NET.peer !== peer) return; NET.conns = NET.conns.filter(x => x !== c); netDrop(c.peer); netRelay({t:'bye', id:c.peer}, null); netLog('退出：' + c.peer.slice(-4)); });
       c.on('error', e => netLog('接続エラー：' + e.type));
     });
     peer.on('error', e => { NET.status = 'エラー：' + (e.type === 'unavailable-id' ? 'そのコードの部屋がもうあります。もう一度作ってください' : e.type); netUi(); });
   } catch (e) { NET.status = e.message; netUi(); }
 }
 async function netJoin(code){
-  code = (code || '').trim().toUpperCase(); if (!code) { NET.status = '部屋のコードを入れてください'; netUi(); return; } NET.kicked = false;
+  code = (code || '').trim().toUpperCase(); if (!code) { NET.status = '部屋のコードを入れてください'; netUi(); return; }
   try {
     NET.status = '通信の準備中…'; netUi(); await netLoadLib();
     const peer = new Peer(); NET.peer = peer; NET.host = false; NET.code = code;
@@ -5231,7 +5245,7 @@ async function netJoin(code){
         try { const f = peer.connect(NET_PREFIX + code, {reliable:false, serialization:'json', label:'fast'}); f.on('open', () => { NET.hostFast = f; }); f.on('data', m => netRecv(m, f)); f.on('close', () => { if (NET.hostFast === f) NET.hostFast = null; }); f.on('error', () => {}); } catch (e) {} // 位置などは届かなくてもいい・順番待ちしない通り道で送る
       });
       c.on('data', m => netRecv(m, c));
-      c.on('close', () => { if (NET.kicked) return; NET.status = 'ホストとの接続が切れました'; netLog('切断'); for (const id of [...NET.remotes.keys()]) netDrop(id); netUi(); });
+      c.on('close', () => { if (NET.hostConn === c) netLeave('部屋主との接続が切れたので、部屋から出ました'); });
       c.on('error', e => netLog('接続エラー：' + e.type));
     });
     peer.on('error', e => { NET.status = 'エラー：' + (e.type === 'peer-unavailable' ? 'その部屋が見つかりません。コードを確認してください' : e.type); netUi(); });
@@ -5250,6 +5264,8 @@ function netSend(m){ // 自分のメッセージをみんなへ
 function netRelay(m, from){ for (const c of NET.conns) if (!from || c.peer !== from.peer) netPut(c, m); } // ホストが他の人へ転送
 function netRecv(m, c){
   if (!m || typeof m !== 'object' || typeof m.id !== 'string') return;
+  if (!NET.on || (c && c.provider && c.provider !== NET.peer)) return; // もう出た部屋からの知らせは捨てる
+  NET.quiet = 0;
   if (NET.host && c) { if (m.id !== c.peer) return; netRelay(m, c); } // 名乗りのなりすましは捨てる
   if (m.id === NET.id) return;
   if (m.to === NET.id && noPvp() && /^(h|st|kb|ku|zk|hx|pl|lk|rv|tl|th|dx|ryhit|dzhit|eyehit|akl)$/.test(m.t)) return; // 撃ち合いオフ：人からのダメージ・効果は受けない
@@ -5291,12 +5307,14 @@ function netRecv(m, c){
   else if (m.t === 'gs') gApply(m.g, false);
   else if (m.t === 'gp' || m.t === 'gk' || m.t === 'gd' || m.t === 'gst' || m.t === 'gtj') gRecvUp(m);
   else if (m.t === 'kk' && !NET.host && m.id === NET_PREFIX + NET.code) gKicked();
+  else if (m.t === 'close' && !NET.host && m.id === NET_PREFIX + NET.code) netLeave('部屋主が部屋を解散しました');
   else if (m.t === 'ah' && m.to === NET.id) netGotAllyHelp(m);
   else if (m.t === 'gr' || m.t === 'gx') relicRecv(m);
   else if (m.t === 'cw') relicGotCrow(m); // 相手のカラス（レリック） // レリックの選択（部屋主へ）
   else if (m.t === 'map' && (m.i === -1 || Number.isInteger(m.i))) { if (m.i !== arena) loadArena(m.i); } // 誰かがマップを変えたら全員が移動
 
 }
+setInterval(() => { if (NET.on && !NET.host && ++NET.quiet >= NET_QUIET) netLeave('部屋主との接続が切れたので、部屋から出ました'); }, 1000); // 部屋主のタブが急に消えると「切れた」の知らせが来ないことがあるので、何も届かない秒数を数える
 function netRemote(id){
   let r = NET.remotes.get(id);
   if (!r) { r = makeEnemy('remote', netColor(id)); r.netId = id; r.faceV = new THREE.Vector3(0, 0, 1); r.seen = now(); NET.remotes.set(id, r); netUi(); }
@@ -8911,6 +8929,7 @@ function renderGameMenu(){
     h += `<h3>みんなのカード</h3>` + Object.entries(GAME.players).map(([id, p]) => `<div class="gpl"><b>${gName(id)}</b> ${'♥'.repeat(Math.max(0, p.lives))}<div class="gcs">${relicCards(id, p.cards) || '<span class="sub">なし</span>'}</div></div>`).join('');
     if (host) hh += `<div class="btns" style="margin-top:8px"><button class="btn" id="gabort">対戦をやめてロビーに戻る</button></div>`;
   } else if (host) hh += `<div class="btns" style="margin-top:8px"><button class="big" id="gstart" style="width:auto">対人モードを開始</button></div>`;
+  if (host) hh += `<h3>部屋の解散</h3>` + (netCloseAsk ? `<p class="sub" style="color:#ffb0b0">部屋を解散しますか？ 参加者も全員、部屋から出ます。</p><div class="btns"><button class="btn" id="ncloseno">やめる</button><button class="btn" id="ncloseyes" style="border-color:#ff7a7a;color:#ffb0b0">解散する</button></div>` : `<div class="btns"><button class="btn" id="nclose">部屋を解散</button></div>`);
   const hp = $('#hostpg'), hb = document.querySelector('[data-mt="host"]');
   if (hb) { hb.hidden = !host; if (!host && menuTab === 'host') menuTabSet('game'); } // 部屋主の時だけ上のタブに「部屋主」が出る
   if (hp && hp.__h !== hh) { hp.innerHTML = host ? hh : ''; hp.__h = hh; bindGameMenu(hp, s); }
@@ -8918,6 +8937,7 @@ function renderGameMenu(){
   if (el.__h === h) return; // 同じ中身なら作り直さない（入力中・押している最中のボタンが消えないように）
   el.innerHTML = h; el.__h = h; bindGameMenu(el, s);
 }
+let netCloseAsk = false; // 「部屋を解散」を1回押した
 function bindGameMenu(el, s){
   el.querySelectorAll('[data-gs]').forEach(i => i.onchange = () => { const k = i.dataset.gs; let v = Math.round(+i.value); v = Math.max(+i.min, Math.min(+i.max, isFinite(v) ? v : G_DEF[k])); s[k] = v; if (s.zoneEnd <= s.zoneStart) s.zoneEnd = s.zoneStart + 5; gBroadcast(); renderGameMenu(); });
   el.querySelectorAll('[data-gmode]').forEach(b => b.onclick = () => { const k = b.dataset.gmode; s[k] = !s[k]; gBroadcast(); renderGameMenu(); });
@@ -8928,6 +8948,8 @@ function bindGameMenu(el, s){
   const mh = $('#mnhost'); if (mh) mh.onclick = () => { if (needName()) return; netHostStart(); setTimeout(renderGameMenu, 2500); setTimeout(renderGameMenu, 5000); };
   const mj = $('#mnjoin'); if (mj) mj.onclick = () => { if (needName()) return; netJoin($('#mncode').value); setTimeout(renderGameMenu, 2500); setTimeout(renderGameMenu, 5000); };
   const ab = $('#gabort'); if (ab) ab.onclick = () => gToLobby();
+  const ask = v => () => { netCloseAsk = v; renderGameMenu(); }; // 部屋の解散は、もう一度押して確定
+  if ($('#nclose')) $('#nclose').onclick = ask(true); if ($('#ncloseno')) $('#ncloseno').onclick = ask(false); if ($('#ncloseyes')) $('#ncloseyes').onclick = () => netClose();
 }
 function renderCrossMenu(){
   const el = $('#chpg'); if (!el) return;
