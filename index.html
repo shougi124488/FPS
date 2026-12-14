@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 03:43 · 18df43c</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 03:45 · e52fe97</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4370,6 +4370,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-15a', d:'12月15日', items:[
+    'イフリート：揺れる炎を、出し始めてから撃つまで1.9秒→0.9秒に早めた',
     'イフリート：炎の壁を決まった行動に。戦いが始まってすぐと、そのあと10秒ごとに必ず出す。20秒残るので、いつも2本ある中で戦う。割れ目が入ってから燃えるまでは1秒',
     'イフリート：閃光弾は、持っている時と飛んでいる時の見た目を分けた。放すと大きく光って尾を引き、点滅がだんだん速くなる。まわりの輪が玉まで縮んだら爆発',
     'イフリート：炎の玉が落ちてくるのを少し遅く。火の玉3つはまた曲がってくるように（撃って0.4秒後から）。そのかわり、曲がってくる範囲は弾の前方11m・35°に狭めた',
@@ -7674,8 +7675,8 @@ function hgBar(e){ const h = e.hg, t = now(); if (!h || h.at !== ST.fightAt) ret
 const IF = { // 数値はここで調整
   cd:[1.0, 1.6], mvAct:0.6, turn:4,                          // 次の攻撃までの間（この間でランダム）・攻撃中に動く速さの倍率・向きを変える速さ。ふだんの速さはプレイヤーの移動速度と同じ（S.move）
   infT:4, infTick:0.25, infStill:1.5,                        // インフェルノ（すべての攻撃）：infT 秒で元のダメージになる速さで、infTick 秒ごとに止まるまで受け続ける。重ねて当たると全部足される（2026-12-15 ユーザー指示）。infStill 秒止まると全部消える（止まっている間もダメージは入る）
-  swOut:0.8, swWait:1.1, swSpd:15, swR:0.32, swDmg:14, swSway:0.35, // 1 揺れる炎：全部出し終わるまでの時間（弾の数は swOff の数）・出し終わってから一斉に撃つまで・速さ・大きさ（半径）・ダメージ・揺れる幅（m。全部そろって揺れるので、すき間は変わらない）
-  swOff:[-1.5, -0.75, 0, 0.9, 1.9, 3, 4.15, 5.35, 6.5], swLat:[0.3, 0.13], swIn:[0.5, 5, 1.25], swUp:1.55, swPull:0.35, // 自分の所で弾が通る横の位置（m。出した側が＋）。どの距離にいても自分の所でちょうど幅8m（2026-12-15 ユーザー指示で6m→8m・正しい側によけないと食らう）。弾の間は 2×(swR＋PR)＝1.24m より狭く＝すり抜けられない。出した側から揺れて入ってきて、自分の所でちょうどこの位置になる。真ん中を越えて逆側へ1.5m入ってくる（2026-12-15 ユーザー指示：左右のバージョンでも中央に来る）。近い時は、走って逃げきれるように逆側へ入る分を減らす（swIn）／出す所の横の位置 [最初, 1個ごとに足す]／swIn：逆側へ入る分＝届くまでの秒数×2番目−3番目（1番目より小さくしない、swOff の端より大きくしない）
+  swOut:0.45, swWait:0.45, swSpd:15, swR:0.32, swDmg:14, swSway:0.35, // 1 揺れる炎：全部出し終わるまでの時間（弾の数は swOff の数）・出し終わってから一斉に撃つまで・速さ・大きさ（半径）・ダメージ・揺れる幅（m。全部そろって揺れるので、すき間は変わらない）
+  swOff:[-1.5, -0.75, 0, 0.9, 1.9, 3, 4.15, 5.35, 6.5], swLat:[0.3, 0.13], swIn:[0.5, 5, 1.25], swUp:1.55, swPull:0.2, // 自分の所で弾が通る横の位置（m。出した側が＋）。どの距離にいても自分の所でちょうど幅8m（2026-12-15 ユーザー指示で6m→8m・正しい側によけないと食らう）。弾の間は 2×(swR＋PR)＝1.24m より狭く＝すり抜けられない。出した側から揺れて入ってきて、自分の所でちょうどこの位置になる。真ん中を越えて逆側へ1.5m入ってくる（2026-12-15 ユーザー指示：左右のバージョンでも中央に来る）。近い時は、走って逃げきれるように逆側へ入る分を減らす（swIn）／出す所の横の位置 [最初, 1個ごとに足す]／swIn：逆側へ入る分＝届くまでの秒数×2番目−3番目（1番目より小さくしない、swOff の端より大きくしない）
   ftNear:5, ftCharge:1.5, ftLock:0.35, ftSlow:0.5, ftRange:8, ftAng:0.45, ftT:0.6, ftDmg:26, // 2 近距離の炎（火炎放射）：この距離より近いと使う・溜め・撃つ何秒前に向きを止めるか・溜め中の移動速度の倍率・届く距離・広がり（片側の角度・ラジアン）・噴き出す時間・ダメージ
   rec:{isway:0.4, iflame:0.8, itri:0.4}};                              // 攻撃のあとの隙（秒）
 const IF_ATK_JP = {isway:'揺れる炎', iflame:'近距離の炎（火炎放射）'};
@@ -7882,7 +7883,7 @@ function ifTouchTick(e, tc, dt, t){ // 炎の壁：片ひざをついて左手�
   if (!tc.go && t >= tc.t0 + IFX.wlTouchGo) { tc.go = 1; m.g.updateMatrixWorld(true); const h = m.handL.getWorldPosition(new THREE.Vector3()); ifWallGo(e, h); }
 }
 function ifEnd(e, x){ const a = e.ai; if (x.cf) stFxRm(x.cf); a.act = null; ifPrep(e, true); a.cd = IF.cd[0] + Math.random() * (IF.cd[1] - IF.cd[0]) + (IF.rec[x.k] || 0); }
-function ifSway(e, x, dt, t, dir){ // 1 揺れる炎：片側に火の玉を横一列に出し、1.1秒後に一斉に撃つ。幅8m（出した側へ6.5m・真ん中を越えて逆側へ1.5m）の、すき間のない炎の列が飛ぶので、逆側へ3m逃げる。いつも左か右の片側（半々。左右に分かれて真ん中が空くパターンは 2026-12-15 ユーザー指示でなくした）。1回の列で当たるのは1発だけ
+function ifSway(e, x, dt, t, dir){ // 1 揺れる炎：片側に火の玉を横一列に出し（0.45秒）、その0.45秒後に一斉に撃つ。幅8m（出した側へ6.5m・真ん中を越えて逆側へ1.5m）の、すき間のない炎の列が飛ぶので、逆側へ3m逃げる。いつも左か右の片側（半々。左右に分かれて真ん中が空くパターンは 2026-12-15 ユーザー指示でなくした）。1回の列で当たるのは1発だけ
   const m = e.mdl, f = e.faceV, L = stLeft(f), T1 = IF.swOut + IF.swWait;
   if (!x.bs) { x.s = Math.random() < 0.5 ? 1 : -1; x.bs = []; m.orb.visible = true; stSnd('circle'); }
   const off = IF.swOff, N = off.length;
