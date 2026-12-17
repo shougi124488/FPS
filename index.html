@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:18 · 9a85596</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:21 · d1974ce</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    '巨大メカ：何もしていないのにプレイヤーが勝手に動く不具合を直した（踏みつけで頭の上を追ってくる足に押されて、引きずられていた。床に着いた足だけがぶつかるように）',
     'バルテウス：低く飛び、いつもこちらへ30°傾くように。シールドがある間は本体を包むバリアの膜（当たると波紋・減るとひび・割れると砕ける）。誘導弾は6か所から10発ずつ連射（1発5）。雨・砲撃・波動の落ちる所に、縮む輪の印（青→赤で落ちる）。ブレードは攻撃の直前だけ伸び、最後まで振り抜く。電磁波の溜めは2秒になり、まわりから光を吸い集めるように。機体を小さく（0.65倍）・横への切り返しを速くして当てにくく、そのぶんシールド300→200・体力700→400',
     '新ボス：第9章 巨大メカ（お試し中）。巨大メカ：ボス戦の土台（4足歩行・体力4000）。100m四方の広場（まわりは近づくと見えるバリア）を、高さ約20mの4本脚のメカが対角の脚を交互に踏み出してゆっくり歩く（踏み下ろすと土ぼこりと画面の揺れ）。弱点：脚の接合部（金色のひざ・足首の輪。体力500、1つ壊すと本体の体力が2000に、2つ壊すと撃破）。最後に当てた接合部の体力が体力バーの下に出て、その接合部が光る。攻撃：踏みつけ（走っても追いつかれる・赤い印を見て横へ、波動の輪はジャンプ）・斜め斬り／足元払い（ジャンプでよける）・大振り（床の赤い範囲の外へ離れる）・爆発弾（大きな範囲）・レーザー（長い溜めのあと後ろから追ってくる。1本100・ロールでしかよけられない・始まって15秒は撃たず、15秒に1回まで）',
     'シャドウ：ナイフは構えて約0.5秒で切りつけ・近づく間も遅くならない・当たると70ダメージ・判定を大きく。闇の大玉は詠唱1秒で発射、0.5秒前の位置をねらい、弾速2倍・パラノイアの範囲6.5mに',
@@ -9572,7 +9573,7 @@ function mcLegsTick(e, dt, t){ // 体の揺れと、4本の脚を足の位置へ
   for (const k of MC_LEGS) { const L = c.L[k], lg = m.legs[k]; const q = lg.l.worldToLocal(new THREE.Vector3(L.p.x, L.p.y + MC.footY, L.p.z)); m.legIK(k, q); }
   e.g.updateMatrixWorld(true); }
 function mcPush(e){ // 足は通り抜けられない（足の箱のまわりから押し出す）
-  for (const k of MC_LEGS) { const p = e.mc.L[k].p; if (P.pos[1] > p.y + 3.6) continue; const dx = P.pos[0] - p.x, dz = P.pos[2] - p.z, d = Math.hypot(dx, dz), r = 2.0 + PR; if (d < r) { const nx = d > 1e-3 ? dx / d : 1, nz = d > 1e-3 ? dz / d : 0; if (!hitAny(p.x + nx * r, P.pos[1], p.z + nz * r)) { P.pos[0] = p.x + nx * r; P.pos[2] = p.z + nz * r; } } } }
+  for (const k of MC_LEGS) { const p = e.mc.L[k].p; if (P.pos[1] > p.y + 3.6 || p.y > P.pos[1] + 0.4) continue; /* 床に着いている足だけ押す。浮いている足は押さない：踏みつけで頭の上を追ってくる足に引きずられていた（2026-12-17 作者の報告「勝手に動く」） */ const dx = P.pos[0] - p.x, dz = P.pos[2] - p.z, d = Math.hypot(dx, dz), r = 2.0 + PR; if (d < r) { const nx = d > 1e-3 ? dx / d : 1, nz = d > 1e-3 ? dz / d : 0; if (!hitAny(p.x + nx * r, P.pos[1], p.z + nz * r)) { P.pos[0] = p.x + nx * r; P.pos[2] = p.z + nz * r; } } } }
 
 /* ふだんの動き：距離を保ってうろつく（重く・ゆっくり・急に向きを変えない） */
 function mcAvoid(e, d){ const b = ST.bp; for (const [x, z, r] of mcPillars) { const dx = b.x - x, dz = b.z - z, dd = Math.hypot(dx, dz), R = r + 11; if (dd < R && dd > 1e-3) { const k = (R - dd) / R * 1.5; d.x += dx / dd * k; d.z += dz / dd * k; } } return d.setY(0).normalize(); }
