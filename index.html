@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 23:49 · 21cd27a</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 23:52 · 2825944</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    '巨大メカ：踏みつけの出る割合と8秒の間は元に戻し、代わりに歩と歩のあいだを長くした（着地したら足を下ろしたまま少し止まる。着地から次の着地まで約2.35秒→約3.5秒）。1回の踏みつけは2〜3歩のまま',
     '巨大メカ：踏みつけを減らした。出る割合は半分（その分ブレード攻撃が増える）、1回の踏みつけは4歩→2〜3歩、歩と歩のあいだに約0.4秒の立て直す間、終わってから8秒は次の踏みつけをしない',
     '巨大メカ：踏みつけは走る先を読むように。走っている時は、印が決まってから着地まで（約0.9秒）に進む先に印が出るので、まっすぐ走り続けると踏まれる。印が決まったら向きを変える・止まる・横へよけるとかわせる（立ち止まっている時は今までどおり足元）',
     '巨大メカ：大振りのモーションを作り直し。右のブレードを24mまで伸ばして右後ろへ高く振りかぶり、胴をひねって沈む → 胴ごと右から左へ床すれすれを一気に払う（刃の軌跡が光って残る）→ 振り抜いて止まり、刃を縮めて戻る。刃が自分のいる角度を通った時に当たる（離れればよけられる・ジャンプではよけられない）',
@@ -9486,7 +9487,7 @@ const MC = { // 数値はここで調整（仮の値）
   jointHp:500, oneBreak:2000, kneeR:1.56, ringR:1.32, ringH:0.5, // 接合部の体力・1つ壊れた時の本体の体力・ひざの関節の半径・足首の輪の半径と高さ（m。当たり判定）
   cd:[1.4, 2.4],                                          // 攻撃の間（秒）
   // 踏みつけ：追いかけて前脚で1歩ずつ。上げて（stUp）・足元を追って（stTrk：床に赤い印）・印が止まって（stLock）・ゆっくり踏み下ろす（stDown）
-  stN:[2, 3], stCd:8, stUp:0.3, stTrk:0.45, stLock:0.45, stDown:0.45 /* 位置が決まってから着地まで0.9秒（作者指定・前は0.55秒） */, stRec:0.65 /* 歩と歩のあいだ（立て直す間） */, stLead:7, stH:7, stR:2.2 /* 足の裏（3.6m四方）とほぼ同じ広さの円。前は3.8で足の外でも当たった */, stDmg:50, stSpd:10, stAcc:14, stTurn:1.2, stGait:0.45, // 回数・各段の秒数・足を上げる高さ（m）・踏まれる範囲（足の中心から m）・ダメージ・その間の体の速さ（m/秒：走る5より速い）・加速・向きを変える速さ・ほかの脚の1歩の秒数
+  stN:[2, 3], stCd:0, stUp:0.3, stTrk:0.45, stLock:0.45, stDown:0.45 /* 位置が決まってから着地まで0.9秒（作者指定・前は0.55秒） */, stRec:1.75 /* 着地のあと、足を下ろしたまま止まる（立て直す間）。着地から次の着地まで約3.45秒（作者「踏みつけした後に踏みつけがすぐ来るのがやばい」） */, stLead:7, stH:7, stR:2.2 /* 足の裏（3.6m四方）とほぼ同じ広さの円。前は3.8で足の外でも当たった */, stDmg:50, stSpd:10, stAcc:14, stTurn:1.2, stGait:0.45, // 回数・各段の秒数・足を上げる高さ（m）・踏まれる範囲（足の中心から m）・ダメージ・その間の体の速さ（m/秒：走る5より速い）・加速・向きを変える速さ・ほかの脚の1歩の秒数
   stWave:{H:0.45, vH:0.3, vA:0.42, wR:16, wV:12, dmg:20}, // 踏み下ろした所から広がる波動の輪（HAMMO-1 と同じ形。ジャンプでよける）：高さ・見た目の高さ・濃さ・広がる半径・速さ・ダメージ
   // ブレード（腕の伸縮ブレード）。low：地面すれすれ（足が jumpH より上ならよけられる）
   bladeR:0.5, jumpH:0.55, crouch:1.1,                    // 刃の太さ（当たり判定の半径 m）・ジャンプでよけられる足の高さ（m）・低く構える時に体を沈める量（モデルの単位）
@@ -9650,7 +9651,7 @@ function mcStomp(e, x, dt){ const c = e.mc, o = MC, b = ST.bp;
   if (s.lp && dt > 0) { const v = new THREE.Vector3((me.x - s.lp.x) / dt, 0, (me.z - s.lp.z) / dt); if (v.length() < 30) s.pv = (s.pv || v.clone()).lerp(v, Math.min(1, dt * 10)); } s.lp = me.clone(); // 自分の動き（なめらかにした速さ）
   if (s.ph === 'up' || s.ph === 'trk') { const lead = (s.pv || new THREE.Vector3()).clone().multiplyScalar(o.stLock + o.stDown); if (lead.length() > o.stLead) lead.setLength(o.stLead); s.aim = me.clone().add(lead); mcIn(s.aim, 3); } // ねらう所＝走る先を読む（決まってから着地までの分だけ先。2026-12-17 作者の選択「走る先を読んで踏む」）。止まっていれば足元。体はここへ寄る
   s.tg = mcFitG(e, k, s.aim); if (s.ph !== 'rec') { if (!s.mk) s.mk = hmMark(o.stR); s.mk.m.position.set(s.tg.x, ST_C[1] + 0.04, s.tg.z); } // 足が実際に下りる所（脚が届かない時は届く所）に印
-  const h = mcHome(e, k, 0), want = new THREE.Vector3(s.aim.x - h.x, 0, s.aim.z - h.z), dd = want.length(), vmax = s.ph === 'rec' ? 2 : o.stSpd; // 体：踏む脚の置き場所が印に来るように、走るより速く寄る
+  const h = mcHome(e, k, 0), want = new THREE.Vector3(s.aim.x - h.x, 0, s.aim.z - h.z), dd = want.length(), vmax = s.ph === 'rec' ? 0.3 : o.stSpd; // 体：踏む脚の置き場所が印に来るように、走るより速く寄る
   c.drift = c.drift || new THREE.Vector3(); const dv = want.clone().setLength(Math.min(vmax, dd * 3)).sub(c.drift), am = o.stAcc * dt; if (dv.length() > am) dv.setLength(am); c.drift.add(dv); b.x += c.drift.x * dt; b.z += c.drift.z * dt; mcIn(b);
   stFace(e, dir, dt, o.stTurn); c.v = 0;
   const top = new THREE.Vector3(s.tg.x, ST_C[1] + o.stH, s.tg.z);
@@ -9734,7 +9735,7 @@ function mcLaser(e, x, dt){ const c = e.mc, o = MC, C = e.mdl.cannons; c.v = 0;
 const MC_DO = {mstomp:mcStomp, mslash:mcSlash, mlow:mcLow, mspin:mcSpin, mshell:mcShell, mlaser:mcLaser};
 function mcLaserOk(e){ return now() - ST.fightAt >= MC.lzFirst && now() - e.mc.lzAt >= MC.lzGap; } // 開始15秒は撃たない・15秒に1回まで（作者指定：絶対）
 function mcPick(e, L){ const c = e.mc, {dist} = stToMe(e);
-  let w = dist < 14 ? {mstomp:1.5, mslash:2.5, mlow:2.5, mspin:2.5, mshell:0.5} : dist < 26 ? {mstomp:1.25, mslash:1.5, mlow:1.25, mspin:2.5, mshell:2} : {mstomp:1, mshell:3, mspin:1.5}; // 踏みつけは前の半分（その分はブレードへ）・終わってから MC.stCd 秒は出さない（2026-12-17 作者「踏みつぶしの頻度下げてほしい」）
+  let w = dist < 14 ? {mstomp:3, mslash:2, mlow:2, mspin:2, mshell:0.5} : dist < 26 ? {mstomp:2.5, mslash:1, mlow:1, mspin:2, mshell:2} : {mstomp:2, mshell:3, mspin:0.5}; // 出る割合は元のまま（2026-12-17 作者「もどす」：つらいのは回数ではなく歩と歩の間隔）
   if (now() - (c.stEnd ?? -1e9) < MC.stCd) w.mstomp = 0;
   w.mlaser = mcLaserOk(e) ? 3 : 0; if (L) { const v = {}; for (const k of L) v[k] = k === 'mlaser' ? (mcLaserOk(e) ? 1 : 0) : 1; w = v; }
   let keys = Object.keys(w).filter(k => w[k] > 0); if (keys.length > 1) keys = keys.filter(k => k !== c.lastK); if (!keys.length) return null; return stWeighted(keys.map(k => [k, w[k]])); }
