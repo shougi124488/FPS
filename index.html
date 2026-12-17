@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:25 · 144c09d</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:58 · 377ad0d</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    '巨大メカ：踏みつけは、実際に足が下りた所だけで当たるように（前は足から離れていても当たった。範囲は足の裏と同じくらいに・脚が届かない所では印も届く所に出る）。赤い印の位置が決まる（濃い赤になって点滅が止まる）と、約0.9秒後に足が着くように（前は約0.55秒）',
     'バルテウス：電磁波の溜めを3秒に（走れば範囲の外へ逃げられる）。砲撃は撃つ0.7秒前に向きが固定（魔法陣が明るくなる）され、もっと先を読んで撃つ。固定した瞬間に切り返そう。シールドが割れるとリングを畳み、復旧の時に起こす。誘導弾の光の尾はなくした',
     'バルテウス：シールドの膜を本体をまるごと囲む球に。誘導弾と雨の撃ち上げは、本体ではなく光る輪の上から出るように。雨の落ちる所の印は前の魔法陣に戻した',
     '巨大メカ：何もしていないのにプレイヤーが勝手に動く不具合を直した（踏みつけで頭の上を追ってくる足に押されて、引きずられていた。床に着いた足だけがぶつかるように）',
@@ -6981,6 +6982,9 @@ function stMcColossus(){
     legs[k] = {l, yaw, hip, kn, ank, knee, ring, mats:[Gk, Ga], rest, fx, s}; joints[k] = [knee, ring];
   });
   const T2 = new THREE.Vector3();
+  const legFit = (k, T) => { // T を脚 k の届く所へ（高さはそのまま・横の距離を縮める）。見た目の足の裏と同じ所になる（2026-12-17：踏みつけの判定を足に合わせる）
+    const Dm = L1 + L2 - 0.03, y = T.y + Lg.foot, r = Math.hypot(T.x, T.z); if (Math.hypot(r, y) <= Dm) return T;
+    if (Math.abs(y) >= Dm) { T.x = 0; T.z = 0; T.y = Math.sign(y) * Dm - Lg.foot; return T; } const r2 = Math.sqrt(Dm * Dm - y * y), f = r > 1e-6 ? r2 / r : 0; T.x *= f; T.z *= f; return T; };
   const legIK = (k, T) => { // 足の裏を T（付け根 l の座標）へ。届かない時は届く所まで
     const L = legs[k]; L.yaw.rotation.y = Math.atan2(-T.z, T.x); const r = Math.hypot(T.x, T.z), y = T.y + Lg.foot;
     let D = Math.hypot(r, y); D = Math.max(Math.abs(L1 - L2) + 0.05, Math.min(L1 + L2 - 0.02, D));
@@ -6991,7 +6995,7 @@ function stMcColossus(){
   model.scale.setScalar(2); // 全体を2倍（高さ約20m）
   g.userData.mats = [M]; g.userData.edge = glowM;
   for (const m of [...hullL, ...Object.values(joints).flat()]) m.geometry.computeBoundingBox();
-  return {g, model, body, head, eye:eyeM, hatch, openHatch, pilot, aim, armR:arms.R.a, armL:arms.L.a, cannons, blades, legs, hull:hullL, joints, legIK};
+  return {g, model, body, head, eye:eyeM, hatch, openHatch, pilot, aim, armR:arms.R.a, armL:arms.L.a, cannons, blades, legs, hull:hullL, joints, legIK, legFit};
 }
 function stMcCannon(){ // 魔導砲：回る台座・角ばった砲塔・長い砲身に魔力のリング・砲口の制退器・うしろに魔力タンク
   const g = new THREE.Group(), M = stMcP(ST_MC.metal), D = stMcP(ST_MC.dark), G = stMcP(ST_MC.gold, '#2a1e00', 20), glow = stMcB(ST_MC.glow, 1), cry = stMcP('#8ff0ff', '#1a6a8a', 60);
@@ -9467,7 +9471,7 @@ const MC = { // 数値はここで調整（仮の値）
   jointHp:500, oneBreak:2000, kneeR:1.56, ringR:1.32, ringH:0.5, // 接合部の体力・1つ壊れた時の本体の体力・ひざの関節の半径・足首の輪の半径と高さ（m。当たり判定）
   cd:[1.4, 2.4],                                          // 攻撃の間（秒）
   // 踏みつけ：追いかけて前脚で1歩ずつ。上げて（stUp）・足元を追って（stTrk：床に赤い印）・印が止まって（stLock）・ゆっくり踏み下ろす（stDown）
-  stN:4, stUp:0.3, stTrk:0.45, stLock:0.15, stDown:0.4, stRec:0.25, stH:7, stR:3.8, stDmg:50, stSpd:10, stAcc:14, stTurn:1.2, stGait:0.45, // 回数・各段の秒数・足を上げる高さ（m）・踏まれる範囲（足の中心から m）・ダメージ・その間の体の速さ（m/秒：走る5より速い）・加速・向きを変える速さ・ほかの脚の1歩の秒数
+  stN:4, stUp:0.3, stTrk:0.45, stLock:0.45, stDown:0.45 /* 位置が決まってから着地まで0.9秒（作者指定・前は0.55秒） */, stRec:0.25, stH:7, stR:2.2 /* 足の裏（3.6m四方）とほぼ同じ広さの円。前は3.8で足の外でも当たった */, stDmg:50, stSpd:10, stAcc:14, stTurn:1.2, stGait:0.45, // 回数・各段の秒数・足を上げる高さ（m）・踏まれる範囲（足の中心から m）・ダメージ・その間の体の速さ（m/秒：走る5より速い）・加速・向きを変える速さ・ほかの脚の1歩の秒数
   stWave:{H:0.45, vH:0.3, vA:0.42, wR:16, wV:12, dmg:20}, // 踏み下ろした所から広がる波動の輪（HAMMO-1 と同じ形。ジャンプでよける）：高さ・見た目の高さ・濃さ・広がる半径・速さ・ダメージ
   // ブレード（腕の伸縮ブレード）。low：地面すれすれ（足が jumpH より上ならよけられる）
   bladeR:0.5, jumpH:0.55, crouch:1.1,                    // 刃の太さ（当たり判定の半径 m）・ジャンプでよけられる足の高さ（m）・低く構える時に体を沈める量（モデルの単位）
@@ -9578,7 +9582,7 @@ function mcLegsTick(e, dt, t){ // 体の揺れと、4本の脚を足の位置へ
   b.position.y = 4.6 - c.crouchV - sink + w * 0.07 * Math.cos(ph * 2) + (1 - w) * 0.03 * Math.sin(t * 1.3);
   b.rotation.x = w * 0.03 * Math.sin(ph) + 0.04 * tx; b.rotation.z = -0.04 * tz + w * 0.012 * Math.cos(ph * 2);
   stPlace(e); e.g.updateMatrixWorld(true);
-  for (const k of MC_LEGS) { const L = c.L[k], lg = m.legs[k]; const q = lg.l.worldToLocal(new THREE.Vector3(L.p.x, L.p.y + MC.footY, L.p.z)); m.legIK(k, q); }
+  for (const k of MC_LEGS) { const L = c.L[k], lg = m.legs[k]; const q = m.legFit(k, lg.l.worldToLocal(new THREE.Vector3(L.p.x, L.p.y + MC.footY, L.p.z))); m.legIK(k, q); L.p.copy(lg.l.localToWorld(q)); L.p.y -= MC.footY; } // 届かない所は届く所まで（L.p＝いつも見た目の足の裏）
   e.g.updateMatrixWorld(true); }
 function mcPush(e){ // 足は通り抜けられない（足の箱のまわりから押し出す）
   for (const k of MC_LEGS) { const p = e.mc.L[k].p; if (P.pos[1] > p.y + 3.6 || p.y > P.pos[1] + 0.4) continue; /* 床に着いている足だけ押す。浮いている足は押さない：踏みつけで頭の上を追ってくる足に引きずられていた（2026-12-17 作者の報告「勝手に動く」） */ const dx = P.pos[0] - p.x, dz = P.pos[2] - p.z, d = Math.hypot(dx, dz), r = 2.0 + PR; if (d < r) { const nx = d > 1e-3 ? dx / d : 1, nz = d > 1e-3 ? dz / d : 0; if (!hitAny(p.x + nx * r, P.pos[1], p.z + nz * r)) { P.pos[0] = p.x + nx * r; P.pos[2] = p.z + nz * r; } } } }
@@ -9623,20 +9627,22 @@ const mcSm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u);
 function mcSide(e){ const {dir} = stToMe(e), f = mcFwd(e); return f.x * dir.z - f.z * dir.x > 0 ? 1 : -1; } // プレイヤーがいる側（+1＝右：+z 側の腕）
 
 /* 攻撃1 踏みつけ：前脚で1歩ずつ。体は走るより速く追ってくる。上げる → 足元を追う（赤い印）→ 印が止まる → ゆっくり踏み下ろす → 波動 */
+function mcFitG(e, k, v){ const lg = e.mdl.legs[k], q = e.mdl.legFit(k, lg.l.worldToLocal(new THREE.Vector3(v.x, ST_C[1] + MC.footY, v.z))); const w = lg.l.localToWorld(q); return new THREE.Vector3(w.x, ST_C[1], w.z); } // 地面の点 v を、脚 k が今の体の位置から届く地面の点に
 function mcStomp(e, x, dt){ const c = e.mc, o = MC, b = ST.bp;
   if (!x.s) { x.s = {i:0, t:0, ph:'up', k:mcSide(e) > 0 ? 'FR' : 'FL'}; stSnd('wind'); }
   const s = x.s, k = s.k, L = c.L[k]; c.res = k; s.t += dt;
   const me = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), {dir} = stToMe(e);
-  if (s.ph === 'up' || s.ph === 'trk') { s.tg = me.clone(); mcIn(s.tg, 3); if (!s.mk) s.mk = hmMark(o.stR); s.mk.m.position.set(s.tg.x, ST_C[1] + 0.04, s.tg.z); }
-  const h = mcHome(e, k, 0), want = new THREE.Vector3(s.tg.x - h.x, 0, s.tg.z - h.z), dd = want.length(), vmax = s.ph === 'down' || s.ph === 'rec' ? 2 : o.stSpd; // 体：踏む脚の置き場所が印に来るように、走るより速く寄る
+  if (s.ph === 'up' || s.ph === 'trk') { s.aim = me.clone(); mcIn(s.aim, 3); } // ねらう所（体はここへ寄る）
+  s.tg = mcFitG(e, k, s.aim); if (s.ph !== 'rec') { if (!s.mk) s.mk = hmMark(o.stR); s.mk.m.position.set(s.tg.x, ST_C[1] + 0.04, s.tg.z); } // 足が実際に下りる所（脚が届かない時は届く所）に印
+  const h = mcHome(e, k, 0), want = new THREE.Vector3(s.aim.x - h.x, 0, s.aim.z - h.z), dd = want.length(), vmax = s.ph === 'down' || s.ph === 'rec' ? 2 : o.stSpd; // 体：踏む脚の置き場所が印に来るように、走るより速く寄る
   c.drift = c.drift || new THREE.Vector3(); const dv = want.clone().setLength(Math.min(vmax, dd * 3)).sub(c.drift), am = o.stAcc * dt; if (dv.length() > am) dv.setLength(am); c.drift.add(dv); b.x += c.drift.x * dt; b.z += c.drift.z * dt; mcIn(b);
   stFace(e, dir, dt, o.stTurn); c.v = 0;
   const top = new THREE.Vector3(s.tg.x, ST_C[1] + o.stH, s.tg.z);
   if (s.ph === 'up') { if (!s.from) s.from = L.p.clone(); L.p.lerpVectors(s.from, top, mcSm(s.t / o.stUp)); if (s.t >= o.stUp) { s.ph = 'trk'; s.t = 0; } }
-  else if (s.ph === 'trk') { L.p.lerp(top, Math.min(1, dt * 10)); if (s.t >= o.stTrk) { s.ph = 'lock'; s.t = 0; s.mk.m.children.forEach(q => q.material.color.set('#ff1a1a')); } }
+  else if (s.ph === 'trk') { L.p.lerp(top, Math.min(1, dt * 10)); if (s.t >= o.stTrk) { s.ph = 'lock'; s.t = 0; s.mk.m.children.forEach(q => q.material.color.set('#ff1a1a')); s.mk.upd = () => {}; s.mk.m.children[1].material.opacity = 0.42; s.mk.m.children[0].material.opacity = 1;  /* 位置が決まった：濃い赤で点滅が止まる */ } }
   else if (s.ph === 'lock') { L.p.lerp(top, Math.min(1, dt * 10)); if (s.t >= o.stLock) { s.ph = 'down'; s.t = 0; s.p0 = L.p.clone(); stSnd('swing'); } }
   else if (s.ph === 'down') { const u = Math.min(1, s.t / o.stDown), q = u * u * u, w = Math.min(1, u * 3); L.p.set(s.p0.x + (s.tg.x - s.p0.x) * w, s.p0.y + (ST_C[1] - s.p0.y) * q, s.p0.z + (s.tg.z - s.p0.z) * w); // だんだん速く落ちる
-    if (u >= 1) { L.p.y = ST_C[1]; stFxRm(s.mk); s.mk = null; const at = new THREE.Vector3(L.p.x, ST_C[1], L.p.z); mcLand(e, k, at, true); hmWaveRing(at, o.stWave);
+    if (u >= 1) { L.p.y = ST_C[1]; stFxRm(s.mk); s.mk = null; const at = new THREE.Vector3(L.p.x, ST_C[1], L.p.z); c.stAt = at.clone(); c.stMk = s.tg.clone(); mcLand(e, k, at, true); hmWaveRing(at, o.stWave);
       if (!P.downUntil && Math.hypot(P.pos[0] - at.x, P.pos[2] - at.z) < o.stR + PR && P.pos[1] - ST_C[1] < 3.5) stHurt(o.stDmg, true, new THREE.Vector3(P.pos[0] - at.x, 0, P.pos[2] - at.z).normalize());
       s.ph = 'rec'; s.t = 0; x.n = (x.n || 0) + 1; } }
   else if (s.ph === 'rec' && s.t >= o.stRec) { s.i++; s.t = 0; s.from = null; if (s.i >= o.stN) { c.res = null; return true; } s.ph = 'up'; s.k = k === 'FR' ? 'FL' : 'FR'; c.res = s.k; stSnd('wind'); } // 次は反対の前脚
