@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 19:06 · 0bf95c8</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 19:25 · 81a0da9</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    '巨大メカ：レーザーをロールでよけられるように。2本は同じ所を焼いて同時に通り過ぎ、ロールで抜けたらもう戻ってこない。床に赤く焼ける跡が迫ってくるのが見え、近づくと音が鳴る（ロールの合図）。届く約0.4秒前〜直前のロールでよけられる（走っていれば約0.7秒前から）。走る・ジャンプでは今までどおりよけられない',
     'シャドウ：ナイフの踏み込みが長くなり、プレイヤーの横を切り抜けて後ろまで抜ける。闇の玉は3連発をやめ、横一列に並べて一斉に放つ（真ん中が空いていて、動かなければ当たらず、横へ逃げると当たる。1発35ダメージ＋パラノイア3秒）',
     'バルテウス：誘導弾と雨の弾が、リングの光る線の上から出るように直した（撃った輪の線が白く光る）',
     '巨大メカ：踏みつけは、実際に足が下りた所だけで当たるように（前は足から離れていても当たった。範囲は足の裏と同じくらいに・脚が届かない所では印も届く所に出る）。赤い印の位置が決まる（濃い赤になって点滅が止まる）と、約0.9秒後に足が着くように（前は約0.55秒）',
@@ -9492,7 +9493,7 @@ const MC = { // 数値はここで調整（仮の値）
   // 爆発弾（魔導砲2門から1発ずつ。HAMMO-1 の大型弾＝半径6.5・60 より大きく強い）
   shWind:1.6, shLock:0.6, shOff:4.5, shSpd:9, shShell:1.0, shR:8.5, shDmg:70, shFall:0.5, shRec:1.0, // 溜め・ねらいが決まる時・左右のずれ（m）・弾の速さ・弾の大きさ・爆発の半径・ダメージ（真ん中）・端で50%・戻すまで
   // レーザー（魔導砲2門から同時に照射。ロールの無敵でしかよけられない）
-  lzWind:2.4, lzFire:3.0, lzRec:1.0, lzBack:16, lzSpd:14, lzR:0.7, lzDmg:100, lzFirst:15, lzGap:15, // 溜め・照射の秒数・戻し・はじめに狙うプレイヤーの後ろ（m）・照射の当たる所が動く速さ（m/秒：走っても逃げきれない）・太さ（当たり判定）・1本のダメージ・戦いの始めから撃たない秒数・次まで必ずあける秒数
+  lzWind:2.4, lzFire:3.0, lzRec:1.0, lzBack:16, lzSpd:14, lzR:0.7, lzDodge:5.5, lzCue:7, lzH:4, lzDmg:100, lzFirst:15, lzGap:15, // 溜め・照射の秒数・戻し・はじめに狙うプレイヤーの後ろ（m）・照射の当たる所が動く速さ（m/秒：走っても逃げきれない）・太さ（当たり判定）・1本のダメージ・戦いの始めから撃たない秒数・次まで必ずあける秒数
 };
 const MC_ATK_JP = {mstomp:'踏みつけ', mslash:'斜め斬り', mlow:'足元払い', mspin:'大振り', mshell:'爆発弾', mlaser:'レーザー'};
 const MC_JN = {FR:'右前脚', FL:'左前脚', BR:'右後ろ脚', BL:'左後ろ脚'}, MC_LEGS = ['FR', 'FL', 'BR', 'BL'], MC_PAIR = [['FR', 'BL'], ['FL', 'BR']];
@@ -9695,13 +9696,16 @@ function mcShell(e, x, dt){ const c = e.mc, o = MC, C = e.mdl.cannons; c.v = 0; 
   if (!x.f && x.t >= o.shWind) { x.f = 1; mcGlow(e, 0); C.forEach((cn, i) => { const at = mcMuzzle(cn), mk = hmMark(o.shR); mk.m.position.set(x.tg[i].x, ST_C[1] + 0.04, x.tg[i].z); hmShell(at, x.tg[i].clone(), {spd:o.shSpd, r:o.shShell, R:o.shR, dmg:o.shDmg, fall:o.shFall, tr:0.6, once:x.once}, mk); hmFlash(at, 2.2, '#ffb060'); }); stSnd('big'); mcShake(e, ST.bp, 1); }
   return x.t >= o.shWind + o.shRec; }
 /* 攻撃5 レーザー：魔導砲2門が長く溜めて（砲口が強く光る・予告の細い線・音がだんだん速く）、プレイヤーの少し後ろから照射し、走るより速く追ってくる。1本100。ロールの無敵でしかよけられない */
-const MC_LZ_G = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true);
+const MC_LZ_G = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true), MC_LZ_BURN = new THREE.CircleGeometry(0.91, 16);
 function mcLaser(e, x, dt){ const c = e.mc, o = MC, C = e.mdl.cannons; c.v = 0;
   if (!x.s) { x.s = 1; c.lzAt = now(); stSnd('merge'); x.used = [0, 0]; x.beams = C.map(() => { const g = new THREE.Group(), core = new THREE.Mesh(MC_LZ_G, new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:0, depthWrite:false})), gl = new THREE.Mesh(MC_LZ_G, new THREE.MeshBasicMaterial({color:'#5ad8ff', transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending})); g.add(core, gl); return {g, core, gl, f:stFx(g, 0)}; }); }
   const me = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), away = me.clone().sub(ST.bp).setY(0).normalize();
   if (x.t < o.lzWind) { stFace(e, stToMe(e).dir, dt, MC.turn); x.B = me.clone().addScaledVector(away, o.lzBack); mcIn(x.B, 1); const k = x.t / o.lzWind; mcGlow(e, 0.4 + 1.6 * k); if ((x.ws = (x.ws || 0) - dt) <= 0) { x.ws = Math.max(0.12, 0.5 - k * 0.38); stSnd(k > 0.75 ? 'beam' : 'merge'); } } // 溜め：だんだん強く光って音が速くなる
   else if (x.t < o.lzWind + o.lzFire) { if (!x.fire) { x.fire = 1; stSnd('big'); mcShake(e, ST.bp, 1.5); }
-    if (!x.pass) { const v = me.clone().sub(x.B).setY(0), d = v.length(); if (d > 1e-3) x.vel = v.setLength(o.lzSpd); } // プレイヤーへ追う（当たったら・よけられたら、そのまま通り過ぎる）
+    if (!x.pass) { const v = me.clone().sub(x.B).setY(0), d = v.length(), Rh = o.lzR * 1.3 + PR; if (d > 1e-3) x.vel = v.setLength(o.lzSpd); // プレイヤーへ追う（走っても・ジャンプしても追いつく）
+      if (!x.cue && d < o.lzCue) { x.cue = 1; stSnd('swing'); } // 近づいた合図の音（ロールの合図）
+      if (now() < (P.invulUntil || 0) && d < Rh + o.lzDodge) { x.pass = 1; x.dodged = 1; } // ロールの無敵中に近くまで来た：すり抜ける（このあとは追わない・当たらない）
+      else if (d < Rh && !P.downUntil && P.pos[1] - ST_C[1] < o.lzH) { x.pass = 1; for (let i = 0; i < C.length; i++) { const h0 = P.hp; stHurt(o.lzDmg, false, away); x.dealt = (x.dealt || 0) + (h0 - P.hp); } } } // 2本が同じ所に当たる：同じ瞬間に1本100ずつ（1回のロールで2本ともよけられる）。通り過ぎたら戻らない
     if (!x.vel) x.vel = away.clone().multiplyScalar(-o.lzSpd); x.B.addScaledVector(x.vel, dt); mcIn(x.B, 1); mcGlow(e, 1.4); }
   else mcGlow(e, Math.max(0, 1 - (x.t - o.lzWind - o.lzFire) * 2));
   C.forEach(cn => mcAimCannons([cn], x.B.clone(), dt, x.t < o.lzWind ? 2 : 8));
@@ -9709,9 +9713,9 @@ function mcLaser(e, x, dt){ const c = e.mc, o = MC, C = e.mdl.cannons; c.v = 0;
   x.beams.forEach((bm, i) => { const a = mcMuzzle(C[i]), d = x.B.clone().sub(a), L = d.length(); bm.g.position.copy(a).addScaledVector(d, 0.5); bm.g.quaternion.setFromUnitVectors(mcUp, d.normalize());
     if (pre) { const fl = Math.sin(x.t * (10 + k * 30)) > 0 ? 1 : 0.4; bm.core.scale.set(0.05, L, 0.05); bm.gl.scale.set(0.12 + k * 0.1, L, 0.12 + k * 0.1); bm.core.material.opacity = 0.5 * fl * k; bm.gl.material.opacity = 0.25 * fl * k; } // 予告の細い線（点滅）
     else if (fire) { const w = o.lzR * (0.9 + 0.1 * Math.sin(x.t * 50)); bm.core.scale.set(w * 0.45, L, w * 0.45); bm.gl.scale.set(w * 1.3, L, w * 1.3); bm.core.material.opacity = 0.95; bm.gl.material.opacity = 0.55;
-      if (!x.used[i] && !P.downUntil) { const lo = new THREE.Vector3(P.pos[0], P.pos[1] + PR, P.pos[2]), hi = new THREE.Vector3(P.pos[0], P.pos[1] + PH - PR, P.pos[2]); if (mcSegDist(a, x.B, lo, hi) < o.lzR + PR) { x.used[i] = 1; x.pass = 1; const h0 = P.hp; stHurt(o.lzDmg, false, away); x.dealt = (x.dealt || 0) + (h0 - P.hp); } } } // 1本につき1回（ロールの無敵中に通り過ぎれば、そのまま当たらない）
+    } // 当たり判定は上（床を焼く所＝見た目の光の太さ）
     else { bm.core.material.opacity *= 0.8; bm.gl.material.opacity *= 0.8; } });
-  if (fire && (x.sp = (x.sp || 0) - dt) <= 0) { x.sp = 0.05; spark(x.B.clone().setY(ST_C[1] + 0.2)); }
+  if (fire && (x.sp = (x.sp || 0) - dt) <= 0) { x.sp = 0.05; spark(x.B.clone().setY(ST_C[1] + 0.2)); const m = new THREE.Mesh(MC_LZ_BURN, new THREE.MeshBasicMaterial({color:'#ff4a1a', transparent:true, opacity:0.85, depthWrite:false})); m.rotation.x = -Math.PI / 2; m.position.set(x.B.x, ST_C[1] + 0.05, x.B.z); stFx(m, 0.9, F => { m.material.opacity = 0.85 * (1 - F.t / 0.9); }); } // 床を焼く赤い跡（迫ってくるのが見える）
   if (x.t >= o.lzWind + o.lzFire + o.lzRec) { for (const bm of x.beams) stFxRm(bm.f); x.beams = []; mcGlow(e, 0); return true; } return false; }
 const MC_DO = {mstomp:mcStomp, mslash:mcSlash, mlow:mcLow, mspin:mcSpin, mshell:mcShell, mlaser:mcLaser};
 function mcLaserOk(e){ return now() - ST.fightAt >= MC.lzFirst && now() - e.mc.lzAt >= MC.lzGap; } // 開始15秒は撃たない・15秒に1回まで（作者指定：絶対）
