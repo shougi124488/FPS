@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:15 · 1de42a4</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:18 · d5a3228</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4375,7 +4375,7 @@ const NEWS = [
     'HAMMO-1：もっと空高く（約9〜13m）を飛ぶように。爆撃は幅が広がり、1つの魔法陣から真ん中と左右の3発ずつ（床の予告はなし・横へ大きく走るかロールでよける）。波動弾はプレイヤーの左右に散らばって着弾（立つ位置で当たる輪が変わる）。攻撃が全体的に痛くなった（バースト・交差1発10、波動25、大型弾 真ん中60・端30、爆撃 真ん中30・端20）',
     'HAMMO-1：攻撃がつきました。翼の2連装砲は「パンパン×5回→リロード」のバースト射撃と、左右から寄せてX字に交わる交差射撃（前か後ろへ抜けてよける）。機首下の大砲は ①爆撃（床の魔法陣が溜まったら手前から奥へ着弾・横へ逃げる）②大型弾（長い溜めのあと遅い弾で超広範囲の爆発・前へ走り抜ける）③波動弾（低い輪が広がる・ジャンプで越える）。動きは慣性つきで、まわりを回る・ふわっと留まる・急接近の3つ',
     'ストーリー第6章「HAMMO-1」を追加（お試し中）：魔法陣で浮かぶ飛行メカ。ステージは空の開けた広場で、まわりは近づくと光る見えないバリア。攻撃（翼の2連装砲・機首下の大砲の爆発弾）は部品だけで、出し方はこれから組む',
-    'ワイバーン：体力200で新しい特殊行動（風圧の突き落とし）。中央の上で羽ばたいて、外へ強い風。何もない所では必ず崖から落ちるので、氷の柱の前（中央側）に行き、氷を足場にして耐える',
+    'ワイバーン：体力200で新しい特殊行動（風圧の突き落とし）。自分めがけて氷の玉を3連発（落ちた所に氷の柱）→ 空を羽ばたきながら大きく旋回して中央へ → 約5秒ためてから、外へ強い風。何もない所では必ず崖から落ちるので、氷の柱の前（中央側）に行き、氷を足場にして耐える',
     'ワイバーン：近く（約4m以内）に来たら尻尾払い（ためは0.5秒）。走って詰め寄る動きはなくした',
     'ワイバーン：飛び上がり突進の飛びつきは、ねらった所（自分がいた所）にぴったり着地して止まる（滑らない）。ためを短く（飛び上がり0.8→0.6秒・構え0.6→0.35秒）、急降下を速く（秒速22m→30m）',
     'ワイバーン：空から降りてくる時は飛びつく姿勢に（翼を振り上げ、爪を前へ。降りる直前に羽ばたいてブレーキ）',
@@ -8034,7 +8034,7 @@ const WY = { // 数値はここで調整（仕様書にない数字は仮）
   kbD:16, kbH:3, kbT:0.9, kbShT:0.5,                             // 突進の吹っ飛び（2026-12-15 ユーザー指示：派手に。場外に落とされる）：平らな床で飛ぶ距離・頂点の高さ・着地までの時間・画面が揺れる時間。着地するまで移動もロールもできない
   spHp:0.6, spUp:1, spH:6, spGap:0.5, spBack:2, spOut:17, spFly:4, spDown:0.7, spLow:4, spSweep:2, spAng:65 * Math.PI / 180, spLen:35, spDmg:30, spTop:3.5, // 特殊行動1（氷の薙ぎ払い）：体力がこの割合を切ったら（1000のうち400削られたら）・飛び上がる時間・高さ・3連の玉の間・自分の何m後ろをねらうか・縁の外の所（真ん中からの距離）・そこまで飛ぶ時間・降りる時間・薙ぐ時の高さ・片道の時間・角度（片側）・届く距離・ダメージ（行きと帰りで1回ずつ＝合計60）・当たる高さ
   iceW:1.2, iceH:1.6, iceMax:6, iceLife:20,                      // 氷のブロック：幅・高さ・同時に出る数・溶けるまで
-  sp2Hp:0.2, w2R:9.5, w2H:3.5, w2Fly:2.6, w2Set:0.6, w2T:4.5, w2Ramp:0.4, w2Wind:14, w2Down:1, // 特殊行動2（風圧の突き落とし・2026-12-17 ユーザー指示）：体力がこの割合以下（1000のうち残り200）・氷の柱を作る所（真ん中からの距離）・ホバリングの高さ・中央へ旋回して飛ぶ時間・羽ばたき始めてから風までの間・風の続く時間・風が強まるまで・風の強さ（m/秒。歩き5m/秒より十分強く、何もない所では必ず落ちる）・降りる時間
+  sp2Hp:0.2, w2Loop:5, w2LoopR:11, w2H:3.5, w2Fly:2.6, w2Wait:5, w2Pre:2, w2T:4.5, w2Ramp:0.4, w2Wind:14, w2Down:1, // 特殊行動2（風圧の突き落とし・2026-12-17 ユーザー指示）：体力がこの割合以下（1000のうち残り200）・3連の玉（自分めがけて）のあと高台の上を1周旋回する時間・その半径・ホバリングの高さ・旋回しながら中央へ飛ぶ時間・中央に着いてから風までの猶予・そのうち最後の何秒で羽ばたきが強くなり筋が出はじめるか・風の続く時間・風が強まるまで・風の強さ（m/秒。歩き5m/秒より十分強く、何もない所では必ず落ちる）・降りる時間
   R:15, kill:8};                                                 // 高台の半径（直径30m）・床から何m下に落ちたら即死か
 const WY_ATK_JP = {wice1:'氷吐き1（地上から2発）', wice2:'氷吐き2（飛んで2発・氷のブロック）', wbrz:'氷のブレス（振り下ろし）', wrush:'突進', wrush2:'突進2連', wrush3:'突進3連', wrushA:'飛び上がり突進', wtail:'尻尾払い', wsp:'特殊行動：氷の薙ぎ払い', wsp2:'特殊行動2：風圧の突き落とし'};
 const WY_GATES = [[1, 0], [-1, 0], [0, 1], [0, -1]]; // 東・西・南・北
@@ -8288,23 +8288,29 @@ function wyBraced(dx, dz){ // 風の中で踏んばれるか：氷の柱の上�
 function wyWind(dt, W){ // 中央から外へ押す（移動の速さ・凍結・ロールの無敵に関係なく）。柱があれば止まる
   if (P.downUntil || !ST.cliff || W <= 0) return; let dx = P.pos[0] - ST_C[0], dz = P.pos[2] - ST_C[2], r = Math.hypot(dx, dz); if (r < 0.05) { dx = 1; dz = 0; r = 1; } dx /= r; dz /= r;
   if (wyBraced(dx, dz)) { ST.wyBr = (ST.wyBr || 0) + dt; return; } moveAxis(0, dx * W * dt); moveAxis(2, dz * W * dt); }
-function wySpecial2(e, x, dt, t, dir){
-  const C = ST_C, b = ST.bp, sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, T1 = WY.spUp, T2 = T1 + 0.3, T3 = T2 + WY.spGap * 2 + 0.4, T4 = T3 + WY.w2Fly, T5 = T4 + WY.w2Set, T6 = T5 + WY.w2T, T7 = T6 + WY.w2Down;
-  if (!x.g) { e.wy.sp2 = 1; x.n = 0; x.g = new THREE.Group(); x.ps = []; x.em = 0; stSnd('wind'); const a0 = Math.atan2(P.pos[2] - C[2], P.pos[0] - C[0]); x.tg = [0, 2, -2].map(k => [C[0] + Math.cos(a0 + k * Math.PI / 3) * WY.w2R, C[2] + Math.sin(a0 + k * Math.PI / 3) * WY.w2R]); // 柱は自分のいる側から120°ずつ
+function wySpecial2(e, x, dt, t, dir){ // 2026-12-17 ユーザー指示：玉は自分めがけて3発 → 空を羽ばたきながら大きく1周旋回 → 旋回しながら中央へ → 中央で約5秒ためてから風
+  const C = ST_C, b = ST.bp, sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, T1 = WY.spUp, T2 = T1 + 0.3, T3 = T2 + WY.spGap * 2 + 0.4, T3b = T3 + WY.w2Loop, T4 = T3b + WY.w2Fly, T5 = T4 + WY.w2Wait, T6 = T5 + WY.w2T;
+  if (!x.g) { e.wy.sp2 = 1; x.n = 0; x.g = new THREE.Group(); x.ps = []; x.em = 0; stSnd('wind'); x.sg = Math.random() < 0.5 ? 1 : -1;
     x.fx = stFx(x.g, 0, (F, fdt) => { for (const q of x.ps.slice()) { q.t += fdt; if (q.t >= q.T) { x.g.remove(q.m); x.ps.splice(x.ps.indexOf(q), 1); continue; } const r = q.r0 + (q.r1 - q.r0) * q.t / q.T; q.m.position.set(C[0] + q.c * r, q.y, C[2] + q.s * r); } }); }
-  if (x.t < T3) { // 飛び上がって3連の玉（落ちた所に4mの氷の柱）
+  const streak = () => { const a = Math.random() * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), y = C[1] + 0.2 + Math.random() * 2.6, r0 = 1.5 + Math.random() * 3, L = Math.min(22, stWallT([C[0] + c * r0, y, C[2] + s * r0], [c, 0, s], 22)), m = new THREE.Mesh(WY_STREAKG, WY_STREAKM); // 白い風の筋（氷の柱の所で止まる）
+    m.scale.x = 0.8 + Math.random() * 1.4; m.rotation.y = -a; m.position.set(C[0] + c * r0, y, C[2] + s * r0); x.g.add(m); x.ps.push({m, t:0, T:Math.max(0.05, L / 26), r0, r1:r0 + L, c, s, y}); };
+  if (x.t < T3) { // 飛び上がって、自分めがけて3連の玉（1発ごとにその時の自分の所。落ちた所に4mの氷の柱）
     stFace(e, dir, dt, 5); b.y = C[1] + WY.spH * sm(x.t / T1); const s = (x.t - T2) / WY.spGap, w = s - Math.round(Math.max(0, Math.min(2, s)));
     wyPose(e.mdl, x.t < 0.4 ? 'fly' : s > -0.1 / WY.spGap && w > -0.12 && w < 0.35 ? 'flySpit' : s < 2.3 ? 'flyDraw' : 'fly', dt, 16, {fly:x.t < T1 ? 1.4 : 1});
-    while (x.n < 3 && x.t >= T2 + x.n * WY.spGap) { const [tx, tz] = x.tg[x.n++], o = wyMouth(e); wyBall(o, new THREE.Vector3(tx, C[1], tz).sub(o).normalize(), {x:tx, z:tz}, WY.ballSpd * 1.4); } return; }
-  if (x.t < T4) { // 大きく旋回しながら中央へ
-    if (!x.p1) { x.p1 = b.clone(); x.a1 = Math.atan2(b.z - C[2], b.x - C[0]); x.r1 = Math.hypot(b.x - C[0], b.z - C[2]); x.sg = Math.random() < 0.5 ? 1 : -1; }
-    const at = u => { const q = sm(u), a = x.a1 + x.sg * Math.PI * 1.5 * q, r = x.r1 * (1 - q) + 6 * Math.sin(Math.PI * q); return [C[0] + Math.cos(a) * r, C[2] + Math.sin(a) * r]; }, u = (x.t - T3) / WY.w2Fly, [px, pz] = at(u), [nx, nz] = at(u + 0.03);
-    b.set(px, C[1] + WY.spH + (WY.w2H - WY.spH) * sm(u) + Math.sin(x.t * 5) * 0.12, pz); const v = new THREE.Vector3(nx - px, 0, nz - pz); if (v.lengthSq() > 1e-6) stFace(e, v.normalize(), dt, 6); wyPose(e.mdl, 'fly', dt, 8, {fly:1}); return; }
-  if (x.t < T6) { // 中央の少し上でホバリング、ゆっくり大きく羽ばたいて風
-    b.set(C[0], C[1] + WY.w2H + Math.sin(x.t * 3) * 0.12, C[2]); stFace(e, dir, dt, 1.5); wyPose(e.mdl, 'fly', dt, 6, {fly:0.6});
+    while (x.n < 3 && x.t >= T2 + x.n * WY.spGap) { x.n++; const [tx, tz] = wySpot(P.pos[0], P.pos[2]), o = wyMouth(e); wyBall(o, new THREE.Vector3(tx, C[1], tz).sub(o).normalize(), {x:tx, z:tz}); } return; }
+  if (x.t < T3b) { // 空を羽ばたきながら、高台の上を大きく1周旋回
+    if (!x.p0) { x.p0 = b.clone(); x.a0 = Math.atan2(b.z - C[2], b.x - C[0]); x.r0 = Math.hypot(b.x - C[0], b.z - C[2]); }
+    const pos = u => { const a = x.a0 + x.sg * Math.PI * 2 * u, r = x.r0 + (WY.w2LoopR - x.r0) * sm(u / 0.2); return [C[0] + Math.cos(a) * r, C[2] + Math.sin(a) * r]; }, u = (x.t - T3) / WY.w2Loop, [px, pz] = pos(u), [nx, nz] = pos(u + 0.01);
+    b.set(px, C[1] + WY.spH + Math.sin(x.t * 2.2) * 0.4, pz); const v = new THREE.Vector3(nx - px, 0, nz - pz); if (v.lengthSq() > 1e-8) stFace(e, v.normalize(), dt, 6); wyPose(e.mdl, 'fly', dt, 8, {fly:0.75}); return; }
+  if (x.t < T4) { // 旋回しながら中央へ
+    if (!x.p1) { x.a1 = Math.atan2(b.z - C[2], b.x - C[0]); x.r1 = Math.hypot(b.x - C[0], b.z - C[2]); }
+    const at = u => { const q = sm(u), a = x.a1 + x.sg * Math.PI * 1.2 * u, r = x.r1 * (1 - q); return [C[0] + Math.cos(a) * r, C[2] + Math.sin(a) * r]; }, u = (x.t - T3b) / WY.w2Fly, [px, pz] = at(u), [nx, nz] = at(u + 0.02); x.p1 = 1;
+    b.set(px, C[1] + WY.spH + (WY.w2H - WY.spH) * sm(u) + Math.sin(x.t * 2.2) * 0.4 * (1 - u), pz); const v = new THREE.Vector3(nx - px, 0, nz - pz); if (v.lengthSq() > 1e-8) stFace(e, v.normalize(), dt, 6); wyPose(e.mdl, 'fly', dt, 8, {fly:0.8}); return; }
+  if (x.t < T6) { // 中央の少し上でホバリング。約5秒ためて（最後の2秒は羽ばたきが強くなり、筋が出はじめる）から風
+    b.set(C[0], C[1] + WY.w2H + Math.sin(x.t * 3) * 0.12, C[2]); stFace(e, dir, dt, 1.5); const pre = x.t >= T5 - WY.w2Pre && x.t < T5; wyPose(e.mdl, 'fly', dt, 6, {fly:x.t < T5 - WY.w2Pre ? 0.5 : pre ? 1.3 : 0.6});
+    if (pre) { if (!x.pw) { x.pw = 1; stSnd('wind'); } x.em += dt; while (x.em > 0.05) { x.em -= 0.05; streak(); } }
     if (x.t >= T5) { const W = WY.w2Wind * Math.min(1, (x.t - T5) / WY.w2Ramp); wyWind(dt, W); if ((x.ws = (x.ws || 0) - dt) <= 0) { x.ws = 0.55; stSnd('wind'); }
-      x.em += dt; while (x.em > 0.006) { x.em -= 0.006; const a = Math.random() * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), y = C[1] + 0.2 + Math.random() * 2.6, r0 = 1.5 + Math.random() * 3, L = Math.min(22, stWallT([C[0] + c * r0, y, C[2] + s * r0], [c, 0, s], 22)), m = new THREE.Mesh(WY_STREAKG, WY_STREAKM); // 白い風の筋（氷の柱の所で止まる）
-        m.scale.x = 0.8 + Math.random() * 1.4; m.rotation.y = -a; m.position.set(C[0] + c * r0, y, C[2] + s * r0); x.g.add(m); x.ps.push({m, t:0, T:Math.max(0.05, L / 26), r0, r1:r0 + L, c, s, y}); } }
+      x.em += dt; while (x.em > 0.006) { x.em -= 0.006; streak(); } }
     return; }
   const u = (x.t - T6) / WY.w2Down; b.set(C[0], C[1] + WY.w2H * (1 - sm(u)), C[2]); stFace(e, dir, dt, 3); wyPose(e.mdl, u < 0.65 ? 'pounce' : u < 0.9 ? 'pounceB' : 'land', dt, 11); // 飛びつきの姿勢で中央へ降りる
   if (u >= 1) { b.y = C[1]; stSnd('big'); wyStep(0, 0); for (const q of ST.ice) if (q.keep) { q.keep = 0; q.born = Math.max(q.born, t - WY.iceLife + 4); } stFxRm(x.fx); wyEnd(e); } }
