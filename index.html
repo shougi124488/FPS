@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 01:23 · f936cbe</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 01:23 · 64dd81a</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-18a', d:'12月18日', items:[
+    'バルテウス：ブレードの斜め斬りを、高い所からではなく、ゆるい斜め（水平から約32°）で画面の中を横切るように。刃が白く光ったら、すぐ構えた側へ動こう',
     '断罪の騎士グラディオン：新しい攻撃「横薙ぎ2連」（近い時・7mまで。4mより近いとジャンプしても当たり、遠くならジャンプでよけられる・35×2）と「伸びる突き」（動きを読んで15mまで一瞬で突く・狙いが決まったら横へ・50）。普段は剣を体の横に携える。お供の横の薙ぎ払いは少しゆっくりに（0.8秒）',
     '断罪の騎士グラディオン：新しい攻撃「回転斬り」。突進斬りのあと半分くらいの確率で、伸びた剣を足元の高さでぐるっと1回転（半径約7.5m・赤い円で予告・60）。ジャンプか円の外かロールでよける',
     '断罪の騎士グラディオン：ハイパービームの薙ぎ払いが速くなった（180°を1.2秒→0.7秒・往復とも）',
