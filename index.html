@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 01:23 · 64dd81a</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 01:24 · 18abf91</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-18a', d:'12月18日', items:[
+    'ストーリーに第11章「召喚士」を追加（体力700）。胸の青い玉から魔法弾（扇か3連射）を撃ち、まわりの地面に青い魔法陣を出して召喚物を呼ぶ（12秒ごとに2体・最大5体）。召喚物は撃てば壊せる：走って体当たりするディジー、近くで弾けるモッチ、空から撃つウィング、弾を受け止める盾のナゲット',
     'バルテウス：ブレードの斜め斬りを、高い所からではなく、ゆるい斜め（水平から約32°）で画面の中を横切るように。刃が白く光ったら、すぐ構えた側へ動こう',
     '断罪の騎士グラディオン：新しい攻撃「横薙ぎ2連」（近い時・7mまで。4mより近いとジャンプしても当たり、遠くならジャンプでよけられる・35×2）と「伸びる突き」（動きを読んで15mまで一瞬で突く・狙いが決まったら横へ・50）。普段は剣を体の横に携える。お供の横の薙ぎ払いは少しゆっくりに（0.8秒）',
     '断罪の騎士グラディオン：新しい攻撃「回転斬り」。突進斬りのあと半分くらいの確率で、伸びた剣を足元の高さでぐるっと1回転（半径約7.5m・赤い円で予告・60）。ジャンプか円の外かロールでよける',
@@ -6194,6 +6195,7 @@ window.storyMode = {on:false, start(){ stBoot(); window.storyMode.start(); }, st
 window.hammo = {fight(){ if (!window.THREE) return; stBoot(); return window.hammo.fight(); }}; // HAMMO-1 の攻撃の部品を試す入口（中身は story.js が入れる：hammo.guns()・hammo.cannon()）
 window.mech = {fight(){ if (!window.THREE) return; stBoot(); return window.mech.fight(); }}; // 巨大メカの入口（中身は story.js が入れる：mech.stomp()・mech.laser() など）
 window.gladion = {fight(q){ if (!window.THREE) return; stBoot(); return window.gladion.fight(q); }}; // 断罪の騎士グラディオンの入口（中身は story.js が入れる：gladion.dash()・slam()・beam()・summon() など）
+window.summoner = {fight(q){ if (!window.THREE) return; stBoot(); return window.summoner.fight(q); }}; // 召喚士の入口（中身は story.js が入れる：summoner.shot()・summon()・spawn('daisy') など）
 for (const id of ['mstory', 'gostory']) { const b = document.getElementById(id); if (b) b.onclick = () => { if (!window.THREE) return; stBoot(); window.storyMode.start(); }; }
 { // テスト・録画の道具（qa/）が足す window.__ev から、ストーリーの中の名前（ST・stAct など）も見えるように。使われた時にストーリーを動かす
   let f = null; Object.defineProperty(window, '__ev', {configurable:true, get(){ return f && (s => { stBoot(); return stEval(s); }); }, set(v){ f = v; }});
@@ -7169,6 +7171,117 @@ function stGdSummon(){ // 召喚物（knSummon('core')）：上の三角＋丸�
   out.userData = {top, bot, shell, heart, gem, inner};
   return out;
 }
+
+/* ---------- 召喚士（第11章・2026-12-18 作者OKの下書き qa/summoner/model.js から。形・色はそのまま）----------
+   前が +x、足元 y=0、身長約3.2m の四角い人型。みどりの髪・白いコート・ななめの茶色ベルトに付いた光る青い玉（胸）。
+   腕は肩を軸に振れる（m.smArmL / m.smArmR：rotation.z で前へ、rotation.x で外へ）。召喚ポーズ（両手を上げる）・撃つポーズ（片手を前）は story.js の SMN_POSE。
+   召喚物は stSmSummon(t)（t = 'daisy' | 'mocchi' | 'wing' | 'nugget'）。下書きの約1.4倍（ST_SM_SUM）。作者の指定で「召喚の箱」はなし */
+const ST_SM = {skin:'#f1d2b6', hair:'#3fbf6a', hairD:'#2a8a4a', coat:'#e9e4d6', coatD:'#c9c2ad', pants:'#30364a', strap:'#7a4a2a', orb:'#3f8cff', orbCore:'#bfe0ff', eye:'#1d2027', trim:'#d8b25a'};
+const ST_SM_SUM = 1.4; // 召喚物の大きさ（下書きの何倍）
+function stSmP(c, em, sh){ return new THREE.MeshPhongMaterial({color:c, emissive:em || '#000', flatShading:true, shininess:sh || 0, specular:sh ? '#ffffff' : '#000'}); }
+function stSmB(c){ return new THREE.MeshBasicMaterial({color:c}); }
+function stSmAdd(p, geo, m, x, y, z, rx, ry, rz){ const me = new THREE.Mesh(geo, m); me.position.set(x || 0, y || 0, z || 0); me.rotation.set(rx || 0, ry || 0, rz || 0); p.add(me); return me; }
+const stSmBox = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function stSmEye(p, x, y, z, r, m){ stSmAdd(p, new THREE.SphereGeometry(r, 10, 8), m || stSmB(ST_SM.eye), x, y, z); stSmAdd(p, new THREE.SphereGeometry(r * 0.38, 6, 5), stSmB('#ffffff'), x + r * 0.6, y + r * 0.35, z + r * 0.3); }
+function stSummoner(){
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const coat = stSmP(ST_SM.coat), coatD = stSmP(ST_SM.coatD), pants = stSmP(ST_SM.pants), skin = stSmP(ST_SM.skin), hair = stSmP(ST_SM.hair), hairD = stSmP(ST_SM.hairD), strap = stSmP(ST_SM.strap), eye = stSmB(ST_SM.eye);
+  // 足（脚は付け根で前後に振れる：歩く）
+  const legs = [-0.3, 0.3].map(z => { const l = new THREE.Group(); l.position.set(0, 1.28, z); body.add(l); stSmAdd(l, stSmBox(0.42, 1.25, 0.42), pants, 0, -0.62, 0); stSmAdd(l, stSmBox(0.56, 0.16, 0.46), stSmP('#22252f'), 0.06, -1.2, 0); return l; });
+  // 胴（コート）・すそ
+  stSmAdd(body, stSmBox(0.78, 1.25, 1.2), coat, 0, 1.92, 0);
+  stSmAdd(body, stSmBox(0.8, 0.14, 1.22), coatD, 0, 1.36, 0);
+  // えり（V字の台形）
+  const v = new THREE.Shape(); v.moveTo(-0.3, 0); v.lineTo(0.3, 0); v.lineTo(0.15, -0.28); v.lineTo(-0.15, -0.28); v.lineTo(-0.3, 0);
+  const vm = new THREE.Mesh(new THREE.ShapeGeometry(v), stSmP('#30364a')); vm.position.set(0.392, 2.545, 0); vm.rotation.y = Math.PI / 2; body.add(vm);
+  // ななめのベルト（左肩→右の腰）と青い玉
+  stSmAdd(body, stSmBox(0.82, 1.55, 0.16), strap, 0.01, 1.95, 0.02, 0.72, 0, 0);
+  const orb = new THREE.Group(); orb.position.set(0.45, 1.75, -0.28); body.add(orb);
+  stSmAdd(orb, new THREE.TorusGeometry(0.2, 0.045, 6, 16), stSmP(ST_SM.trim, '#000', 40), 0, 0, 0, 0, Math.PI / 2, 0);
+  const orbM = stSmP(ST_SM.orb, '#1d4fbf', 60); stSmAdd(orb, new THREE.SphereGeometry(0.18, 16, 12), orbM);
+  stSmAdd(orb, new THREE.SphereGeometry(0.08, 8, 6), stSmB(ST_SM.orbCore), 0.12, 0.04, 0);
+  const glow = stSmAdd(orb, new THREE.SphereGeometry(0.3, 14, 10), new THREE.MeshBasicMaterial({color:'#6aa8ff', transparent:true, opacity:0.25, blending:THREE.AdditiveBlending, depthWrite:false})); // 光（下書きの点の光の代わり：光源は増やさない）
+  // 腕（長い袖）：肩が軸
+  const arms = [-0.78, 0.78].map((z, i) => { const a = new THREE.Group(); a.position.set(0, 2.5, z); body.add(a);
+    stSmAdd(a, stSmBox(0.4, 1.3, 0.36), coat, 0, -0.62, 0); stSmAdd(a, stSmBox(0.42, 0.14, 0.38), coatD, 0, -1.22, 0); a.hand = stSmAdd(a, stSmBox(0.3, 0.22, 0.28), skin, 0, -1.38, 0); a.rotation.x = i ? -0.08 : 0.08; return a; });
+  // 首と頭
+  stSmAdd(body, stSmBox(0.26, 0.14, 0.26), skin, 0, 2.6, 0);
+  const head = new THREE.Group(); head.position.set(0, 2.98, 0); body.add(head);
+  stSmAdd(head, stSmBox(0.66, 0.66, 0.66), skin);
+  stSmEye(head, 0.335, 0.02, -0.15, 0.06, eye); stSmEye(head, 0.335, 0.02, 0.15, 0.06, eye);
+  stSmAdd(head, stSmBox(0.02, 0.03, 0.14), stSmB('#b0646a'), 0.335, -0.16, 0); // 口
+  // みどりの髪
+  stSmAdd(head, stSmBox(0.72, 0.2, 0.72), hair, -0.01, 0.38, 0);
+  stSmAdd(head, stSmBox(0.2, 0.62, 0.72), hair, -0.27, 0.06, 0);
+  stSmAdd(head, stSmBox(0.16, 0.22, 0.38), hair, 0.3, 0.2, 0.18);
+  stSmAdd(head, stSmBox(0.16, 0.12, 0.3), hairD, 0.3, 0.24, -0.15);
+  [-0.37, 0.37].forEach(z => stSmAdd(head, stSmBox(0.5, 0.46, 0.08), hair, -0.08, 0.1, z));
+  // 当たり（見えない箱）：肩幅と腕（体の当たりの柱より広い所）
+  const hit = new THREE.Mesh(stSmBox(0.85, 1.5, 2.0), new THREE.MeshBasicMaterial({visible:false})); hit.position.set(0, 1.95, 0); body.add(hit); hit.geometry.computeBoundingBox();
+  g.userData.mats = [coat, coatD, pants]; g.userData.edge = glow.material;
+  return {g, body, head, smArmL:arms[0], smArmR:arms[1], smLegL:legs[0], smLegR:legs[1], orb, orbM, orbGlow:glow, eye, hit}; // ST_J（stAnim）の名前と重ならないように sm を付ける
+}
+/* 召喚物（2026-12-18 作者指定の見た目：色は作者の参考写真に合わせた。qa/summoner/model.js の smSummon と同じ形）。t = 'daisy' | 'mocchi' | 'wing' | 'nugget'
+   stSmSummon(t)：外の入れ物は大きさ1（出てくる時の拡大は外で）。中の inner は下書きの ST_SM_SUM 倍（モッチだけはかけない：作者指定で小さめ）。
+   userData：inner・wings（ウィングの羽のグループ）・tail（ナゲットの尾びれ）・legs（ディジーの脚）・body（モッチのふくらむ所） */
+function stSmEye2(p, x, y, z, r, ring, iris, pupil){ // 輪っかの目：外の輪→色の輪→芯
+  stSmAdd(p, new THREE.CylinderGeometry(r, r, 0.02, 16), stSmB(ring), x, y, z, 0, 0, Math.PI / 2);
+  stSmAdd(p, new THREE.CylinderGeometry(r * 0.68, r * 0.68, 0.03, 16), stSmB(iris), x + 0.005, y, z, 0, 0, Math.PI / 2);
+  stSmAdd(p, new THREE.CylinderGeometry(r * 0.32, r * 0.32, 0.04, 12), stSmB(pupil), x + 0.01, y, z, 0, 0, Math.PI / 2);
+}
+function stSmSummonRaw(t){
+  const g = new THREE.Group();
+  if (t === 'daisy') { // 四角い頭の動物（しっぽ付き）・あお
+    const c = stSmP('#2f55c8'), d = stSmP('#1f3a93');
+    stSmAdd(g, stSmBox(0.75, 0.42, 0.5), c, -0.05, 0.42, 0);
+    stSmAdd(g, stSmBox(0.4, 0.4, 0.42), c, 0.42, 0.72, 0);
+    [-0.13, 0.13].forEach(z => stSmAdd(g, new THREE.SphereGeometry(0.06, 8, 6), d, 0.36, 0.95, z));
+    stSmEye2(g, 0.625, 0.76, -0.1, 0.07, '#bfe6ff', '#f0a020', '#c0281e'); stSmEye2(g, 0.625, 0.76, 0.1, 0.07, '#bfe6ff', '#f0a020', '#c0281e');
+    [[-0.3, -0.16], [-0.3, 0.16], [0.2, -0.16], [0.2, 0.16]].forEach(([x, z]) => stSmAdd(g, stSmBox(0.12, 0.22, 0.12), d, x, 0.11, z));
+    stSmAdd(g, new THREE.ConeGeometry(0.1, 0.3, 4), d, -0.52, 0.5, 0, 0, 0, 1.2);   // とがったしっぽ
+  } else if (t === 'mocchi') { // みどりの丸＋黄色い帯と角のような耳（小さめ）
+    const c = stSmP('#7cc94a'), y = stSmP('#f2c63a');
+    const k = new THREE.Group(); k.scale.setScalar(0.65); g.add(k);
+    const b = stSmAdd(k, new THREE.SphereGeometry(0.42, 18, 14), c, 0, 0.4, 0); b.scale.set(1, 0.9, 1.1);
+    const band = stSmAdd(k, new THREE.CylinderGeometry(0.435, 0.435, 0.2, 22, 1, true), y, 0, 0.44, 0); band.scale.set(1.0, 1, 1.1); band.material.side = THREE.DoubleSide;
+    stSmAdd(k, new THREE.SphereGeometry(0.12, 10, 8), y, 0.33, 0.32, 0).scale.set(0.6, 0.6, 1.4);   // 帯の下の出っぱり
+    [-1, 1].forEach(sd => stSmAdd(k, new THREE.ConeGeometry(0.09, 0.22, 6), y, 0, 0.62, sd * 0.42, sd * 0.9, 0, 0));
+    stSmEye2(k, 0.43, 0.46, -0.16, 0.09, '#9be06a', '#2a5ad0', '#173a98'); stSmEye2(k, 0.43, 0.46, 0.16, 0.09, '#9be06a', '#2a5ad0', '#173a98');
+  } else if (t === 'wing') { // 黄色い箱の体＋灰色の帽子＋ピンクの羽
+    const c = stSmP('#f5d23c'), gr = stSmP('#4a4c55'), pk = stSmP('#e36ac8');
+    stSmAdd(g, stSmBox(0.5, 0.72, 0.56), c, 0, 0.6, 0);
+    [-0.2, 0.2].forEach(z => { stSmAdd(g, stSmBox(0.16, 0.22, 0.14), c, 0, 0.13, z); stSmAdd(g, stSmBox(0.17, 0.06, 0.15), gr, 0, 0.03, z); });
+    stSmAdd(g, stSmBox(0.54, 0.14, 0.6), gr, 0, 1.0, 0); stSmAdd(g, stSmBox(0.22, 0.06, 0.36), gr, 0.3, 0.94, 0);  // 帽子とつば
+    [-0.26, 0.26].forEach(z => stSmAdd(g, new THREE.ConeGeometry(0.07, 0.16, 5), c, 0, 0.93, z * 1.05, z > 0 ? 0.6 : -0.6, 0, 0));
+    stSmEye2(g, 0.255, 0.76, -0.12, 0.065, '#c07ad8', '#2f9a4a', '#f4c8e0'); stSmEye2(g, 0.255, 0.76, 0.12, 0.065, '#c07ad8', '#2f9a4a', '#f4c8e0');
+    [-1, 1].forEach(s => { const wg = new THREE.Group(); wg.position.set(0, 0.72, s * 0.28); wg.rotation.x = s * -0.15; g.add(wg); wg.userData.wing = s;
+      stSmAdd(wg, stSmBox(0.18, 0.14, 0.14), gr, 0, 0, s * 0.07); stSmAdd(wg, stSmBox(0.18, 0.14, 0.34), pk, 0, 0, s * 0.31); });
+  } else { // ナゲット：灰色のサメ＋ピンクのひれ。地面すれすれを泳ぐ
+    const c = stSmP('#5c5f68'), d = stSmP('#3f4148'), pk = stSmP('#d8409e'), belly = stSmP('#f08a3a'), w = stSmB('#ffffff');
+    const b = stSmAdd(g, new THREE.DodecahedronGeometry(0.4, 1), c, 0, 0.42, 0); b.scale.set(1.7, 0.72, 0.78);
+    stSmAdd(g, new THREE.DodecahedronGeometry(0.3, 1), belly, 0.22, 0.3, 0).scale.set(1.3, 0.5, 0.75);
+    const fin = new THREE.Shape(); fin.moveTo(-0.22, 0); fin.lineTo(0.12, 0); fin.lineTo(-0.2, 0.42); fin.lineTo(-0.22, 0);
+    const fg = new THREE.ExtrudeGeometry(fin, {depth:0.07, bevelEnabled:false}); fg.translate(0, 0, -0.035);
+    stSmAdd(g, fg, d, -0.05, 0.66, 0);                                                     // 背びれ
+    const tg = new THREE.Group(); tg.position.set(-0.68, 0.44, 0); g.add(tg); tg.userData.tail = 1;
+    const tl = new THREE.Shape(); tl.moveTo(0.05, 0); tl.lineTo(-0.3, 0.32); tl.lineTo(-0.18, 0); tl.lineTo(-0.3, -0.26); tl.lineTo(0.05, 0);
+    const tgG = new THREE.ExtrudeGeometry(tl, {depth:0.07, bevelEnabled:false}); tgG.translate(0, 0, -0.035); stSmAdd(tg, tgG, d);   // 尾びれ
+    [-1, 1].forEach(sd => stSmAdd(g, stSmBox(0.3, 0.05, 0.3), pk, 0.05, 0.3, sd * 0.36, sd * 0.5, 0, sd * -0.3));          // 胸びれ（ピンク）
+    [-1, 1].forEach(sd => stSmAdd(g, new THREE.SphereGeometry(0.07, 8, 6), pk, 0.3, 0.62, sd * 0.2));                     // 頭の小さな出っぱり
+    stSmEye2(g, 0.5, 0.5, -0.2, 0.06, '#f6a23a', '#3fae5a', '#173a20'); stSmEye2(g, 0.5, 0.5, 0.2, 0.06, '#f6a23a', '#3fae5a', '#173a20');
+    stSmAdd(g, stSmBox(0.04, 0.05, 0.4), stSmB('#5a2a1a'), 0.66, 0.34, 0);                     // 口
+    for (let i = 0; i < 5; i++) stSmAdd(g, new THREE.ConeGeometry(0.035, 0.07, 4), w, 0.67, 0.38, -0.16 + i * 0.08, Math.PI, 0, 0);  // 歯
+  }
+  return g;
+}
+function stSmSummon(t){
+  const g = stSmSummonRaw(t), ud = {wings:[], legs:[]};
+  g.traverse(o => { if (o.userData.wing) ud.wings.push(o); if (o.userData.tail) ud.tail = o; });
+  if (t === 'daisy') for (const o of g.children.slice()) if (o.isMesh && o.geometry.type === 'BoxGeometry' && Math.abs(o.position.y - 0.11) < 1e-3) { // 脚：付け根で振れるようにグループへ
+    const l = new THREE.Group(); l.position.set(o.position.x, 0.22, o.position.z); g.add(l); l.attach(o); ud.legs.push(l); }
+  if (t === 'mocchi') ud.body = g.children[0];
+  g.scale.setScalar(t === 'mocchi' ? 1 : ST_SM_SUM); const out = new THREE.Group(); out.add(g); ud.inner = g; out.userData = ud; return out;
+}
 /* ---------- ストーリーモード（1人用・src/story.js） ----------
    入口：storyMode.start()（Tab の「ストーリー」・タイトル画面のボタン）。終わる：storyMode.stop()
    流れ：ハブ（章を選ぶ・ショップ）→ 会話 → ボス戦 → 報酬（お金＋カードの強制追加）→ ハブ。倒したボスは何度でも周回できる（お金がたまる）
@@ -7204,7 +7317,9 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
   barteus:{n:'空中要塞 バルテウス', hp:400 /* 700→600→400：2026-12-17 作者指定（小さく速くしたので、シールド200と合わせて下げる） */, sz:0.85, gold:[540, 180], cards:[2, 1], drop:{C:35, R:40, E:20, L:5}, dmg:1, col:'#7fd0ff', model:'barteus', // 2026-12-17 作者指定：シールド300（削り切ると15秒で電磁波を出して復旧）・空中を激しく飛び回る。数値は BT
     mv:{spd:9, strafe:3, near:5, far:17, tooFar:99}},
   gladion:{n:'断罪の騎士グラディオン', hp:800 /* 1000→800：2026-12-18 作者指定 */, sz:1.8 /* 身長約3.4m。肩幅の当たりは stBossMake の extraT */, gold:[640, 220], cards:[2, 1], drop:{C:32, R:40, E:22, L:6}, dmg:1, col:'#ff5a6a', model:'gladion', // 2026-12-17 作者指定：伸びる魔力剣の突進斬り・振り下ろし・ハイパービーム・18秒ごとの召喚（GD）
-    mv:{spd:3, strafe:1, near:3.5, far:6, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
+    mv:{spd:3, strafe:1, near:3.5, far:6, tooFar:99}},
+  summoner:{n:'召喚士', hp:700 /* 名前は仮。グラディオン800より少し低め（召喚物がいるので） */, sz:1.75 /* 身長約3.2m。肩幅の当たりは stBossMake の extraT */, gold:[700, 240], cards:[2, 1], drop:{C:30, R:40, E:24, L:6}, dmg:1, col:'#3f8cff', model:'summoner', // 2026-12-18 作者OKの案：青い玉の弾と召喚（ディジー・モッチ・ウィング・ナゲット）。数値は SMN
+    mv:{spd:3.2, strafe:2.2, near:8, far:13, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
 const SH = {cd:[1.3, 0.85], // 次の攻撃までの間 [通常, 怒り]（ふだんの動きの速さ・保つ距離は ST_BOSS の mv）
   ryWind:[0.9, 0.75], ryT:0.25, ryGo:3, ryGoCast:6, ryDmg:20,           // A 両手斬り（溜め・回る時間・回りながら進む距離・詠唱中の距離・回転の刃・最後の交差斬り）
   nnWind:[0.85, 0.7], nnTrack:0.3, nnT:0.24, nnStep:2.2, nnBias:0, nnDmg:22,                                   // B 斜め斬り（振りかぶり・そのうち向きを追う割合（あとは固定）・振り下ろす時間・踏み込む距離・ダメージ）。怒ると2回
@@ -7308,7 +7423,13 @@ const ST_CH = [
     ['師匠', '断罪の騎士グラディオンだ。あの剣は魔力で伸びる。刃が赤く光ったら、横へ逃げろ。'],
     ['師匠', '離れていれば一気に踏み込んで斬ってくる。近ければ振り下ろしだ。地面の赤い線の上には立つな。'],
     ['師匠', '剣先からの極太の光線は、低ければ跳べ、高ければ跳ぶな。浮かぶ赤い結晶は撃てば壊せるぞ。']],
-   post:[['', '騎士は膝をつき、赤い大剣の光が静かに消えた。（ストーリーはここまで。続きは今後追加）']]}];
+   post:[['', '騎士は膝をつき、赤い大剣の光が静かに消えた。']]},
+  {boss:'summoner', t:'第11章　召喚士', pre:[
+    ['', '聖堂の奥の中庭。みどりの髪の青年が、胸の青い玉を光らせて待っていた。'],
+    ['召喚士', 'ここまで来たんだ。じゃあ、みんなで遊んであげて。'],
+    ['師匠', '召喚士だ。足もとに青い魔法陣が出たら、何かが呼ばれてくる。'],
+    ['師匠', '走ってくる獣、ふくらんで弾ける丸いの、空から撃つ羽のやつ、盾になる岩のサメ……数が増える前に壊せ。']],
+   post:[['', '青い玉の光が消え、呼ばれた者たちも魔法陣の中へ帰っていった。（ストーリーはここまで。続きは今後追加）']]}];
 /* ============================================================ */
 
 const ST_C = [22, 1, -80], ST_W = 22;                     // 闘技場の中心（床の高さ1）と半分の広さ
@@ -7454,7 +7575,7 @@ function stMeshT(m, o, d, len, pad){ // 線分（o から d へ len）がメッ�
 function stBossMake(kind){
   if (ST.bosses[kind]) return ST.bosses[kind];
   const e = makeEnemy('target', '#888888'); scene.remove(e.g); // 人型の代わりにボスの見た目を使う（src/storymodel.js）
-  const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : ST_BOSS[kind].model === 'hourglass' ? stHourglass() : ST_BOSS[kind].model === 'ifrit' ? stFireMage() : ST_BOSS[kind].model === 'wyvern' ? stWyvern() : ST_BOSS[kind].model === 'hammo' ? stHammo() : ST_BOSS[kind].model === 'shadow' ? stShadowBoss() : ST_BOSS[kind].model === 'barteus' ? stBarteus() : ST_BOSS[kind].model === 'mech' ? stMcColossus() : ST_BOSS[kind].model === 'gladion' ? stGladion() : stAssassin();
+  const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : ST_BOSS[kind].model === 'hourglass' ? stHourglass() : ST_BOSS[kind].model === 'ifrit' ? stFireMage() : ST_BOSS[kind].model === 'wyvern' ? stWyvern() : ST_BOSS[kind].model === 'hammo' ? stHammo() : ST_BOSS[kind].model === 'shadow' ? stShadowBoss() : ST_BOSS[kind].model === 'barteus' ? stBarteus() : ST_BOSS[kind].model === 'mech' ? stMcColossus() : ST_BOSS[kind].model === 'gladion' ? stGladion() : ST_BOSS[kind].model === 'summoner' ? stSummoner() : stAssassin();
   e.g = mdl.g; e.mdl = mdl; mdl.eye0 = mdl.eye.color.getHex(); e.g.add(e.stunRing); e.stunRing.position.y = 1.88 * ST_BOSS[kind].sz + 0.2; e.stunRing.scale.setScalar(ST_BOSS[kind].sz); scene.add(e.g);
   if (ST_BOSS[kind].model === 'golem') { e.dmgK = at => glDmgK(e, at); mdl.hamHome = {par:mdl.hammer.parent, p:mdl.hammer.position.clone(), q:mdl.hammer.quaternion.clone()}; // 背中が弱点（ほかは50%カット）・投げたハンマーを戻す所
     const br = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), mdl.g.userData.mats[1]); br.position.set(-0.5, 0.5, 0); br.scale.set(0.8, 1.1, 1.25); mdl.chest.add(br); mdl.backRock = br; br.geometry.computeBoundingBox(); e.extraT = (o, d, len, pad) => stMeshT(br, o, d, len, pad); } // 背中の大きな岩（弱点）
@@ -7463,6 +7584,7 @@ function stBossMake(kind){
   if (ST_BOSS[kind].model === 'barteus') btSetup(e);
   if (ST_BOSS[kind].model === 'mech') mcSetup(e);
   if (ST_BOSS[kind].model === 'gladion') e.extraT = (o, d, len, pad) => stMeshT(mdl.hit, o, d, len, pad); // 胴と肩（体の当たりの柱より広い所）
+  if (ST_BOSS[kind].model === 'summoner') e.extraT = (o, d, len, pad) => stMeshT(mdl.hit, o, d, len, pad); // 肩と腕
   e.hb.classList.add('stboss'); e.on = false; e.g.visible = false; e.stKind = kind; e.sz = ST_BOSS[kind].sz; e.btMove = () => {}; // 動きは stTick で決める
   ST.bosses[kind] = e; return e;
 }
@@ -10251,6 +10373,179 @@ window.gladion = {fight(quiet){ if (!ST.on) stStart(); ST.prac = true; ST.only =
 function gdSaCmd(k){ const e = ST.boss; if (!e || e.stKind !== 'gladion') return 'グラディオン戦の中で'; let L = gdSumAlive(e); if (!L.length) { gdSumAdd(e, 0); L = gdSumAlive(e); L[0].age = GD.smGrowT + 0.3; } const s = L.find(q => !q.a); return s && gdSaStart(e, s, k) ? 'ok' : '撃っていない召喚物がいない'; }
 if (window.mapDbg) window.mapDbg.gladion = window.gladion;
 
+/* ---------- 第11章 召喚士：2026-12-18（作者OKの案）----------
+   見た目は storymodel.js の stSummoner（部品は stSm*。前 +x・身長約3.2m）。腕は肩が軸（姿勢は SMN_POSE）。召喚物は stSmSummon(t)。作者の指定で「召喚の箱」はなし：本体が直接、まわりの地面に青い魔法陣を出して呼ぶ。
+   本体の攻撃：
+     青い玉の弾 smOrb：胸の青い玉が光って（SMN.obWind 秒・片手を前へ）、青い魔法弾を3発。扇（となりと SMN.obFan°）か、間をあけた3連射（SMN.obGap 秒ごとに狙い直す）のどちらか。先読みはしないので、横へ動けばよけられる。
+     召喚 smSummon：両手を上げる召喚モーション（SMN.smT 秒）。まわりの地面に青い魔法陣が出て、SMN.smAt 秒で召喚物が浮かび上がる。SMN.smEvery 秒ごとに SMN.smN 体。場に出ているのは合計 SMN.smMax 体まで。
+       種類は4種の袋から順に引く（同じ種類が偏りすぎない）。召喚物が少ない時（SMN.smFew 体以下）は、前の召喚から SMN.smEarly 秒たっていれば早めに呼ぶ。
+     選び方：召喚できる時は召喚、それ以外は弾。攻撃の間は SMN.cd 秒、プレイヤーから距離を取りつつ（SMN.near〜SMN.keep m）向く。
+   召喚物（どれも撃てば壊せる。壊れたら小さく弾ける）：
+     ディジー：走ってきて、SMN.daisy.near m で構え（SMN.daisy.wind 秒）→ 決まった向きへ体当たり（横へよけられる）。当てても外しても少し離れてから、また突進
+     モッチ：ぴょんぴょんはねて近づき、SMN.mocchi.trig m に入ると0.5秒ふくらんで破裂（半径 SMN.mocchi.R m）。破裂したら消える
+     ウィング：床から SMN.wing.flyH m を羽ばたいて飛び、SMN.wing.gap 秒ごとに上から弾を1発
+     ナゲット（サメ）：遅くて硬い盾役。地面すれすれを泳いで、召喚士とプレイヤーの間に入り、着くと琥珀色の障壁を立てて弾を受け止める（受けた弾はナゲットのダメージ）。近いと小さく体当たり
+   ボスが倒れたら、残った召喚物も消える（stEndFight の stClear）。
+   数値はすべて SMN。コンソール：summoner.fight() → summoner.shot() / summon() / spawn('daisy' など)（summoner.quiet() で本体は自分から攻撃しない） */
+const SMN = {
+  cd:[1.0, 1.5], turn:4, walk:3.2, near:8, keep:13, strafe:2.2,                                        // 攻撃の間の間合い取り（秒）・向く速さ・歩く速さ・これより近いと下がる・これより遠いと寄る・横へ回りこむ速さ
+  obWind:0.55, obN:3, obFan:22, obGap:0.35, obSpd:17, obR:0.28, obDmg:15, obLife:4, obRec:0.5,      // 青い玉の弾：構え・発数・扇のとなりとの角度（°）・連射の間・弾速・当たりの半径・ダメージ・弾が残る秒数・撃ったあとの隙
+  smFirst:3, smEvery:12, smEarly:6, smFew:1, smN:2, smMax:5, smT:1.0, smAt:0.75, smRise:0.45, smRec:0.4, smDist:[2.6, 4.0], smCirc:0.95, smFeet:1.7, // 召喚：最初の召喚まで（秒・戦いの始めから）・何秒ごと・少ない時に早める（前の召喚から何秒）・少ないとみなす数・1回に出す数・場の上限・モーションの秒数・出てくる瞬間・浮かび上がる秒数・戻す秒数・出る所（ボスからの距離）・魔法陣の半径・足元の魔法陣
+  daisy:{hp:40, spd:6, near:5, wind:0.35, lunge:13, lungeT:0.5, hitR:0.95, hitH:1.3, dmg:15, back:1.0, backSpd:4.5, r:0.45, pts:[[-0.07, 0.59, 0, 0.42], [0.59, 1.0, 0, 0.34]]}, // 体力・走る速さ・構える距離・構えの秒数・体当たりの速さ・秒数・当たる距離（横）・高さ（これより上を跳べばよける）・ダメージ・離れる秒数・離れる速さ・体の半径・当たりの球 [前, 高さ, 横, 半径]
+  mocchi:{hp:30, spd:3.8, hopT:0.55, hopH:0.7, trig:1.8, swell:0.5, swellK:1.7, R:2.5, dmg:25, r:0.35, pts:[[0, 0.27, 0, 0.36]]},     // 体力・進む速さ・1回のはねる秒数・はねる高さ・ふくらみ始める距離・ふくらむ秒数・大きさ・破裂の半径・ダメージ
+  wing:{hp:35, flyH:4, spd:4.5, dist:[6, 10], gap:[2, 3], wind:0.45, shotSpd:14, shotR:0.22, dmg:10, r:0.4, pts:[[0, 0.84, 0, 0.5], [0, 1.4, 0, 0.36]]}, // 体力・飛ぶ高さ（床から）・速さ・プレイヤーからの距離・撃つ間（秒）・溜め・弾速・弾の半径・ダメージ
+  nugget:{hp:120, spd:2.2, guard:3.4, side:1.8, swimH:0.25, tackleR:2.0, tackleCd:1.5, dmg:10, r:0.6, barW:2.6, barH:3.4, barOn:1.0, pts:[[-0.55, 0.59, 0, 0.42], [0, 0.6, 0, 0.5], [0.55, 0.59, 0, 0.42]]} // 体力・泳ぐ速さ・ボスの前の何mに立つか・2体目からの横のずれ・浮く高さ・体当たりの距離・間・ダメージ・障壁の幅と高さ・障壁を立てる距離（持ち場から m）
+};
+const SM_TYPES = ['daisy', 'mocchi', 'wing', 'nugget'], SM_PK = {smdaisy:'daisy', smmocchi:'mocchi', smwing:'wing', smnug:'nugget'};
+const SM_ATK_JP = {sorb:'青い玉の弾（扇／3連射）', ssum:'召喚（12秒ごとに2体・上限5体）', smdaisy:'召喚物：ディジー（体当たり）', smmocchi:'召喚物：モッチ（破裂）', smwing:'召喚物：ウィング（上から射撃）', smnug:'召喚物：ナゲット（盾）'};
+const SM_JP = {daisy:'ディジー', mocchi:'モッチ', wing:'ウィング', nugget:'ナゲット'};
+const SM_V = (x, y, z) => new THREE.Vector3(x, y, z);
+// 姿勢：腕の rotation.z（前へ）・x（外へ）。L 左腕（-z）・R 右腕（+z）
+const SMN_POSE = {idle:{lz:0.06, lx:0.08, rz:0.06, rx:-0.08, by:0}, shoot:{lz:0.25, lx:0.12, rz:1.5, rx:-0.05, by:0}, sum:{lz:2.75, lx:0.4, rz:2.75, rx:-0.4, by:0.05}};
+function smOk(k){ return !ST.only || ST.only.includes(k); }
+function smSumOk(){ return !ST.only || ST.only.some(q => q === 'ssum' || SM_PK[q]); }
+function smTypesOk(){ const L = (ST.only || []).filter(q => SM_PK[q]).map(q => SM_PK[q]); return L.length ? L : SM_TYPES; }
+function smPose(e, P0, dt, rate, walk){ const m = e.mdl, k = rate === Infinity ? 1 : 1 - Math.exp(-rate * dt), c = m.ps || (m.ps = {...SMN_POSE.idle}); for (const q in P0) c[q] += (P0[q] - c[q]) * k;
+  const w = walk || 0, ph = m.wph || 0, sw = Math.sin(ph) * 0.35 * w, br = Math.sin(now() * 1.6) * 0.03;
+  m.smArmL.rotation.set(c.lx, 0, c.lz - sw * 0.6 + br); m.smArmR.rotation.set(c.rx, 0, c.rz + sw * 0.6 + br); m.smLegL.rotation.z = sw; m.smLegR.rotation.z = -sw;
+  m.body.position.y = c.by - Math.abs(Math.cos(ph)) * 0.05 * w; }
+function smReady(e){ e.smn = {smT:smSumOk() && ST.only ? 1.5 : SMN.smFirst, sum:[], bag:[], tt:0, last:-99}; e.passThru = false; const m = e.mdl; m.ps = null; m.wph = 0; smPose(e, SMN_POSE.idle, 1, Infinity); m.orbGlow.scale.setScalar(1); }
+const smAlive = e => e.smn ? e.smn.sum.filter(s => ST.fx.includes(s.f)) : [];
+function smOrbPos(e){ stPlace(e); e.g.updateMatrixWorld(true); return e.mdl.orb.getWorldPosition(SM_V(0, 0, 0)); }
+function smTick(e, dt, t, k){ // 召喚士：距離を取りながら向き、青い玉の弾・召喚
+  const a = e.ai, {dir, dist} = stToMe(e); stTrackMe(dt); if (!e.smn) smReady(e); const h = e.smn; h.tt += dt * k;
+  smSumTick(e, dt); const m = e.mdl; m.orbGlow.material.opacity = 0.22 + 0.06 * Math.sin(h.tt * 3) + (m.orbHot || 0) * 0.6; m.orbGlow.scale.setScalar(1 + (m.orbHot || 0) * 0.8); m.orbHot = Math.max(0, (m.orbHot || 0) - dt * 2);
+  if (t < ST.fightAt + 1.2) { smPose(e, SMN_POSE.idle, dt, 8); return; } // 登場の待ち
+  if (!ST.smQuiet && smSumOk()) h.smT -= dt * k;
+  const x = a.act;
+  if (x) { x.t += dt * k; ({sorb:smOrb, ssum:smSummon})[x.k](e, x, dt * k, t, dir, dist); return; }
+  stFace(e, dir, dt * k, SMN.turn); const p0 = ST.bp.clone(), v = stKeepDist({spd:SMN.walk, strafe:SMN.strafe, near:SMN.near, far:SMN.keep, tooFar:99}, dir, dist, a.sd || 1).multiplyScalar(dt * k);
+  if (!stStep(e, v.x, v.z)) a.sd = -(a.sd || 1); stIn(ST.bp); if (Math.random() < dt * 0.3) a.sd = -(a.sd || 1);
+  const spd = ST.bp.distanceTo(p0) / Math.max(dt, 1e-4); m.wph = (m.wph || 0) + dt * (2 + spd * 1.6); smPose(e, SMN_POSE.idle, dt, 8, Math.min(1, spd / 2.5));
+  a.cd -= dt * k; if (a.cd > 0 || t < e.flashUntil || ST.smQuiet) return;
+  const n = smAlive(e).length, since = now() - h.last;
+  if (smSumOk() && n < SMN.smMax && (h.smT <= 0 || (n <= SMN.smFew && since >= SMN.smEarly))) { smStart(e, 'ssum'); return; } // 少ない時は召喚を優先
+  if (h.smT <= 0) h.smT = SMN.smEvery; // 上限の時は出さずに次の周期
+  if (smOk('sorb')) smStart(e, 'sorb'); }
+function smStart(e, k){ if (!e || !e.ai || e.ai.act) return false; e.ai.act = {k, t:0}; e.ai.last = k; return true; }
+function smEnd(e){ const a = e.ai; a.act = null; a.cd = SMN.cd[0] + Math.random() * (SMN.cd[1] - SMN.cd[0]); }
+
+/* 青い玉の弾 */
+const SM_SHOTM = [new THREE.MeshBasicMaterial({color:'#e6f2ff'}), new THREE.MeshBasicMaterial({color:'#3f8cff', transparent:true, opacity:0.6, blending:THREE.AdditiveBlending, depthWrite:false})];
+function smBall(R, m1){ const g = new THREE.Group(), c = new THREE.Mesh(orbGeo, SM_SHOTM[0]), q = new THREE.Mesh(orbGeo, m1 || SM_SHOTM[1]); c.scale.setScalar(R * 0.6); q.scale.setScalar(R * 1.5); g.add(c, q); return g; }
+function smFire(o, d){ stSnd('beam'); return sdShot(o, d, SMN.obSpd, SMN.obR, smBall(SMN.obR), SMN.obLife, (p, dd) => stHurt(SMN.obDmg, false, SM_V(dd.x, 0, dd.z).normalize())); }
+function smOrb(e, x, dt, t, dir){
+  if (!x.s) { x.s = 1; x.mode = x.mode || (Math.random() < 0.5 ? 'fan' : 'burst'); x.n = 0; stSnd('circle'); }
+  const W = SMN.obWind, last = x.mode === 'fan' ? W : W + (SMN.obN - 1) * SMN.obGap;
+  stFace(e, dir, dt, 8); smPose(e, x.t < last + 0.15 ? SMN_POSE.shoot : SMN_POSE.idle, dt, 12); e.mdl.orbHot = Math.min(1, x.t / W);
+  while (x.n < SMN.obN && x.t >= (x.mode === 'fan' ? W : W + x.n * SMN.obGap)) {
+    const o = smOrbPos(e), c = stChest().sub(o).normalize();
+    if (x.mode === 'fan') { for (let i = 0; i < SMN.obN; i++) { const a = (i - (SMN.obN - 1) / 2) * SMN.obFan * Math.PI / 180; smFire(o, c.clone().applyAxisAngle(GD_Y, a)); } x.n = SMN.obN; }
+    else { smFire(o, c); x.n++; } spark(o.clone()); }
+  if (x.t >= last + SMN.obRec) smEnd(e); }
+
+/* 召喚 */
+function smBagNext(e){ const h = e.smn, ok = smTypesOk(); h.bag = h.bag.filter(q => ok.includes(q)); if (!h.bag.length) { h.bag = ok.slice(); for (let i = h.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [h.bag[i], h.bag[j]] = [h.bag[j], h.bag[i]]; } } return h.bag.pop(); }
+function smSpot(e, used){ // ボスのまわりの空いている所（闘技場の中・ほかの召喚物から離れた所）
+  let best = null, bs = -1; const f = e.faceV || SM_V(1, 0, 0), fa = Math.atan2(f.z, f.x);
+  for (let i = 0; i < 14; i++) { const a = fa + (Math.random() - 0.5) * Math.PI * 1.6, R = SMN.smDist[0] + Math.random() * (SMN.smDist[1] - SMN.smDist[0]), p = stIn(SM_V(ST.bp.x + Math.cos(a) * R, ST_C[1], ST.bp.z + Math.sin(a) * R));
+    const sc = Math.min(...used.map(u => u.distanceTo(p)), 9); if (sc > bs) { bs = sc; best = p; } }
+  return best; }
+function smSummon(e, x, dt, t, dir){
+  if (!x.s) { x.s = 1; const L = smAlive(e), n = Math.max(0, Math.min(SMN.smN, SMN.smMax - L.length)); x.pts = []; x.ty = [];
+    const used = L.map(s => s.pos.clone().setY(ST_C[1])); for (let i = 0; i < n; i++) { const p = smSpot(e, used); used.push(p); x.pts.push(p); x.ty.push(smBagNext(e)); }
+    x.cs = x.pts.map(p => { const c = sdCircle(SMN.smCirc, '#3f8cff', true); c.position.set(p.x, ST_C[1] + 0.05, p.z); c.scale.setScalar(0.01); return stFx(c, 0, (F, d) => c.userData.spin(d * 2)); });
+    const fc = sdCircle(SMN.smFeet, '#5aa0ff', true); fc.scale.setScalar(0.01); x.feet = stFx(fc, 0, (F, d) => fc.userData.spin(d)); stSnd('circle'); stSnd('merge'); e.smn.last = now(); }
+  stFace(e, dir, dt, 3); const on = x.t < SMN.smT; smPose(e, on ? SMN_POSE.sum : SMN_POSE.idle, dt, on ? 9 : 6); e.mdl.orbHot = on ? 1 : 0;
+  const ck = on ? Math.min(1, x.t / 0.3) : Math.max(0.01, 1 - (x.t - SMN.smT) / 0.3);
+  for (const f of x.cs) f.m.scale.setScalar(Math.max(0.01, ck)); x.feet.m.scale.setScalar(Math.max(0.01, ck)); x.feet.m.position.set(ST.bp.x, ST_C[1] + 0.04, ST.bp.z);
+  if (x.t >= SMN.smAt && !x.p) { x.p = 1; stSnd('big'); x.pts.forEach((p, i) => smSumAdd(e, x.ty[i], p)); e.smn.smT = SMN.smEvery; }
+  if (x.t >= SMN.smT + SMN.smRec) { for (const f of x.cs) stFxRm(f); stFxRm(x.feet); smEnd(e); } }
+function smSumAdd(e, t, p){ // 召喚物を1体：魔法陣から浮かび上がる
+  const C = SMN[t], g = stSmSummon(t), mats = []; g.traverse(o => { if (o.material && o.material.emissive) mats.push(o.material); });
+  const s = {t, C, hp:C.hp, pos:p.clone().setY(ST_C[1]), face:SM_V(P.pos[0] - p.x, 0, P.pos[2] - p.z).normalize(), age:0, st:'go', st_t:0, flash:0, mats, g, vel:SM_V(0, 0, 0), ph:Math.random() * 6, cd:C.gap ? C.gap[0] + Math.random() * (C.gap[1] - C.gap[0]) : 0};
+  if (t === 'wing') s.pos.y = ST_C[1] + 1;
+  if (t === 'nugget') { const bar = new THREE.Group(), pm = new THREE.MeshBasicMaterial({color:'#ffb347', transparent:true, opacity:0, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false}), em = new THREE.MeshBasicMaterial({color:'#ffd27f', transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false});
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(C.barW, C.barH), pm); pl.rotation.y = Math.PI / 2; bar.add(pl);
+    for (const [w, h, y, z] of [[0.06, C.barH, 0, -C.barW / 2], [0.06, C.barH, 0, C.barW / 2], [0.06, 0.06, C.barH / 2, 0], [0.06, 0.06, -C.barH / 2, 0]]) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.06, h, z ? 0.06 : C.barW), em); q.position.set(0, y, z); bar.add(q); }
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.3, C.barH, C.barW), new THREE.MeshBasicMaterial({visible:false})); hit.geometry.computeBoundingBox(); bar.add(hit);
+    bar.position.set(0.7, C.barH / 2 - 0.1, 0); g.add(bar); s.bar = {g:bar, pm, em, hit, k:0}; }
+  g.position.copy(s.pos); g.scale.setScalar(0.01); spark(s.pos.clone().setY(ST_C[1] + 0.5));
+  s.f = stFx(g, 0, () => {}); e.smn.sum.push(s); return s; }
+function smMove(s, vx, vz, dt){ const r = s.C.r, L = ST_W - r - 0.1; s.pos.x = Math.max(ST_C[0] - L, Math.min(ST_C[0] + L, s.pos.x + vx * dt)); s.pos.z = Math.max(ST_C[2] - L, Math.min(ST_C[2] + L, s.pos.z + vz * dt)); }
+function smToMe(s){ const v = SM_V(P.pos[0] - s.pos.x, 0, P.pos[2] - s.pos.z), d = v.length(); return {dir:d > 1e-3 ? v.divideScalar(d) : SM_V(1, 0, 0), dist:d}; }
+function smTurn(s, d, dt, sp){ const a0 = Math.atan2(s.face.z, s.face.x), a1 = Math.atan2(d.z, d.x); let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; const a = a0 + Math.max(-sp * dt, Math.min(sp * dt, da)); s.face.set(Math.cos(a), 0, Math.sin(a)); }
+function smSumTick(e, dt){
+  const h = e.smn; if (!h) return; const L = h.sum = smAlive(e);
+  for (const s of L) { s.age += dt; s.st_t += dt; s.flash = Math.max(0, s.flash - dt * 5); const rise = Math.min(1, s.age / SMN.smRise), ud = s.g.userData;
+    if (rise >= 1) { const {dir, dist} = smToMe(s); ({daisy:smDaisy, mocchi:smMocchi, wing:smWing, nugget:smNugget})[s.t](e, s, dt, dir, dist); if (!ST.fx.includes(s.f)) continue; }
+    for (const o of L) if (o !== s && s.t !== 'wing' && o.t !== 'wing') { const dx = s.pos.x - o.pos.x, dz = s.pos.z - o.pos.z, l = Math.hypot(dx, dz), mn = s.C.r + o.C.r; if (l < mn && l > 1e-4) smMove(s, dx / l * (mn - l) * 4, dz / l * (mn - l) * 4, dt); } // 召喚物どうしは重ならない
+    s.g.position.copy(s.pos); if (rise < 1) s.g.position.y -= 0.8 * (1 - rise); s.g.position.y += s.dy || 0; s.g.scale.setScalar(Math.max(0.01, rise));
+    s.g.rotation.set(0, Math.atan2(-s.face.z, s.face.x), s.tilt || 0);
+    for (const mt of s.mats) mt.emissive.setRGB(s.flash * 0.6 + (s.glow || 0) * 0.15, s.flash * 0.6 + (s.glow || 0) * 0.35, s.flash * 0.6 + (s.glow || 0) * 0.8);
+    if (ud.wings.length) for (const w of ud.wings) w.rotation.x = w.userData.wing * (-0.15 + 0.6 * Math.sin(s.age * (s.glow ? 30 : 18) + s.ph));
+    if (ud.tail) ud.tail.rotation.y = Math.sin(s.age * 5 + s.ph) * 0.5;
+    if (rise >= 0.4) smSumShots(e, s, dt); }
+  h.sum = smAlive(e); }
+function smHitPts(s){ const f = s.face, r = SM_V(-f.z, 0, f.x), k = s.sw || 1; return s.C.pts.map(([fw, y, sd, R]) => [s.g.position.clone().addScaledVector(f, fw).addScaledVector(r, sd).setY(s.g.position.y + y * k), R * k]); }
+function smSumShots(e, s, dt){ // 撃たれる：弾が当たったら体力を減らして弾を消す（ナゲットの障壁に当たった弾もナゲットのダメージ）
+  const C = smHitPts(s); if (s.bar) s.g.updateMatrixWorld(true);
+  for (const b of shots.slice()) { if (b.mar === 1 || b.hold > 0 || !b.vel) continue; const a = b.pos, ab = b.vel.clone().multiplyScalar(dt), l2 = Math.max(1e-6, ab.lengthSq());
+    let hit = C.some(([c, R]) => { const k = Math.max(0, Math.min(1, c.clone().sub(a).dot(ab) / l2)); return a.clone().addScaledVector(ab, k).distanceTo(c) <= R + (b.r || 0); });
+    if (!hit && s.bar && s.bar.k > 0.5) { const L = Math.sqrt(l2), d = ab.clone().divideScalar(L); if (stMeshT(s.bar.hit, [a.x, a.y, a.z], [d.x, d.y, d.z], L, b.r || 0) < Infinity) { hit = true; s.bar.fl = 1; } }
+    if (!hit) continue; s.hp -= (b.dmg || 30) * (b.mul || 1); s.flash = 1; spark(b.pos.clone()); killShot(b);
+    if (s.hp <= 0) { smSumBreak(s); return; } } }
+function smPop(o, cols, n, sp){ // 小さく弾ける：色のかけらが散る
+  const g = new THREE.Group(); g.position.copy(o); const mats = cols.map(c => new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:1}));
+  const bits = [...Array(n || 12)].map((_, i) => { const q = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), mats[i % mats.length]); g.add(q); return {q, v:SM_V(Math.random() - 0.5, Math.random() * 0.8 + 0.3, Math.random() - 0.5).normalize().multiplyScalar((sp || 4) * (0.6 + Math.random() * 0.6)), w:SM_V(Math.random(), Math.random(), Math.random()).multiplyScalar(10)}; });
+  const fl = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({color:'#bfe0ff', transparent:true, opacity:0.8, blending:THREE.AdditiveBlending, depthWrite:false})); fl.scale.setScalar(0.3); g.add(fl);
+  stFx(g, 0.8, (F, dt) => { for (const b of bits) { b.v.y -= 9 * dt; b.q.position.addScaledVector(b.v, dt); b.q.rotation.x += b.w.x * dt; b.q.rotation.y += b.w.y * dt; } const k = Math.max(0, 1 - F.t / 0.8); for (const m of mats) m.opacity = k; fl.scale.setScalar(0.3 + F.t * 3); fl.material.opacity = Math.max(0, 0.8 - F.t * 3); }); }
+const SM_COL = {daisy:['#2f55c8', '#1f3a93', '#bfe6ff'], mocchi:['#7cc94a', '#f2c63a'], wing:['#f5d23c', '#e36ac8', '#4a4c55'], nugget:['#5c5f68', '#d8409e', '#f08a3a']};
+function smSumBreak(s){ stFxRm(s.f); stSnd('brk'); smPop(s.g.position.clone().setY(s.g.position.y + 0.6), SM_COL[s.t]); note(SM_JP[s.t] + 'を倒した！'); }
+
+/* 召喚物の動き */
+function smDaisy(e, s, dt, dir, dist){ const C = s.C, ud = s.g.userData; let run = 0; s.tilt = 0;
+  if (s.st === 'go') { smTurn(s, dir, dt, 8); smMove(s, s.face.x * C.spd, s.face.z * C.spd, dt); run = 1; if (dist < C.near) { s.st = 'wind'; s.st_t = 0; } }
+  else if (s.st === 'wind') { smTurn(s, dir, dt, 10); s.tilt = 0.25 * Math.min(1, s.st_t / 0.15); if (s.st_t >= C.wind) { s.st = 'lunge'; s.st_t = 0; s.d = s.face.clone(); s.hit = 0; } } // 構え：体を後ろへ傾けて力をためる
+  else if (s.st === 'lunge') { s.face.copy(s.d); smMove(s, s.d.x * C.lunge, s.d.z * C.lunge, dt); run = 2; s.tilt = -0.15;
+    if (!s.hit && !P.downUntil && dist < C.hitR && P.pos[1] < s.pos.y + C.hitH) { s.hit = 1; stHurt(C.dmg, false, s.d.clone()); stSnd('heavy'); }
+    if (s.hit || s.st_t >= C.lungeT) { s.st = 'back'; s.st_t = 0; } }
+  else { smTurn(s, dir, dt, 6); smMove(s, -dir.x * C.backSpd, -dir.z * C.backSpd, dt); run = 1; if (s.st_t >= C.back) { s.st = 'go'; s.st_t = 0; } } // 少し離れてから、また突進
+  s.run = (s.run || 0) + dt * (run ? 14 * run : 0); for (const [i, l] of ud.legs.entries()) l.rotation.z = run ? Math.sin(s.run + (i % 2 ? Math.PI : 0) + (i < 2 ? 0 : Math.PI / 2)) * 0.6 : 0; s.dy = run ? Math.abs(Math.sin(s.run)) * 0.06 : 0; }
+function smMocchi(e, s, dt, dir, dist){ const C = s.C, b = s.g.userData.body;
+  if (s.st !== 'swell') { const u = (s.st_t % C.hopT) / C.hopT; s.dy = Math.sin(u * Math.PI) * C.hopH; smTurn(s, dir, dt, 8); smMove(s, s.face.x * C.spd, s.face.z * C.spd, dt);
+    b.scale.set(1 + 0.1 * Math.cos(u * Math.PI * 2), 1 - 0.1 * Math.cos(u * Math.PI * 2), 1 + 0.1 * Math.cos(u * Math.PI * 2));
+    if (dist < C.trig && Math.floor((s.st_t - dt) / C.hopT) !== Math.floor(s.st_t / C.hopT)) { s.st = 'swell'; s.st_t = 0; s.dy = 0; stSnd('circle'); } return; } // 着地した時に近ければふくらむ
+  const u = Math.min(1, s.st_t / C.swell), k = 1 + (C.swellK - 1) * u * u + 0.05 * Math.sin(s.st_t * 50); b.scale.setScalar(k); s.sw = k; s.glow = u; s.flash = Math.max(s.flash, 0.4 * u * (0.5 + 0.5 * Math.sin(s.st_t * 40)));
+  if (s.st_t >= C.swell) { const o = s.pos.clone().setY(s.pos.y + 0.3), me = stChest(); stFxRm(s.f); stSnd('big');
+    if (!P.downUntil && Math.hypot(P.pos[0] - o.x, P.pos[2] - o.z) <= C.R && P.pos[1] < o.y + 1.8) stHurt(C.dmg, true, me.clone().sub(o).setY(0).normalize());
+    smPop(o, SM_COL.mocchi, 16, 6); const ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 40), new THREE.MeshBasicMaterial({color:'#bff07a', transparent:true, opacity:0.8, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false})); ring.rotation.x = -Math.PI / 2; ring.position.set(o.x, ST_C[1] + 0.06, o.z);
+    stFx(ring, 0.35, F => { ring.scale.setScalar(C.R * Math.min(1, F.t / 0.15)); ring.material.opacity = 0.8 * (1 - F.t / 0.35); }); } }
+function smWing(e, s, dt, dir, dist){ const C = s.C, Y = ST_C[1] + C.flyH + Math.sin(s.age * 2 + s.ph) * 0.25;
+  s.oa = (s.oa ?? Math.atan2(s.pos.z - P.pos[2], s.pos.x - P.pos[0])) + dt * 0.35 * (s.ph > 3 ? 1 : -1); const R = (C.dist[0] + C.dist[1]) / 2 + Math.sin(s.age * 0.5 + s.ph) * (C.dist[1] - C.dist[0]) / 2;
+  const goal = stIn(SM_V(P.pos[0] + Math.cos(s.oa) * R, Y, P.pos[2] + Math.sin(s.oa) * R)); const v = goal.sub(s.pos); if (v.length() > C.spd * dt) v.setLength(C.spd * dt); s.pos.add(v); smMove(s, 0, 0, dt);
+  smTurn(s, dir, dt, 6); s.dy = 0;
+  if (s.st === 'wind') { s.glow = Math.min(1, s.st_t / C.wind); if (s.st_t >= C.wind) { const o = s.g.position.clone().setY(s.pos.y + 0.8), d = stChest().sub(o).normalize(); stSnd('beam');
+      sdShot(o, d, C.shotSpd, C.shotR, smBall(C.shotR, new THREE.MeshBasicMaterial({color:'#ff7ad8', transparent:true, opacity:0.6, blending:THREE.AdditiveBlending, depthWrite:false})), 4, (p, dd) => stHurt(C.dmg, false, SM_V(dd.x, 0, dd.z).normalize()));
+      s.st = 'go'; s.st_t = 0; s.glow = 0; s.cd = C.gap[0] + Math.random() * (C.gap[1] - C.gap[0]); } return; }
+  if ((s.cd -= dt) <= 0) { s.st = 'wind'; s.st_t = 0; } }
+function smNugget(e, s, dt, dir, dist){ const C = s.C, L = smAlive(e).filter(o => o.t === 'nugget'), i = L.indexOf(s);
+  const bd = SM_V(P.pos[0] - ST.bp.x, 0, P.pos[2] - ST.bp.z), bl = bd.length(); bd.divideScalar(Math.max(bl, 1e-3)); const side = SM_V(-bd.z, 0, bd.x), off = i <= 0 ? 0 : (i % 2 ? 1 : -1) * Math.ceil(i / 2) * C.side;
+  const goal = stIn(ST.bp.clone().addScaledVector(bd, Math.min(C.guard, Math.max(1.5, bl - 1.5))).addScaledVector(side, off)).setY(ST_C[1]), to = goal.clone().sub(s.pos).setY(0), tl = to.length();
+  if (tl > 0.15) { const st = Math.min(C.spd * dt, tl); s.pos.addScaledVector(to.divideScalar(tl), st); smMove(s, 0, 0, dt); }
+  smTurn(s, dir, dt, 3); s.dy = C.swimH + Math.sin(s.age * 2.4 + s.ph) * 0.08; s.tilt = Math.sin(s.age * 2.4 + s.ph) * 0.05;
+  const B = s.bar, want = tl < C.barOn ? 1 : 0; B.k += (want - B.k) * Math.min(1, dt * 6); B.fl = Math.max(0, (B.fl || 0) - dt * 4); // 持ち場に着いたら障壁を立てる
+  B.pm.opacity = (0.16 + 0.05 * Math.sin(s.age * 6)) * B.k + B.fl * 0.35; B.em.opacity = 0.85 * B.k; B.g.scale.set(1, Math.max(0.01, B.k), Math.max(0.01, B.k)); B.g.visible = B.k > 0.02;
+  s.tcd = Math.max(0, (s.tcd || 0) - dt); if (s.tcd <= 0 && dist < C.tackleR && !P.downUntil && P.pos[1] < s.pos.y + 1.5) { s.tcd = C.tackleCd; stHurt(C.dmg, false, dir.clone()); stSnd('heavy'); s.tilt = -0.3; } } // 近いと小さく体当たり
+
+window.summoner = {fight(quiet){ if (!ST.on) stStart(); ST.prac = true; ST.only = null; ST.smQuiet = !!quiet; stFight(ST_CH.findIndex(c => c.boss === 'summoner')); return '召喚士戦（練習あつかい）' + (quiet ? '・自分からは攻撃しない' : ''); },
+  quiet(on = true){ ST.smQuiet = !!on; return on ? '自分からは攻撃しない（summoner.shot() などで出す）' : '攻撃の流れを動かす'; },
+  shot:mode => { const r = smStart(ST.boss && ST.boss.stKind === 'summoner' ? ST.boss : null, 'sorb'); if (r && (mode === 'fan' || mode === 'burst')) ST.boss.ai.act.mode = mode; return r ? 'ok' : '召喚士戦の中で、攻撃していない時に（mode：fan / burst）'; },
+  summon:() => smStart(ST.boss && ST.boss.stKind === 'summoner' ? ST.boss : null, 'ssum') ? 'ok' : '召喚士戦の中で、攻撃していない時に',
+  spawn(t, x, z){ const e = ST.boss; if (!e || e.stKind !== 'summoner') return '召喚士戦の中で'; if (!SM_TYPES.includes(t)) return '種類は ' + SM_TYPES.join(' / '); const s = smSumAdd(e, t, x != null ? SM_V(x, ST_C[1], z) : smSpot(e, smAlive(e).map(q => q.pos))); s.age = SMN.smRise; return 'ok'; },
+  get n(){ return ST.boss && ST.boss.smn ? smAlive(ST.boss).length : 0; }, get list(){ return ST.boss && ST.boss.smn ? smAlive(ST.boss).map(s => s.t) : []; }, get busy(){ return !!(ST.boss && ST.boss.ai && ST.boss.ai.act); }, SMN};
+if (window.mapDbg) window.mapDbg.summoner = window.summoner;
+
 /* ---------- 戦い ---------- */
 function stFight(ci){
   const ch = ST_CH[ci], cfg = ST_BOSS[ch.boss]; ST.ch = ci;
@@ -10266,6 +10561,7 @@ function stFight(ci){
   if (ch.boss === 'barteus') btReady(e);
   if (ch.boss === 'mech') mcReady(e);
   if (ch.boss === 'gladion') gdReady(e);
+  if (ch.boss === 'summoner') smReady(e);
   ST.boss = e; ST.kb = null; ST.kuReq = null; stClear(); stApplyDeck(); toSpawn(); stPlaceMe();
   if (ch.boss === 'gladion') gdOpen(e); // 最初からお供が2体（stClear のあとで出す）
   P.downUntil = 0; P.undyingUsed = 0; P.phoenixUsed = 0; P.hp = S.maxHp; P.ammo = S.mag; P.charges = S.charges; P.cdT = 0; // ロールは満タンで始まる
@@ -10296,7 +10592,7 @@ function stFightTick(dt, t){
   e.free = false; e.kv = [0, 0, 0]; e.pull = null; // ボスは吹き飛ばない・引き寄せられない
   if (e.ai.ph === 1 && e.stKind === 'shade' && e.hp <= BOT_HP * ST_RAGE) { /* 怒りは影の忍だけ（2026-12-11 ユーザー指定） */ e.ai.ph = 2; e.mdl.eye.color.set('#ff3b3b'); note(ST_BOSS[e.stKind].n + ' が怒った！'); }
   const k = t < e.stunUntil ? 0 : t < e.slowUntil ? e.slowF : 1, prev = ST.bp.clone();
-  if (t > ST.fightAt + 1.2 || e.stKind === 'wyvern' || e.stKind === 'hammo' || e.stKind === 'barteus' || e.stKind === 'mech' || e.stKind === 'gladion') (({golem:glTick, hourglass:hgTick, ifrit:ifTick, wyvern:wyTick, hammo:hmTick, shadow:sdTick, barteus:btTick, mech:mcTick, gladion:gdTick})[e.stKind] || shTick)(e, dt, t, k); glKbTick(dt);
+  if (t > ST.fightAt + 1.2 || e.stKind === 'wyvern' || e.stKind === 'hammo' || e.stKind === 'barteus' || e.stKind === 'mech' || e.stKind === 'gladion' || e.stKind === 'summoner') (({golem:glTick, hourglass:hgTick, ifrit:ifTick, wyvern:wyTick, hammo:hmTick, shadow:sdTick, barteus:btTick, mech:mcTick, gladion:gdTick, summoner:smTick})[e.stKind] || shTick)(e, dt, t, k); glKbTick(dt);
   e.vel.copy(ST.bp).sub(prev).divideScalar(Math.max(dt, 1e-4)); e.pos.copy(ST.bp); e.g.position.copy(e.pos);
   const f = e.faceV || new THREE.Vector3(1, 0, 0); e.g.rotation.y = Math.atan2(-f.z, f.x) + (e.spinA || 0);
   { const r = 0.32 * e.sz + PR, dx = P.pos[0] - e.pos.x, dz = P.pos[2] - e.pos.z, d = Math.hypot(dx, dz); // ボスの体はすり抜けられない（e.passThru の間は通り抜ける：シャドウの切り抜け）
@@ -10362,7 +10658,7 @@ function stView(){
     btn:[['reroll', `品を入れ替える（${ST_REROLL}G）`], ['back', 'もどる', 'go']]};
   // 出撃画面
   const ci = Math.max(0, Math.min(ST_CH.length - 1, ST.sel || 0)), ch = ST_CH[ci], cfg = ST_BOSS[ch.boss], n = SV.clears[ch.boss] || 0;
-  const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = ({golem:GL_ATK_JP, hourglass:HG_ATK_JP, ifrit:IF_ATK_JP, wyvern:WY_ATK_JP, hammo:HM_ATK_JP, shadow:SD_ATK_JP, barteus:BT_ATK_JP, mech:MC_ATK_JP, gladion:GD_ATK_JP})[cfg.model] || ST_ATK_JP;
+  const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = ({golem:GL_ATK_JP, hourglass:HG_ATK_JP, ifrit:IF_ATK_JP, wyvern:WY_ATK_JP, hammo:HM_ATK_JP, shadow:SD_ATK_JP, barteus:BT_ATK_JP, mech:MC_ATK_JP, gladion:GD_ATK_JP, summoner:SM_ATK_JP})[cfg.model] || ST_ATK_JP;
   return {h:`出撃 <small>所持 ${SV.gold}G</small>`, body:`<div class="bb" style="justify-content:flex-start;margin:0 0 6px">${tabs}</div>
     <div class="ch"><div><b style="color:${cfg.col};font-size:18px">${cfg.n}</b><div class="sx">${ch.t}・体力 ${cfg.hp}・${n ? `撃破 ${n}回・最速 ${SV.best[ch.boss]}秒・周回の報酬 ${cfg.gold[1]}G${ST_NOCARD ? '' : `＋カード${cfg.cards[1]}枚`}` : `初撃破の報酬 ${cfg.gold[0]}G${ST_NOCARD ? '' : `＋カード${cfg.cards[0]}枚`}`}${(SV.deaths || {})[ch.boss] ? `・敗北 ${SV.deaths[ch.boss]}回（最高で残り ${Math.ceil(((SV.bestLeft || {})[ch.boss] ?? 1) * 100)}%）` : ''}</div>
       <div class="sx" style="margin-top:4px">予告の色：<b style="color:${ST_TONE.roll}">赤</b> ロール・移動でかわす　<b style="color:${ST_TONE.jump}">オレンジ</b> ジャンプでかわす　<b style="color:${ST_TONE.cast}">紫</b> 詠唱していなければ当たらない</div></div></div>
