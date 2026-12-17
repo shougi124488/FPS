@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-15 03:52 · 9a19d06</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 16:23 · e51929f</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4370,11 +4370,12 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-15a', d:'12月15日', items:[
+    'イフリート：揺れる炎は、撃つ瞬間にジャンプしても高さがずれない（いつも同じ高さで飛んでくる）',
     'ワイバーン：氷の玉を速く。詠唱しながら動いていると当たり、詠唱せずに横へ動き続ければよけられる',
     'ワイバーン：突進に当たると、高く跳ね上がって大きく吹っ飛ぶ（崖から落とされる）。着地するまで動けない',
     'イフリート：揺れる炎を、出し始めてから撃つまで1.9秒→0.9秒に早めた',
     'イフリート：炎の壁を決まった行動に。戦いが始まってすぐと、そのあと10秒ごとに必ず出す。20秒残るので、いつも2本ある中で戦う。割れ目が入ってから燃えるまでは1秒',
-    'イフリート：閃光弾は、持っている時と飛んでいる時の見た目を分けた。放すと大きく光って尾を引き、点滅がだんだん速くなる。まわりの輪が玉まで縮んだら爆発',
+    'イフリート：閃光弾は、持っている時と飛んでいる時の見た目を分けた。飛んでいる間は丸い玉が点滅し、だんだん速くなる。まわりの輪が玉まで縮んだら爆発（放した瞬間の光の破片や、玉のまわりの角ばった光は出さない）',
     'イフリート：炎の玉が落ちてくるのを少し遅く。火の玉3つはまた曲がってくるように（撃って0.4秒後から）。そのかわり、曲がってくる範囲は弾の前方11m・35°に狭めた',
     'イフリート：揺れる炎はいつも左か右の片側から来るように（左右に分かれて真ん中が空くパターンはなくした）。真ん中を越えて逆側へも少し（1.5m）入ってくるので、炎を出した側と逆へ3mよければ当たらない',
     'イフリート：炎の壁は、先に割れ目が入ってから燃えるように。ボスの後ろ側にも同時に割れ目が伸びる',
@@ -7778,19 +7779,19 @@ function ifWallGo(e, h){
 /* 閃光弾：2秒手に持ってから、手の前（向いている方へ1.5m）へふわっと放して、1秒後に炸裂（プレイヤーへは飛ばない。2026-12-15 ユーザー指示）。その時に見ていると3秒閃光 */
 function ifFlash(e, t){
   const m = e.mdl; ifxLeftSeq(t, [[IFX.flHold, IF_POSE.holdL], [IFX.flHold + 0.35, IF_POSE.throwL]]); let from = null; // from：手を離れた所（ボスから見た位置）
-  const g = new THREE.Group(), b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 0), new THREE.MeshBasicMaterial({color:'#fff7d0'})); g.add(b);
-  const fl = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:0.9, depthWrite:false})); fl.visible = false; g.add(fl);
-  // 持っている時と飛んでいる時を見分けられるように（2026-12-15 ユーザー指示）。持つ：小さい玉と、手のまわりをゆっくり回る薄い輪。飛ぶ：大きい玉・光のにじみ・尾・だんだん速い点滅・玉へ縮んでいく輪（縮みきったら爆発）
+  const g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), new THREE.MeshBasicMaterial({color:'#fff7d0'})); g.add(b);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:0.9, depthWrite:false})); fl.visible = false; g.add(fl);
+  // 持っている時と飛んでいる時を見分けられるように（2026-12-15 ユーザー指示）。持つ：小さい玉と、手のまわりをゆっくり回る薄い輪。飛ぶ：大きい丸い玉・だんだん速い点滅・玉へ縮んでいく輪（縮みきったら爆発）。放した時の光の破片・玉のまわりの光・尾の破片は、角ばって見えるので出さない（2026-12-17 ユーザー指示）
   const mat = (c, o) => new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:o, side:THREE.DoubleSide, depthWrite:false}), halo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 1), mat('#ffe27a', 0.35)), hr = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.012, 4, 20, Math.PI * 1.6), mat('#ffd27a', 0.55)), cr = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 32), mat('#fff0a0', 0.9)), tr = []; let em = 0; halo.visible = cr.visible = false; g.add(halo); g.add(hr); g.add(cr);
   const bit = (p, v, r, T) => { const q = new THREE.Mesh(IF_PG, mat(Math.random() < 0.5 ? '#ffffff' : '#ffe27a', 0.9)); q.position.copy(p); g.add(q); tr.push({q, v, r, t:0, T}); };
   stFx(g, IFX.flHold + IFX.flFuse + 0.4, (F, fdt) => {
     for (const o of tr.slice()) { o.t += fdt; const u = o.t / o.T; if (u >= 1) { g.remove(o.q); tr.splice(tr.indexOf(o), 1); continue; } o.q.position.addScaledVector(o.v, fdt); o.q.scale.setScalar(o.r * (1 - u * 0.8)); o.q.material.opacity = 0.9 * (1 - u); }
     if (F.t < IFX.flHold) { b.position.copy(ifxHand(m)).y += 0.2; b.rotation.x += 0.15; b.scale.setScalar(0.7 + 0.12 * Math.sin(F.t * 14)); b.material.color.set(Math.floor(F.t * 4) % 2 ? '#ffe9b0' : '#e0a850'); hr.position.copy(b.position); hr.rotation.set(Math.PI / 2 + 0.35 * Math.sin(F.t * 2), 0.3 * Math.cos(F.t * 2), F.t * 3); return; } // 手に持っている（弱めにチカチカ）
-    if (!from) { from = b.position.clone().sub(ST.bp); hr.visible = false; halo.visible = cr.visible = true; stSnd('swing'); for (let i = 0; i < 14; i++) bit(b.position, new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(2.5), 0.06, 0.25); } // 放した瞬間に光がはじける
+    if (!from) { from = b.position.clone().sub(ST.bp); hr.visible = false; cr.visible = true; stSnd('swing'); }
     const ft = F.t - IFX.flHold;
     if (ft < IFX.flFuse) { const u = ft / IFX.flFuse; b.position.copy(ST.bp).add(from).addScaledVector(e.faceV, IFX.flFwd * u).y += IFX.flUp * u + Math.sin(u * Math.PI) * 0.25; /* ボスが歩いても、いつも手の前 */ b.rotation.x += 0.12; b.rotation.z += 0.08;
       const on = Math.floor(ft * 5 + ft * ft * 11) % 2; b.scale.setScalar(1.5 + u + (on ? 0.35 : 0)); b.material.color.set(on ? '#ffffff' : '#ffb04a'); halo.position.copy(b.position); halo.scale.setScalar((2.6 + u * 2) * (on ? 1.25 : 1)); halo.material.opacity = on ? 0.5 : 0.25; // だんだん速く点滅
-      cr.position.copy(b.position); cr.quaternion.copy(cam.quaternion); cr.scale.setScalar(1.1 - 0.85 * u); em += fdt * 70; while (em > 1) { em--; bit(b.position, new THREE.Vector3(Math.random() - 0.5, -0.3 - Math.random() * 0.5, Math.random() - 0.5).multiplyScalar(0.5).addScaledVector(e.faceV, -1.6), 0.07 + Math.random() * 0.05, 0.45); } return; }
+      cr.position.copy(b.position); cr.quaternion.copy(cam.quaternion); cr.scale.setScalar(1.1 - 0.85 * u); return; }
     if (!F.boom) { F.boom = 1; b.visible = halo.visible = cr.visible = false; fl.visible = true; fl.position.copy(b.position); stSnd('big');
       const at = b.position.clone(), look = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
       if (!P.downUntil && look.dot(at.clone().sub(cam.position).normalize()) > IFX.flDot && sightClear(cam.position, at)) { const d = IFX.flT * (S.statusRes || 1); P.flashUntil = Math.max(P.flashUntil || 0, now() + d); P.flashLen = d; note('閃光！'); } }
@@ -7894,7 +7895,7 @@ function ifSway(e, x, dt, t, dir){ // 1 揺れる炎：片側に火の玉を横�
   while (x.bs.length < N && x.t >= x.bs.length * IF.swOut / N) { const g = ifBall(), p = slot(x.bs.length); g.position.copy(p); g.scale.setScalar(0.01); x.bs.push({g, p, i:x.bs.length, ph:Math.random() * 6, f:stFx(g, 0)}); }
   if (x.t < T1) { for (const b of x.bs) { b.p.copy(slot(b.i)); b.g.position.copy(b.p).y += Math.sin(t * 9 + b.ph) * 0.06; b.g.scale.setScalar(Math.min(1, b.g.scale.x + dt * 6)); b.g.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), f); b.g.userData.orbit.rotation.x += dt * 8; } return; }
   if (!x.go) { x.go = 1; m.orb.visible = false; stSnd('swing'); // 一斉に撃つ：その時の自分の所を中心に、横へずらした所へまっすぐ（揺れながら）
-    const me = new THREE.Vector3(P.pos[0], P.pos[1] + 1.0, P.pos[2]), dd = me.clone().sub(ST.bp).setY(0).normalize(), side = stLeft(dd), sh = -off[0] - Math.max(IF.swIn[0], Math.min(-off[0], me.distanceTo(ST.bp) / IF.swSpd * IF.swIn[1] - IF.swIn[2]));
+    const me = new THREE.Vector3(P.pos[0], ST_C[1] + 1.0, P.pos[2]) /* 高さはいつも床から1m（2026-12-15 ユーザー指示：撃つ瞬間に跳んで上へそらせないように） */, dd = me.clone().sub(ST.bp).setY(0).normalize(), side = stLeft(dd), sh = -off[0] - Math.max(IF.swIn[0], Math.min(-off[0], me.distanceTo(ST.bp) / IF.swSpd * IF.swIn[1] - IF.swIn[2]));
     x.bs.forEach((b, i) => { const tg = me.clone().addScaledVector(side, x.s * (off[i] + sh + IF.swSway)).sub(b.p), ln = tg.length(), d = tg.normalize(); b.d = d; b.sg = x.s * Math.sign(side.x * -d.z + side.z * d.x); b.sp = -Math.PI / 2 - ln / IF.swSpd * 10; /* 自分の所で、いちばん逆側へ揺れた位置に来る */ b.lat = new THREE.Vector3(-d.z, 0, d.x).normalize(); b.t = 0; b.o = b.p.clone(); b.g.quaternion.setFromUnitVectors(new THREE.Vector3(-1, 0, 0), d); stFxRm(b.f);
       b.f = stFx(b.g, 4, (F, fdt) => { if (F.done) return; b.t += fdt; const sw = b.sg * Math.sin(b.t * 10 + b.sp) * IF.swSway * Math.min(1, b.t * 3), np = b.o.clone().addScaledVector(b.d, IF.swSpd * b.t).addScaledVector(b.lat, sw), seg = np.clone().sub(b.g.position), sl = seg.length();
         if (sl > 1e-4 && stWallT([b.g.position.x, b.g.position.y, b.g.position.z], [seg.x / sl, seg.y / sl, seg.z / sl], sl) < Infinity) { spark(np.clone()); F.done = 1; F.dur = F.t + 0.01; return; }
