@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:03 · a54cd5b</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:13 · b3141cb</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    '新ボス：第9章 巨大メカ（お試し中）。巨大メカ：ボス戦の土台（4足歩行・体力4000）。100m四方の広場（まわりは近づくと見えるバリア）を、高さ約20mの4本脚のメカが対角の脚を交互に踏み出してゆっくり歩く（踏み下ろすと土ぼこりと画面の揺れ）。弱点：脚の接合部（金色のひざ・足首の輪。体力500、1つ壊すと本体の体力が2000に、2つ壊すと撃破）。最後に当てた接合部の体力が体力バーの下に出て、その接合部が光る。攻撃：踏みつけ（走っても追いつかれる・赤い印を見て横へ、波動の輪はジャンプ）・斜め斬り／足元払い（ジャンプでよける）・大振り（床の赤い範囲の外へ離れる）・爆発弾（大きな範囲）・レーザー（長い溜めのあと後ろから追ってくる。1本100・ロールでしかよけられない・始まって15秒は撃たず、15秒に1回まで）',
     'シャドウ：ナイフは構えて約0.5秒で切りつけ・近づく間も遅くならない・当たると70ダメージ・判定を大きく。闇の大玉は詠唱1秒で発射、0.5秒前の位置をねらい、弾速2倍・パラノイアの範囲6.5mに',
     'ストーリー第8章「バルテウス」を追加（お試し中）：ドームの殻をまとって荒野の空を激しく飛び回る要塞兵器。シールド300が先にダメージを受け、削り切ると15秒後に電磁波（まわり20m・40ダメージ）を出して全快。シールドがある間は誘導する青い雫の魔法弾・魔法の雨・先読みの砲撃、割れるとブースターで速くなり、長さ15mのレーザーブレード（足元の払い＝ジャンプ、斜め斬り＝刃を構えた側へ）と波動弾',
     'シャドウ：ライフルは構えたあと約0.5秒ねらってから撃つように（頭を下げてスコープをのぞき、銃口が光る。撃つ0.15秒前に向きが決まり、2発とも同じ向きへ）。5mより近い時はライフルを使わない。ただしこちらがパラノイア中は近くてもライフルを抜き、ねらう時間が約1秒になる',
@@ -6166,6 +6167,7 @@ let stTick = () => {}, stStats = () => {}, stEval = null, stBooted = false;
 const stHooks = (t, s) => { stTick = t; stStats = s; };
 window.storyMode = {on:false, start(){ stBoot(); window.storyMode.start(); }, stop(){}};
 window.hammo = {fight(){ if (!window.THREE) return; stBoot(); return window.hammo.fight(); }}; // HAMMO-1 の攻撃の部品を試す入口（中身は story.js が入れる：hammo.guns()・hammo.cannon()）
+window.mech = {fight(){ if (!window.THREE) return; stBoot(); return window.mech.fight(); }}; // 巨大メカの入口（中身は story.js が入れる：mech.stomp()・mech.laser() など）
 for (const id of ['mstory', 'gostory']) { const b = document.getElementById(id); if (b) b.onclick = () => { if (!window.THREE) return; stBoot(); window.storyMode.start(); }; }
 { // テスト・録画の道具（qa/）が足す window.__ev から、ストーリーの中の名前（ST・stAct など）も見えるように。使われた時にストーリーを動かす
   let f = null; Object.defineProperty(window, '__ev', {configurable:true, get(){ return f && (s => { stBoot(); return stEval(s); }); }, set(v){ f = v; }});
@@ -6902,6 +6904,139 @@ function stShadowOrb(){ // ライフルの魔法の玉：氷色の芯・まわ�
   g.userData.spin = dt => { sh.rotation.x += dt * 5; };
   return g;
 }
+
+/* ---------- 第9章 巨大メカ（4足歩行の大型メカ）：qa/hammo/nb.js の stColossus（完成版の見た目）から。部品の名前は stMc* ----------
+   stMcColossus()：前が +x、足元が y=0、全体2倍で高さ約20m。
+   返り値 {g, body, head, eye, hatch, openHatch, pilot, aim, armR, armL, cannons, blades, legs, hull, joints, legIK}
+   ・g の中の model（2倍）を動かす。body：胴（上下・傾き）。legs.FR/FL/BR/BL：{l（付け根）, yaw, hip, kn（ひざの金の関節）, ank（足首から下：いつも垂直）, knee, ring（足首の上の金の輪）}
+   ・legIK(k, T)：脚 k の足の裏（足の箱の真ん中の下・脚の付け根 l の座標）を T へ。ひざが上に折れる2関節の IK（見た目は stColossus の立ち姿と同じ所が T の初期値＝legs[k].rest）
+   ・hull：弾が当たる体のメッシュ・joints：脚ごとの接合部（ひざの金の多面体と足首の金の輪） */
+const ST_MC = {metal:'#6a7080', dark:'#363b47', black:'#1c1e25', gold:'#c9a24a', glow:'#4ad8ff', red:'#ff4a5a'};
+function stMcP(c, em, sh){ return new THREE.MeshPhongMaterial({color:c, emissive:em || '#000', flatShading:true, shininess:sh || 0, specular:sh ? '#ffffff' : '#000'}); }
+function stMcB(c, op){ return new THREE.MeshBasicMaterial({color:c, transparent:op < 1, opacity:op || 1, depthWrite:!(op < 1), side:THREE.DoubleSide}); }
+function stMcAdd(p, geo, m, x, y, z, sx, sy, sz, rx, ry, rz){ const me = new THREE.Mesh(geo, m); me.position.set(x||0, y||0, z||0); me.scale.set(sx||1, sy||1, sz||1); me.rotation.set(rx||0, ry||0, rz||0); p.add(me); return me; }
+const stMcBox = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function stMcSeg(p, a, b, r0, r1, m, n){ const d = b.clone().sub(a), me = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, d.length(), n || 6), m); me.position.copy(a).add(b).multiplyScalar(0.5); me.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); p.add(me); return me; }
+const ST_MC_LEG = {kx:2.1, ky:1.0, ax:3.4, foot:1.9}; // 脚の形（付け根→ひざ・付け根→足首の横の長さ・足首から足の裏まで）
+function stMcColossus(){
+  const g = new THREE.Group(), model = new THREE.Group(); g.add(model);
+  const M = stMcP(ST_MC.metal), D = stMcP(ST_MC.dark), K = stMcP(ST_MC.black), G = stMcP(ST_MC.gold, '#2a1e00', 20), eyeM = stMcB(ST_MC.glow, 1), glowM = stMcB(ST_MC.glow, 0.8);
+  const hullL = [], hit = m => { hullL.push(m); return m; };
+  const body = new THREE.Group(); body.position.y = 4.6; model.add(body);
+  const HS = 1.45, RW = 1.55, hull = new THREE.Group(); hull.scale.setScalar(HS); body.add(hull); // 胴体まわり（メイン）を大きく
+  hit(stMcAdd(hull, new THREE.CylinderGeometry(1.5, 1.15, 1.7, 8), M, 0, 0.3, 0, RW, 1, 1.15*RW)); // 胴
+  hit(stMcAdd(hull, new THREE.CylinderGeometry(1.15, 0.8, 0.7, 8), D, 0, -0.85, 0, RW, 1, 1.15*RW));
+  stMcAdd(hull, new THREE.CylinderGeometry(1.53, 1.53, 0.12, 8), G, 0, 0.95, 0, RW, 1, 1.15*RW);
+  const head = new THREE.Group(); head.position.set(1.1, 1.05, 0); hull.add(head);
+  hit(stMcAdd(head, new THREE.SphereGeometry(0.85, 8, 4, 0, Math.PI*2, 0, Math.PI/2), D, 0, 0, 0, 1, 0.75, 1)); // 頭のドーム
+  const eye = new THREE.Group(); eye.position.set(0.7, 0.26, 0); head.add(eye);
+  stMcAdd(eye, new THREE.CylinderGeometry(0.38, 0.38, 0.12, 10), K, 0, 0, 0, 1, 1, 1, 0, 0, Math.PI/2);
+  stMcAdd(eye, new THREE.SphereGeometry(0.27, 8, 6), eyeM, 0.05, 0, 0); stMcAdd(eye, new THREE.TorusGeometry(0.36, 0.04, 4, 16), stMcB('#c83040', 1), 0.07, 0, 0, 1, 1, 1, 0, Math.PI/2, 0); // 青い目・赤い縁
+  stMcAdd(head, new THREE.CylinderGeometry(0.04, 0.05, 1.1, 4), D, -0.2, 1.1, 0); stMcAdd(head, new THREE.OctahedronGeometry(0.1, 0), glowM, -0.2, 1.7, 0); // アンテナ
+  // ハッチ（屋上・頭のうしろ）：前の辺で開くふた。中に操縦者ロボ
+  const hb = new THREE.Group(); hb.position.set(-1.0, 1.16, 0); hull.add(hb);
+  stMcAdd(hb, new THREE.CylinderGeometry(0.62, 0.66, 0.14, 8), G, 0, 0.02, 0); stMcAdd(hb, new THREE.CylinderGeometry(0.5, 0.5, 0.16, 8), stMcB('#101218', 1), 0, 0.03, 0); // 枠と穴
+  const hatch = new THREE.Group(); hatch.position.set(0.6, 0.1, 0); hb.add(hatch);
+  stMcAdd(hatch, new THREE.CylinderGeometry(0.58, 0.58, 0.1, 8), D, -0.6, 0, 0); for (let i = 0; i < 3; i++) stMcAdd(hatch, stMcBox(0.7, 0.04, 0.06), G, -0.6, 0.06, -0.2 + i*0.2);
+  const pilot = stMcPilot(); pilot.g.scale.setScalar(1.3 / (HS * 2)); pilot.g.position.set(-1.0, 0.8, 0); hull.add(pilot.g); // ハッチから上半身が見える
+  const openHatch = k => { hatch.rotation.z = -1.75 * k; pilot.g.position.y = 0.8 - 0.9 * (1 - k); }; openHatch(1);
+  // 魔導砲2門：胴の上の左右のふちから外へ張り出した台にのせる
+  const cannons = [1, -1].map(s => { const c = stMcCannon(); c.position.set(0.5, 0.95, 3.2*s); hull.add(c); hit(c.userData.body); hit(c.userData.barrel);
+    hit(stMcAdd(hull, stMcBox(1.3, 0.3, 1.3), D, 0.5, 0.85, 2.45*s)); stMcAdd(hull, stMcBox(1.5, 0.12, 1.5), G, 0.5, 0.98, 2.45*s); hit(stMcAdd(hull, stMcBox(1.6, 0.25, 1.6), D, 0.5, 0.82, 3.2*s)); // 張り出しの台
+    stMcSeg(hull, new THREE.Vector3(0.5, 0.7, 3.2*s), new THREE.Vector3(0.5, -0.4, 2.1*s), 0.22, 0.2, M, 6); return c; }); // 下からの支え
+  const aim = p => cannons.forEach(c => c.userData.turret.rotation.z = p); // 砲身の上下（マイナスで下向き）
+  // 下の腕2本：先に伸縮式の魔法ブレード
+  const arms = {};
+  [['R', 1], ['L', -1]].forEach(([k, s]) => {
+    const a = new THREE.Group(); a.position.set(0.3*HS, -0.1*HS, 1.55*HS*RW*s); body.add(a);
+    stMcAdd(a, new THREE.DodecahedronGeometry(0.5, 0), D);
+    const V = (x, y, z) => new THREE.Vector3(x, y, z*s);
+    const E = V(0.4, -1.3, 0.8), W = V(1.6, -2.2, 0.9);
+    hit(stMcSeg(a, V(0,0,0), E, 0.38, 0.32, M, 6)); stMcAdd(a, new THREE.DodecahedronGeometry(0.36, 0), G, E.x, E.y, E.z); hit(stMcSeg(a, E, W, 0.32, 0.28, M, 6));
+    const hd = new THREE.Group(); hd.position.copy(W); a.add(hd);
+    hit(stMcAdd(hd, stMcBox(0.6, 0.6, 0.6), D));
+    arms[k] = {a, hd};
+  });
+  const blades = ['R', 'L'].map(k => { const b = stMcBlade(); b.position.x = 0.2; b.rotation.z = 0.15; arms[k].hd.add(b); return b; });
+  // 脚4本（太い）：胴の四隅から外へ張り出し、ひざが高く、すねは斜めに下りて、下の部分だけ地面に垂直。
+  // 歩けるように、付け根（yaw：向き・hip：上下）→ ひざ（kn）→ 足首（ank：いつも垂直）の関節に分けた（立ち姿は stColossus と同じ）
+  const legs = {}, joints = {}, Lg = ST_MC_LEG, gy = -(4.6 - 0.9*HS) + 0.3;
+  const L1 = Math.hypot(Lg.kx, Lg.ky), A0 = new THREE.Vector2(Lg.ax, gy + Lg.foot), L2 = Math.hypot(A0.x - Lg.kx, A0.y - Lg.ky), a1r = Math.atan2(Lg.ky, Lg.kx), a2r = Math.atan2(A0.y - Lg.ky, A0.x - Lg.kx);
+  [['FR', 1, 1], ['FL', 1, -1], ['BR', -1, 1], ['BL', -1, -1]].forEach(([k, fx, s]) => {
+    const l = new THREE.Group(); l.position.set(0.8*HS*RW*fx, -0.9*HS, 0.8*HS*RW*s); body.add(l); hit(stMcAdd(l, new THREE.DodecahedronGeometry(0.8, 0), D));
+    const dir = new THREE.Vector3(fx, 0, s).normalize(), yaw = new THREE.Group(); yaw.rotation.y = Math.atan2(-dir.z, dir.x); l.add(yaw); // 脚の面（+x が外向き）
+    const hip = new THREE.Group(); yaw.add(hip); hit(stMcSeg(hip, new THREE.Vector3(), new THREE.Vector3(Lg.kx, Lg.ky, 0), 0.8, 0.7, M, 6)); // 太もも
+    const Gk = G.clone(), Ga = G.clone(); // 接合部は脚ごとに材質を分ける（光らせる・焦がす）
+    const kn = new THREE.Group(); kn.position.set(Lg.kx, Lg.ky, 0); hip.add(kn); const knee = stMcAdd(kn, new THREE.DodecahedronGeometry(0.78, 0), Gk);
+    hit(stMcSeg(kn, new THREE.Vector3(), new THREE.Vector3(A0.x - Lg.kx, A0.y - Lg.ky, 0), 0.7, 0.62, D, 6)); // 斜めのすね
+    const ank = new THREE.Group(); ank.position.set(A0.x - Lg.kx, A0.y - Lg.ky, 0); kn.add(ank);
+    hit(stMcAdd(ank, new THREE.DodecahedronGeometry(0.66, 0), M)); // 継ぎ目
+    hit(stMcSeg(ank, new THREE.Vector3(), new THREE.Vector3(0, -Lg.foot, 0), 0.62, 0.62, D, 6)); const ring = stMcAdd(ank, new THREE.CylinderGeometry(0.66, 0.66, 0.25, 6), Ga, 0, -0.7, 0); // ここから下は垂直
+    hit(stMcAdd(ank, stMcBox(1.8, 0.55, 1.8), M, 0, -Lg.foot - 0.05, 0));
+    const rest = new THREE.Vector3(Lg.ax, gy, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw.rotation.y); // 立ち姿の足の裏（付け根 l の座標）
+    legs[k] = {l, yaw, hip, kn, ank, knee, ring, mats:[Gk, Ga], rest, fx, s}; joints[k] = [knee, ring];
+  });
+  const T2 = new THREE.Vector3();
+  const legIK = (k, T) => { // 足の裏を T（付け根 l の座標）へ。届かない時は届く所まで
+    const L = legs[k]; L.yaw.rotation.y = Math.atan2(-T.z, T.x); const r = Math.hypot(T.x, T.z), y = T.y + Lg.foot;
+    let D = Math.hypot(r, y); D = Math.max(Math.abs(L1 - L2) + 0.05, Math.min(L1 + L2 - 0.02, D));
+    const b = Math.atan2(y, r), ca = (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), a1 = b + Math.acos(Math.max(-1, Math.min(1, ca)));
+    const kr = L1 * Math.cos(a1), ky = L1 * Math.sin(a1), ar = D * Math.cos(b), ay = D * Math.sin(b), a2 = Math.atan2(ay - ky, ar - kr);
+    L.hip.rotation.z = a1 - a1r; L.kn.rotation.z = (a2 - a2r) - (a1 - a1r); L.ank.rotation.z = -(a2 - a2r); };
+  for (const k in legs) legIK(k, T2.copy(legs[k].rest));
+  model.scale.setScalar(2); // 全体を2倍（高さ約20m）
+  g.userData.mats = [M]; g.userData.edge = glowM;
+  for (const m of [...hullL, ...Object.values(joints).flat()]) m.geometry.computeBoundingBox();
+  return {g, model, body, head, eye:eyeM, hatch, openHatch, pilot, aim, armR:arms.R.a, armL:arms.L.a, cannons, blades, legs, hull:hullL, joints, legIK};
+}
+function stMcCannon(){ // 魔導砲：回る台座・角ばった砲塔・長い砲身に魔力のリング・砲口の制退器・うしろに魔力タンク
+  const g = new THREE.Group(), M = stMcP(ST_MC.metal), D = stMcP(ST_MC.dark), G = stMcP(ST_MC.gold, '#2a1e00', 20), glow = stMcB(ST_MC.glow, 1), cry = stMcP('#8ff0ff', '#1a6a8a', 60);
+  stMcAdd(g, new THREE.CylinderGeometry(0.6, 0.7, 0.25, 8), D, 0, 0.12, 0); stMcAdd(g, new THREE.CylinderGeometry(0.62, 0.62, 0.06, 8), G, 0, 0.27, 0);
+  const t = new THREE.Group(); t.position.y = 0.3; g.add(t); // 砲塔
+  const s = new THREE.Shape(); s.moveTo(-0.7, 0); s.lineTo(0.55, 0); s.lineTo(0.8, 0.3); s.lineTo(0.55, 0.65); s.lineTo(-0.55, 0.7); s.lineTo(-0.75, 0.4); s.lineTo(-0.7, 0);
+  const sg = new THREE.ExtrudeGeometry(s, {depth:0.8, bevelEnabled:false}); sg.translate(0, 0, -0.4); const bd = stMcAdd(t, sg, M);
+  stMcAdd(t, stMcBox(0.9, 0.06, 0.84), G, -0.05, 0.71, 0); [1, -1].forEach(z => stMcAdd(t, stMcBox(0.5, 0.3, 0.04), D, 0.05, 0.35, 0.42*z));
+  stMcAdd(t, new THREE.CylinderGeometry(0.22, 0.24, 0.5, 8), D, -0.9, 0.38, 0, 1, 1, 1, 0, 0, Math.PI/2); stMcAdd(t, new THREE.OctahedronGeometry(0.16, 0), cry, -1.1, 0.38, 0, 1.6, 1, 1); // 魔力タンクと結晶
+  const br = stMcAdd(t, new THREE.CylinderGeometry(0.2, 0.24, 2.6, 8), M, 2.0, 0.38, 0, 1, 1, 1, 0, 0, -Math.PI/2); // 砲身
+  stMcAdd(t, new THREE.CylinderGeometry(0.28, 0.28, 0.4, 8), D, 0.9, 0.38, 0, 1, 1, 1, 0, 0, -Math.PI/2);
+  for (let i = 0; i < 3; i++) stMcAdd(t, new THREE.TorusGeometry(0.25, 0.04, 4, 12), glow, 1.5 + i*0.4, 0.38, 0, 1, 1, 1, 0, Math.PI/2, 0); // 魔力のリング
+  const mz = new THREE.Group(); mz.position.set(3.35, 0.38, 0); t.add(mz); // 制退器（スリット付き）
+  stMcAdd(mz, stMcBox(0.45, 0.42, 0.42), D); [1, -1].forEach(z => stMcAdd(mz, stMcBox(0.08, 0.26, 0.02), glow, -0.08, 0, 0.215*z)); [1, -1].forEach(z => stMcAdd(mz, stMcBox(0.08, 0.26, 0.02), glow, 0.1, 0, 0.215*z));
+  stMcAdd(mz, new THREE.CylinderGeometry(0.13, 0.13, 0.04, 8), glow, 0.23, 0, 0, 1, 1, 1, 0, 0, Math.PI/2);
+  g.userData.turret = t; g.userData.body = bd; g.userData.barrel = br; g.userData.muzzle = mz; return g;
+}
+function stMcBlade(){ // 伸縮ブレード：柄の根元にエネルギー結晶、刃は魔力で伸びる
+  const g = new THREE.Group(), M = stMcP(ST_MC.metal), D = stMcP(ST_MC.dark), G = stMcP(ST_MC.gold, '#2a1e00', 20), cry = stMcP('#8ff0ff', '#1a6a8a', 60), glow = stMcB(ST_MC.glow, 0.55), core = stMcB('#e8fdff', 0.9);
+  stMcAdd(g, new THREE.CylinderGeometry(0.3, 0.3, 0.32, 6), D, 0, 0, 0, 1, 1, 1, Math.PI/2, 0, 0); // 柄頭
+  stMcAdd(g, stMcBox(0.7, 0.36, 0.36), M, 0.45, 0, 0);
+  [[0.2, 0.2], [-0.2, 0.2], [0.2, -0.2], [-0.2, -0.2]].forEach(([y, z]) => stMcAdd(g, stMcBox(0.56, 0.06, 0.06), G, 1.1, y, z)); // 結晶室の金の枠
+  stMcAdd(g, stMcBox(0.06, 0.46, 0.46), G, 0.82, 0, 0); stMcAdd(g, stMcBox(0.06, 0.46, 0.46), G, 1.38, 0, 0);
+  stMcAdd(g, new THREE.OctahedronGeometry(0.2, 0), cry, 1.1, 0, 0, 1.4, 1, 1);
+  [[0.4, 0.32, 1.6], [0.3, 0.24, 1.95], [0.22, 0.16, 2.25]].forEach(([h, d, x], i) => stMcAdd(g, stMcBox(0.36, h, d), i % 2 ? D : M, x, 0, 0)); // 伸縮する刃の筒（3段）
+  const blade = new THREE.Group(); blade.position.x = 2.4; g.add(blade); // 魔力の刃（伸びる）：外の光と芯
+  const s = new THREE.Shape(); s.moveTo(0, -0.16); s.lineTo(3.4, -0.12); s.lineTo(3.9, 0.12); s.lineTo(0, 0.16);
+  const geo = new THREE.ExtrudeGeometry(s, {depth:0.1, bevelEnabled:false}); geo.translate(0, 0, -0.05); stMcAdd(blade, geo, glow);
+  const s2 = new THREE.Shape(); s2.moveTo(0, -0.06); s2.lineTo(3.4, -0.04); s2.lineTo(3.75, 0.05); s2.lineTo(0, 0.06);
+  const geo2 = new THREE.ExtrudeGeometry(s2, {depth:0.12, bevelEnabled:false}); geo2.translate(0, 0, -0.06); stMcAdd(blade, geo2, core);
+  const extend = k => { blade.scale.set(Math.max(0.02, k), 1, 1); blade.visible = k > 0.02; }; extend(1);
+  g.userData.extend = extend; g.userData.blade = blade; return g;
+}
+function stMcPilot(){ // 操縦者：小さな四角いロボ（身長1.3mほど）・赤いベストを着ている
+  const g = new THREE.Group(), M = stMcP('#8a8f9c'), D = stMcP(ST_MC.dark), eye = stMcB(ST_MC.glow, 1), V = stMcP('#a8302e'), G = stMcP(ST_MC.gold, '#2a1e00', 20);
+  const body = new THREE.Group(); body.position.y = 0.62; g.add(body);
+  stMcAdd(body, stMcBox(0.36, 0.42, 0.5), M, 0, 0.22, 0); stMcAdd(body, stMcBox(0.3, 0.2, 0.44), D, 0, -0.06, 0);
+  const head = new THREE.Group(); head.position.y = 0.55; body.add(head); stMcAdd(head, stMcBox(0.26, 0.22, 0.26), M, 0, 0.1, 0);
+  [1, -1].forEach(s => stMcAdd(head, stMcBox(0.02, 0.05, 0.05), eye, 0.135, 0.12, 0.06*s));
+  const arms = {}, legs = {};
+  [['R', 1], ['L', -1]].forEach(([k, s]) => { const a = new THREE.Group(); a.position.set(0, 0.38, 0.32*s); body.add(a); stMcAdd(a, stMcBox(0.16, 0.16, 0.14), D); stMcAdd(a, stMcBox(0.12, 0.38, 0.12), M, 0, -0.25, 0); arms[k] = a;
+    const l = new THREE.Group(); l.position.set(0, -0.16, 0.13*s); body.add(l); stMcAdd(l, stMcBox(0.14, 0.3, 0.14), D, 0, -0.15, 0); stMcAdd(l, stMcBox(0.2, 0.14, 0.16), M, 0.03, -0.38, 0); legs[k] = l; });
+  const vest = new THREE.Group(); body.add(vest); // 赤いベスト：肩から着る。前は真ん中が開いている
+  stMcAdd(vest, stMcBox(0.04, 0.42, 0.54), V, -0.2, 0.2, 0);
+  [1, -1].forEach(s => { stMcAdd(vest, stMcBox(0.04, 0.42, 0.2), V, 0.2, 0.2, 0.17*s); stMcAdd(vest, stMcBox(0.42, 0.05, 0.18), V, 0, 0.43, 0.17*s); stMcAdd(vest, stMcBox(0.38, 0.42, 0.03), V, 0, 0.2, 0.265*s);
+    stMcAdd(vest, stMcBox(0.045, 0.03, 0.03), G, 0.225, 0.28, 0.1*s); stMcAdd(vest, stMcBox(0.045, 0.03, 0.03), G, 0.225, 0.14, 0.1*s); });
+  g.userData.mats = [M];
+  return {g, body, head, armR:arms.R, armL:arms.L, legR:legs.R, legL:legs.L, vest, eye};
+}
 /* ---------- ストーリーモード（1人用・src/story.js） ----------
    入口：storyMode.start()（Tab の「ストーリー」・タイトル画面のボタン）。終わる：storyMode.stop()
    流れ：ハブ（章を選ぶ・ショップ）→ 会話 → ボス戦 → 報酬（お金＋カードの強制追加）→ ハブ。倒したボスは何度でも周回できる（お金がたまる）
@@ -6930,6 +7065,8 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
     mv:{spd:4.5, strafe:2.6, near:8, far:14, tooFar:99}},
   hammo:{n:'飛行機兵 HAMMO-1', hp:600 /* 800→600：2026-12-17 作者指定（空を飛んでいて当てにくい） */, sz:1.3, gold:[480, 160], cards:[2, 1], drop:{C:38, R:40, E:18, L:4}, dmg:1, col:'#ffb347', model:'hammo', // 2026-12-17 ユーザー指定：空中（高さ4.5m）を飛び回る飛行メカ。攻撃は部品（HM）だけで、パターンは作者が組む
     mv:{spd:3.5, strafe:2.4, near:9, far:15, tooFar:99}},
+  mech:{n:'巨大メカ', hp:4000 /* 作者指定 */, sz:3.3 /* 当たり判定の箱は胴の中（MC.baseY の高さから）。体・脚・接合部は mcSetup の extraT */, gold:[600, 200], cards:[2, 1], drop:{C:34, R:40, E:21, L:5}, dmg:1, col:'#ffd27f', model:'mech', // 2026-12-17 作者指定：4足歩行の大型メカ。弱点は脚の接合部（MC）
+    mv:{spd:2.5, strafe:0, near:16, far:30, tooFar:99}},
   shadow:{n:'影の狩人 シャドウ', hp:800, sz:1, gold:[540, 180], cards:[2, 1], drop:{C:36, R:40, E:20, L:4}, dmg:1, col:'#9b8cff', model:'shadow', // 2026-12-17 作者指定：ライフル・ナイフ・闇の玉と特殊行動3つ（いつでも混ぜる）。数値は SD
     mv:{spd:5.5 /* 実際は SD.mvK × プレイヤーの移動速度 */, strafe:2, near:1.5, far:3, tooFar:99}}, // 2026-12-17 作者指定：近接系。距離を取らず、ぴったり寄ってくる // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
   barteus:{n:'空中要塞 バルテウス', hp:700, sz:1.3, gold:[540, 180], cards:[2, 1], drop:{C:35, R:40, E:20, L:5}, dmg:1, col:'#7fd0ff', model:'barteus', // 2026-12-17 作者指定：シールド300（削り切ると15秒で電磁波を出して復旧）・空中を激しく飛び回る。数値は BT
@@ -7025,7 +7162,12 @@ const ST_CH = [
     ['', '草原の先の荒野。沈む夕日を背に、ドームの殻をまとった無人の兵器が音もなく浮かんでいる。'],
     ['師匠', 'バルテウス……軍団の空中要塞だ。あのドームが光っている間は盾が攻撃を受け止める。まず盾を削り切れ。'],
     ['師匠', '盾が割れると、あいつは光の刃を出して斬りこんでくる。刃の構えをよく見ろ。盾が戻る時の電磁波にも気をつけろ。']],
-   post:[['', 'ドームは砕け、結晶の光が夕闇に溶けていった。']]}];
+   post:[['', 'ドームは砕け、結晶の光が夕闇に溶けていった。']]},
+  {boss:'mech', t:'第9章　鋼の巨人', pre:[
+    ['', '荒野をさらに進むと、果てしない石の広場。地響きとともに、四本脚の巨大な機械がゆっくりと歩いてくる。'],
+    ['師匠', '軍団の巨大メカだ……！ 装甲は厚いが、脚の金色の接合部は弱い。'],
+    ['師匠', '接合部を2つ壊せば、あの巨体も立っていられん。足もとと、溜めの長い光線には気をつけろ。']],
+   post:[['', '巨大メカは膝から崩れ落ち、広場に土煙が舞い上がった。（ストーリーはここまで。続きは今後追加）']]}];
 /* ============================================================ */
 
 const ST_C = [22, 1, -80], ST_W = 22;                     // 闘技場の中心（床の高さ1）と半分の広さ
@@ -7171,13 +7313,14 @@ function stMeshT(m, o, d, len, pad){ // 線分（o から d へ len）がメッ�
 function stBossMake(kind){
   if (ST.bosses[kind]) return ST.bosses[kind];
   const e = makeEnemy('target', '#888888'); scene.remove(e.g); // 人型の代わりにボスの見た目を使う（src/storymodel.js）
-  const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : ST_BOSS[kind].model === 'hourglass' ? stHourglass() : ST_BOSS[kind].model === 'ifrit' ? stFireMage() : ST_BOSS[kind].model === 'wyvern' ? stWyvern() : ST_BOSS[kind].model === 'hammo' ? stHammo() : ST_BOSS[kind].model === 'shadow' ? stShadowBoss() : ST_BOSS[kind].model === 'barteus' ? stBarteus() : stAssassin();
+  const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : ST_BOSS[kind].model === 'hourglass' ? stHourglass() : ST_BOSS[kind].model === 'ifrit' ? stFireMage() : ST_BOSS[kind].model === 'wyvern' ? stWyvern() : ST_BOSS[kind].model === 'hammo' ? stHammo() : ST_BOSS[kind].model === 'shadow' ? stShadowBoss() : ST_BOSS[kind].model === 'barteus' ? stBarteus() : ST_BOSS[kind].model === 'mech' ? stMcColossus() : stAssassin();
   e.g = mdl.g; e.mdl = mdl; mdl.eye0 = mdl.eye.color.getHex(); e.g.add(e.stunRing); e.stunRing.position.y = 1.88 * ST_BOSS[kind].sz + 0.2; e.stunRing.scale.setScalar(ST_BOSS[kind].sz); scene.add(e.g);
   if (ST_BOSS[kind].model === 'golem') { e.dmgK = at => glDmgK(e, at); mdl.hamHome = {par:mdl.hammer.parent, p:mdl.hammer.position.clone(), q:mdl.hammer.quaternion.clone()}; // 背中が弱点（ほかは50%カット）・投げたハンマーを戻す所
     const br = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), mdl.g.userData.mats[1]); br.position.set(-0.5, 0.5, 0); br.scale.set(0.8, 1.1, 1.25); mdl.chest.add(br); mdl.backRock = br; br.geometry.computeBoundingBox(); e.extraT = (o, d, len, pad) => stMeshT(br, o, d, len, pad); } // 背中の大きな岩（弱点）
   if (ST_BOSS[kind].model === 'wyvern') wySetup(e);
   if (ST_BOSS[kind].model === 'hammo') hmSetup(e);
   if (ST_BOSS[kind].model === 'barteus') btSetup(e);
+  if (ST_BOSS[kind].model === 'mech') mcSetup(e);
   e.hb.classList.add('stboss'); e.on = false; e.g.visible = false; e.stKind = kind; e.sz = ST_BOSS[kind].sz; e.btMove = () => {}; // 動きは stTick で決める
   ST.bosses[kind] = e; return e;
 }
@@ -8263,10 +8406,11 @@ function wyBuild(){
   for (const [y, o] of [[12, 0.16], [17, 0.25], [23, 0.4]]) add(new THREE.CircleGeometry(190, 40), B('#a9c8e8', o), 0, cy - y, 0).rotation.x = -Math.PI / 2; // もや（即死の面＝8m下より下）
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + 0.22, d = 48 + (i * 37 % 30), h = 26 + (i * 23 % 22); add(new THREE.ConeGeometry(6 + i % 4 * 1.6, h, 5), L(i % 2 ? '#4d6685' : '#5f7c9e'), Math.cos(a) * d, cy - 34 + h / 2, Math.sin(a) * d).rotation.y = i; } // まわりの岩山
 }
-function stArena(cliff){ // 闘技場を切りかえる（cliff：true＝崖の上の高台・'sky'＝HAMMO-1 の空の広場・'waste'＝バルテウスの夕暮れの荒野）
-  const sky = cliff === 'sky', waste = cliff === 'waste'; cliff = cliff === true; if (sky) hmBuild(); if (waste) btBuild(); if (cliff) wyBuild(); ST.cliff = cliff; ST.sky = sky; ST.waste = waste; wyIceClear(); boxes.length = 0; boxes.push(...stArenaBoxes()); gridBuild(); stGroup.visible = !cliff && !sky && !waste; wyGroup.visible = cliff; hmGroup.visible = sky; btGroup.visible = waste;
-  if (cliff || sky || waste) { if (!ST.bg0) ST.bg0 = scene.background; scene.background = waste ? BT_SKY : sky ? HM_SKY : WY_SKY; } else if (ST.bg0) { scene.background = ST.bg0; ST.bg0 = null; } }
-const stArenaKind = boss => boss === 'wyvern' ? true : boss === 'hammo' ? 'sky' : boss === 'barteus' ? 'waste' : false, stArenaBoxes = () => ST.waste ? btBoxes : ST.sky ? hmBoxes : ST.cliff ? wyBoxes : stBoxes;
+function stArena(cliff){ // 闘技場を切りかえる（cliff：true＝崖の上の高台・'sky'＝HAMMO-1 の空の広場・'waste'＝バルテウスの夕暮れの荒野・'mech'＝巨大メカの100m四方の広場）
+  const mech = cliff === 'mech'; if (mech) mcBuild(); ST.mech = mech; mcGroup.visible = mech; if (mech) cliff = false;
+  const sky = cliff === 'sky', waste = cliff === 'waste'; cliff = cliff === true; if (sky) hmBuild(); if (waste) btBuild(); if (cliff) wyBuild(); ST.cliff = cliff; ST.sky = sky; ST.waste = waste; wyIceClear(); boxes.length = 0; boxes.push(...stArenaBoxes()); gridBuild(); stGroup.visible = !cliff && !sky && !waste && !mech; wyGroup.visible = cliff; hmGroup.visible = sky; btGroup.visible = waste;
+  if (cliff || sky || waste || mech) { if (!ST.bg0) ST.bg0 = scene.background; scene.background = mech ? MC_SKY : waste ? BT_SKY : sky ? HM_SKY : WY_SKY; } else if (ST.bg0) { scene.background = ST.bg0; ST.bg0 = null; } }
+const stArenaKind = boss => boss === 'wyvern' ? true : boss === 'hammo' ? 'sky' : boss === 'barteus' ? 'waste' : boss === 'mech' ? 'mech' : false, stArenaBoxes = () => ST.mech ? mcBoxes : ST.waste ? btBoxes : ST.sky ? hmBoxes : ST.cliff ? wyBoxes : stBoxes;
 
 /* 氷のブロック：プレイヤーも弾も通さない。氷の玉を1回防ぐか、突進が当たると割れる */
 const WY_OCT = new THREE.OctahedronGeometry(1, 0), WY_ICO = new THREE.IcosahedronGeometry(1, 0), WY_ICOE = new THREE.EdgesGeometry(WY_ICO), WY_EDGE = new THREE.LineBasicMaterial({color:'#ffffff'});
@@ -9248,11 +9392,288 @@ window.barteus = {fight(...only){ if (!ST.on) stStart(); ST.prac = true; ST.only
   get shield(){ const h = ST.boss && ST.boss.bt; return h ? {sh:h.sh, backT:h.backT, emp:!!h.emp} : null; }, BT};
 if (window.mapDbg) window.mapDbg.barteus = window.barteus;
 
+/* ---------- 第9章 巨大メカ（4足歩行の大型メカ・2026-12-17 作者指定）：見た目は storymodel.js の stMcColossus（qa/hammo/nb.js の stColossus から） ----------
+   体力4000。弱点＝脚の接合部（ひざの金の関節と足首の上の金の輪）：脚ごとに500。接合部に当たった弾は接合部と本体の両方を削る。1つ壊すと本体が2000まで下がる・2つ壊すと倒れる。
+   体力バーの下には、最後に当てた接合部1つの体力だけを出し、その接合部を画面の中で光らせる（壊れた接合部は焦げて煙と火花・その脚は少し沈む）。
+   歩き：対角の脚（FR+BL・FL+BR）を交互に上げる。足は地面に置いたまま体が進み、足が離れたら振り上げて先へ踏み下ろす（土ぼこり・画面の揺れ）。重くゆっくり（MC.spd）・向きは1秒に MC.turn まで。
+   攻撃（作者指定 2026-12-17）：踏みつけ（追いかけて1歩ずつ踏む＋波動の輪）・ブレード3種（斜め斬り・足元払い＝ジャンプでよける／大振り＝離れてよける）・爆発弾（HAMMO-1 の大型弾より大きく強い）・レーザー（2門同時・ロールでしかよけられない・1本100・開始15秒は撃たない・15秒に1回まで）。第二形態はまだ作らない（作者指示）。
+   数値は MC。コンソールから：storyMode.start() → mech.fight()（攻撃しない）→ mech.stomp() / slash() / low() / spin() / shell() / laser() / auto() */
+const MC = { // 数値はここで調整（仮の値）
+  W:50, wallH:60, barNear:9, edge:13,                    // ステージ：正方形の半分の広さ（100m×100m）・バリアの高さ・バリアが見え始める距離・メカの中心がバリアから何m内側までしか来ないか
+  baseY:6, footY:0.65, hp:4000,                          // 当たり判定の箱の高さ（胴の中に置く）・足の裏の点の高さ・体力（作者指定）
+  spd:2.5, back:1.2, acc:1.2, turn:Math.PI / 6, near:16, far:30, wanderT:[6, 10], idleT:[1.5, 3], wanderR:24, // 歩く速さ（m/秒）・後ずさり・加速・向きを変える速さ（1秒に30°）・近すぎ／遠すぎ・うろつく目標を変える間・立ち止まる間・うろつく範囲（中心から）
+  stepT:0.8, lift:2.2, stride:1.0, stepNeed:0.6, dust:true, shake:0.012, shakeR:45, // 1歩（脚を上げて下ろすまで）の秒数・足を上げる高さ（m）・先読み・足がこれ以上ずれたら踏みかえる（m）・画面の揺れ（近いほど強い）・揺れが届く距離
+  jointHp:500, oneBreak:2000, kneeR:1.56, ringR:1.32, ringH:0.5, // 接合部の体力・1つ壊れた時の本体の体力・ひざの関節の半径・足首の輪の半径と高さ（m。当たり判定）
+  cd:[1.4, 2.4],                                          // 攻撃の間（秒）
+  // 踏みつけ：追いかけて前脚で1歩ずつ。上げて（stUp）・足元を追って（stTrk：床に赤い印）・印が止まって（stLock）・ゆっくり踏み下ろす（stDown）
+  stN:4, stUp:0.3, stTrk:0.45, stLock:0.15, stDown:0.4, stRec:0.25, stH:7, stR:3.8, stDmg:50, stSpd:10, stAcc:14, stTurn:1.2, stGait:0.45, // 回数・各段の秒数・足を上げる高さ（m）・踏まれる範囲（足の中心から m）・ダメージ・その間の体の速さ（m/秒：走る5より速い）・加速・向きを変える速さ・ほかの脚の1歩の秒数
+  stWave:{H:0.45, vH:0.3, vA:0.42, wR:16, wV:12, dmg:20}, // 踏み下ろした所から広がる波動の輪（HAMMO-1 と同じ形。ジャンプでよける）：高さ・見た目の高さ・濃さ・広がる半径・速さ・ダメージ
+  // ブレード（腕の伸縮ブレード）。low：地面すれすれ（足が jumpH より上ならよけられる）
+  bladeR:0.5, jumpH:0.55, crouch:1.1,                    // 刃の太さ（当たり判定の半径 m）・ジャンプでよけられる足の高さ（m）・低く構える時に体を沈める量（モデルの単位）
+  slWind:0.9, slSwing:0.45, slRec:0.6, slExt:2.2, slDmg:35, // 斜め斬り：構え・振り・戻し・刃の伸び・ダメージ
+  lwWind:1.0, lwSwing:0.7, lwRec:0.6, lwExt:2.4, lwDmg:30, // 足元払い
+  spWind:1.4, spSwing:0.55, spRec:0.7, spExt:3.0, spR:24, spDmg:45, spAng:1.92, // 大振り：構え（床に範囲）・振り・戻し・刃の伸び・届く距離（メカの中心から m）・ダメージ・振る角度（左右それぞれ前から±110°）
+  // 爆発弾（魔導砲2門から1発ずつ。HAMMO-1 の大型弾＝半径6.5・60 より大きく強い）
+  shWind:1.6, shLock:0.6, shOff:4.5, shSpd:9, shShell:1.0, shR:8.5, shDmg:70, shFall:0.5, shRec:1.0, // 溜め・ねらいが決まる時・左右のずれ（m）・弾の速さ・弾の大きさ・爆発の半径・ダメージ（真ん中）・端で50%・戻すまで
+  // レーザー（魔導砲2門から同時に照射。ロールの無敵でしかよけられない）
+  lzWind:2.4, lzFire:3.0, lzRec:1.0, lzBack:16, lzSpd:14, lzR:0.7, lzDmg:100, lzFirst:15, lzGap:15, // 溜め・照射の秒数・戻し・はじめに狙うプレイヤーの後ろ（m）・照射の当たる所が動く速さ（m/秒：走っても逃げきれない）・太さ（当たり判定）・1本のダメージ・戦いの始めから撃たない秒数・次まで必ずあける秒数
+};
+const MC_ATK_JP = {mstomp:'踏みつけ', mslash:'斜め斬り', mlow:'足元払い', mspin:'大振り', mshell:'爆発弾', mlaser:'レーザー'};
+const MC_JN = {FR:'右前脚', FL:'左前脚', BR:'右後ろ脚', BL:'左後ろ脚'}, MC_LEGS = ['FR', 'FL', 'BR', 'BL'], MC_PAIR = [['FR', 'BL'], ['FL', 'BR']];
+const MC_START = [ST_C[0], ST_C[1], ST_C[2] + 32], MC_SKY = new THREE.Color('#9fb7cf');
+
+/* ステージ：100m四方の平らな石の広場。まわりは透明なバリア（近づくと六角形の壁が見える）。低い石の壁と柱をまばらに */
+const mcGroup = new THREE.Group(); mcGroup.visible = false; scene.add(mcGroup); const mcBoxes = [], mcPillars = [];
+const MC_BAR_M = HM_BAR_M.clone(); MC_BAR_M.uniforms = {uP:{value:new THREE.Vector3()}, uT:{value:0}, uN:{value:MC.barNear}, uC:{value:new THREE.Color('#ffd27f')}};
+function mcBuild(){
+  if (mcBoxes.length) return; const [cx, cy, cz] = ST_C, W = MC.W, H = MC.wallH;
+  mcBoxes.push({mn:[cx - W - 1, cy - 1, cz - W - 1], mx:[cx + W + 1, cy, cz + W + 1], t:0, st:true}); // 床
+  for (const [mn, mx] of [[[cx - W - 1, cy, cz - W - 1], [cx - W, cy + H, cz + W + 1]], [[cx + W, cy, cz - W - 1], [cx + W + 1, cy + H, cz + W + 1]], [[cx - W, cy, cz - W - 1], [cx + W, cy + H, cz - W]], [[cx - W, cy, cz + W], [cx + W, cy + H, cz + W + 1]]]) mcBoxes.push({mn, mx, t:0, st:true, bar:1}); // バリア（見えない壁）
+  const L = c => new THREE.MeshLambertMaterial({color:c, flatShading:true}), add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(cx + x, y, cz + z); mcGroup.add(m); return m; };
+  add(new THREE.CircleGeometry(260, 48), L('#8a7d66'), 0, cy - 0.03, 0).rotation.x = -Math.PI / 2; // 外の荒れ地
+  add(new THREE.PlaneGeometry(2 * W, 2 * W), L('#a39c8c'), 0, cy, 0).rotation.x = -Math.PI / 2; // 広場の石の床
+  const grid = new THREE.GridHelper(2 * W, 25, '#857f72', '#857f72'); grid.position.set(cx, cy + 0.01, cz); mcGroup.add(grid);
+  for (const [a, b] of [[14, 14.3], [30, 30.25]]) add(new THREE.RingGeometry(a, b, 72), new THREE.MeshBasicMaterial({color:'#c9a24a', side:THREE.DoubleSide}), 0, cy + 0.02, 0).rotation.x = -Math.PI / 2; // 床の円
+  for (const [x, z, ry] of [[-W, 0, Math.PI / 2], [W, 0, Math.PI / 2], [0, -W, 0], [0, W, 0]]) add(new THREE.PlaneGeometry(2 * W, H), MC_BAR_M, x, cy + H / 2, z).rotation.y = ry; // バリアの見た目
+  const stone = L('#7d776b'), dark = L('#5f5a51');
+  const blk = (x, z, w, d, h, m) => { const b = {mn:[cx + x - w / 2, cy, cz + z - d / 2], mx:[cx + x + w / 2, cy + h, cz + z + d / 2], t:0, st:true}; mcBoxes.push(b); add(new THREE.BoxGeometry(w, h, d), m, x, cy + h / 2, z); mcPillars.push([cx + x, cz + z, Math.hypot(w, d) / 2]); };
+  for (const [x, z] of [[-30, -20], [30, 18], [-24, 30], [26, -32]]) { blk(x, z, 2.6, 2.6, 9, dark); add(new THREE.BoxGeometry(3.4, 0.6, 3.4), stone, x, cy + 9.3, z); } // 柱（隠れられる）
+  for (const [x, z, w, d] of [[-14, 12, 6, 1.4], [16, -10, 1.4, 6], [-6, -36, 7, 1.4], [38, 2, 1.4, 6], [-40, -4, 1.4, 5], [8, 38, 6, 1.4]]) blk(x, z, w, d, 1.3, stone); // 低い石の壁（しゃがんで撃てる高さ）
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + 0.2, d = 150 + (i * 37 % 60), h = 20 + (i * 23 % 30); add(new THREE.ConeGeometry(1, 1, 6), L(i % 2 ? '#7a6e5c' : '#8c7f6a'), Math.cos(a) * d, cy - 1, Math.sin(a) * d).scale.set(30 + i % 4 * 8, h, 30 + i % 3 * 8); } // 遠くの岩山
+}
+function mcBarTick(){ if (!ST.mech) return; MC_BAR_M.uniforms.uP.value.set(P.pos[0], P.pos[1] + 1, P.pos[2]); MC_BAR_M.uniforms.uT.value = now(); }
+function mcIn(v, m){ const L = MC.W - (m ?? MC.edge); let o = false; for (const [k, c] of [['x', ST_C[0]], ['z', ST_C[2]]]) { const d = v[k] - c; if (Math.abs(d) > L) { v[k] = c + Math.sign(d) * L; o = true; } } return o; } // ステージの中に収める（収めたら true）
+
+/* ボス：作った時（当たり判定・弱点） */
+const mcG = new THREE.Vector3(), mcUp = new THREE.Vector3(0, 1, 0);
+function mcSetup(e){
+  const m = e.mdl; m.model.position.y = -MC.baseY; // g の原点＝地面から baseY の高さ（当たり判定の箱が胴の中に入る）
+  const jm = new Set(Object.values(m.joints).flat()), body = m.hull.filter(q => !jm.has(q));
+  e.extraT = (o, d, len, pad) => { // 体・脚・接合部（壊れた接合部は当たらない）。まず大きな球で絞る
+    const c = mcG.set(ST.bp.x, ST_C[1] + 9, ST.bp.z), ox = o[0] - c.x, oy = o[1] - c.y, oz = o[2] - c.z, tt = -(ox * d[0] + oy * d[1] + oz * d[2]), tc = Math.max(0, Math.min(len, tt)), qx = ox + d[0] * tc, qy = oy + d[1] * tc, qz = oz + d[2] * tc;
+    if (qx * qx + qy * qy + qz * qz > 26 * 26) return Infinity;
+    let t = Infinity, tj = Infinity, kj = null; for (const q of body) t = Math.min(t, stMeshT(q, o, d, len, pad));
+    if (e.mc) for (const k of MC_LEGS) if (!e.mc.J[k].broken) for (const q of m.joints[k]) { const v = stMeshT(q, o, d, len, pad); if (v < tj) { tj = v; kj = k; } }
+    if (kj && tj <= t + 0.05) { const c = e.mc, tn = now(); if (c.jhT !== tn) { c.jhT = tn; c.jh = []; } c.jh.push([kj, new THREE.Vector3(o[0] + d[0] * tj, o[1] + d[1] * tj, o[2] + d[2] * tj)]); } // 接合部に当たった所（dmgK で使う）
+    return Math.min(t, tj); };
+  e.dmgK = at => mcDmgK(e, at);
+  m.halo = {}; for (const k of MC_LEGS) { const h = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 1), new THREE.MeshBasicMaterial({color:'#fff0a0', transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.BackSide})); h.visible = false; m.legs[k].kn.add(h); m.halo[k] = h; } // 最後に当てた接合部の光
+  for (const c of m.cannons) { const gl = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({color:'#7fe8ff', transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending})); gl.scale.setScalar(0.4); c.userData.muzzle.add(gl); c.userData.glow = gl; }
+}
+function mcNew(e){ const J = {}, L = {}; for (const k of MC_LEGS) { J[k] = {hp:MC.jointHp, broken:false}; L[k] = {p:new THREE.Vector3(), sw:null}; }
+  return {J, L, last:null, pend:null, broke:0, ph:0, walk:0, v:0, turnV:0, act:null, cd:2.5, goal:null, gT:0, idle:0, crouch:0, shake:0, lzAt:-1e9, lastK:''}; }
+function mcReady(e){ const m = e.mdl; e.mc = mcNew(e); ST.mcQuiet = false; ST.bp.set(ST_C[0], ST_C[1] + MC.baseY, ST_C[2] - 18); e.faceV = new THREE.Vector3(0, 0, 1); e.pos.copy(ST.bp); stPlace(e); e.g.updateMatrixWorld(true);
+  for (const k of MC_LEGS) { e.mc.L[k].p.copy(mcHome(e, k, 0)); const lg = m.legs[k]; lg.mats.forEach(q => { q.color.set(ST_MC.gold); q.emissive.set('#2a1e00'); }); m.halo[k].visible = false; }
+  m.openHatch(1); for (const b of m.blades) { b.userData.extend(0.08); b.quaternion.identity(); b.rotation.z = 0.15; } m.armR.quaternion.identity(); m.armL.quaternion.identity();
+  for (const c of m.cannons) { c.rotation.y = 0; c.userData.turret.rotation.z = 0; c.userData.glow.material.opacity = 0; } mcLegsTick(e, 0, 0); }
+const mcFwd = e => (e.faceV || new THREE.Vector3(1, 0, 0)).clone().setY(0).normalize();
+function mcHome(e, k, ahead){ // 脚 k の足を置く所（世界の座標・地面）。ahead 秒先の体の位置で
+  const m = e.mdl, lg = m.legs[k], a = Math.atan2(-e.faceV.z, e.faceV.x) + (e.mc ? e.mc.turnV * ahead : 0), v = new THREE.Vector3((lg.l.position.x + lg.rest.x) * 2, 0, (lg.l.position.z + lg.rest.z) * 2).applyAxisAngle(mcUp, a);
+  const f = mcFwd(e), sp = e.mc ? e.mc.v * ahead : 0; v.x += ST.bp.x + f.x * sp + (e.mc && e.mc.drift ? e.mc.drift.x * ahead : 0); v.z += ST.bp.z + f.z * sp + (e.mc && e.mc.drift ? e.mc.drift.z * ahead : 0); v.y = ST_C[1]; return v; }
+
+/* 弱点：当たった所が接合部なら、その接合部も削る。本体の減りは hurtEnemy がした分（e.hp の差）をそのまま接合部にも入れる */
+function mcJointAt(e, at){ const m = e.mdl, q = new THREE.Vector3(); let best = null, bd = Infinity;
+  if (e.mc.jhT === now()) for (const [k, p] of e.mc.jh) { const d = p.distanceTo(at); if (d < 1.2 && d < bd && !e.mc.J[k].broken) { bd = d; best = k; } } if (best) return best; // 弾の線が接合部に当たった（このフレーム）
+  for (const k of MC_LEGS) { if (e.mc.J[k].broken) continue; m.legs[k].knee.getWorldPosition(q); const d = q.distanceTo(at); if (d <= MC.kneeR + 0.25 && d < bd) { bd = d; best = k; }
+    m.legs[k].ring.getWorldPosition(q); const dh = Math.hypot(at.x - q.x, at.z - q.z); if (dh <= MC.ringR + 0.25 && Math.abs(at.y - q.y) <= MC.ringH / 2 + 0.25 && dh < bd) { bd = dh; best = k; } }
+  return best; }
+function mcDmgK(e, at){ if (!e.mc) return 1; mcSettle(e); const k = at ? mcJointAt(e, at) : null; if (k) e.mc.pend = {k, hp0:e.hp, n:nums.length}; return 1; }
+function mcSettle(e){ const c = e.mc, p = c && c.pend; if (!p) return; c.pend = null; const dealt = Math.max(0, (p.hp0 - e.hp) * (e.hpK || 1)); if (dealt <= 0) return;
+  const J = c.J[p.k]; J.hp = Math.max(0, J.hp - dealt); c.last = p.k; c.lastAt = now();
+  const n = nums[nums.length - 1]; if (n && (nums.length > p.n || (opt.agg && e.agg === n))) { n.el.style.color = '#ffd84a'; n.el.style.fontSize = '30px'; n.el.textContent = '弱点 ' + n.el.textContent.replace(/^弱点 /, ''); } // 弱点に当たった数字は金色で大きく
+  if (J.hp <= 0 && !J.broken) mcBreak(e, p.k); }
+function mcBreak(e, k){ const c = e.mc, m = e.mdl, J = c.J[k]; J.broken = true; c.broke++; m.halo[k].visible = false;
+  for (const q of m.legs[k].mats) { q.color.set('#2a241c'); q.emissive.set('#000000'); }
+  const at = m.legs[k].knee.getWorldPosition(new THREE.Vector3()); explode(at, 3, 0, null, false, true); for (let i = 0; i < 6; i++) spark(at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2))); stSnd('brk'); stSnd('big');
+  if (c.broke >= 2) { e.hp = 0; note(MC_JN[k] + 'の接合部を破壊！ 巨大メカが崩れ落ちる！'); }
+  else { if (e.hp * e.hpK > MC.oneBreak) e.hp = MC.oneBreak / e.hpK; note(MC_JN[k] + 'の接合部を破壊！ 本体の体力が' + MC.oneBreak + 'に'); } }
+function mcBar(e){ const c = e.mc; if (!c) return ''; const k = c.last; if (!k) return '';
+  const J = c.J[k], p = Math.max(0, J.hp / MC.jointHp);
+  return `<div style="margin:5px auto 0;width:52%;font-size:12px;color:#ffd84a">◆ ${MC_JN[k]}の接合部 ${J.broken ? '<b style="color:#ff6a5a">破壊</b>' : Math.ceil(J.hp) + ' / ' + MC.jointHp}${c.broke ? `　<span style="color:#ff9a7a">破壊 ${c.broke}/2</span>` : ''}</div><div class="bg" style="width:52%;height:8px;margin:2px auto 0;border-color:#ffd84a"><i style="width:${(p * 100).toFixed(1)}%;background:linear-gradient(90deg,#ffb020,#ffe27a)"></i></div>`; }
+
+/* 足・脚の動き */
+function mcDust(at, big){ // 土ぼこり（見た目だけ）
+  const n = big ? 9 : 6; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + Math.random(), s = new THREE.Mesh(orbGeo, new THREE.MeshLambertMaterial({color:'#b5a993', transparent:true, opacity:0.55, depthWrite:false})), v = new THREE.Vector3(Math.cos(a), 0.25 + Math.random() * 0.3, Math.sin(a)).multiplyScalar(big ? 4.5 : 3);
+    s.position.set(at.x + Math.cos(a) * 1.6, ST_C[1] + 0.3, at.z + Math.sin(a) * 1.6); const r0 = (big ? 0.9 : 0.6) + Math.random() * 0.4; s.scale.setScalar(r0);
+    stFx(s, 1.1, (F, dt) => { s.position.addScaledVector(v, dt); v.multiplyScalar(Math.exp(-dt * 3)); s.scale.setScalar(r0 * (1 + F.t * 1.6)); s.material.opacity = 0.55 * (1 - F.t / 1.1); }); } }
+function mcShake(e, at, k){ const d = Math.hypot(P.pos[0] - at.x, P.pos[2] - at.z); e.mc.shake = Math.max(e.mc.shake, MC.shake * (k || 1) * Math.max(0, 1 - d / MC.shakeR)); }
+function mcLand(e, k, at, big){ if (MC.dust) mcDust(at, big); mcShake(e, at, big ? 2.5 : 1); stSnd('heavy'); e.mc.lands = (e.mc.lands || 0) + 1; }
+function mcGaitTick(e, dt, Tstep){ // 対角の脚を交互に：足が離れたら振り上げて、先の置き場所へ踏み下ろす
+  const c = e.mc, T = Tstep || MC.stepT, res = c.res || null, moving = Math.abs(c.v) > 0.15 || Math.abs(c.turnV) > 0.05 || (c.drift && c.drift.length() > 0.3);
+  const off = k => { const h = mcHome(e, k, 0); return Math.hypot(c.L[k].p.x - h.x, c.L[k].p.z - h.z); }, busy = k => k !== res && !!c.L[k].sw;
+  c.walk += ((moving ? 1 : 0) - c.walk) * Math.min(1, dt * 3);
+  if (!MC_LEGS.some(busy)) { // 今どの脚も地面：離れている脚のある組を振り上げる（交互に）
+    const need = MC_PAIR.map(pr => pr.filter(k => k !== res).reduce((s, k) => Math.max(s, off(k)), 0)), th = moving ? 0.25 : MC.stepNeed * 0.5;
+    let i = c.next ?? 0; if (need[i] < th && need[1 - i] >= th) i = 1 - i;
+    if (need[i] >= th) { for (const k of MC_PAIR[i]) if (k !== res && (moving || off(k) > 0.25)) c.L[k].sw = {t:0, T, from:c.L[k].p.clone()}; c.next = 1 - i; } }
+  for (const k of MC_LEGS) { const L = c.L[k], s = L.sw; if (!s || k === res) continue; s.t += dt; const u = Math.min(1, s.t / s.T), to = mcHome(e, k, Math.max(0, s.T - s.t) + T * MC.stride), q = u * u * (3 - 2 * u);
+    L.p.lerpVectors(s.from, to, q); const br = c.J[k].broken ? 0.4 : 1; L.p.y = ST_C[1] + MC.lift * br * (u < 0.55 ? Math.sin(u / 0.55 * Math.PI / 2) : Math.cos((u - 0.55) / 0.45 * Math.PI / 2));
+    if (u >= 1) { L.p.copy(to); L.p.y = ST_C[1]; L.sw = null; mcLand(e, k, to); } }
+  c.ph = (c.ph + dt / (2 * T) * c.walk) % 1; }
+function mcLegsTick(e, dt, t){ // 体の揺れと、4本の脚を足の位置へ（IK）
+  const c = e.mc, m = e.mdl, b = m.body, w = c.walk, ph = c.ph * Math.PI * 2;
+  let tx = 0, tz = 0, sink = 0; for (const k of MC_LEGS) if (c.J[k].broken) { const lg = m.legs[k]; tx += lg.s; tz += lg.fx; sink += 0.25; } // 壊れた脚の側へがくっと沈む
+  c.crouchV = (c.crouchV ?? 0) + ((c.crouch || 0) - (c.crouchV ?? 0)) * Math.min(1, dt * 6);
+  b.position.y = 4.6 - c.crouchV - sink + w * 0.07 * Math.cos(ph * 2) + (1 - w) * 0.03 * Math.sin(t * 1.3);
+  b.rotation.x = w * 0.03 * Math.sin(ph) + 0.04 * tx; b.rotation.z = -0.04 * tz + w * 0.012 * Math.cos(ph * 2);
+  stPlace(e); e.g.updateMatrixWorld(true);
+  for (const k of MC_LEGS) { const L = c.L[k], lg = m.legs[k]; const q = lg.l.worldToLocal(new THREE.Vector3(L.p.x, L.p.y + MC.footY, L.p.z)); m.legIK(k, q); }
+  e.g.updateMatrixWorld(true); }
+function mcPush(e){ // 足は通り抜けられない（足の箱のまわりから押し出す）
+  for (const k of MC_LEGS) { const p = e.mc.L[k].p; if (P.pos[1] > p.y + 3.6) continue; const dx = P.pos[0] - p.x, dz = P.pos[2] - p.z, d = Math.hypot(dx, dz), r = 2.0 + PR; if (d < r) { const nx = d > 1e-3 ? dx / d : 1, nz = d > 1e-3 ? dz / d : 0; if (!hitAny(p.x + nx * r, P.pos[1], p.z + nz * r)) { P.pos[0] = p.x + nx * r; P.pos[2] = p.z + nz * r; } } } }
+
+/* ふだんの動き：距離を保ってうろつく（重く・ゆっくり・急に向きを変えない） */
+function mcAvoid(e, d){ const b = ST.bp; for (const [x, z, r] of mcPillars) { const dx = b.x - x, dz = b.z - z, dd = Math.hypot(dx, dz), R = r + 11; if (dd < R && dd > 1e-3) { const k = (R - dd) / R * 1.5; d.x += dx / dd * k; d.z += dz / dd * k; } } return d.setY(0).normalize(); }
+function mcMoveTick(e, dt){
+  const c = e.mc, b = ST.bp, {dir, dist} = stToMe(e); let want = dir.clone(), vT = 0;
+  if (c.idle > 0) { c.idle -= dt; vT = 0; }
+  else if (dist > MC.far) { want = dir.clone(); vT = MC.spd; }
+  else if (dist < MC.near) { want = dir.clone(); vT = -MC.back; } // 近すぎ：こちらを向いたまま後ずさり
+  else { if (!c.goal || (c.gT -= dt) <= 0 || Math.hypot(c.goal.x - b.x, c.goal.z - b.z) < 4) { const a = Math.random() * Math.PI * 2, r = Math.random() * MC.wanderR; c.goal = new THREE.Vector3(ST_C[0] + Math.cos(a) * r, 0, ST_C[2] + Math.sin(a) * r); c.gT = hmRnd(MC.wanderT); if (Math.random() < 0.35) c.idle = hmRnd(MC.idleT); }
+    want = new THREE.Vector3(c.goal.x - b.x, 0, c.goal.z - b.z); if (want.lengthSq() < 1e-4) want = dir.clone(); want.normalize(); vT = MC.spd; }
+  if (vT > 0) want = mcAvoid(e, want);
+  stFace(e, vT < 0 || c.idle > 0 ? dir : want, dt, MC.turn);
+  const f = mcFwd(e), al = vT > 0 ? Math.max(0, f.dot(want)) ** 2 : 1; vT *= al; // 向いてから歩く
+  c.v += Math.max(-MC.acc * dt, Math.min(MC.acc * dt, vT - c.v)); b.x += f.x * c.v * dt; b.z += f.z * c.v * dt; if (mcIn(b)) c.v *= 0.5; }
+
+/* 攻撃の部品 */
+function mcAimCannons(C, at, dt, sp){ for (const cn of C) { const loc = cn.parent.worldToLocal(at.clone()).sub(cn.position), yaw = Math.atan2(-loc.z, loc.x), pit = Math.max(-0.75, Math.min(0.5, Math.atan2(loc.y - 0.68, Math.hypot(loc.x, loc.z))));
+  const k = Math.min(1, dt * (sp || 1.2)); let dy = yaw - cn.rotation.y; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; cn.rotation.y += dy * k; cn.userData.turret.rotation.z += (pit - cn.userData.turret.rotation.z) * k; } }
+const mcMuzzle = cn => { cn.userData.muzzle.updateWorldMatrix(true, false); return cn.userData.muzzle.localToWorld(new THREE.Vector3(0.3, 0, 0)); };
+function mcGlow(e, k){ for (const cn of e.mdl.cannons) { const gl = cn.userData.glow; gl.material.opacity = Math.min(1, k) * (0.7 + 0.3 * Math.sin(now() * 30)); gl.scale.setScalar(0.15 + k * 0.45); } }
+function mcBladePose(e, side, o){ // 腕と刃を向ける。o：{u：手の向き（世界）, bd：刃の向き（世界）, ext}。刃の根元と先（世界）を返す
+  const m = e.mdl, arm = side > 0 ? m.armR : m.armL, bl = m.blades[side > 0 ? 0 : 1], hd = bl.parent, rest = new THREE.Vector3(1.6, -2.2, 0.9 * side).normalize();
+  const bq = m.body.getWorldQuaternion(new THREE.Quaternion()).invert(), ul = o.u.clone().normalize().applyQuaternion(bq); arm.quaternion.setFromUnitVectors(rest, ul);
+  arm.updateMatrixWorld(true); const hq = hd.getWorldQuaternion(new THREE.Quaternion()).invert(), bl2 = o.bd.clone().normalize().applyQuaternion(hq); bl.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), bl2); bl.userData.extend(o.ext); bl.updateMatrixWorld(true);
+  return [bl.localToWorld(new THREE.Vector3(0.4, 0, 0)), bl.localToWorld(new THREE.Vector3(2.4 + 3.9 * o.ext, 0, 0))]; }
+function mcBladeRest(e, dt){ const m = e.mdl, k = Math.min(1, dt * 3); for (const [arm, s] of [[m.armR, 1], [m.armL, -1]]) { const w = e.mc.walk, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), w * 0.08 * Math.sin(e.mc.ph * Math.PI * 2 + (s > 0 ? 0 : Math.PI))); arm.quaternion.slerp(q, k); }
+  for (const b of m.blades) { const r = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.15)); b.quaternion.slerp(r, k); const s = b.userData.blade.scale.x; b.userData.extend(s + (0.08 - s) * k); } } // ふだん：ブレードは収めて、腕は歩きに合わせて少し揺れる
+function mcSegDist(p1, q1, p2, q2){ // 2本の線分の最短距離
+  const d1 = q1.clone().sub(p1), d2 = q2.clone().sub(p2), r = p1.clone().sub(p2), a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(r); let s, t;
+  if (a < 1e-9 && e < 1e-9) return r.length(); if (a < 1e-9) { s = 0; t = Math.max(0, Math.min(1, f / e)); } else { const c = d1.dot(r); if (e < 1e-9) { t = 0; s = Math.max(0, Math.min(1, -c / a)); } else { const b = d1.dot(d2), dn = a * e - b * b; s = dn > 1e-9 ? Math.max(0, Math.min(1, (b * f - c * e) / dn)) : 0; t = (b * s + f) / e; if (t < 0) { t = 0; s = Math.max(0, Math.min(1, -c / a)); } else if (t > 1) { t = 1; s = Math.max(0, Math.min(1, (b - c) / a)); } } }
+  return p1.clone().addScaledVector(d1, s).distanceTo(p2.clone().addScaledVector(d2, t)); }
+function mcBladeHit(x, seg, dmg){ // 地面すれすれの刃（斜め斬りの振り下ろした後・足元払い）：前のフレームの刃から今の刃までを5つに分けて、床に映した刃と足元を比べる。足が MC.jumpH より上ならよけられる
+  if (x.hit || P.downUntil) { x.prev = seg; return; } const p0 = x.prev || seg; x.prev = seg; if (P.pos[1] - ST_C[1] > MC.jumpH) return;
+  const me = new THREE.Vector3(P.pos[0], 0, P.pos[2]);
+  for (let i = 0; i <= 4; i++) { const u = i / 4, a = p0[0].clone().lerp(seg[0], u).setY(0), b = p0[1].clone().lerp(seg[1], u).setY(0);
+    if (mcSegDist(a, b, me, me) < MC.bladeR + PR) { x.hit = 1; stHurt(dmg, false, new THREE.Vector3(P.pos[0] - ST.bp.x, 0, P.pos[2] - ST.bp.z).normalize()); return; } } }
+const mcDirYE = (e, yaw, el) => { const f = mcFwd(e).applyAxisAngle(mcUp, yaw); return new THREE.Vector3(f.x * Math.cos(el), Math.sin(el), f.z * Math.cos(el)); }; // メカの前から yaw（左回り＋）・仰角 el の向き
+const mcSm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+function mcSide(e){ const {dir} = stToMe(e), f = mcFwd(e); return f.x * dir.z - f.z * dir.x > 0 ? 1 : -1; } // プレイヤーがいる側（+1＝右：+z 側の腕）
+
+/* 攻撃1 踏みつけ：前脚で1歩ずつ。体は走るより速く追ってくる。上げる → 足元を追う（赤い印）→ 印が止まる → ゆっくり踏み下ろす → 波動 */
+function mcStomp(e, x, dt){ const c = e.mc, o = MC, b = ST.bp;
+  if (!x.s) { x.s = {i:0, t:0, ph:'up', k:mcSide(e) > 0 ? 'FR' : 'FL'}; stSnd('wind'); }
+  const s = x.s, k = s.k, L = c.L[k]; c.res = k; s.t += dt;
+  const me = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), {dir} = stToMe(e);
+  if (s.ph === 'up' || s.ph === 'trk') { s.tg = me.clone(); mcIn(s.tg, 3); if (!s.mk) s.mk = hmMark(o.stR); s.mk.m.position.set(s.tg.x, ST_C[1] + 0.04, s.tg.z); }
+  const h = mcHome(e, k, 0), want = new THREE.Vector3(s.tg.x - h.x, 0, s.tg.z - h.z), dd = want.length(), vmax = s.ph === 'down' || s.ph === 'rec' ? 2 : o.stSpd; // 体：踏む脚の置き場所が印に来るように、走るより速く寄る
+  c.drift = c.drift || new THREE.Vector3(); const dv = want.clone().setLength(Math.min(vmax, dd * 3)).sub(c.drift), am = o.stAcc * dt; if (dv.length() > am) dv.setLength(am); c.drift.add(dv); b.x += c.drift.x * dt; b.z += c.drift.z * dt; mcIn(b);
+  stFace(e, dir, dt, o.stTurn); c.v = 0;
+  const top = new THREE.Vector3(s.tg.x, ST_C[1] + o.stH, s.tg.z);
+  if (s.ph === 'up') { if (!s.from) s.from = L.p.clone(); L.p.lerpVectors(s.from, top, mcSm(s.t / o.stUp)); if (s.t >= o.stUp) { s.ph = 'trk'; s.t = 0; } }
+  else if (s.ph === 'trk') { L.p.lerp(top, Math.min(1, dt * 10)); if (s.t >= o.stTrk) { s.ph = 'lock'; s.t = 0; s.mk.m.children.forEach(q => q.material.color.set('#ff1a1a')); } }
+  else if (s.ph === 'lock') { L.p.lerp(top, Math.min(1, dt * 10)); if (s.t >= o.stLock) { s.ph = 'down'; s.t = 0; s.p0 = L.p.clone(); stSnd('swing'); } }
+  else if (s.ph === 'down') { const u = Math.min(1, s.t / o.stDown), q = u * u * u, w = Math.min(1, u * 3); L.p.set(s.p0.x + (s.tg.x - s.p0.x) * w, s.p0.y + (ST_C[1] - s.p0.y) * q, s.p0.z + (s.tg.z - s.p0.z) * w); // だんだん速く落ちる
+    if (u >= 1) { L.p.y = ST_C[1]; stFxRm(s.mk); s.mk = null; const at = new THREE.Vector3(L.p.x, ST_C[1], L.p.z); mcLand(e, k, at, true); hmWaveRing(at, o.stWave);
+      if (!P.downUntil && Math.hypot(P.pos[0] - at.x, P.pos[2] - at.z) < o.stR + PR && P.pos[1] - ST_C[1] < 3.5) stHurt(o.stDmg, true, new THREE.Vector3(P.pos[0] - at.x, 0, P.pos[2] - at.z).normalize());
+      s.ph = 'rec'; s.t = 0; x.n = (x.n || 0) + 1; } }
+  else if (s.ph === 'rec' && s.t >= o.stRec) { s.i++; s.t = 0; s.from = null; if (s.i >= o.stN) { c.res = null; return true; } s.ph = 'up'; s.k = k === 'FR' ? 'FL' : 'FR'; c.res = s.k; stSnd('wind'); } // 次は反対の前脚
+  return false; }
+/* 攻撃2 ブレード：斜め斬り（横の上から斜めに振り下ろして、足元を払う）・足元払い（低く構えて水平に薙ぐ）＝どちらもジャンプでよける */
+function mcSlash(e, x, dt){ const c = e.mc, o = MC, T1 = o.slWind, T2 = T1 + o.slSwing; c.v = 0; if (!x.s) { x.s = 1; x.sd = mcSide(e); stSnd('merge'); } const sd = x.sd;
+  if (x.t < T1) stFace(e, stToMe(e).dir, dt, MC.turn);
+  let yaw, el, ext; if (x.t < T1) { const u = mcSm(x.t / T1); yaw = -sd * 1.55 * u; el = 0.95 * u; ext = 0.08 + (o.slExt - 0.08) * u; c.crouch = 0.3 * u; } // 構え：刃を伸ばして横の上へ振り上げる
+  else if (x.t < T2) { const u = (x.t - T1) / o.slSwing; if (u < 0.35) { const v = mcSm(u / 0.35); yaw = -sd * (1.55 - 0.75 * v); el = 0.95 - 1.03 * v; } else { const v = mcSm((u - 0.35) / 0.65); yaw = -sd * (0.8 - 1.7 * v); el = -0.08; } ext = o.slExt; c.crouch = 0.3 + (o.crouch - 0.3) * mcSm(u * 2); if (!x.sw) { x.sw = 1; stSnd('swing'); } }
+  else { const u = mcSm((x.t - T2) / o.slRec); yaw = sd * 0.9 * (1 - u); el = -0.08 * (1 - u); ext = o.slExt * (1 - u) + 0.08 * u; c.crouch = o.crouch * (1 - u); }
+  const seg = mcBladePose(e, sd, {u:mcDirYE(e, yaw * 0.7, el > 0 ? 0.2 + el * 0.6 : -1.1), bd:mcDirYE(e, yaw, el), ext});
+  if (x.t >= T1 && x.t < T2 && el < 0) mcBladeHit(x, seg, o.slDmg); else x.prev = seg;
+  if (x.t >= T2 + o.slRec) { c.crouch = 0; return true; } return false; }
+function mcLow(e, x, dt){ const c = e.mc, o = MC, T1 = o.lwWind, T2 = T1 + o.lwSwing; c.v = 0; if (!x.s) { x.s = 1; x.sd = mcSide(e); stSnd('merge'); } const sd = x.sd;
+  if (x.t < T1) stFace(e, stToMe(e).dir, dt, MC.turn);
+  let yaw, ext; const el = -0.05; if (x.t < T1) { const u = mcSm(x.t / T1); yaw = -sd * 1.75 * u; ext = 0.08 + (o.lwExt - 0.08) * u; c.crouch = o.crouch * u; } // 構え：低く沈んで、刃を横に寝かせる
+  else if (x.t < T2) { const u = mcSm((x.t - T1) / o.lwSwing); yaw = -sd * (1.75 - 3.5 * u); ext = o.lwExt; c.crouch = o.crouch; if (!x.sw) { x.sw = 1; stSnd('spin'); } }
+  else { const u = mcSm((x.t - T2) / o.lwRec); yaw = sd * 1.75 * (1 - u); ext = o.lwExt * (1 - u) + 0.08 * u; c.crouch = o.crouch * (1 - u); }
+  const seg = mcBladePose(e, sd, {u:mcDirYE(e, yaw * 0.6, -1.15), bd:mcDirYE(e, yaw, el), ext}); if (x.t >= T1 && x.t < T2) mcBladeHit(x, seg, o.lwDmg); else x.prev = seg;
+  if (x.t >= T2 + o.lwRec) { c.crouch = 0; return true; } return false; }
+/* 攻撃3 大振り：両腕の刃を長く伸ばして、前から左右へ大きく振り払う。床の範囲（赤）の外へ離れればよける（ジャンプではよけられない） */
+const MC_SECT_M = new THREE.MeshBasicMaterial({color:'#ff3b5c', transparent:true, opacity:0.22, side:THREE.DoubleSide, depthWrite:false});
+function mcSpin(e, x, dt){ const c = e.mc, o = MC, T1 = o.spWind, T2 = T1 + o.spSwing; c.v = 0;
+  if (!x.s) { x.s = 1; stSnd('merge'); const a = Math.atan2(-e.faceV.z, e.faceV.x), sect = (r0, op) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, o.spR, 64, 1, a - o.spAng, 2 * o.spAng), op < 0.5 ? MC_SECT_M.clone() : new THREE.MeshBasicMaterial({color:'#ff3b5c', transparent:true, opacity:op, side:THREE.DoubleSide, depthWrite:false})); m.rotation.x = -Math.PI / 2; m.position.set(ST.bp.x, ST_C[1] + 0.05, ST.bp.z); return m; };
+    x.ar = sect(0.5, 0.22); x.f = stFx(x.ar, 0); x.fe = stFx(sect(o.spR - 0.35, 0.9), 0); }
+  let yaw, ext; if (x.t < T1) { const u = mcSm(x.t / T1); yaw = 0.15 * u; ext = 0.08 + (o.spExt - 0.08) * u; x.ar.material.opacity = 0.12 + 0.2 * u * (0.7 + 0.3 * Math.sin(x.t * 14)); } // 構え：刃を前で交差させて伸ばす（床に範囲）
+  else if (x.t < T2) { const u = mcSm((x.t - T1) / o.spSwing); yaw = 0.15 + (o.spAng - 0.15) * u; ext = o.spExt; if (!x.sw) { x.sw = 1; stSnd('spin'); } }
+  else { const u = mcSm((x.t - T2) / o.spRec); yaw = o.spAng * (1 - u); ext = o.spExt * (1 - u) + 0.08 * u; if (x.f) { stFxRm(x.f); stFxRm(x.fe); x.f = null; } }
+  for (const sd of [1, -1]) { const y = -sd * yaw; mcBladePose(e, sd, {u:mcDirYE(e, y * 0.8, -0.55), bd:mcDirYE(e, y, -0.16), ext}); }
+  if (x.t >= T1 && x.t < T2 && !x.hit && !P.downUntil) { const v = new THREE.Vector3(P.pos[0] - ST.bp.x, 0, P.pos[2] - ST.bp.z), d = v.length(), f = mcFwd(e); // 範囲の中で、刃が通った角度ならダメージ（高さは関係なし）
+    if (d <= o.spR + PR && P.pos[1] - ST_C[1] < 6) { const ang = Math.acos(Math.max(-1, Math.min(1, v.clone().normalize().dot(f)))), cur = 0.15 + (o.spAng - 0.15) * mcSm((x.t - T1) / o.spSwing); if (ang <= cur + 0.05) { x.hit = 1; stHurt(o.spDmg, false, v.normalize()); } } }
+  if (x.t >= T2 + o.spRec) { if (x.f) { stFxRm(x.f); stFxRm(x.fe); x.f = null; } return true; } return false; }
+/* 攻撃4 爆発弾：魔導砲2門が光って、プレイヤーの左右へ大きな爆発弾（HAMMO-1 の大型弾より大きく強い） */
+function mcShell(e, x, dt){ const c = e.mc, o = MC, C = e.mdl.cannons; c.v = 0; stFace(e, stToMe(e).dir, dt, MC.turn);
+  if (!x.s) { x.s = 1; x.once = {}; stSnd('merge'); }
+  if (x.t < o.shWind - o.shLock) { const me = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), d = me.clone().sub(ST.bp).setY(0).normalize(), l = new THREE.Vector3(-d.z, 0, d.x); x.tg = [me.clone().addScaledVector(l, o.shOff), me.clone().addScaledVector(l, -o.shOff)]; if (mcMuzzle(C[0]).distanceTo(x.tg[0]) > mcMuzzle(C[0]).distanceTo(x.tg[1])) x.tg.reverse(); }
+  C.forEach((cn, i) => mcAimCannons([cn], x.tg[i].clone().setY(ST_C[1] + 2), dt, 3));
+  if (!x.f) { mcGlow(e, Math.min(1, x.t / o.shWind)); if ((x.ws = (x.ws || 0) - dt) <= 0) { x.ws = 0.5; stSnd('merge'); } }
+  if (!x.f && x.t >= o.shWind) { x.f = 1; mcGlow(e, 0); C.forEach((cn, i) => { const at = mcMuzzle(cn), mk = hmMark(o.shR); mk.m.position.set(x.tg[i].x, ST_C[1] + 0.04, x.tg[i].z); hmShell(at, x.tg[i].clone(), {spd:o.shSpd, r:o.shShell, R:o.shR, dmg:o.shDmg, fall:o.shFall, tr:0.6, once:x.once}, mk); hmFlash(at, 2.2, '#ffb060'); }); stSnd('big'); mcShake(e, ST.bp, 1); }
+  return x.t >= o.shWind + o.shRec; }
+/* 攻撃5 レーザー：魔導砲2門が長く溜めて（砲口が強く光る・予告の細い線・音がだんだん速く）、プレイヤーの少し後ろから照射し、走るより速く追ってくる。1本100。ロールの無敵でしかよけられない */
+const MC_LZ_G = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true);
+function mcLaser(e, x, dt){ const c = e.mc, o = MC, C = e.mdl.cannons; c.v = 0;
+  if (!x.s) { x.s = 1; c.lzAt = now(); stSnd('merge'); x.used = [0, 0]; x.beams = C.map(() => { const g = new THREE.Group(), core = new THREE.Mesh(MC_LZ_G, new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:0, depthWrite:false})), gl = new THREE.Mesh(MC_LZ_G, new THREE.MeshBasicMaterial({color:'#5ad8ff', transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending})); g.add(core, gl); return {g, core, gl, f:stFx(g, 0)}; }); }
+  const me = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), away = me.clone().sub(ST.bp).setY(0).normalize();
+  if (x.t < o.lzWind) { stFace(e, stToMe(e).dir, dt, MC.turn); x.B = me.clone().addScaledVector(away, o.lzBack); mcIn(x.B, 1); const k = x.t / o.lzWind; mcGlow(e, 0.4 + 1.6 * k); if ((x.ws = (x.ws || 0) - dt) <= 0) { x.ws = Math.max(0.12, 0.5 - k * 0.38); stSnd(k > 0.75 ? 'beam' : 'merge'); } } // 溜め：だんだん強く光って音が速くなる
+  else if (x.t < o.lzWind + o.lzFire) { if (!x.fire) { x.fire = 1; stSnd('big'); mcShake(e, ST.bp, 1.5); }
+    if (!x.pass) { const v = me.clone().sub(x.B).setY(0), d = v.length(); if (d > 1e-3) x.vel = v.setLength(o.lzSpd); } // プレイヤーへ追う（当たったら・よけられたら、そのまま通り過ぎる）
+    if (!x.vel) x.vel = away.clone().multiplyScalar(-o.lzSpd); x.B.addScaledVector(x.vel, dt); mcIn(x.B, 1); mcGlow(e, 1.4); }
+  else mcGlow(e, Math.max(0, 1 - (x.t - o.lzWind - o.lzFire) * 2));
+  C.forEach(cn => mcAimCannons([cn], x.B.clone(), dt, x.t < o.lzWind ? 2 : 8));
+  const fire = x.t >= o.lzWind && x.t < o.lzWind + o.lzFire, pre = x.t < o.lzWind, k = pre ? x.t / o.lzWind : 1;
+  x.beams.forEach((bm, i) => { const a = mcMuzzle(C[i]), d = x.B.clone().sub(a), L = d.length(); bm.g.position.copy(a).addScaledVector(d, 0.5); bm.g.quaternion.setFromUnitVectors(mcUp, d.normalize());
+    if (pre) { const fl = Math.sin(x.t * (10 + k * 30)) > 0 ? 1 : 0.4; bm.core.scale.set(0.05, L, 0.05); bm.gl.scale.set(0.12 + k * 0.1, L, 0.12 + k * 0.1); bm.core.material.opacity = 0.5 * fl * k; bm.gl.material.opacity = 0.25 * fl * k; } // 予告の細い線（点滅）
+    else if (fire) { const w = o.lzR * (0.9 + 0.1 * Math.sin(x.t * 50)); bm.core.scale.set(w * 0.45, L, w * 0.45); bm.gl.scale.set(w * 1.3, L, w * 1.3); bm.core.material.opacity = 0.95; bm.gl.material.opacity = 0.55;
+      if (!x.used[i] && !P.downUntil) { const lo = new THREE.Vector3(P.pos[0], P.pos[1] + PR, P.pos[2]), hi = new THREE.Vector3(P.pos[0], P.pos[1] + PH - PR, P.pos[2]); if (mcSegDist(a, x.B, lo, hi) < o.lzR + PR) { x.used[i] = 1; x.pass = 1; const h0 = P.hp; stHurt(o.lzDmg, false, away); x.dealt = (x.dealt || 0) + (h0 - P.hp); } } } // 1本につき1回（ロールの無敵中に通り過ぎれば、そのまま当たらない）
+    else { bm.core.material.opacity *= 0.8; bm.gl.material.opacity *= 0.8; } });
+  if (fire && (x.sp = (x.sp || 0) - dt) <= 0) { x.sp = 0.05; spark(x.B.clone().setY(ST_C[1] + 0.2)); }
+  if (x.t >= o.lzWind + o.lzFire + o.lzRec) { for (const bm of x.beams) stFxRm(bm.f); x.beams = []; mcGlow(e, 0); return true; } return false; }
+const MC_DO = {mstomp:mcStomp, mslash:mcSlash, mlow:mcLow, mspin:mcSpin, mshell:mcShell, mlaser:mcLaser};
+function mcLaserOk(e){ return now() - ST.fightAt >= MC.lzFirst && now() - e.mc.lzAt >= MC.lzGap; } // 開始15秒は撃たない・15秒に1回まで（作者指定：絶対）
+function mcPick(e, L){ const c = e.mc, {dist} = stToMe(e);
+  let w = dist < 14 ? {mstomp:3, mslash:2, mlow:2, mspin:2, mshell:0.5} : dist < 26 ? {mstomp:2.5, mslash:1, mlow:1, mspin:2, mshell:2} : {mstomp:2, mshell:3, mspin:0.5};
+  w.mlaser = mcLaserOk(e) ? 3 : 0; if (L) { const v = {}; for (const k of L) v[k] = k === 'mlaser' ? (mcLaserOk(e) ? 1 : 0) : 1; w = v; }
+  let keys = Object.keys(w).filter(k => w[k] > 0); if (keys.length > 1) keys = keys.filter(k => k !== c.lastK); if (!keys.length) return null; return stWeighted(keys.map(k => [k, w[k]])); }
+function mcStart(e, k){ e = e || ST.boss; if (!e || !e.mc || e.mc.act) return null; if (k === 'mlaser' && !mcLaserOk(e)) return null; e.mc.act = {k, t:0}; e.mc.lastK = k; e.mc.idle = 0; e.mc.v = 0; return e.mc.act; }
+function mcEndAct(e){ const c = e.mc; if (!c || !c.act) return; const x = c.act; if (x.s && x.s.mk) stFxRm(x.s.mk); if (x.f) stFxRm(x.f); if (x.fe) stFxRm(x.fe); if (x.beams) for (const bm of x.beams) stFxRm(bm.f); c.act = null; c.res = null; c.drift = null; c.crouch = 0; mcGlow(e, 0); }
+
+/* 毎フレーム */
+function mcTick(e, dt, t, k){
+  const c = e.mc || (e.mc = mcNew(e)), m = e.mdl; dt *= k; mcSettle(e); stTrackMe(dt);
+  const a0 = Math.atan2(e.faceV.z, e.faceV.x);
+  if (c.act) { c.act.t += dt; if (MC_DO[c.act.k](e, c.act, dt)) { mcEndAct(e); c.cd = hmRnd(MC.cd); } }
+  else { if (c.drift) { c.drift.multiplyScalar(Math.exp(-dt * 4)); if (c.drift.length() < 0.05) c.drift = null; } mcMoveTick(e, dt); mcBladeRest(e, dt);
+    if (!ST.mcQuiet && (c.cd -= dt) <= 0) { const L = (ST.only || []).filter(q => q in MC_ATK_JP), q = mcPick(e, L.length ? L : null); if (q) mcStart(e, q); else c.cd = 0.5; } }
+  let da = Math.atan2(e.faceV.z, e.faceV.x) - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; c.turnV = dt > 0 ? -da / dt : 0; // 向きの変わる速さ（足の置き場所の先読みに使う）
+  mcGaitTick(e, dt, c.act && c.act.k === 'mstomp' ? MC.stGait : MC.stepT); mcLegsTick(e, dt, t); mcPush(e);
+  if (!c.act || (c.act.k !== 'mshell' && c.act.k !== 'mlaser')) mcAimCannons(m.cannons, stChest(), dt, 0.9); // 魔導砲はいつもプレイヤーの方をゆっくり向く
+  m.pilot.head.rotation.y = 0.5 * Math.sin(t * 0.6); m.pilot.head.rotation.z = 0.12 * Math.sin(t * 0.9 + 1); // 操縦者は少し頭を動かす
+  for (const kk of MC_LEGS) { const h = m.halo[kk], on = c.last === kk && !c.J[kk].broken, lg = m.legs[kk]; h.visible = on;
+    if (on) { const a = Math.max(0, 1 - (now() - (c.lastAt || 0)) / 0.4); h.material.opacity = 0.18 + 0.1 * Math.sin(t * 5) + 0.35 * a; h.scale.setScalar(1 + 0.08 * Math.sin(t * 5) + 0.2 * a); } // 最後に当てた接合部：光る輪郭
+    if (!c.J[kk].broken) { for (const q of lg.mats) q.emissive.set(on ? '#7a5600' : '#2a1e00'); }
+    else if ((c.J[kk].sm = (c.J[kk].sm || 0) - dt) <= 0) { c.J[kk].sm = 0.12 + Math.random() * 0.15; const at = lg.knee.getWorldPosition(new THREE.Vector3()); if (Math.random() < 0.35) spark(at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2, 0, (Math.random() - 0.5) * 2)));
+      const s = new THREE.Mesh(orbGeo, new THREE.MeshLambertMaterial({color:'#3a3630', transparent:true, opacity:0.5, depthWrite:false})), r0 = 0.6 + Math.random() * 0.4; s.position.copy(at); s.scale.setScalar(r0); stFx(s, 1.6, (F, d) => { s.position.y += d * 2.5; s.scale.setScalar(r0 * (1 + F.t)); s.material.opacity = 0.5 * (1 - F.t / 1.6); }); } } // 壊れた接合部：煙と火花
+  if (c.shake > 0.0005) { P.tilt += (Math.random() - 0.5) * c.shake * 2; c.shake *= Math.exp(-dt * 7); } // 画面の揺れ（近いほど強い）
+}
+window.mech = {fight(){ if (!ST.on) stStart(); ST.prac = true; ST.only = null; stFight(ST_CH.findIndex(c => c.boss === 'mech')); ST.mcQuiet = true; return '巨大メカ戦（練習あつかい・攻撃しない。mech.auto() で攻撃の流れを動かす）'; },
+  auto(on = true){ ST.mcQuiet = !on; return on ? '攻撃の流れを動かす' : '止めた'; },
+  stomp:() => mcStart(ST.boss, 'mstomp') ? 'ok' : '巨大メカ戦の中で、攻撃していない時に', slash:() => mcStart(ST.boss, 'mslash') ? 'ok' : '巨大メカ戦の中で、攻撃していない時に', low:() => mcStart(ST.boss, 'mlow') ? 'ok' : '巨大メカ戦の中で、攻撃していない時に',
+  spin:() => mcStart(ST.boss, 'mspin') ? 'ok' : '巨大メカ戦の中で、攻撃していない時に', shell:() => mcStart(ST.boss, 'mshell') ? 'ok' : '巨大メカ戦の中で、攻撃していない時に', laser:() => mcStart(ST.boss, 'mlaser') ? 'ok' : '巨大メカ戦の中で、攻撃していない時に（開始15秒・前のレーザーから15秒は撃てない）',
+  get busy(){ return !!(ST.boss && ST.boss.mc && ST.boss.mc.act); }, MC};
+if (window.mapDbg) window.mapDbg.mech = window.mech;
+
 /* ---------- 戦い ---------- */
 function stFight(ci){
   const ch = ST_CH[ci], cfg = ST_BOSS[ch.boss]; ST.ch = ci;
   for (const k in ST.bosses) { ST.bosses[k].on = false; ST.bosses[k].g.visible = false; }
-  if ((ST.waste ? 'waste' : ST.sky ? 'sky' : !!ST.cliff) !== stArenaKind(ch.boss)) stArena(stArenaKind(ch.boss)); P.frzUntil = 0; ST.fell = 0;
+  if ((ST.mech ? 'mech' : ST.waste ? 'waste' : ST.sky ? 'sky' : !!ST.cliff) !== stArenaKind(ch.boss)) stArena(stArenaKind(ch.boss)); P.frzUntil = 0; ST.fell = 0;
   const e = stBossMake(ch.boss); resetEnemy(e); e.on = true; e.g.visible = true; e.g.scale.setScalar(1); e.hpK = cfg.hp / BOT_HP; e.hp = BOT_HP; e.armor = 0;
   stArmsBack(e.mdl); P.gslowUntil = 0; P.kuG = 0; // 投げたままのハンマーを手に戻す
   e.ai = {cd:2.2, act:null, ph:1, n:0, last:'', sd:1}; e.faceV = new THREE.Vector3(0, 0, 1); e.mdl.eye.color.setHex(e.mdl.eye0); e.spinA = 0; e.ai.used = new Set(); stSheathe(e.mdl, 0); stAnim(e.mdl, ST_POSE.idle, 1, Infinity); if (ch.boss === 'hourglass') hgPose(e); if (ch.boss === 'ifrit') { ifPrep(e); e.ifr = null; } /* 登場の時から宙に浮かせる（床に埋まらない） */
@@ -9261,14 +9682,15 @@ function stFight(ci){
   if (ch.boss === 'hammo') hmReady(e);
   if (ch.boss === 'shadow') sdReady(e);
   if (ch.boss === 'barteus') btReady(e);
+  if (ch.boss === 'mech') mcReady(e);
   ST.boss = e; ST.kb = null; ST.kuReq = null; stClear(); stApplyDeck(); toSpawn(); stPlaceMe();
   P.downUntil = 0; P.undyingUsed = 0; P.phoenixUsed = 0; P.hp = S.maxHp; P.ammo = S.mag; P.charges = S.charges; P.cdT = 0; // ロールは満タンで始まる
   ST.st = 'fight'; ST.fightAt = now(); stRender(); lock(); note(cfg.n + ' が現れた！');
 }
-function stPlaceMe(){ P.pos = [...(ST.waste ? BT_START : ST.sky ? HM_START : ST.cliff ? WY_START : ST_PSTART)]; P.vel = [0, 0, 0]; P.yaw = 0; P.pitch = 0; }
+function stPlaceMe(){ P.pos = [...(ST.mech ? MC_START : ST.waste ? BT_START : ST.sky ? HM_START : ST.cliff ? WY_START : ST_PSTART)]; P.vel = [0, 0, 0]; P.yaw = 0; P.pitch = 0; }
 function stArmsBack(m){ // 武器を元に戻す：投げたままのハンマーを手に・引っこめたままの剣の刃を出す
   const h = m.hamHome; if (h && m.hammer.parent !== h.par) { h.par.attach(m.hammer); m.hammer.position.copy(h.p); } m.thrown = 0; m.hroll = 0; if (h) m.hammer.quaternion.copy(h.q); if (m.bladeL) { stSheathe(m, 0); stGtSplit(m, 1); } }
-function stEndFight(){ ST.inf = null; if (ST.boss) { hmStop(ST.boss); btStop(ST.boss); } P.frzUntil = 0; const e = ST.boss, hw = document.getElementById('hgweak'); if (hw) hw.style.display = 'none'; if (e) { stArmsBack(e.mdl); e.on = false; e.g.visible = false; e.ai = null; } ST.boss = null; stClear(); stBarEl.style.display = 'none'; }
+function stEndFight(){ ST.inf = null; if (ST.boss) { hmStop(ST.boss); btStop(ST.boss); if (ST.boss.mc) mcEndAct(ST.boss); } P.frzUntil = 0; const e = ST.boss, hw = document.getElementById('hgweak'); if (hw) hw.style.display = 'none'; if (e) { stArmsBack(e.mdl); e.on = false; e.g.visible = false; e.ai = null; } ST.boss = null; stClear(); stBarEl.style.display = 'none'; }
 function stWin(){
   if (ST.prac) { const time = now() - ST.fightAt; stEndFight(); ST.res = {win:true, prac:true, time}; ST.st = 'result'; if (locked()) document.exitPointerLock(); stRender(); return; } // 練習：報酬なし・セーブしない
   const ch = ST_CH[ST.ch], cfg = ST_BOSS[ch.boss], first = !(SV.clears[ch.boss] > 0), time = now() - ST.fightAt;
@@ -9290,7 +9712,7 @@ function stFightTick(dt, t){
   e.free = false; e.kv = [0, 0, 0]; e.pull = null; // ボスは吹き飛ばない・引き寄せられない
   if (e.ai.ph === 1 && e.stKind === 'shade' && e.hp <= BOT_HP * ST_RAGE) { /* 怒りは影の忍だけ（2026-12-11 ユーザー指定） */ e.ai.ph = 2; e.mdl.eye.color.set('#ff3b3b'); note(ST_BOSS[e.stKind].n + ' が怒った！'); }
   const k = t < e.stunUntil ? 0 : t < e.slowUntil ? e.slowF : 1, prev = ST.bp.clone();
-  if (t > ST.fightAt + 1.2 || e.stKind === 'wyvern' || e.stKind === 'hammo' || e.stKind === 'barteus') (({golem:glTick, hourglass:hgTick, ifrit:ifTick, wyvern:wyTick, hammo:hmTick, shadow:sdTick, barteus:btTick})[e.stKind] || shTick)(e, dt, t, k); glKbTick(dt);
+  if (t > ST.fightAt + 1.2 || e.stKind === 'wyvern' || e.stKind === 'hammo' || e.stKind === 'barteus' || e.stKind === 'mech') (({golem:glTick, hourglass:hgTick, ifrit:ifTick, wyvern:wyTick, hammo:hmTick, shadow:sdTick, barteus:btTick, mech:mcTick})[e.stKind] || shTick)(e, dt, t, k); glKbTick(dt);
   e.vel.copy(ST.bp).sub(prev).divideScalar(Math.max(dt, 1e-4)); e.pos.copy(ST.bp); e.g.position.copy(e.pos);
   const f = e.faceV || new THREE.Vector3(1, 0, 0); e.g.rotation.y = Math.atan2(-f.z, f.x) + (e.spinA || 0);
   { const r = 0.32 * e.sz + PR, dx = P.pos[0] - e.pos.x, dz = P.pos[2] - e.pos.z, d = Math.hypot(dx, dz); // ボスの体はすり抜けられない
@@ -9325,7 +9747,7 @@ document.head.appendChild(stCss);
 function stBar(e){
   const cfg = ST_BOSS[e.stKind], p = Math.max(0, e.hp / BOT_HP);
   stBarEl.style.display = 'block';
-  stBarEl.innerHTML = `<div class="bn" style="color:${cfg.col}">${cfg.n}${stRage(e) ? '　<span style="color:#ff5a5a">怒り</span>' : ''}</div><div class="bg"><i style="width:${(p * 100).toFixed(1)}%"></i></div>${e.stKind === 'barteus' ? btBar(e) : ''}<div class="bs">${Math.ceil(p * cfg.hp)} / ${cfg.hp}　${e.hb.lastChild.textContent || ''}${e.hg ? hgBar(e) : ''}${e.stKind === 'ifrit' ? ifBar() : ''}${e.stKind === 'wyvern' ? wyBar(e) : ''}</div>`;
+  stBarEl.innerHTML = `<div class="bn" style="color:${cfg.col}">${cfg.n}${stRage(e) ? '　<span style="color:#ff5a5a">怒り</span>' : ''}</div><div class="bg"><i style="width:${(p * 100).toFixed(1)}%"></i></div>${e.stKind === 'barteus' ? btBar(e) : ''}<div class="bs">${Math.ceil(p * cfg.hp)} / ${cfg.hp}　${e.hb.lastChild.textContent || ''}${e.hg ? hgBar(e) : ''}${e.stKind === 'ifrit' ? ifBar() : ''}${e.stKind === 'wyvern' ? wyBar(e) : ''}</div>${e.stKind === 'mech' ? mcBar(e) : ''}`;
 }
 const stCardBox = (id, cls, extra) => { const c = stCard(id); return `<div class="cd ${cls || ''}"><b>${c.n}</b> ${stRar(c)}<div class="sx">${c.fx || ''}</div><ul>${modLines(c, 1)}</ul>${extra || ''}</div>`; };
 const stUnlocked = i => ST_TRIAL || i === 0 || (SV.clears[ST_CH[i - 1].boss] || 0) > 0;
@@ -9356,7 +9778,7 @@ function stView(){
     btn:[['reroll', `品を入れ替える（${ST_REROLL}G）`], ['back', 'もどる', 'go']]};
   // 出撃画面
   const ci = Math.max(0, Math.min(ST_CH.length - 1, ST.sel || 0)), ch = ST_CH[ci], cfg = ST_BOSS[ch.boss], n = SV.clears[ch.boss] || 0;
-  const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = ({golem:GL_ATK_JP, hourglass:HG_ATK_JP, ifrit:IF_ATK_JP, wyvern:WY_ATK_JP, hammo:HM_ATK_JP, shadow:SD_ATK_JP, barteus:BT_ATK_JP})[cfg.model] || ST_ATK_JP;
+  const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = ({golem:GL_ATK_JP, hourglass:HG_ATK_JP, ifrit:IF_ATK_JP, wyvern:WY_ATK_JP, hammo:HM_ATK_JP, shadow:SD_ATK_JP, barteus:BT_ATK_JP, mech:MC_ATK_JP})[cfg.model] || ST_ATK_JP;
   return {h:`出撃 <small>所持 ${SV.gold}G</small>`, body:`<div class="bb" style="justify-content:flex-start;margin:0 0 6px">${tabs}</div>
     <div class="ch"><div><b style="color:${cfg.col};font-size:18px">${cfg.n}</b><div class="sx">${ch.t}・体力 ${cfg.hp}・${n ? `撃破 ${n}回・最速 ${SV.best[ch.boss]}秒・周回の報酬 ${cfg.gold[1]}G${ST_NOCARD ? '' : `＋カード${cfg.cards[1]}枚`}` : `初撃破の報酬 ${cfg.gold[0]}G${ST_NOCARD ? '' : `＋カード${cfg.cards[0]}枚`}`}${(SV.deaths || {})[ch.boss] ? `・敗北 ${SV.deaths[ch.boss]}回（最高で残り ${Math.ceil(((SV.bestLeft || {})[ch.boss] ?? 1) * 100)}%）` : ''}</div>
       <div class="sx" style="margin-top:4px">予告の色：<b style="color:${ST_TONE.roll}">赤</b> ロール・移動でかわす　<b style="color:${ST_TONE.jump}">オレンジ</b> ジャンプでかわす　<b style="color:${ST_TONE.cast}">紫</b> 詠唱していなければ当たらない</div></div></div>
@@ -9426,7 +9848,7 @@ function stTick(dt){ // simStep から毎フレーム
   const t = now();
   if (ST.st === 'fight') stFightTick(dt, t);
   else { if (!menuOpen) { if (locked()) document.exitPointerLock(); $('#paused').hidden = true; } if (P.downUntil) { P.downUntil = 0; P.hp = S.maxHp; stPlaceMe(); } }
-  stFxTick(dt); hmBarTick(); btBarTick();
+  stFxTick(dt); hmBarTick(); btBarTick(); mcBarTick();
   if (P.pos[1] < (ST.cliff && ST.st !== 'fight' ? ST_C[1] - WY.kill : -10)) stPlaceMe(); // 念のため（戦いの外で崖から落ちた時も）
 }
 function stStart(){
@@ -9456,7 +9878,7 @@ function stStop(keepArena){
   active.clear(); order.length = 0;
   for (const id of sv.order) if (stCard(id)) { active.set(id, (active.get(id) || 0) + 1); order.push(id); }
   recalc();
-  stGroup.visible = false; wyGroup.visible = false; hmGroup.visible = false; btGroup.visible = false; ST.cliff = false; ST.sky = false; ST.waste = false; if (ST.bg0) { scene.background = ST.bg0; ST.bg0 = null; }
+  stGroup.visible = false; wyGroup.visible = false; hmGroup.visible = false; btGroup.visible = false; mcGroup.visible = false; ST.cliff = false; ST.sky = false; ST.waste = false; ST.mech = false; if (ST.bg0) { scene.background = ST.bg0; ST.bg0 = null; }
   target.on = sv.tOn && !NET.on; bots.forEach((b, i) => { b.on = sv.bots[i] && !NET.on; }); ally.on = sv.ally && !NET.on;
   if (!keepArena) loadArena(-1); else if (arena === -1 && !boxes.includes(trainBoxes[0])) loadArena(-1); else { trainGroup.visible = arena < 0; }
   if (menuOpen) renderMenu();
