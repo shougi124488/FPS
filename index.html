@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 00:25 · 61eb2cd</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 00:25 · 1c88c58</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,8 +4376,9 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-18a', d:'12月18日', items:[
+    '断罪の騎士グラディオン：ハイパービームの予告の帯は、低い・高いどちらも赤に（高さは帯の位置で見分ける）',
     '断罪の騎士グラディオン：体力を1000→800に下げた',
-    'ストーリー第10章「断罪の騎士グラディオン」を追加（体力800）。魔力で伸びる大剣の突進斬り（横へよける）・振り下ろし（赤い線から横へ）、20秒ごとのハイパービーム（往復2回：オレンジの帯＝低い→ジャンプ、水色の帯＝高い→跳ばない）、18秒ごとに赤い結晶を2体呼ぶ（最大3体・体力60・撃てば壊せる。レーザー2連射・3連弾・足元の横薙ぎを撃ってくる）。練習でも選べます'
+    'ストーリー第10章「断罪の騎士グラディオン」を追加（体力800）。魔力で伸びる大剣の突進斬り（横へよける）・振り下ろし（赤い線から横へ）、20秒ごとのハイパービーム（往復2回：赤い帯の高さを見て、低い→ジャンプ、高い→跳ばない）、18秒ごとに赤い結晶を2体呼ぶ（最大3体・体力60・撃てば壊せる。レーザー2連射・3連弾・足元の横薙ぎを撃ってくる）。練習でも選べます'
   ]},
   {v:'2026-12-17a', d:'12月17日', items:[
     '巨大メカ：踏みつけの赤い印は、決まった（濃い赤になった）あとは絶対に動かないように。決まったらメカも寄るのと向きを変えるのをやめ、足はその印にそのまま下りる',
@@ -10056,19 +10057,19 @@ function gdSumBreak(s){ // 壊れる：結晶が砕けて散る
 /* ハイパービーム（2026-12-17 作者指定）：GD.hbEvery 秒ごとに必ず撃つ。魔力剣を横に構えて刃が光って伸びる（溜め GD.hbWind 秒）→ 剣先から極太レーザー（太さ GD.hbR×2・長さ GD.hbLen）。
    プレイヤーの方向を真ん中に GD.hbArc° を一方向へ GD.hbT 秒で水平に薙ぎ、端で GD.hbPause 秒止まって（その間に高さを変える）、逆へ戻りながらもう一度薙ぐ。
    2回のうち1回は低いビーム（床から GD.hbLowY・ジャンプで越える）、もう1回は高いビーム（GD.hbHighY・立っていれば頭の上を通り、ジャンプすると当たる）。どちらが先かは毎回ランダム。
-   次に来る高さは、その高さに薄い扇形の帯で予告（低い＝オレンジ・高い＝水色）。1回の薙ぎで当たるのは1回まで。 */
+   次に来る高さは、その高さに薄い扇形の赤い帯で予告（2026-12-18 作者指定：低い・高いどちらも赤）。1回の薙ぎで当たるのは1回まで。 */
 function gdHb(e, x, dt, t, dir){
   const W = GD.hbWind, T = GD.hbT, PZ = GD.hbPause, S1 = W, E1 = W + T, S2 = E1 + PZ, E2 = S2 + T, A = GD.hbArc * Math.PI / 180;
   if (!x.s) { x.s = 1; x.ord = Math.random() < 0.5 ? ['low', 'high'] : ['high', 'low']; x.sg = Math.random() < 0.5 ? 1 : -1; stSnd('merge'); note('ハイパービーム！');
     x.beam = new THREE.Group(); const b1 = new THREE.Mesh(new THREE.CylinderGeometry(GD.hbR, GD.hbR, 1, 16, 1, true), new THREE.MeshBasicMaterial({color:'#ff3048', transparent:true, opacity:0.75, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide})), b2 = new THREE.Mesh(new THREE.CylinderGeometry(GD.hbR * 0.45, GD.hbR * 0.45, 1, 12, 1, true), new THREE.MeshBasicMaterial({color:'#fff0f2', transparent:true, opacity:1, depthWrite:false}));
     [b1, b2].forEach(q => { q.rotation.z = -Math.PI / 2; q.position.x = 0.5; }); const bb = new THREE.Group(); bb.add(b1, b2); x.beam.add(bb); x.bb = bb; x.bm = [b1, b2]; x.beam.visible = false; x.bf = stFx(x.beam, 0, () => {});
-    x.fan = new THREE.Mesh(new THREE.RingGeometry(1.5, GD.hbLen, 48, 1, 0, A), new THREE.MeshBasicMaterial({color:'#ff9a3a', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false})); x.ff = stFx(x.fan, 0, () => {}); }
+    x.fan = new THREE.Mesh(new THREE.RingGeometry(1.5, GD.hbLen, 48, 1, 0, A), new THREE.MeshBasicMaterial({color:'#ff2a3a', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false})); x.ff = stFx(x.fan, 0, () => {}); }
   const kind = x.t < S2 - PZ * 0.5 ? x.ord[0] : x.ord[1], Y = ST_C[1] + (kind === 'low' ? GD.hbLowY : GD.hbHighY), pose = kind === 'low' ? GD_POSE.hbLow : GD_POSE.hbHigh;
   if (x.t < W) { if (x.t < W - GD.hbLock) stFace(e, dir, dt, 6); else if (!x.c) x.c = e.faceV.clone(); const g = Math.min(1, x.t / (W * 0.6)); gdBlade(e, 1 + (GD.hbExt - 1) * g, 0.5 + 0.5 * g * (0.8 + 0.2 * Math.sin(x.t * 40))); gdPose(e, pose, dt, 8); }
   if (!x.c && x.t >= W - GD.hbLock) x.c = e.faceV.clone();
   const c = x.c || e.faceV, ca = Math.atan2(c.z, c.x), a0 = ca - x.sg * A / 2, a1 = ca + x.sg * A / 2; // 1回目は a0 → a1、2回目は a1 → a0
   // 予告の帯（次の薙ぎの高さ・範囲）
-  const warnOn = x.t < S1 || (x.t >= E1 && x.t < S2), fk = x.t < S1 ? Math.min(1, x.t / 0.4) : 1; x.fan.visible = warnOn; if (warnOn) { x.fan.material.color.set(kind === 'low' ? '#ff9a3a' : '#5ad8ff'); x.fan.material.opacity = (0.16 + 0.06 * Math.sin(x.t * 14)) * fk; x.fan.position.set(ST.bp.x, Y, ST.bp.z); x.fan.rotation.set(-Math.PI / 2, 0, 0); x.fan.rotateZ(-Math.min(a0, a1)); }
+  const warnOn = x.t < S1 || (x.t >= E1 && x.t < S2), fk = x.t < S1 ? Math.min(1, x.t / 0.4) : 1; x.fan.visible = warnOn; if (warnOn) { x.fan.material.color.set('#ff2a3a'); /* 2026-12-18 作者指定：低い・高いどちらも赤（高さは帯の位置で分かる） */ x.fan.material.opacity = (0.16 + 0.06 * Math.sin(x.t * 14)) * fk; x.fan.position.set(ST.bp.x, Y, ST.bp.z); x.fan.rotation.set(-Math.PI / 2, 0, 0); x.fan.rotateZ(-Math.min(a0, a1)); }
   if (x.t < W) return;
   let ang = null, sw = 0; if (x.t < E1) { const u = (x.t - S1) / T; ang = a0 + (a1 - a0) * u; sw = 1; } else if (x.t < S2) ang = a1; else if (x.t < E2) { const u = (x.t - S2) / T; ang = a1 + (a0 - a1) * u; sw = 2; }
   if (ang != null) { const d = GD_V(Math.cos(ang), 0, Math.sin(ang)); e.faceV = d.clone(); gdPose(e, pose, dt, x.t < S2 && x.t >= E1 ? 10 : 14); gdBlade(e, GD.hbExt, 1);
