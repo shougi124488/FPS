@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:01 · f463ff2</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:03 · a54cd5b</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    'シャドウ：ナイフは構えて約0.5秒で切りつけ・近づく間も遅くならない・当たると70ダメージ・判定を大きく。闇の大玉は詠唱1秒で発射、0.5秒前の位置をねらい、弾速2倍・パラノイアの範囲6.5mに',
     'ストーリー第8章「バルテウス」を追加（お試し中）：ドームの殻をまとって荒野の空を激しく飛び回る要塞兵器。シールド300が先にダメージを受け、削り切ると15秒後に電磁波（まわり20m・40ダメージ）を出して全快。シールドがある間は誘導する青い雫の魔法弾・魔法の雨・先読みの砲撃、割れるとブースターで速くなり、長さ15mのレーザーブレード（足元の払い＝ジャンプ、斜め斬り＝刃を構えた側へ）と波動弾',
     'シャドウ：ライフルは構えたあと約0.5秒ねらってから撃つように（頭を下げてスコープをのぞき、銃口が光る。撃つ0.15秒前に向きが決まり、2発とも同じ向きへ）。5mより近い時はライフルを使わない。ただしこちらがパラノイア中は近くてもライフルを抜き、ねらう時間が約1秒になる',
     'リーヤ：パラノイア中でも霧に隠れず、紫に光って遠くからでも見えるように（対戦の相手のリーヤも、シャドウが呼ぶリーヤも）',
@@ -8774,9 +8775,9 @@ const SD = {cd:[0.9, 1.5], turn:6, mvK:1.1,                                     
   w:{srifle:3, sorb:3, sorbNear:3, sknife:6, sbig:1.2, sriya:1.2, stele:1.2}, orbNear:5, knNear:7, // 選ばれる重み（闇の玉はこれより近いと sorbNear・ナイフはこれより近い時だけ）。直前と同じふだんの攻撃は ×again、特殊行動は続けない
   again:0.4,
   rfDraw:0.3, rfAim:0.5 /* 0.08→0.5：2026-12-17 作者指示「構えてちょっと狙う動作」 */, rfLock:0.15, rfNear:5, rfPara:4, rfAimPara:1.0 /* 2026-12-17 作者指示：近いとライフルを使わない・パラノイア中は近くても使い、狙いが長い */, rfGap:0.3, rfSpd:45, rfR:0.2, rfDmg:15, rfWait:0.25, rfReload:1.0, rfHolster:0.4, // 1 ライフル：抜いて構える・構えてから1発目まで（狙う動作：頭を下げてスコープをのぞき、銃口が光ってプレイヤーを追う）・撃つ何秒前に向きを固定するか・2発目まで（向きはそのまま）・弾速（m/秒。速い）・弾の当たりの半径・ダメージ・撃ち終わってからリロードまで・リロード（最後にカチャッ）・しまう
-  knWind:0.25, knApp:1.0, knLock:0.3, knDist:5, knK:3, knOff:0, knSide:4, knBody:0.3, knDmg:25, knRec:0.6, // 2 ナイフ：構え・プレイヤーと同じ速さで近づく時間・踏み込む向きが決まるのは何秒前か・踏み込む距離・速さ（プレイヤーの移動速度の倍）・ねらいを逆側へずらす幅（構えた側をプレイヤーにかすめる）・当たる横の幅（構えた側）・反対側へのはみ出し・ダメージ・あとの隙
+  knWind:0.15, knApp:0.35, knLock:0.3, /* 2026-12-17 作者指示：構えてから切りつけまで約0.5秒（0.25＋1.0 → 0.15＋0.35）・近づく間も減速しない。向きは切る0.3秒前に決まる（0.2秒だと4mの近さから逆の側へ回ってもよけられなかった） */ knDist:5, knK:3, knOff:0, knSide:4, knBody:1.0, knFront:1.0, knBack:0.5, knH:2.5, knDmg:70 /* 25→70・反対側 0.3→1.0m・前へ1m・高さ2.5m：作者指示「判定が小さい・70ダメージ」 */, knRec:0.6, // 2 ナイフ：構え・プレイヤーと同じ速さで近づく時間・踏み込む向きが決まるのは何秒前か・踏み込む距離・速さ（プレイヤーの移動速度の倍）・ねらいを逆側へずらす幅（構えた側をプレイヤーにかすめる）・当たる横の幅（構えた側）・反対側へのはみ出し・ダメージ・あとの隙
   obWind:0.45, obN:3, obGap:0.2, obSpd:18, obR:0.35, obDmg:20, obPara:3, obRec:0.5,   // 3 闇の玉：溜め・数・間・速さ・当たりの半径・ダメージ・パラノイア（秒）
-  bgCircle:1.2, bgSpd:8, bgR:0.9, bgArea:5, bgPara:4, bgLife:5, bgRec:0.6,           // 特殊1 闇の大玉：魔法陣を描く時間・速さ・玉の大きさ・まわりの範囲（m）・パラノイア（秒）・消えるまで
+  bgCircle:1.0, bgLock:0.5, bgSpd:16, bgR:1.15, bgArea:6.5, /* 2026-12-17 作者指示：詠唱1.2→1.0秒・発射0.5秒前にねらいを固定・弾速8→16・範囲5→6.5m（玉0.9→1.15） */ bgPara:4, bgLife:5, bgRec:0.6,           // 特殊1 闇の大玉：魔法陣を描く時間・速さ・玉の大きさ・まわりの範囲（m）・パラノイア（秒）・消えるまで
   ryWind:0.6, ryUp:2.6, ryRec:0.4,                                                    // 特殊2 リーヤ：呼ぶ動き・置く高さ（体力・起動は main.js の RIYA_HP・RIYA_ARM。ボスのリーヤは時間では消えない＝作者指示「壊さない限り」）
   tpWind:0.7, tpBack:2.5, tpHold:0.55};                                               // 特殊3 テレポート：魔法陣が出てから飛ぶまで・プレイヤーの何m後ろか・現れてから踏み込むまで（そのうち最後の knLock 秒で向きが決まる）
 const SD_ATK_JP = {srifle:'ライフル2連射', sknife:'ナイフの切りつけ', sorb:'闇の玉（3発）', sbig:'特殊：闇の大玉', sriya:'特殊：リーヤ召喚', stele:'特殊：テレポート切りつけ'};
@@ -8875,7 +8876,7 @@ function sdKnifeAtk(e, x, dt, t, dir){ // 2 ナイフの切りつけ：左右ど
   if (!x.s) { x.s = Math.random() < 0.5 ? 1 : -1; x.ph = 'wind'; stSnd('wind'); sdKnife(e.mdl, x.s); }
   sdSlash(e, x, dt, t, dir, SD.knWind, SD.knApp); }
 function sdSlash(e, x, dt, t, dir, W, A){ // 構え（W 秒・その場）→ 近づく（A 秒。最後の knLock 秒で向きが決まり、その向きへ進む）→ 踏み込み → 隙。テレポートの切りつけは A 秒その場で構える（x.hold）
-  const spd = S.move || 5, L0 = W + A - SD.knLock, D = SD.knDist / (spd * SD.knK), E = W + A + D, pose = x.s > 0 ? 'kR' : 'kL';
+  const spd = (S.move || 5) * SD.mvK, L0 = W + A - SD.knLock, D = SD.knDist / ((S.move || 5) * SD.knK), /* 近づく速さはふだんと同じ（プレイヤーの1.1倍）・踏み込みはプレイヤーの300% */ E = W + A + D, pose = x.s > 0 ? 'kR' : 'kL';
   if (x.t < L0) { stFace(e, dir, dt, 10); if (x.t >= W && !x.hold && stToMe(e).dist > 1.6) { stStep(e, dir.x * spd * dt, dir.z * spd * dt); stIn(ST.bp); sdPose(e, pose, dt, 14, sdRunEx(e, dt, spd * 0.6)); } else sdPose(e, pose, dt, 14); return; }
   if (!x.d) { const f = e.faceV.clone(), rt = new THREE.Vector3(-f.z, 0, f.x), aim = new THREE.Vector3(P.pos[0], 0, P.pos[2]).addScaledVector(rt, -x.s * SD.knOff).sub(new THREE.Vector3(ST.bp.x, 0, ST.bp.z)); // 構えた側でプレイヤーをかすめるように、少し逆側をねらう
     x.d = aim.lengthSq() > 1e-4 ? aim.normalize() : f; }
@@ -8885,7 +8886,7 @@ function sdSlash(e, x, dt, t, dir, W, A){ // 構え（W 秒・その場）→ �
   sdKnHit(x); sdPose(e, x.s > 0 ? 'sR' : 'sL', dt, 6); if (x.t >= E + SD.knRec) { sdKnife(e.mdl, 1); sdEnd(e, x); } }
 function sdKnHit(x){ // 踏み込みの当たり：通った線の横、構えた側 knSide m（反対側は knBody まで）。高さはボスの背まで
   if (x.hit || P.downUntil || !x.o) return; const d = x.d, rt = new THREE.Vector3(-d.z, 0, d.x), v = new THREE.Vector3(P.pos[0] - x.o.x, 0, P.pos[2] - x.o.z), al = v.dot(d), la = v.dot(rt) * x.s;
-  if (al > -0.5 - PR && al < x.go + 0.6 + PR && la > -SD.knBody - PR && la < SD.knSide + PR && P.pos[1] < ST_C[1] + 2 && P.pos[1] + PH > ST_C[1]) { x.hit = 1; stHurt(SD.knDmg, false, rt.clone().multiplyScalar(x.s)); } }
+  if (al > -SD.knBack - PR && al < x.go + SD.knFront + PR && la > -SD.knBody - PR && la < SD.knSide + PR && P.pos[1] < ST_C[1] + SD.knH && P.pos[1] + PH > ST_C[1]) { x.hit = 1; stHurt(SD.knDmg, false, rt.clone().multiplyScalar(x.s)); } }
 
 function sdOrbs(e, x, dt, t, dir){ // 3 闇の玉：左手を前へ溜めて、3発バースト。当たると20ダメージ＋パラノイア3秒
   const m = e.mdl; if (!x.s) { x.s = 1; sdSnd('dark'); x.gl = sdDarkOrb(0.18); m.hdL.add(x.gl); x.gl.position.set(0.05, -0.1, 0); } stFace(e, dir, dt, 8); sdPose(e, 'cast', dt, 14); if (x.gl) { x.gl.scale.setScalar(Math.min(1, x.t / SD.obWind) + 0.2); x.gl.userData.spin(dt); }
@@ -8893,11 +8894,11 @@ function sdOrbs(e, x, dt, t, dir){ // 3 闇の玉：左手を前へ溜めて、3
     sdShot(o, d, SD.obSpd, SD.obR, sdDarkOrb(SD.obR), 3, (p, dd) => { const inv = now() < P.invulUntil; stHurt(SD.obDmg, false, new THREE.Vector3(dd.x, 0, dd.z).normalize()); if (!inv) sdPara(SD.obPara); }); }
   if (x.n >= SD.obN && x.gl) { m.hdL.remove(x.gl); x.gl = null; } if (x.t >= SD.obWind + SD.obN * SD.obGap + SD.obRec) sdEnd(e, x); }
 
-function sdBig(e, x, dt, t, dir){ // 特殊1 闇の大玉：前に特別な魔法陣を描き、大きな闇の玉を撃つ。玉のまわり5m以内に入るとパラノイア4秒（ダメージなし）
+function sdBig(e, x, dt, t, dir){ // 特殊1 闇の大玉：前に特別な魔法陣を描き、大きな闇の玉を撃つ。玉のまわり bgArea m 以内に入るとパラノイア4秒（ダメージなし）
   const m = e.mdl; if (!x.s) { x.s = 1; stSnd('circle'); x.c = sdCircle(1.3, '#9b4dff'); x.cf = stFx(x.c, 0, (F, dd) => x.c.userData.spin(dd)); }
-  if (x.t < SD.bgCircle) stFace(e, dir, dt, 6); sdPose(e, x.t < SD.bgCircle + 0.2 ? 'circle' : 'idle', dt, 10); const f = e.faceV;
+  if (x.t < SD.bgCircle - SD.bgLock) stFace(e, dir, dt, 6); else if (!x.aim) x.aim = stChest(); /* 発射の bgLock 秒前のプレイヤーの所をねらう */ sdPose(e, x.t < SD.bgCircle + 0.2 ? 'circle' : 'idle', dt, 10); const f = e.faceV;
   if (x.cf) { x.c.position.set(ST.bp.x + f.x * 1.4, ST_C[1] + 1.5, ST.bp.z + f.z * 1.4); x.c.rotation.y = Math.atan2(-f.z, f.x) + Math.PI / 2; x.c.scale.setScalar(Math.min(1, 0.1 + x.t / SD.bgCircle)); }
-  if (x.t >= SD.bgCircle && !x.shot) { x.shot = 1; sdSnd('dark'); stSnd('big'); const o = x.c.position.clone(), d = stChest().sub(o).setY(0).normalize(), g = sdDarkOrb(SD.bgR), haze = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({color:'#1a0030', transparent:true, opacity:0.1, depthWrite:false, side:THREE.DoubleSide})); haze.scale.setScalar(SD.bgArea); g.add(haze); g.position.copy(o);
+  if (x.t >= SD.bgCircle && !x.shot) { x.shot = 1; sdSnd('dark'); stSnd('big'); const o = x.c.position.clone(), d = (x.aim || stChest()).clone().sub(o).setY(0).normalize(), g = sdDarkOrb(SD.bgR), haze = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({color:'#1a0030', transparent:true, opacity:0.1, depthWrite:false, side:THREE.DoubleSide})); haze.scale.setScalar(SD.bgArea); g.add(haze); g.position.copy(o);
     stFx(g, SD.bgLife, (F, dd) => { g.userData.spin(dd); const L = SD.bgSpd * dd, p = g.position, oa = [p.x, p.y, p.z]; let ht = Infinity; for (const b of boxesSeg(oa, [d.x, d.y, d.z], L + SD.bgR)) ht = Math.min(ht, segBox(oa, [d.x, d.y, d.z], L + SD.bgR, b.mn, b.mx, 0)); if (ht >= SD.bgR) p.addScaledVector(d, Math.min(L, ht - SD.bgR)); // 壁の手前で止まって、時間まで残る
       if (!P.downUntil && Math.hypot(P.pos[0] - p.x, P.pos[1] + 0.9 - p.y, P.pos[2] - p.z) < SD.bgArea) sdPara(SD.bgPara); if (F.t > SD.bgLife - 0.4) g.scale.setScalar(Math.max(0.01, (SD.bgLife - F.t) / 0.4)); }); }
   if (x.shot && x.cf) { const u = (x.t - SD.bgCircle) / 0.3; x.c.scale.setScalar(Math.max(0.01, 1 - u)); if (u >= 1) { stFxRm(x.cf); x.cf = null; } }
