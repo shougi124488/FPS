@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 01:38 · 6be6506</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 01:40 · d62735f</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-18a', d:'12月18日', items:[
+    '断罪の騎士グラディオン：ハイパービームの戻りが速く（0.45秒）・端で止まるのは一瞬に。回転斬りの構えを長く（0.7秒）。回転斬りと振り下ろしの床の赤い予告をなくした（構えの動きで見る）',
     '断罪の騎士グラディオン：ハイパービームの低い方をジャンプでよけやすくした（細く低く。跳ぶタイミングの幅が約2倍）',
     '断罪の騎士グラディオン：「伸びる突き」をなくした（遠めでは突進斬りが出る）',
     'ストーリーの第11章「召喚士」は、いったん外しました（第10章 断罪の騎士グラディオンまで）',
@@ -10039,7 +10040,7 @@ const GD = {
   // 突進斬り
   idleK:0.5, // 普段の刃の長さ（作った時の何倍。体の横に携えた時に床に当たらない長さ）
   xWind:0.5, xArc:120, xT:0.35, xGap:0.45, xR:7, xHi:2.2, xHiR:4, xLo:0.5, xLoR:5.5, xExt:2.4, xOff:-90, xDmg:35, xRec:0.7, // 横薙ぎ2連（2026-12-18 作者指定・近い時のふつうの攻撃）：構え・前の何°を薙ぐか・1回の秒数・2回の間・届く距離（m）・当たる高さ（床から。騎士から xHiR m までは xHi、そこから xLoR m で xLo まで下がる）・刃の倍率・刃の向きのずれ・ダメージ（1回ごと）・戻り
-  spP:0.5, spWind:0.4, spBack:40, spT:0.5, spR:7.5, spH:0.6, spOff:-90, spDmg:60, spRec:0.9, // 回転斬り（突進斬りの派生・2026-12-18 作者指定）：出る確率・構え・ひねる角度（°）・1回転の秒数・半径（m・作者指定で大きめ。刃先は中心から約7.9m）・当たる高さ（床から m）・刃の向きのずれ（体の前から°。左手の剣を左へ）・ダメージ・戻り
+  spP:0.5, spWind:0.7, spBack:40, spT:0.5, spR:7.5, spH:0.6, spOff:-90, spDmg:60, spRec:0.9, // 回転斬り（突進斬りの派生・2026-12-18 作者指定）：出る確率・構え・ひねる角度（°）・1回転の秒数・半径（m・作者指定で大きめ。刃先は中心から約7.9m）・当たる高さ（床から m）・刃の向きのずれ（体の前から°。左手の剣を左へ）・ダメージ・戻り
   dsWind:0.7, dsLock:0.3, dsDist:10, dsT:0.4, dsW:1.6, dsFront:3.5, dsBack:0.5, dsH:3.0, dsDmg:60, dsExt:2.6, dsGrow:0.35, dsRec:0.8, dsRet:0.3, // 溜め・向きを固定するのは踏み込みの何秒前か・踏み込む長さ（m）・かかる秒数・当たる横の幅（線の左右それぞれ m）・前へのはみ出し（2026-12-18 作者指定で刃を2.6倍に伸ばしたので、届く所を 1.2→3.5m）・後ろ・高さ・ダメージ・刃の倍率・伸びる秒数・あとの隙・戻る秒数
   // 振り下ろし
   slWind:0.6, slLock:0.3, slDown:0.15, slW:1.2, slLen:14, slFrom:0.6, slSpd:32, slTrail:2.5, slH:2.0, slDmg:70, slExt:2.2, slGrow:0.35, slRec:0.9, slRet:0.35, // 溜め・向きを固定する秒数（前）・振り下ろす秒数・衝撃の線の幅・長さ・騎士の前の何mから・走る速さ（m/秒）・波の後ろの当たる長さ・高さ・ダメージ・刃の倍率・伸びる秒数・あとの隙・戻る秒数
@@ -10049,7 +10050,7 @@ const GD = {
   smSlot:[110, -110, 180], smSwing:25, smRad:[2.6, 3.3], smY:[2.4, 3.4], smDrift:0.25, // 持ち場：騎士の向きから何度の所か・そこから左右にゆっくり揺れる幅（度）・騎士からの距離（この間でゆっくり変わる）・高さ（床から）・持ち場が動く速さ
   smK:3.0, smC:2.4, smAcc:9, smMaxV:6.5, smSep:1.4, smSepK:8, smBob:0.22, smBobF:1.1, smSpin:0.8, smGrowT:0.5, // ふんわり追う：ばねの強さ・ブレーキ・加速の上限・速さの上限・召喚物どうしの間・離れる強さ・上下の揺れ（m）と速さ・三角の回る速さ・出てくる時に大きくなる秒数
   // ハイパービーム（作者指定：20秒ごと）
-  hbEvery:20, hbWind:1.5, hbLock:0.3, hbSheath:0.7, hbR:0.45, hbLen:25, hbFrom:1.8, hbBurst:0.15, hbBurstK:1.5, hbShake:0.03, hbArc:180, hbT:0.7, hbPause:0.4, hbLowY:0.2, hbLowR:0.2, hbHighY:2.45, hbDmg:80, hbRet:0.4, hbRec:0.9, // 低い方の高さと太さ（2026-12-18 作者指定でジャンプを楽に：高さ 0.45→0.2・半径 0.45→0.2、上の端が床から0.9→0.4m）。 何秒ごと・溜め・真ん中の向きが決まるのは何秒前か・腰に下ろした剣の刃の倍率（2026-12-18 作者指定：剣を腰へやって少し縮め、右手から撃つ）・ビームの太さ（半径 m）・長さ・騎士の前の何mから（手のひらからここまではつなぎの光）・撃ち始めに先が伸びきるまでの秒数（作者指定「最初はすごい勢いよく」）・その時の太さの倍率・画面の揺れ・薙ぐ角度（度）・1回の薙ぎの秒数・端で止まる秒数・低いビームの真ん中の高さ（床から。上の端 0.9m＝ジャンプで越える）・高いビーム（下の端 2.0m＝立っている頭 1.8m の上、ジャンプすると当たる）・ダメージ（1回）・刃が戻る秒数・あとの隙
+  hbEvery:20, hbWind:1.5, hbLock:0.3, hbSheath:0.7, hbR:0.45, hbLen:25, hbFrom:1.8, hbBurst:0.15, hbBurstK:1.5, hbShake:0.03, hbArc:180, hbT:0.7, hbT2:0.45, hbPause:0.1, hbLowY:0.2, hbLowR:0.2, hbHighY:2.45, hbDmg:80, hbRet:0.4, hbRec:0.9, // 低い方の高さと太さ（2026-12-18 作者指定でジャンプを楽に：高さ 0.45→0.2・半径 0.45→0.2、上の端が床から0.9→0.4m）。 何秒ごと・溜め・真ん中の向きが決まるのは何秒前か・腰に下ろした剣の刃の倍率（2026-12-18 作者指定：剣を腰へやって少し縮め、右手から撃つ）・ビームの太さ（半径 m）・長さ・騎士の前の何mから（手のひらからここまではつなぎの光）・撃ち始めに先が伸びきるまでの秒数（作者指定「最初はすごい勢いよく」）・その時の太さの倍率・画面の揺れ・薙ぐ角度（度）・1回の薙ぎの秒数・端で止まる秒数・低いビームの真ん中の高さ（床から。上の端 0.9m＝ジャンプで越える）・高いビーム（下の端 2.0m＝立っている頭 1.8m の上、ジャンプすると当たる）・ダメージ（1回）・刃が戻る秒数・あとの隙
   // 召喚物の攻撃（作者指定の3種類）
   saGap:[2, 4], saFirst:1.5, saApart:0.8,                                     // 1体ごとの間（秒・この間でランダム。作者指定 4〜6→2〜4）・出てきてから最初の攻撃まで（持ち場ごとに saApart×1.5 ずつ遅らせる）・ほかの召喚物と撃ち始めをずらす秒数
   lzWarn:0.6, lzLock:0.2, lzGap:0.35, lzShow:0.15, lzR:0.12, lzDmg:24,      // ① レーザー2連射：予告線の秒数・最後に向きが止まる秒数・撃ってから次の予告まで・光っている秒数・太さ（当たりの半径）・ダメージ（1発）
@@ -10151,7 +10152,7 @@ function gdSpin(e, x, dt, t, dir){
   if (!x.s) { x.s = 1; x.c0 = ST.bp.clone(); x.f0 = Math.atan2(e.faceV.z, e.faceV.x); stSnd('wind');
     x.ring = new THREE.Mesh(new THREE.RingGeometry(GD.spR - 0.25, GD.spR, 64), new THREE.MeshBasicMaterial({color:'#ff2a3a', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false}));
     x.disc = new THREE.Mesh(new THREE.CircleGeometry(GD.spR, 64), new THREE.MeshBasicMaterial({color:'#ff2a3a', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false}));
-    for (const m of [x.ring, x.disc]) { m.rotation.x = -Math.PI / 2; m.position.set(x.c0.x, ST_C[1] + 0.05, x.c0.z); } x.rf = stFx(x.ring, 0, () => {}); x.df = stFx(x.disc, 0, () => {}); }
+    for (const m of [x.ring, x.disc]) { m.rotation.x = -Math.PI / 2; m.position.set(x.c0.x, ST_C[1] + 0.05, x.c0.z); } x.rf = stFx(x.ring, 0, () => {}); x.df = stFx(x.disc, 0, () => {}); x.ring.visible = x.disc.visible = false; } // 床の赤い円の予告は出さない（2026-12-18 作者指定：剣を引く構えで分かるように）
   const setA = a => { e.faceV = GD_V(Math.cos(a), 0, Math.sin(a)); };
   gdBlade(e, GD.dsExt, 1);
   if (x.t < W) { const u = x.t / W, v = u * u * (3 - 2 * u); setA(x.f0 - back * v); gdPose(e, GD_POSE.spWind, dt, 14); // 体を逆へひねって剣を後ろへ引く
@@ -10199,8 +10200,8 @@ function gdLine(){ // 地面の赤い線（予告）と、走る衝撃の線
   const fr = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.2, Wd * 1.1), mk('#ff6a3a', 0, true)); fr.position.y = 0.6; fr.visible = false; g.add(fr); // 波の先
   const spikes = []; for (let i = 0; i < Math.ceil(L / 0.9); i++) { const s = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1, 4), mk(i % 2 ? '#ff3a3a' : '#ffb050', 0.9)); s.position.set(0.4 + i * 0.9, 0, (i % 2 ? 1 : -1) * Wd * 0.2); s.scale.setScalar(0.01); s.visible = false; g.add(s); spikes.push({s, at:0.4 + i * 0.9, t:-1}); }
   const F = stFx(g, 0, (F, dt) => { for (const p of spikes) if (p.t >= 0) { p.t += dt; const k = p.t < 0.08 ? p.t / 0.08 : Math.max(0, 1 - (p.t - 0.08) / 0.5); p.s.scale.set(k, k * (0.7 + (p.at * 7 % 1) * 0.8), k); p.s.position.y = 0.4 * k; p.s.visible = k > 0.01; } });
-  F.warn = (k, locked, t) => { pl.material.opacity = (locked ? 0.42 : 0.18 + 0.1 * Math.sin(t * 18)) * k; for (const q of edges) q.material.opacity = (locked ? 1 : 0.7) * k; };
-  F.strike = () => { pl.material.opacity = 0.55; pl.material.color.set('#ff4a2a'); fr.visible = true; };
+  F.warn = () => {}; // 床の赤い予告は出さない（2026-12-18 作者指定：振りかぶりの動きで分かるように）
+  F.strike = () => { fr.visible = true; }; // 叩きつけたら前へ走る衝撃の線（波の先＋とげ）だけ
   F.front = r => { fr.position.x = r; fr.material.opacity = Math.max(0, 0.85 * (1 - r / L * 0.5)); pl.material.opacity = Math.max(0, pl.material.opacity - 0.01); for (const q of edges) q.material.opacity = Math.max(0, q.material.opacity - 0.02); if (r >= L) fr.visible = false; for (const p of spikes) if (p.t < 0 && p.at <= r) p.t = 0; };
   return F; }
 
@@ -10252,11 +10253,11 @@ function gdSumBreak(s){ // 壊れる：結晶が砕けて散る
   note('召喚物を壊した！'); }
 
 /* ハイパービーム（2026-12-17 作者指定）：GD.hbEvery 秒ごとに必ず撃つ。魔力剣を横に構えて刃が光って伸びる（溜め GD.hbWind 秒）→ 剣先から極太レーザー（太さ GD.hbR×2・長さ GD.hbLen）。
-   プレイヤーの方向を真ん中に GD.hbArc° を一方向へ GD.hbT 秒で水平に薙ぎ、端で GD.hbPause 秒止まって（その間に高さを変える）、逆へ戻りながらもう一度薙ぐ。
+   プレイヤーの方向を真ん中に GD.hbArc° を一方向へ GD.hbT 秒で水平に薙ぎ、端で GD.hbPause 秒止まって（2026-12-18 作者指定で一瞬。戻りは GD.hbT2 秒で速く）（その間に高さを変える）、逆へ戻りながらもう一度薙ぐ。
    2回のうち1回は低いビーム（床から GD.hbLowY・ジャンプで越える）、もう1回は高いビーム（GD.hbHighY・立っていれば頭の上を通り、ジャンプすると当たる）。どちらが先かは毎回ランダム。
    次に来る高さは、その高さに薄い扇形の赤い帯で予告（2026-12-18 作者指定：低い・高いどちらも赤）。1回の薙ぎで当たるのは1回まで。 */
 function gdHb(e, x, dt, t, dir){ // 2026-12-18 作者指定：剣を左の腰へ下ろして少し縮め（GD.hbSheath 倍）、右手をプレイヤーへ向けて手のひらに光を集め、手から極太ビーム。撃ち始めは勢いよく（GD.hbBurst 秒で先が一気に伸び、太さ1.5倍・手元の強い光と衝撃の輪・画面が揺れる）
-  const W = GD.hbWind, T = GD.hbT, PZ = GD.hbPause, S1 = W, E1 = W + T, S2 = E1 + PZ, E2 = S2 + T, A = GD.hbArc * Math.PI / 180, m = e.mdl;
+  const W = GD.hbWind, T = GD.hbT, T2 = GD.hbT2, PZ = GD.hbPause, S1 = W, E1 = W + T, S2 = E1 + PZ, E2 = S2 + T2, A = GD.hbArc * Math.PI / 180, m = e.mdl; // 戻り（2回目）は速く・端で止まるのは一瞬（2026-12-18 作者指定）
   const add = (c, o) => new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:o, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide});
   if (!x.s) { x.s = 1; x.ord = Math.random() < 0.5 ? ['low', 'high'] : ['high', 'low']; x.sg = Math.random() < 0.5 ? 1 : -1; stSnd('sheathe'); stSnd('merge'); note('ハイパービーム！');
     x.beam = new THREE.Group(); const b1 = new THREE.Mesh(new THREE.CylinderGeometry(GD.hbR, GD.hbR, 1, 16, 1, true), add('#ff3048', 0.75)), b2 = new THREE.Mesh(new THREE.CylinderGeometry(GD.hbR * 0.45, GD.hbR * 0.45, 1, 12, 1, true), new THREE.MeshBasicMaterial({color:'#fff0f2', transparent:true, opacity:1, depthWrite:false}));
@@ -10273,9 +10274,9 @@ function gdHb(e, x, dt, t, dir){ // 2026-12-18 作者指定：剣を左の腰へ
   if (!x.c && x.t >= W - GD.hbLock) x.c = e.faceV.clone();
   const c = x.c || e.faceV, ca = Math.atan2(c.z, c.x), a0 = ca - x.sg * A / 2, a1 = ca + x.sg * A / 2; // 1回目は a0 → a1、2回目は a1 → a0
   // 予告の帯（次の薙ぎの高さ・範囲。低い・高いどちらも赤）
-  const warnOn = x.t < S1 || (x.t >= E1 && x.t < S2), fk = x.t < S1 ? Math.min(1, x.t / 0.4) : 1; x.fan.visible = warnOn; if (warnOn) { x.fan.material.opacity = (0.16 + 0.06 * Math.sin(x.t * 14)) * fk; x.fan.position.set(ST.bp.x, Y, ST.bp.z); x.fan.rotation.set(-Math.PI / 2, 0, 0); x.fan.rotateZ(-Math.min(a0, a1)); }
+  const warnOn = x.t < S2, fk = x.t < S1 ? Math.min(1, x.t / 0.4) : 1, Yn = x.t < S1 ? Y : ST_C[1] + (x.ord[1] === 'low' ? GD.hbLowY : GD.hbHighY); x.fan.visible = warnOn; if (warnOn) { x.fan.material.opacity = (0.16 + 0.06 * Math.sin(x.t * 14)) * fk; x.fan.position.set(ST.bp.x, Yn, ST.bp.z); x.fan.rotation.set(-Math.PI / 2, 0, 0); x.fan.rotateZ(-Math.min(a0, a1)); } // 1回目を薙いでいる間から、2回目の高さの帯を出しておく（端で止まるのが一瞬なので）
   if (x.t < W) return;
-  let ang = null, sw = 0, ts = 0; if (x.t < E1) { const u = (x.t - S1) / T; ang = a0 + (a1 - a0) * u; sw = 1; ts = S1; } else if (x.t < S2) ang = a1; else if (x.t < E2) { const u = (x.t - S2) / T; ang = a1 + (a0 - a1) * u; sw = 2; ts = S2; }
+  let ang = null, sw = 0, ts = 0; if (x.t < E1) { const u = (x.t - S1) / T; ang = a0 + (a1 - a0) * u; sw = 1; ts = S1; } else if (x.t < S2) ang = a1; else if (x.t < E2) { const u = (x.t - S2) / T2; ang = a1 + (a0 - a1) * u; sw = 2; ts = S2; }
   if (ang != null) { const d = GD_V(Math.cos(ang), 0, Math.sin(ang)); e.faceV = d.clone(); gdPose(e, pose, dt, x.t < S2 && x.t >= E1 ? 10 : 14); gdBlade(e, GD.hbSheath, 0);
     const on = sw > 0, pm = palm(); x.beam.visible = on; x.cn.visible = on; x.orb.position.copy(pm); if (!on) { x.pa = null; x.orb.scale.setScalar(0.3 + 0.05 * Math.sin(x.t * 40)); }
     if (on) { const bt = x.t - ts, bu = Math.min(1, bt / GD.hbBurst), bk = bt < GD.hbBurst ? 1 + (GD.hbBurstK - 1) * bu : 1 + (GD.hbBurstK - 1) * Math.max(0, 1 - (bt - GD.hbBurst) / 0.25); // 撃ち始め：先が一気に伸び、太さが膨らんでから戻る
@@ -10285,7 +10286,7 @@ function gdHb(e, x, dt, t, dir){ // 2026-12-18 作者指定：剣を左の腰へ
       x.cn.set(pm, o); x.cn.scale.x = x.cn.scale.z = bk * rs; x.orb.scale.setScalar(0.32 * bk + 0.04 * Math.sin(x.t * 50) + (bt < 0.12 ? 0.5 * (1 - bt / 0.12) : 0)); // 手元の強い光
       const ru = Math.min(1, bt / 0.35); x.ring.visible = ru < 1; x.ring.position.copy(pm); x.ring.lookAt(pm.clone().add(d)); x.ring.scale.setScalar(0.3 + 2.2 * ru); x.ring.material.opacity = 0.9 * (1 - ru); // 衝撃の輪
       if (!(x.hit || {})[sw] && !P.downUntil) { const pa = x.pa ?? ang, n = Math.max(1, Math.ceil(Math.abs(ang - pa) / 0.03)); for (let i = 1; i <= n; i++) { const q = pa + (ang - pa) * i / n, dd = [Math.cos(q), 0, Math.sin(q)], oo = [ST.bp.x + dd[0] * GD.hbFrom, Y, ST.bp.z + dd[2] * GD.hbFrom], [mn, mx] = stMeBox();
-          if (segBox(oo, dd, Math.min(L, stWallT(oo, dd, GD.hbLen)), mn, mx, GD.hbR * bk * rs) < Infinity) { (x.hit = x.hit || {})[sw] = 1; stHurt(GD.hbDmg, false, GD_V(-dd[2], 0, dd[0]).multiplyScalar(x.sg * (sw === 1 ? 1 : -1))); break; } } }
+          if (segBox(oo, dd, Math.min(L, stWallT(oo, dd, GD.hbLen)), mn, mx, GD.hbR * rs) < Infinity) /* 当たりの太さは撃ち始めの膨らみを含めない（高い方が地上の頭に当たらないように）*/ { (x.hit = x.hit || {})[sw] = 1; stHurt(GD.hbDmg, false, GD_V(-dd[2], 0, dd[0]).multiplyScalar(x.sg * (sw === 1 ? 1 : -1))); break; } } }
       x.pa = ang; } else { x.ring.visible = false; } return; }
   // 終わり：手の光が消えて、剣を元に戻す
   x.beam.visible = false; x.cn.visible = false; x.fan.visible = false; x.ring.visible = false; const r = x.t - E2, q = Math.min(1, r / GD.hbRet); x.orb.scale.setScalar(Math.max(0.01, 0.3 * (1 - q * 2))); x.orb.position.copy(palm()); gdBlade(e, GD.hbSheath + (1 - GD.hbSheath) * q, 0); gdPose(e, GD_POSE.idle, dt, 4); if (r > GD.hbRec * 0.5) stFace(e, dir, dt, 3);
