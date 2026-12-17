@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:55 · 98650a5</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:01 · e2b346a</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -3230,11 +3230,14 @@ function removeEye(broken){
 }
 /* リーヤ：ロールの後に少し上へ置く紫の監視の目。0.5秒後に起動して相手にも見えるようになり、起動中に見た敵はパラノイア（見ている間だけ） */
 const riyaIris = new THREE.MeshBasicMaterial({color:'#9b4dff'});
-function riyaMesh(pos, yaw, on){ const g = eyeMesh(pos, yaw); g.children[1].material = on ? riyaIris : eyePupil; return g; } // 監視の目と同じ形で、目の色が紫
+riyaIris.fog = false; const riyaWhite = new THREE.MeshBasicMaterial({color:'#f4f0ff', fog:false}), riyaPupil = new THREE.MeshBasicMaterial({color:'#1a1030', fog:false}), riyaHaloM = new THREE.MeshBasicMaterial({color:'#b06bff', transparent:true, opacity:0, depthWrite:false, fog:false}); // リーヤは霧（パラノイア）に隠れない（2026-12-17 作者指示：パラノイア中でも強調表示）
+function riyaMesh(pos, yaw, on){ const g = eyeMesh(pos, yaw); g.children[0].material = riyaWhite; g.children[1].material = on ? riyaIris : riyaPupil; g.children[2].material = riyaPupil; const h = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), riyaHaloM); h.renderOrder = 2; g.add(h); return g; } // 監視の目と同じ形で、目の色が紫。まわりの紫の光（riyaHaloM）はパラノイア中だけ出る
+function riyaGlow(){ riyaHaloM.opacity = now() < (P.blindUntil || 0) ? 0.35 + 0.15 * Math.sin(now() * 6) : 0; } // パラノイア中は紫に光って、霧の向こうでも目立つ
 function removeRiya(broken){ if (!myRiya) return; scene.remove(myRiya.g); if (broken) { spark(myRiya.pos); note('リーヤが壊された'); } if (myRiya.on) netSend({t:'ry', on:0}); myRiya = null; }
 function placeRiya(pos){ removeRiya(false); myRiya = {g:riyaMesh(pos, P.yaw, false), pos:pos.clone(), yaw:P.yaw, t:now(), hp:RIYA_HP, on:false}; sfx('eye', 0); }
 function lookingAt(eye, look, pos){ const d = pos.clone().sub(eye), l = d.length(); return l < RIYA_RANGE && look.dot(d.normalize()) > 0.8 && sightClear(eye, pos); } // 画面のまん中あたりに映っていて、壁に隠れていない
 function updateRiya(t){
+  riyaGlow();
   if (myRiya) {
     if (t - myRiya.t >= RIYA_LIFE * stkK('t', 'riya')) removeRiya(false);
     else { myRiya.g.position.y = myRiya.pos.y + Math.sin(t * 2) * 0.05;
@@ -4372,6 +4375,8 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    'シャドウ：ライフルは構えたあと約0.5秒ねらってから撃つように（頭を下げてスコープをのぞき、銃口が光る。撃つ0.15秒前に向きが決まり、2発とも同じ向きへ）。5mより近い時はライフルを使わない。ただしこちらがパラノイア中は近くてもライフルを抜き、ねらう時間が約1秒になる',
+    'リーヤ：パラノイア中でも霧に隠れず、紫に光って遠くからでも見えるように（対戦の相手のリーヤも、シャドウが呼ぶリーヤも）',
     'HAMMO-1：波動弾の輪が薄くて見えにくかったので、青のまま濃く・少し高く、上の縁が明るく光るように（遠くの輪もはっきり見える。当たる高さは今までどおり、ジャンプでよけられる）',
     '新ボス：第7章 シャドウ（影の狩人・お試し中）。腰から抜いてすぐ撃つライフル2連射、左右どちらかに構えて踏み込むナイフの切りつけ（ロールか、ナイフと逆の側へ回ってよける）、当たるとパラノイアになる闇の玉。特殊行動の闇の大玉・リーヤ召喚・背後へのテレポート切りつけも、いつでも混ぜてくる',
     'パラノイア中（目つぶし）は、すべての音が聞こえなくなるように（対戦・ストーリーとも。切れたら戻る）',
@@ -8701,7 +8706,7 @@ if (window.mapDbg) window.mapDbg.hammo = window.hammo;
 const SD = {cd:[0.9, 1.5], turn:6, mvK:1.1,                                         // 次の攻撃までの間（この間でランダム）・向きを変える速さ・ふだん動く速さ（プレイヤーの移動速度 S.move の倍。初期5 m/秒→5.5）
   w:{srifle:3, sorb:3, sorbNear:3, sknife:6, sbig:1.2, sriya:1.2, stele:1.2}, orbNear:5, knNear:7, // 選ばれる重み（闇の玉はこれより近いと sorbNear・ナイフはこれより近い時だけ）。直前と同じふだんの攻撃は ×again、特殊行動は続けない
   again:0.4,
-  rfDraw:0.3, rfAim:0.08, rfGap:0.3, rfSpd:45, rfR:0.2, rfDmg:15, rfWait:0.25, rfReload:1.0, rfHolster:0.4, // 1 ライフル：抜いて構える・構えてから1発目まで（ごく短い）・2発目まで・弾速（m/秒。速い）・弾の当たりの半径・ダメージ・撃ち終わってからリロードまで・リロード（最後にカチャッ）・しまう
+  rfDraw:0.3, rfAim:0.5 /* 0.08→0.5：2026-12-17 作者指示「構えてちょっと狙う動作」 */, rfLock:0.15, rfNear:5, rfPara:4, rfAimPara:1.0 /* 2026-12-17 作者指示：近いとライフルを使わない・パラノイア中は近くても使い、狙いが長い */, rfGap:0.3, rfSpd:45, rfR:0.2, rfDmg:15, rfWait:0.25, rfReload:1.0, rfHolster:0.4, // 1 ライフル：抜いて構える・構えてから1発目まで（狙う動作：頭を下げてスコープをのぞき、銃口が光ってプレイヤーを追う）・撃つ何秒前に向きを固定するか・2発目まで（向きはそのまま）・弾速（m/秒。速い）・弾の当たりの半径・ダメージ・撃ち終わってからリロードまで・リロード（最後にカチャッ）・しまう
   knWind:0.25, knApp:1.0, knLock:0.3, knDist:5, knK:3, knOff:0, knSide:4, knBody:0.3, knDmg:25, knRec:0.6, // 2 ナイフ：構え・プレイヤーと同じ速さで近づく時間・踏み込む向きが決まるのは何秒前か・踏み込む距離・速さ（プレイヤーの移動速度の倍）・ねらいを逆側へずらす幅（構えた側をプレイヤーにかすめる）・当たる横の幅（構えた側）・反対側へのはみ出し・ダメージ・あとの隙
   obWind:0.45, obN:3, obGap:0.2, obSpd:18, obR:0.35, obDmg:20, obPara:3, obRec:0.5,   // 3 闇の玉：溜め・数・間・速さ・当たりの半径・ダメージ・パラノイア（秒）
   bgCircle:1.2, bgSpd:8, bgR:0.9, bgArea:5, bgPara:4, bgLife:5, bgRec:0.6,           // 特殊1 闇の大玉：魔法陣を描く時間・速さ・玉の大きさ・まわりの範囲（m）・パラノイア（秒）・消えるまで
@@ -8762,15 +8767,15 @@ function sdCircle(R, col, flat){ // 魔法陣（外の輪・内の輪・六芒�
 /* リーヤ（ボスが置く）：対戦カードのリーヤと同じ紫の監視の目。0.5秒で起動、見ている間だけパラノイア、体力50で撃って壊せる。時間では消えない */
 function sdRiya(e){ const pos = ST.bp.clone(); pos.y = ST_C[1] + SD.ryUp; const d = new THREE.Vector3(P.pos[0] - pos.x, 0, P.pos[2] - pos.z);
   const g = riyaMesh(pos, Math.atan2(-d.x, -d.z), false); scene.remove(g); const r = ST.sdRiya = {pos, hp:RIYA_HP, t0:now(), on:false}; sfx('eye', 0.6);
-  r.f = stFx(g, 0, (F, dt) => { const t = now(); g.position.y = pos.y + Math.sin(t * 2) * 0.05;
+  r.f = stFx(g, 0, (F, dt) => { const t = now(); riyaGlow(); g.position.y = pos.y + Math.sin(t * 2) * 0.05;
     if (!r.on && t - r.t0 >= RIYA_ARM) { r.on = true; g.children[1].material = riyaIris; }
     for (const s of shots.slice()) { if (s.mar === 1 || s.hold > 0 || !s.vel) continue; const a = s.pos, b = s.pos.clone().addScaledVector(s.vel, dt), ab = b.clone().sub(a), k = Math.max(0, Math.min(1, pos.clone().sub(a).dot(ab) / Math.max(1e-6, ab.lengthSq())));
       if (a.clone().addScaledVector(ab, k).distanceTo(pos) <= 0.3 + (s.r || 0)) { r.hp -= (s.dmg || 30) * (s.mul || 1); spark(pos.clone()); killShot(s); if (r.hp <= 0) { note('リーヤを壊した！'); stSnd('brk'); stFxRm(F); ST.sdRiya = null; return; } } }
     if (r.on && !P.downUntil && lookingAt(cam.position, new THREE.Vector3(0, 0, -1).applyEuler(cam.rotation), pos)) { if (!(t < (P.blindUntil || 0))) note('リーヤを見てしまった：パラノイア'); P.blindUntil = Math.max(P.blindUntil || 0, t + 0.2); } }); } // 見ている間だけ
 const sdRiyaUp = () => !!(ST.sdRiya && ST.fx.includes(ST.sdRiya.f));
 
-function sdReady(e){ const m = e.mdl; e.sd = {}; ST.sdRiya = null; P.blindUntil = 0; m.sp = null; sdDraw(m, 0); m.lockL = false; sdKnife(m, 1); sdPose(e, 'idle', 1, Infinity); }
-function sdWeights(dist){ const W = SD.w, w = {srifle:W.srifle, sorb:dist < SD.orbNear ? W.sorbNear : W.sorb, sknife:dist < SD.knNear ? W.sknife : 0, sbig:W.sbig, sriya:sdRiyaUp() ? 0 : W.sriya, stele:W.stele};
+function sdReady(e){ const m = e.mdl; e.sd = {}; for (const q of m.rifle.children.filter(c => c.name === 'sdGlow')) m.rifle.remove(q); m.head.rotation.z = 0; ST.sdRiya = null; P.blindUntil = 0; m.sp = null; sdDraw(m, 0); m.lockL = false; sdKnife(m, 1); sdPose(e, 'idle', 1, Infinity); }
+function sdWeights(dist){ const W = SD.w, para = now() < (P.blindUntil || 0), w = {srifle:para ? SD.rfPara : dist < SD.rfNear ? 0 : W.srifle, /* ライフル：rfNear m より近いと使わない。プレイヤーがパラノイア中なら近くても使う（重み rfPara） */ sorb:dist < SD.orbNear ? W.sorbNear : W.sorb, sknife:dist < SD.knNear ? W.sknife : 0, sbig:W.sbig, sriya:sdRiyaUp() ? 0 : W.sriya, stele:W.stele};
   if (ST.only) for (const k in w) w[k] = ST.only.includes(k) && !(k === 'sriya' && sdRiyaUp()) ? 1 : 0; return w; } // 練習：選んだ攻撃だけ（距離に関係なく）
 function sdTick(e, dt, t, k){ // シャドウ：中距離を保って動き、攻撃6つ（特殊行動もふだんの攻撃と同じ選び方）
   const a = e.ai, m = e.mdl, {dir, dist} = stToMe(e); stTrackMe(dt); if (!e.sd) sdReady(e); const x = a.act;
@@ -8783,17 +8788,21 @@ function sdTick(e, dt, t, k){ // シャドウ：中距離を保って動き、�
   const ws = Object.entries(w).filter(([, q]) => q > 0); if (!ws.length) return; const pick = stWeighted(ws); a.act = {k:pick, t:0}; a.last = pick; }
 function sdEnd(e, x){ const a = e.ai; a.act = null; a.cd = SD.cd[0] + Math.random() * (SD.cd[1] - SD.cd[0]); e.g.visible = true; }
 
-function sdRifle(e, x, dt, t, dir){ // 1 ライフル2連射：腰から抜いて構え、すぐ速い玉を2発 → 約1秒リロード（カチャッ）→ 腰にしまう
-  const m = e.mdl, T1 = SD.rfDraw + SD.rfAim, T2 = T1 + SD.rfGap, R0 = T2 + SD.rfWait, R1 = R0 + SD.rfReload, H1 = R1 + SD.rfHolster;
-  if (!x.s) { x.s = 1; sdSnd('draw'); } if (x.t < R0) stFace(e, dir, dt, 8);
+function sdRifle(e, x, dt, t, dir){ // 1 ライフル2連射：腰から抜いて構え → 少し狙う（頭を下げてスコープをのぞく・銃口が光る・向きがプレイヤーを追い、撃つ0.15秒前に固定）→ 速い玉を2発（同じ向き）→ 約1秒リロード（カチャッ）→ 腰にしまう
+  if (x.aimT == null) x.aimT = now() < (P.blindUntil || 0) ? SD.rfAimPara : SD.rfAim; // パラノイア中に抜いた時は狙いが長い
+  const m = e.mdl, T1 = SD.rfDraw + x.aimT, TL = T1 - SD.rfLock, T2 = T1 + SD.rfGap, R0 = T2 + SD.rfWait, R1 = R0 + SD.rfReload, H1 = R1 + SD.rfHolster;
+  if (!x.s) { x.s = 1; sdSnd('draw'); x.gl = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({color:'#bff6ff', transparent:true, opacity:0, depthWrite:false})); x.gl.position.copy(m.rifle.userData.muzzle); x.gl.scale.setScalar(0.01); x.gl.name = 'sdGlow'; m.rifle.add(x.gl); }
+  if (x.t < TL) stFace(e, dir, dt, 8); else if (!x.aim) x.aim = stChest(); // 撃つ直前に、ねらう所を決める
   sdPose(e, x.t < R0 ? 'aim' : x.t < R1 ? 'reload' : 'idle', dt, 14);
   sdDraw(m, x.t < SD.rfDraw ? x.t / SD.rfDraw : x.t < R0 ? 1 : x.t < R1 ? 0.8 : Math.max(0, 1 - (x.t - R1) / SD.rfHolster));
+  const aimK = x.t < SD.rfDraw ? 0 : x.t < T1 ? Math.min(1, (x.t - SD.rfDraw) / 0.15) : x.t < R0 ? Math.max(0, 1 - (x.t - T1) / 0.4) : 0; m.head.rotation.z = -0.3 * aimK; m.chest.rotation.z -= 0.12 * aimK; // スコープをのぞく：頭を下げて少し前かがみ
+  if (x.gl) { const u = x.t < SD.rfDraw ? 0 : Math.min(1, (x.t - SD.rfDraw) / x.aimT); x.gl.material.opacity = x.t < T1 ? u * (x.t >= TL ? 1 : 0.55 + 0.35 * Math.sin(x.t * 40)) : 0; x.gl.scale.setScalar(0.04 + 0.1 * u); if (x.t >= T1) { m.rifle.remove(x.gl); x.gl = null; } } // 銃口が光る（固定したら強く）
   if (x.t >= R0 && x.t < R1) m.hdL.rotation.z += -0.35 * Math.sin(Math.min(1, (x.t - R0) / SD.rfReload) * Math.PI); // リロード中は銃口を少し下げる
   while ((x.n || 0) < 2 && x.t >= T1 + (x.n || 0) * SD.rfGap) { x.n = (x.n || 0) + 1; stPlace(e); m.g.updateMatrixWorld(true);
-    const o = m.rifle.localToWorld(m.rifle.userData.muzzle.clone()), d = stChest().sub(o).normalize(), orb = stShadowOrb(); orb.scale.setScalar(0.8); sdSnd('shot');
+    const o = m.rifle.localToWorld(m.rifle.userData.muzzle.clone()), d = (x.aim || stChest()).clone().sub(o).normalize(), orb = stShadowOrb(); orb.scale.setScalar(0.8); sdSnd('shot');
     sdShot(o, d, SD.rfSpd, SD.rfR, orb, 2, (p, dd) => stHurt(SD.rfDmg, false, new THREE.Vector3(dd.x, 0, dd.z).normalize())); }
   if (x.t >= R1 && !x.c) { x.c = 1; sdSnd('click'); } if (x.t >= R1 + SD.rfHolster * 0.6 && !x.h) { x.h = 1; sdSnd('draw'); }
-  if (x.t >= H1) { sdDraw(m, 0); m.lockL = false; sdEnd(e, x); } }
+  if (x.t >= H1) { m.head.rotation.z = 0; sdDraw(m, 0); m.lockL = false; sdEnd(e, x); } }
 
 function sdKnifeAtk(e, x, dt, t, dir){ // 2 ナイフの切りつけ：左右どちらかに構え → プレイヤーと同じ速さで約1秒近づく → 構えた側へ 5m を300%で踏み込んで切る
   if (!x.s) { x.s = Math.random() < 0.5 ? 1 : -1; x.ph = 'wind'; stSnd('wind'); sdKnife(e.mdl, x.s); }
