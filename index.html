@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:58 · 377ad0d</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 19:02 · 9572a1c</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    'バルテウス：誘導弾と雨の弾が、リングの光る線の上から出るように直した（撃った輪の線が白く光る）',
     '巨大メカ：踏みつけは、実際に足が下りた所だけで当たるように（前は足から離れていても当たった。範囲は足の裏と同じくらいに・脚が届かない所では印も届く所に出る）。赤い印の位置が決まる（濃い赤になって点滅が止まる）と、約0.9秒後に足が着くように（前は約0.55秒）',
     'バルテウス：電磁波の溜めを3秒に（走れば範囲の外へ逃げられる）。砲撃は撃つ0.7秒前に向きが固定（魔法陣が明るくなる）され、もっと先を読んで撃つ。固定した瞬間に切り返そう。シールドが割れるとリングを畳み、復旧の時に起こす。誘導弾の光の尾はなくした',
     'バルテウス：シールドの膜を本体をまるごと囲む球に。誘導弾と雨の撃ち上げは、本体ではなく光る輪の上から出るように。雨の落ちる所の印は前の魔法陣に戻した',
@@ -9100,7 +9101,7 @@ const BT = { // 数値はここで調整
   // 攻撃の流れ
   mainGap:[1.6, 2.6], cnGap:[5, 8], cnFirst:3, bdGap:[1.3, 2.0], cnGapB:[3.5, 5], // ①②の間（終わってから）・③の間（シールドあり）・はじめの③まで・④の間・割れている時の③⑤の間
   // ① 誘導弾（涙型）
-  obWind:1.0, obOpen:1.2, obEl:[55, 12], obAz:24, obN:10, obRate:0.2, obStag:0.035, obSpread:7, obV0:7, obAim:0.6, obStraight:1.5, obV1:10.5, obAcc:8, obHome:0.85, obDmg:5, obR:0.16, obLife:7, // 溜め・ドームを広げる倍率・上段/下段の高さ（度）・左右の間（度。5等分の真ん中3つ）・1か所から撃つ数（作者指定10＝計60発）・連射の間（秒）・発射口ごとのずれ（秒）・向きのばらつき（度）・はじめの速さ・撃ち出す向き（0＝ドームの外向き〜1＝プレイヤーの方）・まっすぐ進む距離（m）・誘導の時の速さ・加速・誘導の強さ（ラジアン/秒）・ダメージ・当たりの半径・消えるまで
+  obWind:1.0, obOpen:1.2, obEl:[62, 32], obAz:24, obN:10, obRate:0.2, obStag:0.035, obSpread:7, obV0:7, obAim:0.6, obStraight:1.5, obV1:10.5, obAcc:8, obHome:0.85, obDmg:5, obR:0.16, obLife:7, // 溜め・ドームを広げる倍率・上段/下段の高さ（度）・左右の間（度。5等分の真ん中3つ）・1か所から撃つ数（作者指定10＝計60発）・連射の間（秒）・発射口ごとのずれ（秒）・向きのばらつき（度）・はじめの速さ・撃ち出す向き（0＝ドームの外向き〜1＝プレイヤーの方）・まっすぐ進む距離（m）・誘導の時の速さ・加速・誘導の強さ（ラジアン/秒）・ダメージ・当たりの半径・消えるまで
   // ② 魔法の雨
   rnWind:0.9, rnN:20, rnT:5, rnNear:0.3, rnNearR:1.5, rnFar:7, rnH:18, rnSpd:22, rnWarn:1.0, rnR:1.8, rnDmg:10, rnFall:0.4, rnMark:true, lmA:2.2, // 溜め・弾の数・降らせる秒数・プレイヤーのすぐそば（rnNearR m 以内）を狙う割合・それ以外の広さ（m）・落ちてくる高さ・速さ・印が出てから落ちるまで・爆発の半径・ダメージ（真ん中）・端での減り・印を出すか・着地の印：外から縮んでくる輪のはじめの大きさ（爆発の半径の何倍）
   // ③ 砲撃（右の大砲）
@@ -9199,7 +9200,7 @@ function btShieldVis(e, dt){ const h = e.bt, m = e.mdl; if (!h) return; const on
   m.glows.forEach((g, i) => { let want = on ? 1 : 0; if (h.relit >= 0) want = h.relit > i * 0.12 ? 1 : 0; // 復旧：1枚ずつ光り直す
     h.lit[i] += (want - h.lit[i]) * Math.min(1, dt ? dt * (want > h.lit[i] ? 10 : 6) : 1); const v = h.lit[i], fl = h.relit >= 0 && Math.abs(h.relit - i * 0.12 - 0.05) < 0.08 ? 1 : 0;
     const flick = !on && h.inDone && Math.random() < 0.03 + 0.5 * ek ? 0.25 + 0.6 * ek : 0; // 割れている間：ときどき弱くちらつく（電磁波のチャージ中は激しく）
-    g.opacity = Math.min(1, 0.06 + 0.74 * v * (0.85 + 0.15 * Math.sin(t * 3 + i)) + 0.3 * h.hitFl * v + flick + fl * 0.4); g.color.copy(BT_GLOW).lerp(BT_WHITE, Math.max(h.hitFl * 0.6 * v, fl * 0.8, ek * 0.7)); });
+    g.opacity = Math.min(1, 0.06 + 0.74 * v * (0.85 + 0.15 * Math.sin(t * 3 + i)) + 0.3 * h.hitFl * v + flick + fl * 0.4); const pf = h.pf ? h.pf[i] : 0; if (pf) h.pf[i] = Math.max(0, pf - (dt || 0) * 5); g.color.copy(BT_GLOW).lerp(BT_WHITE, Math.max(h.hitFl * 0.6 * v, fl * 0.8, ek * 0.7, pf * v)); if (pf) g.opacity = Math.min(1, g.opacity + 0.5 * pf * v); });
   const L = Math.max(h.lit.reduce((a, b) => a + b, 0) / h.lit.length, ek * 0.8);
   m.ringM.opacity = 0.42 + 0.58 * L; m.ringM.color.copy(BT_RINGD).lerp(BT_RING, L); m.ringM.emissive.copy(BT_EM).multiplyScalar(0.15 + 0.85 * L).lerp(BT_GLOW, Math.max(0.35 * h.hitFl * L, ek * 0.6)); m.ringM.depthWrite = L > 0.5;
   m.baseGlow.material.opacity = 0.25 + 0.65 * L; }
@@ -9327,25 +9328,26 @@ function btMissile(from, dir, o){ // 弾：はじめ o.straight m まっすぐ�
 /* ① 誘導弾：ドームを広げて（大きくして回す）、上段・下段の真ん中寄り3か所ずつ（5等分の2〜4番目）に光 → 1発ずつ撃つ */
 function btDomeDirs(e){ const m = e.mdl; e.g.updateMatrixWorld(true); const c = m.rings.getWorldPosition(new THREE.Vector3()), q = e.g.getWorldQuaternion(new THREE.Quaternion()), f = new THREE.Vector3(1, 0, 0).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), s = f.clone().cross(up), R = 2.5 * m.rings.scale.x * BT.size, out = []; // 機体の向き・傾きのまま（前に倒すと発射口もこちらへ倒れる）
   for (const el of BT.obEl) for (const az of [-BT.obAz, 0, BT.obAz]) { const E = el * Math.PI / 180, A = az * Math.PI / 180, d = f.clone().multiplyScalar(Math.cos(A)).addScaledVector(s, Math.sin(A)).multiplyScalar(Math.cos(E)).addScaledVector(up, Math.sin(E)); out.push({p:c.clone().addScaledVector(d, R), d}); } return out; }
-function btRingPt(e, i, th){ const p = e.mdl.petals[i], r = 2.5 * 0.95 - i * 0.03; return p.localToWorld(new THREE.Vector3(r * Math.cos(th), r * Math.sin(th), 0)); } // i 枚目の光る輪の上の点（th：0〜π。輪の回転・傾き・大きさに追従）
+function btRingFl(e, i){ const h = e.bt; (h.pf || (h.pf = [0, 0, 0, 0, 0, 0]))[i] = 1; } // 撃った輪の光る線が白く光る
+function btRingPt(e, i, th){ const p = e.mdl.petals[i], r = 2.5 * 0.9 - i * 0.03; return p.localToWorld(new THREE.Vector3(r * Math.cos(th), r * Math.sin(th), 0)); } // i 枚目の光る線（エネルギーの輪 glows。半径 2.5×0.9）の上の点（th：0〜π。輪の回転・傾き・大きさに追従）
 function btDomePts(e){ const D = btDomeDirs(e), c = e.mdl.rings.getWorldPosition(new THREE.Vector3()); // 発射口：ねらう向きにいちばん近い「輪の上の点」（作者指定：本体ではなく輪から撃つ）
-  return D.map(q => { const want = q.d; let best = null, bd = -2; for (let i = 0; i < e.mdl.petals.length; i++) for (let a = 4; a <= 176; a += 4) { const pt = btRingPt(e, i, a * Math.PI / 180), dd = pt.clone().sub(c).normalize().dot(want); if (dd > bd) { bd = dd; best = pt; } }
-    return {p:best, d:best.clone().sub(c).normalize()}; }); }
+  return D.map(q => { const want = q.d; let best = null, bi = 0, bd = -2; for (let i = 0; i < e.mdl.petals.length; i++) for (let a = 4; a <= 176; a += 4) { const pt = btRingPt(e, i, a * Math.PI / 180), dd = pt.clone().sub(c).normalize().dot(want); if (dd > bd) { bd = dd; best = pt; bi = i; } }
+    return {p:best, d:best.clone().sub(c).normalize(), i:bi}; }); }
 function btOpen(e, x, T, back){ const m = e.mdl, k = back ? Math.max(0, 1 - (x.t - back) / 0.5) : Math.min(1, x.t / T), s = 1 + (BT.obOpen - 1) * k * k * (3 - 2 * k); m.rings.scale.setScalar(s); } // ドームを広げる（k 0→1）・戻す
 function btOrbs(e){ e = e || ST.boss; if (!e || !e.bt || e.bt.main) return null; const o = BT, T = o.obWind + (o.obN - 1) * o.obRate + 6 * o.obStag + 0.3; btBrace(e, T, BT.brK); btSpin(e, 3, o.obWind + 0.6, 0.3); stSnd('merge');
-  const mk = [...Array(6)].map(() => { const f = hmCircle(0.28, '#7fd0ff'); f.m.visible = false; return f; });
+  const mk = [...Array(6)].map(() => { const f = hmCircle(0.2, '#7fd0ff'); f.m.visible = false; return f; });
   const N = 6 * o.obN, at = j => o.obWind + Math.floor(j / 6) * o.obRate + (j % 6) * o.obStag; // j 発目：発射口 j%6 の floor(j/6) 発目（6か所が同時に連射）
   const x = e.bt.main = btAct(e, (e, x) => { const P6 = btDomePts(e), back = at(N - 1) + 0.2; btOpen(e, x, o.obWind, x.t > back ? back : 0);
     P6.forEach((q, i) => { const f = mk[i]; if (!f || !ST.fx.includes(f)) return; f.m.visible = true; f.m.position.copy(q.p); f.m.lookAt(q.p.clone().add(q.d)); f.fill(Math.min(1, x.t / o.obWind)); });
     while (x.n < N && x.t >= at(x.n)) { const j = x.n++, i = j % 6, q = P6[i], sp = o.obSpread * Math.PI / 180; const d = q.d.clone().lerp(stChest().sub(q.p).normalize(), o.obAim).normalize().add(new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2).multiplyScalar(sp)).normalize(); // 少しばらけさせる
-      btMissile(q.p, d, {v0:o.obV0, straight:o.obStraight, v1:o.obV1, acc:o.obAcc, home:o.obHome, dmg:o.obDmg, r:o.obR, life:o.obLife}); hmFlash(q.p, 0.25, '#9fe0ff'); if (i === 0) stSnd('circle'); }
+      btMissile(q.p, d, {v0:o.obV0, straight:o.obStraight, v1:o.obV1, acc:o.obAcc, home:o.obHome, dmg:o.obDmg, r:o.obR, life:o.obLife}); hmFlash(q.p, 0.25, '#9fe0ff'); btRingFl(e, q.i); if (i === 0) stSnd('circle'); }
     return x.t >= back + 0.5; }, {n:0, k:'b1', end:() => { for (const f of mk) if (f && ST.fx.includes(f)) stFxRm(f); e.mdl.rings.scale.setScalar(1); if (e.bt.main === x) e.bt.main = null; }}); return x; }
 
 /* ② 魔法の雨：ドームを広げて上へ撃ち上げ → プレイヤーのまわりのランダムな所へ rnT 秒かけて降る */
 function btRain(e){ e = e || ST.boss; if (!e || !e.bt || e.bt.main) return null; const o = BT; btBrace(e, o.rnWind + 1.2, BT.brK); btSpin(e, 4, o.rnWind + 1, 0.3); stSnd('merge');
   const times = [...Array(o.rnN)].map((_, i) => o.rnWind + 0.9 + (i + Math.random() * 0.6) * o.rnT / o.rnN);
   const x = e.bt.main = btAct(e, (e, x) => { btOpen(e, x, o.rnWind, x.t > o.rnWind + 0.9 ? o.rnWind + 0.9 : 0); e.g.updateMatrixWorld(true); const nP = e.mdl.petals.length;
-    while (x.up < 8 && x.t >= o.rnWind + x.up * 0.1) { x.up++; const i = Math.floor(Math.random() * nP), from = btRingPt(e, i, (25 + Math.random() * 130) * Math.PI / 180), d = new THREE.Vector3((Math.random() - 0.5) * 0.5, 1, (Math.random() - 0.5) * 0.5); hmFlash(from, 0.35, '#9fe0ff'); btMissile(from, d, {v0:26, life:0.7, r:0.01, dmg:0, land:() => {}}); if (x.up % 2) stSnd('circle'); } // 撃ち上げ（見た目）：光る輪の上のランダムな所から
+    while (x.up < 8 && x.t >= o.rnWind + x.up * 0.1) { x.up++; const i = Math.floor(Math.random() * nP), from = btRingPt(e, i, (25 + Math.random() * 130) * Math.PI / 180), d = new THREE.Vector3((Math.random() - 0.5) * 0.5, 1, (Math.random() - 0.5) * 0.5); hmFlash(from, 0.35, '#9fe0ff'); btRingFl(e, i); btMissile(from, d, {v0:26, life:0.7, r:0.01, dmg:0, land:() => {}}); if (x.up % 2) stSnd('circle'); } // 撃ち上げ（見た目）：光る輪の上のランダムな所から
     while (x.n < times.length && x.t >= times[x.n] - o.rnWarn) { x.n++; const near = Math.random() < o.rnNear, a = Math.random() * Math.PI * 2, r = near ? Math.random() * o.rnNearR : o.rnNearR + Math.random() * (o.rnFar - o.rnNearR); // 降る所を決めて印
       const to = btIn2(new THREE.Vector3(P.pos[0] + Math.cos(a) * r, ST_C[1], P.pos[2] + Math.sin(a) * r)); let mk = null;
       if (o.rnMark) { mk = hmCircle(o.rnR, '#7fd0ff', true); mk.m.position.set(to.x, ST_C[1] + 0.03, to.z); const f0 = mk.upd; mk.upd = (F, dt) => { f0(F, dt); mk.fill(Math.min(1, F.t / o.rnWarn)); }; } // 雨の印は元の魔法陣（作者指定：縮む輪は激しすぎた）
