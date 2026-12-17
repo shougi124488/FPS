@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:21 · d1974ce</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:23 · 8d966c7</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    'バルテウス：シールドの膜を本体をまるごと囲む球に。誘導弾と雨の撃ち上げは、本体ではなく光る輪の上から出るように。雨の落ちる所の印は前の魔法陣に戻した',
     '巨大メカ：何もしていないのにプレイヤーが勝手に動く不具合を直した（踏みつけで頭の上を追ってくる足に押されて、引きずられていた。床に着いた足だけがぶつかるように）',
     'バルテウス：低く飛び、いつもこちらへ30°傾くように。シールドがある間は本体を包むバリアの膜（当たると波紋・減るとひび・割れると砕ける）。誘導弾は6か所から10発ずつ連射（1発5）。雨・砲撃・波動の落ちる所に、縮む輪の印（青→赤で落ちる）。ブレードは攻撃の直前だけ伸び、最後まで振り抜く。電磁波の溜めは2秒になり、まわりから光を吸い集めるように。機体を小さく（0.65倍）・横への切り返しを速くして当てにくく、そのぶんシールド300→200・体力700→400',
     '新ボス：第9章 巨大メカ（お試し中）。巨大メカ：ボス戦の土台（4足歩行・体力4000）。100m四方の広場（まわりは近づくと見えるバリア）を、高さ約20mの4本脚のメカが対角の脚を交互に踏み出してゆっくり歩く（踏み下ろすと土ぼこりと画面の揺れ）。弱点：脚の接合部（金色のひざ・足首の輪。体力500、1つ壊すと本体の体力が2000に、2つ壊すと撃破）。最後に当てた接合部の体力が体力バーの下に出て、その接合部が光る。攻撃：踏みつけ（走っても追いつかれる・赤い印を見て横へ、波動の輪はジャンプ）・斜め斬り／足元払い（ジャンプでよける）・大振り（床の赤い範囲の外へ離れる）・爆発弾（大きな範囲）・レーザー（長い溜めのあと後ろから追ってくる。1本100・ロールでしかよけられない・始まって15秒は撃たず、15秒に1回まで）',
@@ -9083,7 +9084,7 @@ function sdTele(e, x, dt, t, dir){ // 特殊3 テレポート切りつけ：プ�
 const BT = { // 数値はここで調整
   shMax:200, shBack:15,                                // シールド：最大値・削り切ってから復旧が始まるまでの秒数（作者指定。最大値は 300→200）
   empT:2.0, empHold:0.25, empR:20, empDmg:40, empStop:0.3,           // 復旧の電磁波：チャージの秒数（作者指定 1.5→2。まわりから光を吸い集める）・最後に光りきって止まる秒数（チャージの中に含む）・範囲（ボスの真下からの水平距離 m）・ダメージ（作者指定）・止まるまでの秒数
-  W:26, size:0.65, flyH:1.6, edge:4.5, turn:1.3, bobA:0.45, bobF:1.2, bob2:0.2, bob2F:2.9, tilt:0.05, tiltMax:0.2, lean:30, clr:0.25, bbPad:1.12, // ステージの半分の広さ（52m×52m）・機体の大きさ（作者指定 0.65倍：小さくして当てにくく。当たり・膜・発射口もいっしょに縮む。刃の長さと攻撃の範囲は変えない）・飛ぶ高さ（土台が床から何m。2026-12-17 作者指定で 7.5→2.4＝床すれすれ。前に30°倒すので、これより下げると前の縁が床に当たる）・バリアから何m内側までか・コアが向く速さ・ふわふわ上下（m・速さ。2つの波を重ねる）・進む向きへの傾き（速さあたり・いちばん大きくて tiltMax ラジアン）・いつもプレイヤーの方へ前に倒す角度（度。作者指定30°：ドームの口がこちらを向く）・機体のいちばん下が床から離れている最低の高さ（m。めり込まない）・シールドの膜の大きさ（機体の箱の何倍）
+  W:26, size:0.65, flyH:1.6, edge:4.5, turn:1.3, bobA:0.45, bobF:1.2, bob2:0.2, bob2F:2.9, tilt:0.05, tiltMax:0.2, lean:30, clr:0.25, bbPad:1.05, // ステージの半分の広さ（52m×52m）・機体の大きさ（作者指定 0.65倍：小さくして当てにくく。当たり・膜・発射口もいっしょに縮む。刃の長さと攻撃の範囲は変えない）・飛ぶ高さ（土台が床から何m。2026-12-17 作者指定で 7.5→2.4＝床すれすれ。前に30°倒すので、これより下げると前の縁が床に当たる）・バリアから何m内側までか・コアが向く速さ・ふわふわ上下（m・速さ。2つの波を重ねる）・進む向きへの傾き（速さあたり・いちばん大きくて tiltMax ラジアン）・いつもプレイヤーの方へ前に倒す角度（度。作者指定30°：ドームの口がこちらを向く）・機体のいちばん下が床から離れている最低の高さ（m。めり込まない）・シールドの膜（球）の大きさ（真ん中から一番遠い部品までの何倍）
   inT:1.4, inDrop:6, inDep:1.6, inLit:0.9,             // 登場：上から降りてくる秒数・何m上から・ドームが開く秒数・シールドが光るまでの秒数（この間は無敵で動かない）
   acc:16, lag:1.6, wobR:3, wobF:0.45,                   // 加速の上限（m/秒²。HAMMO-1 は4。作者指定で 8→16：切り返しが速く、急に横へ滑る）・目標がプレイヤーについていく速さ（HAMMO-1 は1.2）・目標のずれ（m。2）・ずれが動く速さ（0.25）
   orbR:[8, 17], orbRT:[1.5, 3.5], orbK:1.6, orbSpd:9, orbH:0.4, orbHF:0.55, orbFlip:0.22, minD:5, // すり鉢飛行：保つ距離（この間で）・それを変える間隔（秒）・距離を戻す強さ・最高速度（m/秒。HAMMO-1 は5）・高さの上下（m）とその速さ・回る向きを変える確率（1秒あたり。HAMMO-1 は0.08）・プレイヤーとの水平距離の下限（m）
@@ -9166,7 +9167,8 @@ const BT_BUB_M = new THREE.ShaderMaterial({uniforms:{uT:{value:0}, uA:{value:0},
       float al = (0.07 + 0.5 * fr + 0.26 * e * (0.45 + 0.55 * fr) + 0.08 * w * fr) * (1.0 - 0.75 * cr) + 0.35 * ce + 0.5 * rip + 0.35 * uF;
       gl_FragColor = vec4(mix(uC, vec3(0.85, 0.97, 1.0), clamp(e * 0.45 + fr * 0.3 + rip + uF * 0.6 + ce * 0.5, 0.0, 1.0)), clamp(al * uA, 0.0, 0.85)); }`});
 function btBubble(e, b){ const m = e.mdl; if (m.bub) return m.bub; const c = b.getCenter(new THREE.Vector3()).divideScalar(e.g.scale.x), sz = b.getSize(new THREE.Vector3()).divideScalar(e.g.scale.x); // 開いたドーム・大砲・土台をぜんぶ包む楕円の膜（見た目だけ。当たり判定は今まで通り）
-  const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 28), BT_BUB_M); bub.position.copy(c); bub.scale.set(sz.x * 0.5 * BT.bbPad, sz.y * 0.5 * BT.bbPad + 0.25, sz.z * 0.5 * BT.bbPad); bub.renderOrder = 5; bub.raycast = () => {}; e.g.add(bub); m.bub = bub; return bub; }
+  let r = 0; const v = new THREE.Vector3(), k = 1 / e.g.scale.x; e.g.updateMatrixWorld(true); e.g.traverse(o => { if (!o.isMesh || !o.visible || o === m.saber || o.parent === m.saber) return; const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld).multiplyScalar(k); r = Math.max(r, v.distanceTo(c)); } }); // 真ん中から一番遠い部品まで
+  const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 28), BT_BUB_M); bub.position.copy(c); bub.scale.setScalar(r * BT.bbPad); /* 本体をまるごと囲む球（作者指定） */ bub.renderOrder = 5; bub.raycast = () => {}; e.g.add(bub); m.bub = bub; return bub; }
 function btBubHit(e, at){ const b = e.mdl.bub; if (!b || !at) return; const q = b.worldToLocal(at.clone()); if (q.lengthSq() < 1e-6) return; q.normalize(); const H = BT_BUB_M.uniforms.uH.value, i = (e.bt.bi = ((e.bt.bi || 0) + 1) % 4); H[i].set(q.x, q.y, q.z, now()); } // 当たった所に波紋
 function btBreak(e){ const h = e.bt, m = e.mdl, L = (ST.only || []).filter(q => q in BT_ATK_JP); h.sh = 0; h.backT = L.length && !L.some(k => k === 'bemp' || k === 'b1' || k === 'b2') ? Infinity : BT.shBack; h.brokeT = 0; h.relit = -1; stSnd('brk'); note('シールドが割れた！'); e.g.updateMatrixWorld(true);
   btMainStop(e); h.pt.bcd = 0.4; h.pt.ccd = Math.max(h.pt.ccd, BT.stagT); h.bladeTo = 1; stSnd('sheathe'); // 左の大砲がブレードに変形（よろけている間に伸びる）
@@ -9317,8 +9319,12 @@ function btMissile(from, dir, o){ // 弾：はじめ o.straight m まっすぐ�
     p.addScaledVector(v, len); go += len; g.quaternion.setFromUnitVectors(BT_UP, v); }); }
 
 /* ① 誘導弾：ドームを広げて（大きくして回す）、上段・下段の真ん中寄り3か所ずつ（5等分の2〜4番目）に光 → 1発ずつ撃つ */
-function btDomePts(e){ const m = e.mdl; e.g.updateMatrixWorld(true); const c = m.rings.getWorldPosition(new THREE.Vector3()), q = e.g.getWorldQuaternion(new THREE.Quaternion()), f = new THREE.Vector3(1, 0, 0).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), s = f.clone().cross(up), R = 2.5 * m.rings.scale.x * BT.size, out = []; // 機体の向き・傾きのまま（前に倒すと発射口もこちらへ倒れる）
+function btDomeDirs(e){ const m = e.mdl; e.g.updateMatrixWorld(true); const c = m.rings.getWorldPosition(new THREE.Vector3()), q = e.g.getWorldQuaternion(new THREE.Quaternion()), f = new THREE.Vector3(1, 0, 0).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), s = f.clone().cross(up), R = 2.5 * m.rings.scale.x * BT.size, out = []; // 機体の向き・傾きのまま（前に倒すと発射口もこちらへ倒れる）
   for (const el of BT.obEl) for (const az of [-BT.obAz, 0, BT.obAz]) { const E = el * Math.PI / 180, A = az * Math.PI / 180, d = f.clone().multiplyScalar(Math.cos(A)).addScaledVector(s, Math.sin(A)).multiplyScalar(Math.cos(E)).addScaledVector(up, Math.sin(E)); out.push({p:c.clone().addScaledVector(d, R), d}); } return out; }
+function btRingPt(e, i, th){ const p = e.mdl.petals[i], r = 2.5 * 0.95 - i * 0.03; return p.localToWorld(new THREE.Vector3(r * Math.cos(th), r * Math.sin(th), 0)); } // i 枚目の光る輪の上の点（th：0〜π。輪の回転・傾き・大きさに追従）
+function btDomePts(e){ const D = btDomeDirs(e), c = e.mdl.rings.getWorldPosition(new THREE.Vector3()); // 発射口：ねらう向きにいちばん近い「輪の上の点」（作者指定：本体ではなく輪から撃つ）
+  return D.map(q => { const want = q.d; let best = null, bd = -2; for (let i = 0; i < e.mdl.petals.length; i++) for (let a = 4; a <= 176; a += 4) { const pt = btRingPt(e, i, a * Math.PI / 180), dd = pt.clone().sub(c).normalize().dot(want); if (dd > bd) { bd = dd; best = pt; } }
+    return {p:best, d:best.clone().sub(c).normalize()}; }); }
 function btOpen(e, x, T, back){ const m = e.mdl, k = back ? Math.max(0, 1 - (x.t - back) / 0.5) : Math.min(1, x.t / T), s = 1 + (BT.obOpen - 1) * k * k * (3 - 2 * k); m.rings.scale.setScalar(s); } // ドームを広げる（k 0→1）・戻す
 function btOrbs(e){ e = e || ST.boss; if (!e || !e.bt || e.bt.main) return null; const o = BT, T = o.obWind + (o.obN - 1) * o.obRate + 6 * o.obStag + 0.3; btBrace(e, T, BT.brK); btSpin(e, 3, o.obWind + 0.6, 0.3); stSnd('merge');
   const mk = [...Array(6)].map(() => { const f = hmCircle(0.28, '#7fd0ff'); f.m.visible = false; return f; });
@@ -9332,11 +9338,11 @@ function btOrbs(e){ e = e || ST.boss; if (!e || !e.bt || e.bt.main) return null;
 /* ② 魔法の雨：ドームを広げて上へ撃ち上げ → プレイヤーのまわりのランダムな所へ rnT 秒かけて降る */
 function btRain(e){ e = e || ST.boss; if (!e || !e.bt || e.bt.main) return null; const o = BT; btBrace(e, o.rnWind + 1.2, BT.brK); btSpin(e, 4, o.rnWind + 1, 0.3); stSnd('merge');
   const times = [...Array(o.rnN)].map((_, i) => o.rnWind + 0.9 + (i + Math.random() * 0.6) * o.rnT / o.rnN);
-  const x = e.bt.main = btAct(e, (e, x) => { btOpen(e, x, o.rnWind, x.t > o.rnWind + 0.9 ? o.rnWind + 0.9 : 0); e.g.updateMatrixWorld(true); const top = e.mdl.rings.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 2.6, 0));
-    while (x.up < 8 && x.t >= o.rnWind + x.up * 0.1) { x.up++; const d = new THREE.Vector3((Math.random() - 0.5) * 0.5, 1, (Math.random() - 0.5) * 0.5); btMissile(top, d, {v0:26, life:0.7, r:0.01, dmg:0, land:() => {}}); if (x.up % 2) stSnd('circle'); } // 撃ち上げ（見た目）
+  const x = e.bt.main = btAct(e, (e, x) => { btOpen(e, x, o.rnWind, x.t > o.rnWind + 0.9 ? o.rnWind + 0.9 : 0); e.g.updateMatrixWorld(true); const nP = e.mdl.petals.length;
+    while (x.up < 8 && x.t >= o.rnWind + x.up * 0.1) { x.up++; const i = Math.floor(Math.random() * nP), from = btRingPt(e, i, (25 + Math.random() * 130) * Math.PI / 180), d = new THREE.Vector3((Math.random() - 0.5) * 0.5, 1, (Math.random() - 0.5) * 0.5); hmFlash(from, 0.35, '#9fe0ff'); btMissile(from, d, {v0:26, life:0.7, r:0.01, dmg:0, land:() => {}}); if (x.up % 2) stSnd('circle'); } // 撃ち上げ（見た目）：光る輪の上のランダムな所から
     while (x.n < times.length && x.t >= times[x.n] - o.rnWarn) { x.n++; const near = Math.random() < o.rnNear, a = Math.random() * Math.PI * 2, r = near ? Math.random() * o.rnNearR : o.rnNearR + Math.random() * (o.rnFar - o.rnNearR); // 降る所を決めて印
       const to = btIn2(new THREE.Vector3(P.pos[0] + Math.cos(a) * r, ST_C[1], P.pos[2] + Math.sin(a) * r)); let mk = null;
-      if (o.rnMark) mk = btLandMk(to, o.rnR, o.rnWarn);
+      if (o.rnMark) { mk = hmCircle(o.rnR, '#7fd0ff', true); mk.m.position.set(to.x, ST_C[1] + 0.03, to.z); const f0 = mk.upd; mk.upd = (F, dt) => { f0(F, dt); mk.fill(Math.min(1, F.t / o.rnWarn)); }; } // 雨の印は元の魔法陣（作者指定：縮む輪は激しすぎた）
       const sky = to.clone().add(new THREE.Vector3((Math.random() - 0.5) * 2, o.rnH, (Math.random() - 0.5) * 2)), from = to.clone().add(sky.sub(to).setLength(o.rnWarn * o.rnSpd)); // 印が出てからちょうど rnWarn 秒で落ちる
       btMissile(from, to.clone().sub(from), {v0:o.rnSpd, life:3, r:0.14, land:p => { if (mk && ST.fx.includes(mk)) stFxRm(mk); hmBoom(new THREE.Vector3(p.x, Math.max(p.y, ST_C[1] + 0.2), p.z), {R:o.rnR, dmg:o.rnDmg, fall:o.rnFall}); }}); }
     return x.n >= times.length && x.t >= times[times.length - 1] + 0.2; }, {n:0, up:0, k:'b2', end:() => { e.mdl.rings.scale.setScalar(1); if (e.bt.main === x) e.bt.main = null; }}); return x; }
