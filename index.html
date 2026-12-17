@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:27 · db2158f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:43 · 144346b</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4380,6 +4380,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-18a', d:'12月18日', items:[
+    'ファブリケーター：弾の色を赤に（光らない実弾のまま）。ビットをもう少し小さく',
     'ファブリケーター：本体とビットを小さく。脚はカニのように左右に付いて、蜘蛛のように動いて中距離（8〜13m）を横へ動く。ビットは待機中ボスのまわりを飛び回る。キャノンのレーザーは大砲から足もとへ出る。本体の弾は光らない実弾で、連射を速く。薙ぎ払いは床の赤い扇で範囲が出て、始まった側へ少し動けばよけられる。ノイズの地面の波動は30mまで届き、下の2つのスピーカーを床に着けてから出す。ダメージ：アタックの突進60・キャノンの魔弾30×2・足もとレーザー40・本体の弾20。ノイズの音波は出てから10秒・その10秒後・あとは2秒ずつ短い間隔で来る（向きが決まってから1秒の猶予）。弾は本体もキャノンも光らない実弾',
     'ストーリーに第11章「ファブリケーター」を追加（作者の手書き案）：円柱の機械に乗ったロボットと、上を飛ぶビット（ガード・キャノン・ノイズ・アタック、体力45。キャノンだけ後から2体目が出る）。アタックはまっすぐ突進（赤い線）と空からの急降下（床の赤い輪）、突進のあとは隙。キャノンは魔弾2連と足もとのレーザー（ジャンプでよける）で、5秒ごとに色が変わって攻撃が速くなる（放置するとやばい）。本体は横の大砲2門で、左右を狙う挟み撃ち連射（真ん中は安全）と、右→左・左→右の薙ぎ払い連射。ガードがいる間は本体への攻撃-30%（10秒ごとに+10%、最大70%）。ノイズは地面の波動（ジャンプでよける）と広い扇の音波（当たると6秒、詠唱時間2倍・詠唱中の移動-15%）。倒したビットは15秒でまた出てくる',
     '新しく「ボス攻略」：全ボスの攻撃・よけ方・パッシブ（いつもかかっている効果やしくみ）を一覧で見られる。タイトル画面・Tab の「ボス攻略」タブ・ストーリーの出撃画面から開ける',
@@ -10706,7 +10707,7 @@ const FBN = {
   cd:[2.6, 3.8], wind:0.75, n:6, spd:17, r:0.3, dmg:20, life:4, rec:0.5, aimTurn:6,                     // 本体の射撃（作者指定・両側の大砲）：攻撃の間（秒）・構え（砲を向ける）・1門の発数・弾速・弾の半径・ダメージ・弾が残る秒数・撃ったあと・砲を向ける速さ
   pGap:0.11, pSide:1.7,                                                                                 // 挟み撃ち連射：間（秒）・プレイヤーの左右どれだけ外を狙うか（m。真ん中にいれば当たらない）
   sGap:0.08, sN:14, sA0:9, sA1:75,                                                                      // 薙ぎ払い連射：間（秒）・回数・はじめ（プレイヤーへの向きから始まる側へ何°）・終わり（反対側へ何°）。始まる側へ少し動けばよけられ、進む側へ逃げると当たる
-  first:{guard:0, cannon:0, noise:10, attack:15, cannon2:20}, re:15, out:1.0, bitK:0.85, hp:45,                     // 出る時刻（戦いの始めから秒）・倒されてから再召喚まで（秒）・ハッチから持ち場までの秒数・ビットの大きさ（下書きの何倍）・ビットの体力（作者指定45）
+  first:{guard:0, cannon:0, noise:10, attack:15, cannon2:20}, re:15, out:1.0, bitK:0.68 /* 0.85→0.68：2026-12-18 作者指定でもう少し小さく */, hp:45,                     // 出る時刻（戦いの始めから秒）・倒されてから再召喚まで（秒）・ハッチから持ち場までの秒数・ビットの大きさ（下書きの何倍）・ビットの体力（作者指定45）
   idleH:4.3, idleR:2.4, idleRw:0.8, idleHw:0.6, orbW:[0.5, 0.9], idleSpd:6, bob:0.2,                   // 待機（作者指定：ボスのまわりを飛び回る）：床からの高さ・ボスからの距離・距離のゆれ・高さのゆれ・回る速さ（rad/秒・ビットごとに向きも違う）・追いつく速さ・ふわふわの幅
   guard:{def:0.3, lvT:10, lvMax:4, lvDef:0.1, lvCol:['#3a8cff', '#2ab8ff', '#2ae0e0', '#7af0ff', '#e8f8ff'], r:0.4, // 段階（作者指定）：出てから10秒ごとに +10%（30→40→50→60→70%で止まる）・色
           pts:[[0, 0, 0, 0.45]]},                                             // ガード：ボスの被ダメージ -30%（作者指定）・体の半径・持ち場の向き（ボスの前から右回りの割合）・当たりの球 [前, 高さ, 横, 半径]
@@ -10759,7 +10760,7 @@ function fbAimGun0(m, gun, T, dt, rate){ // 砲（gun）を世界の点 T へ向
   gun.rotation.y += (Math.max(-1.3, Math.min(1.3, yaw)) - gun.rotation.y) * k; gun.rotation.z += (Math.max(-0.6, Math.min(0.6, pit)) - gun.rotation.z) * k; }
 function fbAimRest(m, dt){ for (const g of m.cannons) { g.rotation.y *= Math.max(0, 1 - dt * 3); g.rotation.z *= Math.max(0, 1 - dt * 3); g.userData.muzzle.material.color.set('#ffaa22'); } }
 function fbSolid(R, col){ const g = new THREE.Group(), c = new THREE.Mesh(orbGeo, FB_BULLETM), b = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.22, 5, 10), new THREE.MeshPhongMaterial({color:col, shininess:30})); c.scale.setScalar(R); b.scale.setScalar(R); b.rotation.y = Math.PI / 2; g.add(c, b); return g; } // キャノンの魔弾：光らない実弾＋段階の色の帯（作者指定：弾は光らない）
-const FB_BULLETM = new THREE.MeshPhongMaterial({color:'#5a5f6a', emissive:'#1a1a1a', shininess:60, specular:'#ffffff'}); // 本体の弾：光らない実弾（作者指定）
+const FB_BULLETM = new THREE.MeshPhongMaterial({color:'#d01818', emissive:'#2a0000', shininess:60, specular:'#ffffff'}); // 本体とキャノンの弾：光らない赤い実弾（作者指定：弾は光らない・色は赤 2026-12-18）
 function fbGunFire(gun, dmg){ gun.updateMatrixWorld(true); const o = gun.localToWorld(SM_V(2.1, 0, 0)), d = gun.localToWorld(SM_V(3.1, 0, 0)).sub(o).normalize(); spark(o.clone());
   const ball = new THREE.Mesh(orbGeo, FB_BULLETM); ball.scale.setScalar(FBN.r); sdShot(o, d, FBN.spd, FBN.r, ball, FBN.life, (p, dd) => stHurt(dmg, false, SM_V(dd.x, 0, dd.z).normalize())); }
 function fbShoot(e, x, dt, dir, dist){ const m = e.mdl, f = e.faceV || dir, rt = SM_V(-f.z, 0, f.x); stFace(e, dir, dt, FBN.turn * 0.35); stPlace(e); // 撃つ間は止まって、ゆっくり向く
