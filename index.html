@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 00:48 · 2b99b1a</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 00:56 · 32ab90b</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-18a', d:'12月18日', items:[
+    '断罪の騎士グラディオン：新しい攻撃「回転斬り」。突進斬りのあと半分くらいの確率で、伸びた剣を足元の高さでぐるっと1回転（半径約7.5m・赤い円で予告・60）。ジャンプか円の外かロールでよける',
     '断罪の騎士グラディオン：ハイパービームの薙ぎ払いが速くなった（180°を1.2秒→0.7秒・往復とも）',
     '断罪の騎士グラディオン：お供の横の薙ぎ払いが分かりやすくなった（溜め1.2秒の間に上と下の三角が玉のまわりを2回ぐるぐる回ってから撃つ。予告線は後半0.6秒）',
     '断罪の騎士グラディオン：攻撃力を全部2倍に（突進斬り60・振り下ろし70・ハイパービーム80・お供のレーザー24・エネルギー弾20・横の薙ぎ払い40）',
@@ -9908,6 +9909,7 @@ const GD = {
   cd:[1.0, 1.5], turn:4, walk:3.0, near:3.5, keep:6, strafe:1.0,   // 攻撃の間の間合い取り（秒・この間でランダム）・向く速さ・歩く速さ（m/秒）・これより近いと下がる・これより遠いと寄る・横へ回りこむ速さ
   far:7, wFar:{gdash:3, gslam:1}, wNear:{gdash:1, gslam:3}, again:0.6, // 遠い／近いの境目（m）・選ばれる重み・同じ攻撃が続く時の倍率
   // 突進斬り
+  spP:0.5, spWind:0.4, spBack:40, spT:0.5, spR:7.5, spH:0.6, spOff:-90, spDmg:60, spRec:0.9, // 回転斬り（突進斬りの派生・2026-12-18 作者指定）：出る確率・構え・ひねる角度（°）・1回転の秒数・半径（m・作者指定で大きめ。刃先は中心から約7.9m）・当たる高さ（床から m）・刃の向きのずれ（体の前から°。左手の剣を左へ）・ダメージ・戻り
   dsWind:0.7, dsLock:0.3, dsDist:10, dsT:0.4, dsW:1.6, dsFront:3.5, dsBack:0.5, dsH:3.0, dsDmg:60, dsExt:2.6, dsGrow:0.35, dsRec:0.8, dsRet:0.3, // 溜め・向きを固定するのは踏み込みの何秒前か・踏み込む長さ（m）・かかる秒数・当たる横の幅（線の左右それぞれ m）・前へのはみ出し（2026-12-18 作者指定で刃を2.6倍に伸ばしたので、届く所を 1.2→3.5m）・後ろ・高さ・ダメージ・刃の倍率・伸びる秒数・あとの隙・戻る秒数
   // 振り下ろし
   slWind:0.6, slLock:0.3, slDown:0.15, slW:1.2, slLen:14, slFrom:0.6, slSpd:32, slTrail:2.5, slH:2.0, slDmg:70, slExt:2.2, slGrow:0.35, slRec:0.9, slRet:0.35, // 溜め・向きを固定する秒数（前）・振り下ろす秒数・衝撃の線の幅・長さ・騎士の前の何mから・走る速さ（m/秒）・波の後ろの当たる長さ・高さ・ダメージ・刃の倍率・伸びる秒数・あとの隙・戻る秒数
@@ -9924,11 +9926,13 @@ const GD = {
   obWind:0.5, obN:3, obGap:0.3, obSpd:18, obR:0.22, obStep:1, obLeadMax:6, obDmg:20, // ② エネルギー弾3連発：光る溜め・発数・間・弾速（ふつう）・当たりの半径・1発ごとに移動の向きへずらす（m）・先読みの最大（m）・ダメージ（1発）
   swWarn:1.2, swLine:0.6, swTurn:2, swLock:0.2, swSide:3, swH:0.5, swT:0.5, swR:0.15, swDmg:40    // ③ 横の薙ぎ払い：溜めの秒数（2026-12-18 作者指定 0.7→1.2：上下の三角が玉のまわりを swTurn 回ぐるぐる回って入れ替わってから撃つ）・細い予告線が出るのは撃つ何秒前から・最後に向きが止まる秒数・プレイヤーの横の何mから・プレイヤーの所で床から何mを通るか・薙ぐ秒数・太さ・ダメージ
 };
-const GD_ATK_JP = {gdash:'突進斬り（伸びる魔力剣）', gslam:'振り下ろし（衝撃の線）', gsum:'召喚（18秒ごとに2体）', ghb:'ハイパービーム（20秒ごと・低い／高い）', glz:'召喚物：レーザー2連射', gorb:'召喚物：エネルギー弾3連発', gsw:'召喚物：横の薙ぎ払い'};
+const GD_ATK_JP = {gdash:'突進斬り（伸びる魔力剣）', gspin:'回転斬り（突進斬りの派生・半径7m）', gslam:'振り下ろし（衝撃の線）', gsum:'召喚（18秒ごとに2体）', ghb:'ハイパービーム（20秒ごと・低い／高い）', glz:'召喚物：レーザー2連射', gorb:'召喚物：エネルギー弾3連発', gsw:'召喚物：横の薙ぎ払い'};
 const GD_V = (x, y, z) => new THREE.Vector3(x, y, z), GD_Y = new THREE.Vector3(0, 1, 0);
 // 姿勢（上半身が元の向きの時のモデルの座標。前 +x・左 -z）：h 左手（大剣）・b 刃の向き・f 刃の面・r 右手・tw ひねり・ln 前後の傾き（− で前）・cy しゃがみ・lL/lR 脚
 const GD_POSE = {
   idle:{h:[0.38, 1.92, -1.0], b:[0.2, -0.72, -0.66], f:[1, 0, 0.15], r:[0.12, 1.66, 0.66], tw:0, ln:0, cy:0, lL:0, lR:0},
+  spWind:{h:[-0.35, 1.45, -0.95], b:[-0.85, -0.14, -0.5], f:[0, 1, 0], r:[0.45, 1.8, 0.35], tw:0.6, ln:-0.25, cy:-0.4, lL:-0.4, lR:0.45},  // 回転斬りの構え：剣を後ろの低い所へ引く
+  spin:{h:[0.1, 1.45, -1.05], b:[0.05, -0.14, -1], f:[0, 1, 0], r:[0.35, 1.85, 0.4], tw:0, ln:-0.2, cy:-0.4, lL:-0.35, lR:0.35},  // 回転中：剣を左へまっすぐ低く伸ばして体ごと回る
   dsWind:{h:[-0.2, 1.78, -0.98], b:[-1, -0.06, -0.3], f:[0, 1, 0], r:[0.45, 1.85, 0.3], tw:0.5, ln:-0.12, cy:-0.15, lL:-0.3, lR:0.35},
   slWind:{h:[0.02, 3.28, -0.3], b:[-0.55, 0.82, 0.12], f:[0, 0, 1], r:[0.02, 3.2, 0.12], tw:0, ln:0.15, cy:0, lL:0.2, lR:-0.2},
   slHit:{h:[0.78, 1.78, -0.18], b:[0.97, -0.25, 0], f:[0, 0, 1], r:[0.62, 1.82, 0.12], tw:0, ln:-0.42, cy:-0.25, lL:0.35, lR:-0.3},
@@ -9953,14 +9957,14 @@ function gdTick(e, dt, t, k){ // グラディオン：間合いを取りなが�
   if (!ST.gdQuiet && (!ST.only || ST.only.some(q => q === 'gsum' || GD_SA.includes(q)))) h.smT -= dt * k; // 練習：召喚か召喚物の攻撃を選んだ時だけ呼ぶ
   if (!ST.gdQuiet && gdOk('ghb')) h.hbT -= dt * k;
   const x = a.act;
-  if (x) { x.t += dt * k; ({gdash:gdDash, gslam:gdSlam, gsum:gdSummon, ghb:gdHb})[x.k](e, x, dt * k, t, dir, dist); return; }
+  if (x) { x.t += dt * k; ({gdash:gdDash, gspin:gdSpin, gslam:gdSlam, gsum:gdSummon, ghb:gdHb})[x.k](e, x, dt * k, t, dir, dist); return; }
   e.passThru = false; stFace(e, dir, dt * k, GD.turn); const p0 = ST.bp.clone(), v = stKeepDist({spd:GD.walk, strafe:GD.strafe, near:GD.near, far:GD.keep, tooFar:99}, dir, dist, a.sd || 1).multiplyScalar(dt * k);
   if (!stStep(e, v.x, v.z)) a.sd = -(a.sd || 1); stIn(ST.bp); if (Math.random() < dt * 0.3) a.sd = -(a.sd || 1);
   gdPose(e, GD_POSE.idle, dt, 8, gdWalkEx(e, dt, ST.bp.distanceTo(p0) / Math.max(dt, 1e-4))); const u = e.mdl.sword.userData; if (u.k !== 1 || u.glow) gdBlade(e, Math.max(1, u.k - dt * 4), Math.max(0, u.glow - dt * 4));
   a.cd -= dt * k; if (a.cd > 0 || t < e.flashUntil || ST.gdQuiet) return;
   if (h.hbT <= 0) { h.hbT = GD.hbEvery; gdStart(e, 'ghb'); return; } // 20秒ごとに必ずハイパービーム（召喚と重なったら召喚はそのあと）
   if (h.smT <= 0) { if (gdSumAlive(e).length >= GD.smMax) h.smT = GD.smEvery; else { gdStart(e, 'gsum'); return; } } // 18秒たったら召喚（3体いる時は出さずに次の18秒）
-  const W = dist > GD.far ? GD.wFar : GD.wNear, w = {gdash:gdOk('gdash') ? W.gdash : 0, gslam:gdOk('gslam') ? W.gslam : 0}; if (a.last && w[a.last] && !(ST.only && ST.only.length < 2)) w[a.last] *= GD.again;
+  const W = dist > GD.far ? GD.wFar : GD.wNear, w = {gdash:gdOk('gdash') || gdOk('gspin') ? W.gdash : 0, gslam:gdOk('gslam') ? W.gslam : 0}; if (a.last && w[a.last] && !(ST.only && ST.only.length < 2)) w[a.last] *= GD.again;
   const ws = Object.entries(w).filter(([, q]) => q > 0); if (!ws.length) return; gdStart(e, stWeighted(ws)); }
 function gdStart(e, k){ if (!e || !e.ai || e.ai.act) return false; e.ai.act = {k, t:0}; if (k !== 'gsum') e.ai.last = k; return true; }
 function gdEnd(e){ const a = e.ai; a.act = null; a.cd = GD.cd[0] + Math.random() * (GD.cd[1] - GD.cd[0]); e.passThru = false; }
@@ -9976,9 +9980,34 @@ function gdDash(e, x, dt, t, dir){
     e.passThru = true; e.faceV = x.d.clone(); const sp = GD.dsDist / GD.dsT, step = Math.min(sp * dt, GD.dsDist - x.go);
     if (step > 0) { const b0 = ST.bp.clone(); stStep(e, x.d.x * step, x.d.z * step); stIn(ST.bp); const mv = ST.bp.distanceTo(b0); x.go += mv; if (mv < step * 0.3) x.go = GD.dsDist; } // 壁で止まる
     gdDashHit(x); const u = Math.min(1, (x.t - W) / GD.dsT), s = 1 - Math.pow(1 - u, 2); gdPose(e, gdSweep(s), dt, Infinity); gdBlade(e, GD.dsExt, 1); return; }
-  e.passThru = false; const r = x.t - E; // 踏み込みが終わったら当たらない if (r > GD.dsRec * 0.4) stFace(e, dir, dt, 4); gdPose(e, GD_POSE.idle, dt, 5);
+  e.passThru = false; const r = x.t - E; // 踏み込みが終わったら当たらない
+  if (x.sp == null) x.sp = gdOk('gspin') && (!gdOk('gdash') || Math.random() < GD.spP) ? 1 : 0; // 派生：回転斬り（GD.spP の確率。練習で回転斬りだけ選んだ時は必ず）
+  if (x.sp) { e.ai.act = {k:'gspin', t:0}; e.ai.last = 'gdash'; return; } // 刃は伸びたまま続ける
+  if (r > GD.dsRec * 0.4) stFace(e, dir, dt, 4); gdPose(e, GD_POSE.idle, dt, 5);
   const q = Math.min(1, Math.max(0, (r - 0.15) / GD.dsRet)); gdBlade(e, GD.dsExt + (1 - GD.dsExt) * q, 1 - q);
   if (r >= GD.dsRec) { gdBlade(e, 1, 0); gdEnd(e); } }
+
+/* 回転斬り（2026-12-18 作者指定：突進斬りの派生）：突進斬りが終わった所で、伸びた魔力剣を地面すれすれで水平に1回転。
+   構え GD.spWind 秒（剣を後ろへ引いて体をひねる・足元に半径 GD.spR m の赤い円で予告）→ GD.spT 秒で1回転。
+   当たるのは円の中で、床から GD.spH m まで（ジャンプで越える・円の外へ逃げる・ロールで抜ける）。刃が自分の向きを通った時に1回だけ */
+function gdSpin(e, x, dt, t, dir){
+  const W = GD.spWind, E = W + GD.spT, back = GD.spBack * Math.PI / 180;
+  if (!x.s) { x.s = 1; x.c0 = ST.bp.clone(); x.f0 = Math.atan2(e.faceV.z, e.faceV.x); stSnd('wind');
+    x.ring = new THREE.Mesh(new THREE.RingGeometry(GD.spR - 0.25, GD.spR, 64), new THREE.MeshBasicMaterial({color:'#ff2a3a', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false}));
+    x.disc = new THREE.Mesh(new THREE.CircleGeometry(GD.spR, 64), new THREE.MeshBasicMaterial({color:'#ff2a3a', transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false}));
+    for (const m of [x.ring, x.disc]) { m.rotation.x = -Math.PI / 2; m.position.set(x.c0.x, ST_C[1] + 0.05, x.c0.z); } x.rf = stFx(x.ring, 0, () => {}); x.df = stFx(x.disc, 0, () => {}); }
+  const setA = a => { e.faceV = GD_V(Math.cos(a), 0, Math.sin(a)); };
+  gdBlade(e, GD.dsExt, 1);
+  if (x.t < W) { const u = x.t / W, v = u * u * (3 - 2 * u); setA(x.f0 - back * v); gdPose(e, GD_POSE.spWind, dt, 14); // 体を逆へひねって剣を後ろへ引く
+    const k = Math.min(1, x.t / 0.15); x.ring.material.opacity = 0.85 * k; x.disc.material.opacity = (0.12 + 0.06 * Math.sin(x.t * 30)) * k; return; }
+  if (x.t < E) { if (!x.go) { x.go = 1; stSnd('swing'); stSnd('heavy'); } const u = (x.t - W) / GD.spT, v = 1 - Math.pow(1 - u, 1.6), a = x.f0 - back + Math.PI * 2 * v; setA(a); gdPose(e, GD_POSE.spin, dt, Infinity);
+    x.ring.material.opacity = 0.85; x.disc.material.opacity = 0.2;
+    const ba = a + GD.spOff * Math.PI / 180, pa = x.pa ?? (x.f0 - back + GD.spOff * Math.PI / 180); x.pa = ba; // 刃の向き（体の向き＋刃のずれ）
+    if (!x.hit && !P.downUntil) { const dx = P.pos[0] - x.c0.x, dz = P.pos[2] - x.c0.z, d = Math.hypot(dx, dz); let me = Math.atan2(dz, dx); while (me < pa) me += Math.PI * 2;
+      if (me <= ba + 1e-6 && d < GD.spR + PR && P.pos[1] < ST_C[1] + GD.spH) { x.hit = 1; stHurt(GD.spDmg, false, GD_V(-Math.sin(ba), 0, Math.cos(ba))); } }
+    return; }
+  const r = x.t - E, q = Math.min(1, r / GD.dsRet); x.ring.material.opacity = Math.max(0, 0.85 * (1 - r / 0.25)); x.disc.material.opacity = 0; gdBlade(e, GD.dsExt + (1 - GD.dsExt) * q, 1 - q); gdPose(e, q < 1 ? GD_POSE.spin : GD_POSE.idle, dt, q < 1 ? Infinity : 5); // 刃を縮めてから構えを戻す（床にめり込まない） if (r > GD.spRec * 0.4) stFace(e, dir, dt, 4);
+  if (r >= GD.spRec) { stFxRm(x.rf); stFxRm(x.df); gdBlade(e, 1, 0); gdEnd(e); } }
 function gdSweep(s){ // 横に斬る：刃が左うしろ（-150°）から前を通って右前（+70°）へ。体は左へひねった所から右へ振り抜く
   const tw = 0.5 + (-0.6 - 0.5) * s, aW = (-150 + 220 * s) * Math.PI / 180, aL = aW + tw; // 上半身のひねりの分だけ、上半身の中の角度に直す
   const R = 0.8, h = [0.1 + Math.cos(aL) * R, 1.78, Math.sin(aL) * R], b = [Math.cos(aL), -0.06, Math.sin(aL)];
@@ -10160,6 +10189,7 @@ window.gladion = {fight(quiet){ if (!ST.on) stStart(); ST.prac = true; ST.only =
   slam:() => gdStart(ST.boss && ST.boss.stKind === 'gladion' ? ST.boss : null, 'gslam') ? 'ok' : 'グラディオン戦の中で、攻撃していない時に',
   summon:() => gdStart(ST.boss && ST.boss.stKind === 'gladion' ? ST.boss : null, 'gsum') ? 'ok' : 'グラディオン戦の中で、攻撃していない時に',
   beam:() => gdStart(ST.boss && ST.boss.stKind === 'gladion' ? ST.boss : null, 'ghb') ? 'ok' : 'グラディオン戦の中で、攻撃していない時に',
+  spin:() => { const e = ST.boss && ST.boss.stKind === 'gladion' ? ST.boss : null; if (!gdStart(e, 'gdash')) return 'グラディオン戦の中で、攻撃していない時に'; e.ai.act.sp = 1; return 'ok（突進斬り→回転斬り）'; },
   laser:() => gdSaCmd('glz'), orbs:() => gdSaCmd('gorb'), sweep:() => gdSaCmd('gsw'),
   get n(){ return ST.boss && ST.boss.gd ? gdSumAlive(ST.boss).length : 0; }, get busy(){ return !!(ST.boss && ST.boss.ai && ST.boss.ai.act); }, GD};
 function gdSaCmd(k){ const e = ST.boss; if (!e || e.stKind !== 'gladion') return 'グラディオン戦の中で'; let L = gdSumAlive(e); if (!L.length) { gdSumAdd(e, 0); L = gdSumAlive(e); L[0].age = GD.smGrowT + 0.3; } const s = L.find(q => !q.a); return s && gdSaStart(e, s, k) ? 'ok' : '撃っていない召喚物がいない'; }
