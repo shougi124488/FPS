@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 16:49 · 600e5f7</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:00 · 0bf3ea7</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4370,6 +4370,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    'HAMMO-1：攻撃がつきました。翼の2連装砲は「パンパン×5回→リロード」のバースト射撃と、左右から寄せてX字に交わる交差射撃（前か後ろへ抜けてよける）。機首下の大砲は ①爆撃（床の魔法陣が溜まったら手前から奥へ着弾・横へ逃げる）②大型弾（長い溜めのあと遅い弾で超広範囲の爆発・前へ走り抜ける）③波動弾（低い輪が広がる・ジャンプで越える）。動きは慣性つきで、まわりを回る・ふわっと留まる・急接近の3つ',
     'ストーリー第6章「HAMMO-1」を追加（お試し中）：魔法陣で浮かぶ飛行メカ。ステージは空の開けた広場で、まわりは近づくと光る見えないバリア。攻撃（翼の2連装砲・機首下の大砲の爆発弾）は部品だけで、出し方はこれから組む',
     'ワイバーン：体力200で新しい特殊行動（風圧の突き落とし）。中央の上で羽ばたいて、外へ強い風。何もない所では必ず崖から落ちるので、氷の柱の前（中央側）に行き、氷を足場にして耐える',
     'ワイバーン：遠くにいると、走って一気に詰め寄ってから尻尾払い（ためは0.5秒）',
@@ -8312,20 +8313,38 @@ function wySpecial2(e, x, dt, t, dir){
 function wyFell(){ if (!ST.cliff || P.downUntil || P.pos[1] > ST_C[1] - WY.kill) return; ST.fell = 1; P.hp = 0; P.downUntil = now() + 1.2; note('崖から落ちた…'); } // 床から8m下まで落ちたら即死
 
 /* ---------- 第6章 HAMMO-1（飛行メカ）：2026-12-17 ----------
-   ボスは空中（胴の高さ HM.flyH）をゆっくり飛び回って、プレイヤーの方を向くだけ。攻撃パターン（どれを・いつ・どの順で）は作者が組む（ユーザー指示）。
-   ここにあるのは攻撃の「部品」：hmGuns(e, o)＝翼の2連装砲（魔法の弾の連射）・hmCannon(e, o)＝機首下の大砲（溜め→爆発弾）。どちらも1回分を始めるだけで、終わると勝手に砲が元に戻る。
-   パターンは hmPattern(e, dt, t) の中に書く（毎フレーム呼ばれる。今は空）。hmBusy(e) で攻撃の最中か分かる。
-   コンソールから：storyMode.start() → hammo.fight() → hammo.guns() / hammo.cannon()（{n:20, gap:0.08} のように数値を上書きして試せる） */
+   動き（hmMove(e, 'orbit'|'hover'|'rush')）：すり鉢飛行（基本：15mくらいを保ってまわりを回る・高さもゆるく上下）・ホバリング（その場でふわっと留まる）・急接近（ゆっくり→だんだん速く）。
+     どれも慣性つき（速さは加速の上限 HM.acc でしか変わらない）で、目標はプレイヤーの今の位置ではなく、遅れてついていく点（HM.lag）に少しずれ（HM.wobR）を足した所。ビタッと張り付かない。
+   攻撃の部品（どれも1回分を始めるだけ・終わると砲が元に戻る。o で数値を上書きできる）：
+     翼の2連装砲：hmGuns＝バースト射撃（パンパン×5回→リロード）・hmCross＝交差射撃（左右からねらいを寄せてX字に交わる）
+     機首下の大砲：hmCarpet＝① 爆撃（魔法陣8つ・手前から奥へ）・hmBigShell＝② 大型弾（長い溜め・ニュークリア並みの範囲）・hmWave＝③ 波動弾（着弾すると広がる低い輪・ジャンプでよける）
+   流れは hmPattern（仮：翼はバースト↔交差を交互にくり返す・大砲は①→②→③の順に、終わってから HM.patGap 秒あけて。①の前は急接近。ときどきホバリング）。
+   コンソールから：storyMode.start() → hammo.fight()（攻撃しない）→ hammo.guns() / cross() / carpet() / big() / wave() / move('hover') / auto()（流れを動かす） */
 const HM = { // 数値はここで調整（仮の値）
   W:20, wallH:40, barNear:7,                           // ステージ：正方形の半分の広さ（40m×40m）・バリアの高さ・バリアが見え始める距離（これより近いとうっすら見える）
   flyH:4.5, edge:4, turn:1.6, bobA:0.25, bobF:1.3, spin:1.6, tilt:0.1, // 飛び方：胴の高さ（床から）・バリアから何m内側までしか飛ばないか・向きを変える速さ（ラジアン/秒）・上下のゆれ（m・速さ）・魔法陣が回る速さ・進む向きへの傾き
   aimSpd:4, aimBack:2.5,                               // 砲が向く速さ・戻る速さ（ラジアン/秒）
-  // ① 翼の2連装砲（魔法の弾）：砲ポッドを下（プレイヤー）へ向けて、左右・上下の砲口から交互に連射。撃った時のプレイヤーの胸をねらう（先読みなし）ので、横へ動けばよけられる
-  gnWind:0.6, gnN:12, gnGap:0.14, gnSpd:24, gnDmg:6, gnR:0.2, gnKick:0.18, gnRec:0.5,   // 向けてから撃ち始めるまで・弾の数・間隔（秒）・弾の速さ（m/秒）・1発のダメージ・弾の大きさ（半径）・反動（m）・撃ち終わってから戻すまで
-  // ② 機首下の大砲（爆発弾）：大砲を下へ向けて溜め（砲口のオレンジが光る）→ 爆発弾。着弾すると範囲爆発。落ちる所に印
-  cnWind:1.2, cnLock:0.3, cnN:2, cnGap:0.6, cnSpd:18, cnShell:0.3, cnDmg:30, cnR:3.5, cnFall:0.5, cnKick:0.45, cnRec:0.8, cnMark:true // 溜め・撃つ何秒前にねらいが決まるか・弾の数（左右の大砲から交互）・間隔・弾の速さ・弾の大きさ・ダメージ（真ん中）・爆発の半径（m）・端でのダメージの減り（0.5＝半分）・反動・戻すまで・落ちる所の印を出すか
+  // 動き（慣性つき）
+  acc:4, lag:1.2, wobR:2, wobF:0.25,                   // 加速の上限（m/秒²：速さを変えたり曲がったりはこれ以上速くできない）・目標がプレイヤーについていく速さ（小さいほど遅れる）・目標のずれ（m）・ずれが動く速さ
+  orbR:15, orbK:1.2, orbSpd:5, orbH:0.8, orbHF:0.35, orbFlip:0.08, orbCarp:1.6, // すり鉢飛行：保つ距離（m）・距離を戻す強さ・最高速度（m/秒）・高さの上下（m）とその速さ・回る向きを変える確率（1秒あたり）・爆撃中は何倍速く回るか
+  hovT:[2, 3.5], hovEvery:[7, 12], hovBob:0.5,         // ホバリング：続く秒数・何秒おきに入るか（すり鉢飛行の間）・ふわっと上下する大きさ（m）
+  rushD:7, rushV0:1, rushJ:12, rushMax:14, rushAcc:22, rushT:2.5, // 急接近：プレイヤーから何mまで寄るか・はじめの速さ・加速のつき方（速さ＝V0＋J×秒²）・最高速度・その間の加速の上限・最長の秒数
+  // 翼の2連装砲 A：バースト射撃（左右の砲ポッドが同時に、2連の砲口から「パンパン」と続けて撃つ。これを5回→リロード）。撃った時の胸をねらう（先読みなし）
+  gnWind:0.5, gnN:5, gnPer:2, gnGap:0.08, gnInt:0.25, gnSpd:26, gnDmg:3, gnR:0.2, gnKick:0.18, gnRec:1.5, // 向けてから撃ち始めるまで・くり返す回数・1回の弾数（砲口ごと）・「パンパン」の間・「トントン」の間・弾の速さ・1発のダメージ・弾の大きさ・反動・リロード（ポッドが上を向く）
+  // 翼の2連装砲 B：交差射撃（左右のポッドがプレイヤーの左右 xsOff m の地点から撃ち始め、ねらいを真ん中へ寄せてX字に交わる。交わる所＝撃ち始めた時のプレイヤーの足元）
+  xsWind:0.5, xsOff:5, xsT:1.6, xsOver:0.35, xsRate:0.07, xsSpd:30, xsDmg:3, xsR:0.18, xsRec:1.0, // 溜め・はじめのずれ（m）・真ん中まで寄せる秒数・交わったあと反対側へどれだけ行き過ぎるか（割合）・弾の間隔（ポッドごと）・弾の速さ・ダメージ・大きさ・終わってから戻すまで
+  // 大砲 ①：爆撃（大砲1門に4つ・計8つの魔法陣。プレイヤーを中心に、手前から奥へ順に着弾。床に警戒の魔法陣が出て、だんだん塗りつぶされる）
+  cpWind:1.6, cpN:8, cpLen:14, cpSide:1.2, cpR:2.2, cpGap:0.18, cpSpd:40, cpShell:0.25, cpDmg:15, cpFall:0.4, cpRec:0.8, // 溜め（魔法陣が溜まる）・数・並びの長さ（手前の端から奥の端・m）・左右のずらし（ジグザグ・m）・1つの爆発の半径・「ドン、ドン」の間・弾の速さ・弾の大きさ・ダメージ（真ん中）・端での減り・戻すまで
+  // 大砲 ②：大型弾（長い溜め → 左右の大砲から1発ずつ、プレイヤーの左右 bgOff m へ。遅い弾・ニュークリア並みの範囲。1回の攻撃で当たるのは1発分だけ）
+  bgWind:2.4, bgLock:0.3, bgOff:4, bgSpd:8, bgShell:0.7, bgR:6.5, bgDmg:45, bgFall:0.7, bgKick:0.8, bgRec:1.2, // 溜め・撃つ何秒前にねらいが決まるか・左右のずれ（m）・弾の速さ・弾の大きさ・爆発の半径（ニュークリアと同じ6.5m）・ダメージ（真ん中）・端での減り（0.7＝端で30%）・反動・戻すまで
+  // 大砲 ③：波動弾（左右の大砲から2連発ずつ＝計4発。着弾すると床に低い輪が広がる。輪に触れるとダメージ。ジャンプで越えられる）
+  wvWind:1.0, wvVol:2, wvGap:1.1, wvShort:4, wvSpd:30, wvShell:0.3, wvR:10, wvV:9, wvH:0.45, wvDmg:15, wvRec:0.8, // 溜め・何連発か・連発の間（秒）・プレイヤーの何m手前に落とすか・弾の速さ・弾の大きさ・輪の広がる半径（m）・輪の広がる速さ（m/秒）・輪の高さ（m：これより高く跳んでいればよけられる）・ダメージ（同じ連発の左右の輪で1回だけ）・戻すまで
+  // 攻撃の流れ（仮の値）
+  patWing:['hgun', 'hcross'], patOrder:['hcarpet', 'hbig', 'hwave'], patWing0:1.2, patWingGap:0.5, patCn0:3, patGap:3.5, // 翼の攻撃の順（交互にくり返す）・大砲の攻撃の順・はじめの翼まで・翼の攻撃の間・はじめの大砲まで・大砲の攻撃が終わってから次まで
+  // （古い部品）機首下の大砲の爆発弾 hmCannon：コンソールの hammo.cannon() 用
+  cnWind:1.2, cnLock:0.3, cnN:2, cnGap:0.6, cnSpd:18, cnShell:0.3, cnDmg:30, cnR:3.5, cnFall:0.5, cnKick:0.45, cnRec:0.8, cnMark:true
 };
-const HM_ATK_JP = {hgun:'翼の2連装砲（魔法の弾）', hcannon:'機首下の大砲（爆発弾）'}; // 練習で選ぶと、選んだ部品だけをくり返す（ボス戦の本番では、作者が hmPattern を組むまで攻撃しない）
+const HM_ATK_JP = {hgun:'翼：バースト射撃', hcross:'翼：交差射撃', hcarpet:'大砲①：爆撃', hbig:'大砲②：大型弾', hwave:'大砲③：波動弾'}; // 練習で選ぶと、選んだ攻撃だけで流れ（hmPattern）を動かす // 練習で選ぶと、選んだ部品だけをくり返す（ボス戦の本番では、作者が hmPattern を組むまで攻撃しない）
 const HM_START = [ST_C[0], ST_C[1], ST_C[2] + 12], HM_SKY = new THREE.Color('#86b6e2');
 
 /* ステージ：空が全部開けた正方形の広場。崖はなく、外は草原。まわりは透明なバリア（近づいた時だけ光る六角形の壁が見える） */
@@ -8357,23 +8376,49 @@ function hmIn(v){ const L = HM.W - HM.edge; let o = false; for (const [k, c] of 
 /* ボス */
 function hmSetup(e){ const L = e.mdl.hull; e.extraT = (o, d, len, pad) => { let t = Infinity; for (const q of L) t = Math.min(t, stMeshT(q, o, d, len, pad)); return t; }; } // 胴・翼・砲にも弾が当たる（魔法陣には当たらない）
 function hmY(){ return ST_C[1] + HM.flyH - ST_HM_BODY_Y; } // ボスの位置（g の原点＝お腹のすぐ下）の高さ
-function hmReady(e){ e.hm = {acts:[], ph:0}; ST.bp.set(ST_C[0], hmY(), ST_C[2] - 8); e.faceV = new THREE.Vector3(0, 0, 1); e.pos.copy(ST.bp); stPlace(e);
+function hmNew(){ return {acts:[], ph:0, vel:new THREE.Vector3(), mv:{mode:'orbit', t:0}, sd:1, yo:0}; }
+function hmReady(e){ e.hm = hmNew(); ST.hmQuiet = false; ST.bp.set(ST_C[0], hmY(), ST_C[2] - 8); e.faceV = new THREE.Vector3(0, 0, 1); e.pos.copy(ST.bp); stPlace(e);
   for (const p of [...e.mdl.guns, ...e.mdl.cannons]) { p.aim.quaternion.identity(); p.kick.position.x = 0; } for (const c of e.mdl.cannons) { c.glow.material.opacity = 0; c.mm.color.set(ST_HM_C.fire); } }
-const hmBusy = e => !!(e && e.hm && e.hm.acts.length);
-function hmPattern(e, dt, t){ /* 攻撃パターンは作者が組む（例：if (!hmBusy(e) && Math.random() < dt * 0.5) hmGuns(e);）。今は何もしない */ }
-function hmTick(e, dt, t, k){ // 飛び回って、プレイヤーの方を向く。攻撃は部品（hmGuns・hmCannon）を呼んだ時だけ
-  const m = e.mdl, a = e.ai, h = e.hm || (e.hm = {acts:[], ph:0}), b = ST.bp, {dir, dist} = stToMe(e); stTrackMe(dt);
-  stFace(e, dir, dt * k, HM.turn);
-  const v = stKeepDist(ST_BOSS.hammo.mv, dir, dist, a.sd || 1).multiplyScalar(dt * k); b.x += v.x; b.z += v.z; if (hmIn(b)) a.sd = -(a.sd || 1); if (Math.random() < dt * 0.2) a.sd = -(a.sd || 1);
-  h.ph += dt; b.y = hmY() + Math.sin(h.ph * HM.bobF) * HM.bobA;
-  const f = e.faceV, sp = v.clone().divideScalar(Math.max(dt, 1e-4)), fw = sp.x * f.x + sp.z * f.z, sd = sp.z * f.x - sp.x * f.z; // 進む向きへ少し傾く（前へ進むと機首が下がる）
+const hmBusy = e => !!(e && e.hm && (e.hm.acts.length || e.hm.pend));
+const hmHas = (e, k) => e.hm.acts.some(x => x.k === k);
+const hmCnBusy = e => !!(e.hm.pend || e.hm.acts.some(x => x.parts === e.mdl.cannons)), hmWgBusy = e => e.hm.acts.some(x => x.parts === e.mdl.guns);
+const hmRnd = a => a[0] + Math.random() * (a[1] - a[0]);
+function hmPattern(e, dt, t, L){ // 攻撃の流れ（仮）。L：練習で選んだ攻撃だけ（null＝全部）
+  const h = e.hm, ok = q => !L || L.includes(q);
+  const W = HM.patWing.filter(ok); // 翼：バースト↔交差を交互に（大砲と同時でよい）
+  if (W.length && !hmWgBusy(e) && (h.wcd = (h.wcd ?? HM.patWing0) - dt) <= 0) { const q = W[(h.wi = (h.wi ?? -1) + 1) % W.length]; HM_DO[q](e); h.wcd = HM.patWingGap; }
+  const C = HM.patOrder.filter(ok); // 大砲：①→②→③ の順。①の前は急接近
+  if (C.length && !hmCnBusy(e) && (h.ccd = (h.ccd ?? HM.patCn0) - dt) <= 0) { const q = C[(h.ci = (h.ci ?? -1) + 1) % C.length]; h.ccd = HM.patGap;
+    if (q === 'hcarpet') { h.pend = 1; hmMove(e, 'rush', {then:() => { h.pend = 0; hmCarpet(e); }}); } else HM_DO[q](e); }
+  if (h.mv.mode === 'orbit' && !hmCnBusy(e) && (h.hvT = (h.hvT ?? hmRnd(HM.hovEvery)) - dt) <= 0) { h.hvT = hmRnd(HM.hovEvery); hmMove(e, 'hover'); } } // ときどきホバリング
+function hmMove(e, mode, o){ // 動きを切りかえる：'orbit'（すり鉢飛行）・'hover'（ホバリング：o.T 秒）・'rush'（急接近：着いたら o.then() を呼ぶ）
+  e = e || ST.boss; if (!e || !e.hm) return null; const h = e.hm; if (h.mv.mode === 'rush' && h.mv.then && mode !== 'rush') { const f = h.mv.then; h.mv.then = null; f(); }
+  h.mv = {mode, t:0, ...o}; if (mode === 'hover' && !h.mv.T) h.mv.T = hmRnd(HM.hovT); return h.mv; }
+function hmMoveTick(e, dt){ // 慣性つきの移動。目標はプレイヤーに遅れてついていく点＋ずれ
+  const h = e.hm, b = ST.bp, mv = h.mv; mv.t += dt;
+  const g = h.goal || (h.goal = new THREE.Vector3(P.pos[0], 0, P.pos[2])), kk = 1 - Math.exp(-HM.lag * dt); g.x += (P.pos[0] - g.x) * kk; g.z += (P.pos[2] - g.z) * kk;
+  h.wob = (h.wob || 0) + dt * HM.wobF; const gx = g.x + Math.cos(h.wob * 2.3) * HM.wobR, gz = g.z + Math.sin(h.wob * 1.7) * HM.wobR;
+  const want = new THREE.Vector3(); let acc = HM.acc, yo = 0;
+  if (mv.mode === 'orbit') { const carp = hmHas(e, 'hcarpet'), f = carp ? HM.orbCarp : 1, rx = b.x - gx, rz = b.z - gz, d = Math.hypot(rx, rz) || 1e-3, ux = rx / d, uz = rz / d, mx = HM.orbSpd * f; // 距離 orbR へ寄せながら（外向き・内向き）、残りの速さで横へ回る
+    const vr = Math.max(-mx, Math.min(mx, (HM.orbR - d) * HM.orbK)), vt = Math.sqrt(Math.max(0, mx * mx - vr * vr)); want.set(ux * vr - uz * vt * h.sd, 0, uz * vr + ux * vt * h.sd);
+    if (!carp && Math.random() < dt * HM.orbFlip) h.sd = -h.sd; yo = HM.orbH * Math.sin(h.ph * HM.orbHF * 2); }
+  else if (mv.mode === 'hover') { acc *= 0.7; yo = HM.hovBob * Math.sin(h.ph * 2.2); if (mv.t >= mv.T) hmMove(e, 'orbit'); }
+  else if (mv.mode === 'rush') { const d = new THREE.Vector3(b.x - gx, 0, b.z - gz); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize(); const tx = gx + d.x * HM.rushD, tz = gz + d.z * HM.rushD; want.set(tx - b.x, 0, tz - b.z); const L = want.length();
+    want.setLength(Math.min(HM.rushV0 + HM.rushJ * mv.t * mv.t, HM.rushMax, L * 4)); acc = HM.rushAcc; // 最初はゆっくり、だんだん速く（着く前は少しゆるめる）
+    if (L < 1.5 || mv.t > HM.rushT) { const f = mv.then; h.mv = {mode:'orbit', t:0}; if (f) f(); } }
+  const dv = want.sub(h.vel), m = acc * dt; if (dv.length() > m) dv.setLength(m); h.vel.add(dv);
+  b.x += h.vel.x * dt; b.z += h.vel.z * dt; if (hmIn(b)) { h.vel.multiplyScalar(0.5); h.sd = -h.sd; }
+  h.yo += (yo - h.yo) * Math.min(1, dt * 1.5); b.y = hmY() + h.yo + Math.sin(h.ph * HM.bobF) * HM.bobA; }
+function hmTick(e, dt, t, k){ // 飛び回って（hmMoveTick）、プレイヤーの方を向く。攻撃は hmPattern から
+  const m = e.mdl, h = e.hm || (e.hm = hmNew()), {dir} = stToMe(e); stTrackMe(dt);
+  stFace(e, dir, dt * k, HM.turn); h.ph += dt; hmMoveTick(e, dt * k);
+  const f = e.faceV, sp = h.vel, fw = sp.x * f.x + sp.z * f.z, sd = sp.z * f.x - sp.x * f.z; // 進む向きへ少し傾く（前へ進むと機首が下がる）
   m.body.rotation.z += (-fw * HM.tilt * 0.3 - m.body.rotation.z) * Math.min(1, dt * 4); m.body.rotation.x += (sd * HM.tilt * 0.3 - m.body.rotation.x) * Math.min(1, dt * 4);
   m.rotors.forEach((r, i) => { r.userData.circle.rotation.y += dt * HM.spin * (i ? -1 : 1); });
   stPlace(e); e.g.updateMatrixWorld(true);
-  for (const x of h.acts.slice()) { x.t += dt * k; if (x.fn(e, x, dt * k)) h.acts.splice(h.acts.indexOf(x), 1); }
+  for (const x of h.acts.slice()) { x.t += dt * k; if (x.fn(e, x, dt * k)) { h.acts.splice(h.acts.indexOf(x), 1); if (x.end) x.end(); } }
   for (const p of [...m.guns, ...m.cannons]) { if (!h.acts.some(x => x.parts.includes(p))) p.aim.quaternion.rotateTowards(HM_Q0, HM.aimBack * dt); p.kick.position.x *= Math.exp(-dt * 7); } // 使っていない砲は元の向きへ・反動は戻る
-  const L = (ST.only || []).filter(q => q in HM_ATK_JP); if (L.length) { if (!hmBusy(e) && (a.cd -= dt * k) <= 0) { const q = L[(a.n = (a.n || 0) + 1) % L.length]; if (q === 'hgun') hmGuns(e); else hmCannon(e); a.cd = 1.5; } } // 練習：選んだ部品だけをくり返す
-  else hmPattern(e, dt * k, t);
+  if (ST.hmQuiet) return; const L = (ST.only || []).filter(q => q in HM_ATK_JP); hmPattern(e, dt * k, t, L.length ? L : null); // 練習：選んだ攻撃だけで流れを動かす
 }
 const HM_Q0 = new THREE.Quaternion(), HM_X = new THREE.Vector3(1, 0, 0);
 function hmAim(p, at, dt){ // 砲 p を世界の点 at へ向ける（1秒に HM.aimSpd まで）。向ききったら true
@@ -8381,15 +8426,29 @@ function hmAim(p, at, dt){ // 砲 p を世界の点 at へ向ける（1秒に HM
   const q = new THREE.Quaternion().setFromUnitVectors(HM_X, l.normalize()); p.aim.quaternion.rotateTowards(q, HM.aimSpd * dt); return p.aim.quaternion.angleTo(q) < 0.02; }
 const HM_BULM = new THREE.MeshBasicMaterial({color:'#ff5a7a'}), HM_FLASHM = new THREE.MeshBasicMaterial({color:'#ffd0dc', transparent:true, opacity:0.9, depthWrite:false, blending:THREE.AdditiveBlending});
 function hmFlash(at, r, col){ const m = new THREE.Mesh(orbGeo, col ? new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:0.9, depthWrite:false, blending:THREE.AdditiveBlending}) : HM_FLASHM); m.position.copy(at); m.scale.setScalar(r); stFx(m, 0.09, F => { m.scale.setScalar(r * (1 + F.t * 6)); }); }
-function hmGuns(e, o){ // ① 翼の2連装砲：1回分（o で数値を上書きできる：{wind, n, gap, spd, dmg, r, kick, rec}）。始められたら動きの物を返す（すでに撃っている時は null）
-  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || e.hm.acts.some(x => x.k === 'hgun')) return null; o = {wind:HM.gnWind, n:HM.gnN, gap:HM.gnGap, spd:HM.gnSpd, dmg:HM.gnDmg, r:HM.gnR, kick:HM.gnKick, rec:HM.gnRec, ...o};
+function hmGunFire(e, p, j, to, o){ e.g.updateMatrixWorld(true); const at = p.muzzle[j].getWorldPosition(new THREE.Vector3()), d = to.clone().sub(at).normalize(); // 砲ポッド p の砲口 j から to へ1発
+  stShot(at, d.multiplyScalar(o.spd), {r:o.r, dmg:o.dmg, mat:HM_BULM, life:4}); p.kick.position.x = -o.kick; hmFlash(at, 0.25); }
+function hmUp(e, p){ const at = p.aim.getWorldPosition(new THREE.Vector3()); return at.addScaledVector(e.faceV, 3).add(new THREE.Vector3(0, 5, 0)); } // リロードの時に向ける所（斜め上）
+function hmGuns(e, o){ // 翼の2連装砲 A：バースト射撃1回分（o：{wind, n, per, gap, int, spd, dmg, r, kick, rec}）。左右のポッドが同時に「パンパン」×n回→リロード
+  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmWgBusy(e)) return null; o = {wind:HM.gnWind, n:HM.gnN, per:HM.gnPer, gap:HM.gnGap, int:HM.gnInt, spd:HM.gnSpd, dmg:HM.gnDmg, r:HM.gnR, kick:HM.gnKick, rec:HM.gnRec, ...o};
   const x = {k:'hgun', t:0, n:0, o, parts:e.mdl.guns, fn:hmGunTick}; e.hm.acts.push(x); stSnd('wind'); return x; }
 function hmGunTick(e, x, dt){
-  const o = x.o, me = stChest(); for (const p of e.mdl.guns) hmAim(p, me, dt); // 砲ポッドを下（プレイヤーの胸）へ向ける
-  while (x.n < o.n && x.t >= o.wind + x.n * o.gap) { const i = x.n++, p = e.mdl.guns[i % 2], mz = p.muzzle[(i >> 1) % 2]; e.g.updateMatrixWorld(true); // 左右・上下の砲口から交互に（右上→左上→右下→左下）
-    const at = mz.getWorldPosition(new THREE.Vector3()), d = stChest().sub(at).normalize();
-    stShot(at, d.multiplyScalar(o.spd), {r:o.r, dmg:o.dmg, mat:HM_BULM, life:4}); p.kick.position.x = -o.kick; hmFlash(at, 0.25); stSnd('beam'); }
-  return x.t >= o.wind + (o.n - 1) * o.gap + o.rec; }
+  const o = x.o, fireAt = i => o.wind + Math.floor(i / o.per) * o.int + (i % o.per) * o.gap, N = o.n * o.per, last = fireAt(N - 1);
+  for (const p of e.mdl.guns) hmAim(p, x.t < last + 0.1 ? stChest() : hmUp(e, p), dt * (x.t < last + 0.1 ? 1 : 0.6)); // 撃つ間はプレイヤーの胸へ・リロードの間は上を向く
+  while (x.n < N && x.t >= fireAt(x.n)) { const j = x.n++ % o.per; for (const p of e.mdl.guns) hmGunFire(e, p, j, stChest(), o); stSnd('beam'); } // 左右同時に、上の砲口→下の砲口
+  if (!x.rl && x.t >= last + 0.25) { x.rl = 1; stSnd('wind'); } // リロードの音
+  return x.t >= last + o.rec; }
+function hmCross(e, o){ // 翼の2連装砲 B：交差射撃1回分（o：{wind, off, T, over, rate, spd, dmg, r, rec, kick}）。左右からねらいを寄せて、撃ち始めた時のプレイヤーの足元でX字に交わる
+  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmWgBusy(e)) return null; o = {wind:HM.xsWind, off:HM.xsOff, T:HM.xsT, over:HM.xsOver, rate:HM.xsRate, spd:HM.xsSpd, dmg:HM.xsDmg, r:HM.xsR, rec:HM.xsRec, kick:HM.gnKick * 0.6, ...o};
+  const x = {k:'hcross', t:0, n:0, o, parts:e.mdl.guns, fn:hmCrossTick, c:new THREE.Vector3()}; e.hm.acts.push(x); stSnd('wind'); return x; }
+function hmCrossTick(e, x, dt){
+  const o = x.o, G = e.mdl.guns, u = (x.t - o.wind) / o.T, end = 1 + o.over;
+  if (x.t < o.wind) { x.c.set(P.pos[0], ST_C[1], P.pos[2]); const d = x.c.clone().sub(ST.bp).setY(0); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize(); x.l = new THREE.Vector3(-d.z, 0, d.x); // 撃ち始めるまではプレイヤーの足元を追う（そこで交わる）
+    x.sg = G.map(p => Math.sign(p.aim.getWorldPosition(new THREE.Vector3()).sub(ST.bp).dot(x.l)) || 1); }
+  const tg = G.map((p, i) => x.c.clone().addScaledVector(x.l, x.sg[i] * o.off * (1 - Math.max(0, Math.min(end, u))))); // 左のポッドは左から、右は右から真ん中へ寄せる（行き過ぎて反対側へ）
+  for (let i = 0; i < 2; i++) hmAim(G[i], u <= end ? tg[i] : hmUp(e, G[i]), dt * (u <= end ? 2 : 0.6));
+  while (u >= 0 && x.n * o.rate <= Math.min(x.t - o.wind, o.T * end)) { const j = x.n++ % 2; for (let i = 0; i < 2; i++) hmGunFire(e, G[i], j, tg[i], o); if (j === 0) stSnd('beam'); }
+  return x.t >= o.wind + o.T * end + o.rec; }
 function hmCannon(e, o){ // ② 機首下の大砲：1回分（o で上書き：{wind, lock, n, gap, spd, dmg, R, fall, kick, rec, mark}）。溜めの間は砲口が光り、撃つ何秒か前にねらいが決まる
   e = e || ST.boss; if (!e || e.stKind !== 'hammo' || e.hm.acts.some(x => x.k === 'hcannon')) return null; o = {wind:HM.cnWind, lock:HM.cnLock, n:HM.cnN, gap:HM.cnGap, spd:HM.cnSpd, dmg:HM.cnDmg, R:HM.cnR, fall:HM.cnFall, kick:HM.cnKick, rec:HM.cnRec, mark:HM.cnMark, ...o};
   const x = {k:'hcannon', t:0, n:0, o, parts:e.mdl.cannons, fn:hmCannonTick, tg:new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2])}; e.hm.acts.push(x); stSnd('merge'); return x; }
@@ -8411,15 +8470,73 @@ function hmShell(from, to, o, mk){ // 爆発弾：まっすぐ落とす所へ。
   const g = new THREE.Group(), c = new THREE.Mesh(orbGeo, HM_SHELLM), gl = new THREE.Mesh(orbGeo, HM_SHELLG); c.scale.setScalar(o.r || HM.cnShell); gl.scale.setScalar((o.r || HM.cnShell) * 2); g.add(c, gl); g.position.copy(from);
   const d = to.clone().sub(from); if (d.lengthSq() < 1e-6) d.set(0, -1, 0); d.normalize(); let tr = 0;
   stFx(g, 0, (F, dt) => { if (F.done) return; const p = g.position, len = o.spd * dt, oa = [p.x, p.y, p.z], da = [d.x, d.y, d.z]; let t = stWallT(oa, da, len); if (!P.downUntil) { const [mn, mx] = stMeBox(); t = Math.min(t, segBox(oa, da, len, mn, mx, o.r || HM.cnShell)); }
-    if (t < Infinity || F.t > 6) { if (t < Infinity) p.addScaledVector(d, t); F.done = 1; F.dur = F.t; if (mk) stFxRm(mk); hmBoom(p.clone(), o); return; }
+    if (t < Infinity || F.t > 6) { if (t < Infinity) p.addScaledVector(d, t); F.done = 1; F.dur = F.t; if (mk) stFxRm(mk); (o.land || hmBoom)(p.clone(), o); return; }
     p.addScaledVector(d, len); gl.scale.setScalar((o.r || HM.cnShell) * (1.8 + 0.4 * Math.sin(F.t * 40))); if ((tr += dt) > 0.03) { tr = 0; hmFlash(p.clone(), 0.18, '#ffa050'); } }); }
 function hmBoom(at, o){ // 範囲爆発：真ん中で o.dmg、端で (1 − o.fall) 倍。ロールの無敵ならよけられる
   explode(at, o.R, 0, null, false, true); stSnd('big');
-  if (P.downUntil) return; const c = new THREE.Vector3(P.pos[0], Math.max(P.pos[1], Math.min(P.pos[1] + PH, at.y)), P.pos[2]), dd = c.distanceTo(at); if (dd > o.R + PR) return;
-  const dir = new THREE.Vector3(P.pos[0] - at.x, 0, P.pos[2] - at.z); if (dir.lengthSq() < 1e-4) dir.set(1, 0, 0); stHurt(o.dmg * (1 - o.fall * Math.min(1, dd / o.R)), true, dir.normalize()); }
-function hmStop(e){ if (e && e.hm) e.hm.acts.length = 0; }
-window.hammo = {fight(){ if (!ST.on) stStart(); ST.prac = true; ST.only = null; stFight(ST_CH.findIndex(c => c.boss === 'hammo')); return 'HAMMO-1 戦（練習あつかい・ボスは自分から攻撃しない）'; },
-  guns:o => hmGuns(ST.boss, o) ? 'ok' : 'HAMMO-1 戦の中で、撃っていない時に呼んでください', cannon:o => hmCannon(ST.boss, o) ? 'ok' : 'HAMMO-1 戦の中で、撃っていない時に呼んでください',
+  if (P.downUntil || (o.once && o.once.hit)) return; const c = new THREE.Vector3(P.pos[0], Math.max(P.pos[1], Math.min(P.pos[1] + PH, at.y)), P.pos[2]), dd = c.distanceTo(at); if (dd > o.R + PR) return;
+  const dir = new THREE.Vector3(P.pos[0] - at.x, 0, P.pos[2] - at.z); if (dir.lengthSq() < 1e-4) dir.set(1, 0, 0); const hp = P.hp; stHurt(o.dmg * (1 - o.fall * Math.min(1, dd / o.R)), true, dir.normalize()); if (o.once && P.hp < hp) o.once.hit = 1; } // o.once：同じ攻撃のほかの爆発では、もう当たらない
+function hmGlow(C, k){ C.forEach((p, i) => { const v = k[i] || 0, fl = v * (0.75 + 0.25 * Math.sin(now() * 30)); p.glow.material.opacity = fl * 0.9; p.glow.scale.setScalar(0.4 + v * 1.1); p.mm.color.set(ST_HM_C.fire).lerp(HM_WHITE, v * 0.7); }); } // 大砲の溜めの光（k：大砲ごとの 0〜1）
+function hmNear(C, at){ let b = C[0], bd = Infinity; for (const p of C) { const d = p.muzzle.getWorldPosition(new THREE.Vector3()).distanceTo(at); if (d < bd) { bd = d; b = p; } } return b; } // at に近いほうの大砲
+const HM_CIRC_G = [new THREE.RingGeometry(0.86, 1, 48), new THREE.CircleGeometry(0.86, 48), new THREE.RingGeometry(0.5, 0.56, 6)];
+function hmCircle(R, col, flat){ // 魔法陣（外の輪・溜まっていく塗りつぶし・内の六角形）。fill(k) で 0〜1 の溜まり具合
+  const g = new THREE.Group(), mk = o => new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:o, side:THREE.DoubleSide, depthWrite:false}), ring = new THREE.Mesh(HM_CIRC_G[0], mk(0.85)), fill = new THREE.Mesh(HM_CIRC_G[1], mk(0.3)), hex = new THREE.Mesh(HM_CIRC_G[2], mk(0.7));
+  const q = new THREE.Group(); q.add(ring, fill, hex); q.scale.setScalar(R); if (flat) q.rotation.x = -Math.PI / 2; g.add(q); fill.scale.setScalar(0.01);
+  const f = stFx(g, 0, F => { hex.rotation.z = F.t * 1.5; }); f.fill = k => { fill.scale.setScalar(Math.max(0.01, k)); fill.material.opacity = 0.18 + 0.3 * k; ring.material.opacity = 0.5 + 0.45 * k; }; return f; }
+function hmCarpet(e, o){ // 大砲 ①：爆撃1回分（o：{wind, n, len, side, R, gap, spd, shell, dmg, fall, rec}）。大砲1門に4つの魔法陣・床に警戒の魔法陣8つ（だんだん溜まる）→ 手前から奥へ順に着弾。撃つ間はまわりを速く回る
+  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmCnBusy(e)) return null; o = {wind:HM.cpWind, n:HM.cpN, len:HM.cpLen, side:HM.cpSide, R:HM.cpR, gap:HM.cpGap, spd:HM.cpSpd, r:HM.cpShell, dmg:HM.cpDmg, fall:HM.cpFall, rec:HM.cpRec, ...o};
+  const c = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), d = c.clone().sub(ST.bp).setY(0); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize(); const l = new THREE.Vector3(-d.z, 0, d.x), C = e.mdl.cannons; e.g.updateMatrixWorld(true);
+  const pts = [...Array(o.n)].map((_, i) => c.clone().addScaledVector(d, -o.len / 2 + o.len * i / Math.max(1, o.n - 1)).addScaledVector(l, (i % 2 ? 1 : -1) * o.side)); // 手前（ボス側）から奥へ、左右にジグザグ
+  const who = pts.map(p => C.indexOf(hmNear(C, p))), gc = pts.map(p => { const f = hmCircle(o.R, '#ff5a3a', true); f.m.position.set(p.x, ST_C[1] + 0.03, p.z); return f; });
+  const cnt = [0, 0], sky = pts.map((p, i) => { const k = cnt[who[i]]++; const f = hmCircle(0.32, '#ffb060'); f.slot = [[0.5, 0.5], [0.5, -0.5], [-0.5, 0.5], [-0.5, -0.5]][k % 4]; return f; }); // 大砲の前に4つずつ（2×2）
+  const x = {k:'hcarpet', t:0, n:0, o, parts:C, fn:hmCarpetTick, pts, who, gc, sky, end:() => { for (const f of [...gc, ...sky]) if (f && ST.fx.includes(f)) stFxRm(f); }}; e.hm.acts.push(x); stSnd('merge'); return x; }
+function hmCarpetTick(e, x, dt){
+  const o = x.o, C = e.mdl.cannons, k = Math.min(1, x.t / o.wind), mid = x.pts[Math.floor(x.pts.length / 2)];
+  for (let i = 0; i < C.length; i++) hmAim(C[i], x.n < x.pts.length ? x.pts[x.who.indexOf(i, x.n) >= 0 ? x.who.indexOf(i, x.n) : x.who.indexOf(i)] || mid : mid, dt * 1.5);
+  x.sky.forEach((f, i) => { if (!f) return; const p = C[x.who[i]], at = p.muzzle.getWorldPosition(new THREE.Vector3()), q = p.muzzle.getWorldQuaternion(new THREE.Quaternion());
+    f.m.position.copy(at).add(new THREE.Vector3(0.6, f.slot[0], f.slot[1]).applyQuaternion(q)); f.m.lookAt(x.pts[i]); f.fill(k); });
+  for (const f of x.gc) if (f) f.fill(k * k); hmGlow(C, C.map(() => x.n < x.pts.length ? k : 0));
+  while (x.n < x.pts.length && x.t >= o.wind + x.n * o.gap) { const i = x.n++, f = x.sky[i], p = C[x.who[i]], at = f.m.position.clone(); stFxRm(f); x.sky[i] = null;
+    hmShell(at, x.pts[i].clone(), o, x.gc[i]); x.gc[i] = null; p.kick.position.x = -0.3; hmFlash(at, 0.4, '#ffb060'); stSnd('heavy'); } // 「ドン」
+  return x.t >= o.wind + (x.pts.length - 1) * o.gap + o.rec; }
+function hmBigShell(e, o){ // 大砲 ②：大型弾1回分（o：{wind, lock, off, spd, shell, R, dmg, fall, kick, rec}）。長い溜め → 左右の大砲から1発ずつ、プレイヤーの左右 off m へ。遅い・範囲が広い
+  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmCnBusy(e)) return null; o = {wind:HM.bgWind, lock:HM.bgLock, off:HM.bgOff, spd:HM.bgSpd, r:HM.bgShell, R:HM.bgR, dmg:HM.bgDmg, fall:HM.bgFall, kick:HM.bgKick, rec:HM.bgRec, once:{}, ...o};
+  const x = {k:'hbig', t:0, o, parts:e.mdl.cannons, fn:hmBigTick, tg:[new THREE.Vector3(), new THREE.Vector3()]}; e.hm.acts.push(x); stSnd('merge'); return x; }
+function hmBigTick(e, x, dt){
+  const o = x.o, C = e.mdl.cannons;
+  if (x.t < o.wind - o.lock) { const c = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), d = c.clone().sub(ST.bp).setY(0); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize(); const l = new THREE.Vector3(-d.z, 0, d.x);
+    const a = c.clone().addScaledVector(l, o.off), b = c.clone().addScaledVector(l, -o.off); x.tg = hmNear(C, a) === C[0] ? [a, b] : [b, a]; } // 撃つ少し前までプレイヤーを追う（左右の大砲はそれぞれ近いほうへ）
+  C.forEach((p, i) => hmAim(p, x.tg[i], dt));
+  if (!x.f) { const k = Math.min(1, x.t / o.wind); hmGlow(C, [k, k]); C.forEach(p => { p.glow.scale.setScalar(0.4 + k * 2.2); p.kick.position.x = -0.15 * k + 0.03 * Math.sin(x.t * 50) * k; }); if ((x.ws = (x.ws || 0) - dt) <= 0) { x.ws = 0.6; stSnd('merge'); } } // 長い溜め：大きく光って震える
+  if (!x.f && x.t >= o.wind) { x.f = 1; e.g.updateMatrixWorld(true); C.forEach((p, i) => { const at = p.muzzle.getWorldPosition(new THREE.Vector3()), mk = hmMark(o.R); mk.m.position.set(x.tg[i].x, ST_C[1] + 0.03, x.tg[i].z);
+      hmShell(at, x.tg[i].clone(), o, mk); p.kick.position.x = -o.kick; hmFlash(at, 1.1, '#ffb060'); }); hmGlow(C, [0, 0]); stSnd('big'); }
+  return x.t >= o.wind + o.rec; }
+const HM_WAVEG = new THREE.CylinderGeometry(1, 1, 1, 64, 1, true), HM_WAVEF = new THREE.RingGeometry(0.93, 1, 64);
+function hmWaveRing(at, o){ // 波動：床に低い輪が広がる。輪が通る時に足が o.H より低いとダメージ（ジャンプでよけられる）
+  explode(at, 1.2, 0, null, false, true); stSnd('heavy');
+  const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({color:'#7fe8ff', transparent:true, opacity:0.75, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending}), band = new THREE.Mesh(HM_WAVEG, mat), flat = new THREE.Mesh(HM_WAVEF, mat);
+  band.scale.y = o.H; band.position.y = o.H / 2; flat.rotation.x = -Math.PI / 2; g.add(band, flat); g.position.set(at.x, ST_C[1] + 0.02, at.z); let r = 0.2, hit = false; g.scale.set(r, 1, r);
+  return stFx(g, 0, (F, dt) => { if (F.done) return; const r0 = r; r = Math.min(o.wR, r + o.wV * dt); g.scale.set(r, 1, r); F.wr = r; F.wc = at; /* テスト用：今の半径と中心 */ mat.opacity = 0.8 * (1 - 0.6 * r / o.wR);
+    if (!hit && !(o.once && o.once.hit) && !P.downUntil) { const d = Math.hypot(P.pos[0] - at.x, P.pos[2] - at.z), w = PR + 0.2; if (d >= r0 - w && d <= r + w && P.pos[1] - ST_C[1] < o.H) { hit = true; const hp = P.hp; stHurt(o.dmg, true, new THREE.Vector3(P.pos[0] - at.x, 0, P.pos[2] - at.z).normalize()); if (o.once && P.hp < hp) o.once.hit = 1; } }
+    if (r >= o.wR) { F.done = 1; F.dur = F.t + 0.01; } }); }
+function hmWave(e, o){ // 大砲 ③：波動弾1回分（o：{wind, vol, gap, short, spd, shell, wR, wV, H, dmg, rec}）。左右の大砲から同時に1発ずつ × vol 連発。プレイヤーの short m 手前に落ちて輪が広がる
+  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmCnBusy(e)) return null; o = {wind:HM.wvWind, vol:HM.wvVol, gap:HM.wvGap, short:HM.wvShort, spd:HM.wvSpd, r:HM.wvShell, wR:HM.wvR, wV:HM.wvV, H:HM.wvH, dmg:HM.wvDmg, rec:HM.wvRec, ...o};
+  const x = {k:'hwave', t:0, n:0, o, parts:e.mdl.cannons, fn:hmWaveTick}; e.hm.acts.push(x); stSnd('merge'); return x; }
+function hmWaveTick(e, x, dt){
+  const o = x.o, C = e.mdl.cannons, fireAt = i => o.wind + i * o.gap, c = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), d = c.clone().sub(ST.bp).setY(0); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize();
+  const tg = c.clone().addScaledVector(d, -o.short); for (const p of C) hmAim(p, tg, dt * 2);
+  const nx = x.n < o.vol ? fireAt(x.n) : 0; hmGlow(C, C.map(() => x.n < o.vol ? Math.max(0, 1 - (nx - x.t) / (x.n ? o.gap : o.wind)) : 0));
+  while (x.n < o.vol && x.t >= fireAt(x.n)) { x.n++; const once = {}, l = new THREE.Vector3(-d.z, 0, d.x); e.g.updateMatrixWorld(true); // 左右同時に「ポン」。同じ連発の2つの輪で当たるのは1回だけ
+    C.forEach((p, i) => { const at = p.muzzle.getWorldPosition(new THREE.Vector3()), to = tg.clone().addScaledVector(l, (i ? -1 : 1) * 0.5); hmShell(at, to, {...o, once, land:q => hmWaveRing(q, {...o, once})}); p.kick.position.x = -0.35; hmFlash(at, 0.5, '#7fe8ff'); }); stSnd('heavy'); }
+  return x.t >= fireAt(o.vol - 1) + o.rec; }
+const HM_DO = {hgun:e => hmGuns(e), hcross:e => hmCross(e), hcarpet:e => hmCarpet(e), hbig:e => hmBigShell(e), hwave:e => hmWave(e)};
+function hmStop(e){ if (e && e.hm) { for (const x of e.hm.acts) if (x.end) x.end(); e.hm.acts.length = 0; e.hm.pend = 0; if (e.hm.mv.mode === 'rush') e.hm.mv = {mode:'orbit', t:0}; } }
+window.hammo = {fight(){ if (!ST.on) stStart(); ST.prac = true; ST.only = null; stFight(ST_CH.findIndex(c => c.boss === 'hammo')); ST.hmQuiet = true; return 'HAMMO-1 戦（練習あつかい・ボスは自分から攻撃しない。hammo.auto() で攻撃の流れを動かす）'; },
+  auto(on = true){ ST.hmQuiet = !on; return on ? '攻撃の流れを動かす' : '止めた'; },
+  guns:o => hmGuns(ST.boss, o) ? 'ok' : 'HAMMO-1 戦の中で、翼が撃っていない時に呼んでください', cross:o => hmCross(ST.boss, o) ? 'ok' : 'HAMMO-1 戦の中で、翼が撃っていない時に呼んでください',
+  cannon:o => hmCannon(ST.boss, o) ? 'ok' : 'HAMMO-1 戦の中で、撃っていない時に呼んでください',
+  carpet:o => hmCarpet(ST.boss, o) ? 'ok' : 'HAMMO-1 戦の中で、大砲が撃っていない時に呼んでください', big:o => hmBigShell(ST.boss, o) ? 'ok' : 'HAMMO-1 戦の中で、大砲が撃っていない時に呼んでください', wave:o => hmWave(ST.boss, o) ? 'ok' : 'HAMMO-1 戦の中で、大砲が撃っていない時に呼んでください',
+  move:(m, o) => hmMove(ST.boss, m, o) ? 'ok' : 'HAMMO-1 戦の中で呼んでください',
   stop:() => hmStop(ST.boss), get busy(){ return hmBusy(ST.boss); }, HM};
 if (window.mapDbg) window.mapDbg.hammo = window.hammo;
 
