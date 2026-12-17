@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 01:05 · d420d8f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 01:23 · f936cbe</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -9247,9 +9247,9 @@ const BT = { // 数値はここで調整
   // ③ 砲撃（右の大砲）
   shWind:1.3, shLock:0.7, shSpd:34, shLead:0.15, shLeadMax:14, shR:3.2, shDmg:30, shFall:0.5, shRec:0.6, // 溜め（魔法陣）・撃つ何秒前に向きを固定するか（作者指定：長く。固定した時に魔法陣が明るくなり、砲口がピタッと止まる）・弾の速さ・先読みに足す秒（固定から撃つまで＋弾が飛ぶ時間＋これ）・先読みの最大（m）・爆発の半径・ダメージ（真ん中）・端での減り・戻すまで
   // ④ レーザーブレード（左の大砲が変形）
-  bdLen:15, bdGrow:0.6, bdExt:0.35, bdRet:0.25, bdLock:0.4, bdDmg:60, bdPad:0.25, bdH:2.6, bdRush:16, bdRushAcc:30, // 刃の長さ（m）・大砲が変形する秒数・刃が伸びる秒数（攻撃の構えの始めにシュッと。これが合図）・縮む秒数（振り終わったら）・振る何秒前にねらいが決まるか（そこから刃が白く光って止まる＝よける合図）・ダメージ（作者指定）・刃の太さ（当たり）・攻撃する時の高さ（土台の下が床から何m）・急接近の速さ・その加速
+  bdLen:15, bdGrow:0.6, bdExt:0.35, bdRet:0.25, bdLock:0.5, bdDmg:60, bdPad:0.25, bdH:2.6, bdRush:16, bdRushAcc:30, // 刃の長さ（m）・大砲が変形する秒数・刃が伸びる秒数（攻撃の構えの始めにシュッと。これが合図）・縮む秒数（振り終わったら）・振る何秒前にねらいが決まるか（そこから刃が白く光って止まる＝よける合図）・ダメージ（作者指定）・刃の太さ（当たり）・攻撃する時の高さ（土台の下が床から何m）・急接近の速さ・その加速
   bdLowWind:1.0, bdLowD:11.5, bdLowY:0.35, bdLowA:80, bdLowOver:1.45, bdLowT:0.75, // 足元の払い：構え・プレイヤーとの水平距離・刃が通る高さ（足元。ジャンプでよける）・振る角度（始めの側・度）・振り抜く大きさ（反対側へ何倍まで。作者指定「最後まで振り切る」）・振る秒数（はじめ速く、終わりはゆっくり止まる）
-  bdSlWind:0.9, bdSlD:8, bdSlTilt:55, bdSlA:[100, -135], bdSlT:0.6, bdEase:1.5, bdZan:0.3, bdRec:0.75, // 斜め斬り：構え・水平距離・刃の面の傾き（真上から何度）・振る角度（始め・終わり。プレイヤーを通り過ぎて反対側の下まで振り抜く）・振る秒数・振りの勢い（大きいほど始めが速く、終わりがゆっくり）・振り抜いて止まっている秒数（残心。そのあと刃が縮む）・戻すまで
+  bdSlWind:1.0, bdSlD:8, bdSlTilt:58, bdSlA:[80, -135], bdSlT:0.75, bdEase:1.5, bdZan:0.3, bdRec:0.75, // 斜め斬り：構え・水平距離・刃の面の傾き（真上から何度。作者指定 55→58＝水平から32°のゆるい斜め。画面の中を横切る）・振る角度（始め・終わり。プレイヤーを通り過ぎて反対側の下まで振り抜く）・振る秒数・振りの勢い（大きいほど始めが速く、終わりがゆっくり）・振り抜いて止まっている秒数（残心。そのあと刃が縮む）・戻すまで
   // ⑤ 波動弾（右の大砲）
   wvWind:0.9, wvN:2, wvGap:0.9, wvShort:4, wvSpd:30, wvR:18, wvV:9, wvH:0.45, wvDmg:20, wvRec:0.6 // 溜め・発数・間・プレイヤーの何m手前に落とすか・弾の速さ・輪の広がる半径・速さ・高さ（ジャンプでよける）・ダメージ（輪1つに1回）・戻すまで
 };
@@ -9533,7 +9533,7 @@ function btBlade(e, kind){ e = e || ST.boss; if (!e || !e.bt || e.bt.bd || !btBr
   stSnd('wind'); // 構え：低く降りながら急接近。刃の構えで向きが分かる（払い＝横で低く・右から＝自分から見て右上・左から＝左上）
   h.rush = {v:o.bdRush, to:() => { const d = new THREE.Vector3(ST.bp.x - P.pos[0], 0, ST.bp.z - P.pos[2]); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.setLength(D); return btIn2(new THREE.Vector3(P.pos[0] + d.x, 0, P.pos[2] + d.z)); }};
   const x = h.bd = btAct(e, (e, x) => { const m = e.mdl; e.g.updateMatrixWorld(true); const c = m.saber.getWorldPosition(new THREE.Vector3());
-    if (x.ph === 0) { if (x.t < W - o.bdLock) x.T = low ? new THREE.Vector3(P.pos[0], ST_C[1] + o.bdLowY, P.pos[2]) : stChest(); x.geo = btSwingGeo(c, x.T, kind); h.sab = btSwingDir(x.geo, 1.15 * x.geo.a0); x.lk = x.t >= W - o.bdLock; m.beamM.color.set(x.lk ? '#ffd0e4' : '#ff4a8a'); // 構えの間はプレイヤーを追う。振る bdLock 秒前に止まって白く光る
+    if (x.ph === 0) { if (x.t < W - o.bdLock) x.T = low ? new THREE.Vector3(P.pos[0], ST_C[1] + o.bdLowY, P.pos[2]) : stChest(); x.geo = btSwingGeo(c, x.T, kind); h.sab = btSwingDir(x.geo, (low ? 1.15 : 1) * x.geo.a0); x.lk = x.t >= W - o.bdLock; m.beamM.color.set(x.lk ? '#ffd0e4' : '#ff4a8a'); // 構えの間はプレイヤーを追う。振る bdLock 秒前に止まって白く光る
       if (x.t >= W) { x.ph = 1; x.t0 = x.t; h.rush.v = 3; stSnd('swing'); } return false; } // 構えの終わりで向きが決まる（そのあとは追わない）
     if (x.ph === 1) { x.geo = btSwingGeo(c, x.T, kind); const u = Math.min(1, (x.t - x.t0) / SW), u0 = x.u || 0, ea = q => 1 - Math.pow(1 - q, o.bdEase), N = Math.max(4, Math.ceil(Math.abs(x.geo.a1 - x.geo.a0) * (ea(u) - ea(u0)) / 0.025)); h.sabHard = 1; // 振る（1フレームを細かく分けて当たりを見る：刃が約1.4°進むごと）
       for (let j = 1; j <= N; j++) { const uu = u0 + (u - u0) * j / N, a = x.geo.a0 + (x.geo.a1 - x.geo.a0) * (1 - Math.pow(1 - uu, o.bdEase)); /* はじめ速く、最後はゆっくり止まる */ h.sab = btSwingDir(x.geo, a); h.sabCur = h.sab.clone();
