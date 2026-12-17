@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:15 · 4d4a8ef</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:27 · db2158f</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4380,6 +4380,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-18a', d:'12月18日', items:[
+    'ファブリケーター：本体とビットを小さく。脚はカニのように左右に付いて、蜘蛛のように動いて中距離（8〜13m）を横へ動く。ビットは待機中ボスのまわりを飛び回る。キャノンのレーザーは大砲から足もとへ出る。本体の弾は光らない実弾で、連射を速く。薙ぎ払いは床の赤い扇で範囲が出て、始まった側へ少し動けばよけられる。ノイズの地面の波動は30mまで届き、下の2つのスピーカーを床に着けてから出す。ダメージ：アタックの突進60・キャノンの魔弾30×2・足もとレーザー40・本体の弾20。ノイズの音波は出てから10秒・その10秒後・あとは2秒ずつ短い間隔で来る（向きが決まってから1秒の猶予）。弾は本体もキャノンも光らない実弾',
     'ストーリーに第11章「ファブリケーター」を追加（作者の手書き案）：円柱の機械に乗ったロボットと、上を飛ぶビット（ガード・キャノン・ノイズ・アタック、体力45。キャノンだけ後から2体目が出る）。アタックはまっすぐ突進（赤い線）と空からの急降下（床の赤い輪）、突進のあとは隙。キャノンは魔弾2連と足もとのレーザー（ジャンプでよける）で、5秒ごとに色が変わって攻撃が速くなる（放置するとやばい）。本体は横の大砲2門で、左右を狙う挟み撃ち連射（真ん中は安全）と、右→左・左→右の薙ぎ払い連射。ガードがいる間は本体への攻撃-30%（10秒ごとに+10%、最大70%）。ノイズは地面の波動（ジャンプでよける）と広い扇の音波（当たると6秒、詠唱時間2倍・詠唱中の移動-15%）。倒したビットは15秒でまた出てくる',
     '新しく「ボス攻略」：全ボスの攻撃・よけ方・パッシブ（いつもかかっている効果やしくみ）を一覧で見られる。タイトル画面・Tab の「ボス攻略」タブ・ストーリーの出撃画面から開ける',
     '断罪の騎士グラディオン：お供の横の薙ぎ払いは、撃つ直前に細い光の線が奥まで伸びて、薙ぐ向きへ少し動いてから本物のレーザーになる（向きが分かる）',
@@ -7296,8 +7297,9 @@ function stSmSummon(t){
 }
 
 /* ---------- ファブリケーター（第11章・2026-12-18 作者の手書き案から。下書きは qa/fabris/model.js）----------
-   前が +x、足元 y=0、高さ約5.5m。円柱の機械の中にロボットが乗って操縦かんを握っている（ガラスのおおい）。横に大砲2門（m.cannons）。脚4本。胴の横にビットの出入り口のハッチ4つ（m.hatches）。
+   前が +x、足元 y=0、高さ約3.4m（下書きの ST_FB_K 倍）。脚は左右に2本ずつ（カニ形）で、m.legsTo(位相, 強さ, 進む向き, 胴の上下) で蜘蛛のように歩く。円柱の機械の中にロボットが乗って操縦かんを握っている（ガラスのおおい）。横に大砲2門（m.cannons）。脚4本。胴の横にビットの出入り口のハッチ4つ（m.hatches）。
    ビットは stFbBit(type)（type = 'guard' | 'noise' | 'attack' | 'cannon'）。どれも丸い球の核に△の印。 */
+const ST_FB_K = 0.62; // 本体の大きさ（下書きの何倍。2026-12-18 作者指定で小さく：高さ約3.4m）
 const ST_FB = {hull:'#5b6270', hull2:'#7d8596', dark:'#2c3038', black:'#17191e', trim:'#d08a2a', eye:'#38f0ff',
   bit:{guard:'#3a8cff', noise:'#b45cff', attack:'#ff4a3a', cannon:'#ffaa22'}};
 function stFbP(c, em, sh){ return new THREE.MeshPhongMaterial({color:c, emissive:em || '#000', flatShading:true, shininess:sh || 0, specular:sh ? '#ffffff' : '#000'}); }
@@ -7351,7 +7353,7 @@ function stFabricator(){
   // アンテナ2本（縁から）
   [[-1.2, -1.2], [-1.45, -0.8]].forEach(([x, z], i) => { const a = new THREE.Vector3(x, 0.85, z), b = new THREE.Vector3(x - 0.2, 2.0 + i * 0.3, z - 0.2); stFbSeg(body, a, b, 0.035, 0.03, dark); stFbAdd(body, new THREE.SphereGeometry(0.1, 10, 8), stFbP(ST_FB.eye, '#0a5a66'), b.x, b.y, b.z); });
   // 横の大砲2門（スケッチの大砲：後ろに箱・長い筒・先に口）
-  g.userData.cannons = [-1, 1].map(sd => { const c = new THREE.Group(); c.position.set(-0.1, 0.45, sd * 2.25); body.add(c);
+  g.userData.cannons = [-1, 1].map(sd => { const c = new THREE.Group(); c.position.set(0.25, 1.15, sd * 1.75); body.add(c); // 縁の上の左右（脚が左右に来たので少し上へ）
     stFbAdd(c, stFbBox(0.25, 0.4, 0.35), dark, 0, 0, -sd * 0.12);                                 // 胴への取り付け
     const gun = new THREE.Group(); gun.position.set(0, 0, sd * 0.18); c.add(gun);
     stFbAdd(gun, stFbBox(0.8, 0.6, 0.55), hull2, -0.35, 0, 0);
@@ -7360,21 +7362,30 @@ function stFabricator(){
     stFbAdd(gun, new THREE.CylinderGeometry(0.26, 0.24, 0.3, 14), dark, 1.9, 0, 0, 1, 1, 1, 0, 0, -Math.PI / 2);
     const mz = stFbAdd(gun, new THREE.CircleGeometry(0.14, 14), stFbB('#ffaa22'), 2.06, 0, 0, 1, 1, 1, 0, Math.PI / 2); gun.userData.muzzle = mz;
     return gun; });
-  // 脚4本：胴の横から上へ出て、板で地面へ
-  g.userData.legs = [];
-  [0.55, -0.55, Math.PI - 0.75, -(Math.PI - 0.75)].forEach(a => { const c = Math.cos(a), s = Math.sin(a), out = new THREE.Vector3(c, 0, s);
-    const hip = new THREE.Vector3(c * 1.9, 2.5, s * 1.9), knee = new THREE.Vector3(c * 3.0, 3.7, s * 3.0), foot = new THREE.Vector3(c * 3.7, 0.05, s * 3.7);
-    stFbAdd(g, new THREE.SphereGeometry(0.3, 12, 8), dark, hip.x, hip.y, hip.z);
-    stFbPlate(g, hip, knee, 0.55, 0.22, hull2, out.clone().add(new THREE.Vector3(0, 1, 0)));
-    stFbAdd(g, new THREE.SphereGeometry(0.25, 12, 8), trim, knee.x, knee.y, knee.z);
-    stFbPlate(g, knee, foot, 0.75, 0.26, hull, out);
-    stFbPlate(g, knee.clone().lerp(foot, 0.15), knee.clone().lerp(foot, 0.85), 0.2, 0.3, dark, out);
-    const ft = stFbAdd(g, stFbBox(0.7, 0.18, 0.9), black, foot.x, 0.09, foot.z); ft.rotation.y = -a;
-    g.userData.legs.push({a, hip, knee, foot}); });
-  g.userData.body = body; g.userData.mats = [hull, hull2, dark, trim]; g.userData.edge = eye; // mats[0]：状態異常の色（main.js）・edge：目の光
+  // 脚4本（作者指定：カニのように左右に2本ずつ・歩く時は蜘蛛のように動く）：腰（胴）→ ひざ（高く外へ）→ 足先（地面）。m.legsTo で動かす（2関節の IK）
+  const legs = [];
+  [Math.PI / 2 - 0.55, Math.PI / 2 + 0.55, -Math.PI / 2 + 0.55, -Math.PI / 2 - 0.55].forEach((a, i) => { const c = Math.cos(a), s = Math.sin(a);
+    const hip = new THREE.Vector3(c * 1.85, 2.45, s * 1.85), foot = new THREE.Vector3(c * 4.0, 0.05, s * 4.0);
+    stFbAdd(body, new THREE.SphereGeometry(0.32, 12, 8), dark, hip.x, hip.y - body.position.y, hip.z);
+    const up = new THREE.Mesh(stFbBox(0.5, 1, 0.22), hull2), lo = new THREE.Mesh(stFbBox(0.7, 1, 0.26), hull), gr = new THREE.Mesh(stFbBox(0.2, 1, 0.3), dark), kn = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 8), trim), ft = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.5, 8), black);
+    g.add(up, lo, gr, kn, ft);
+    legs.push({out:new THREE.Vector3(c, 0, s), hip, home:foot, L1:2.5, L2:3.5, up, lo, gr, kn, ft, ph:i === 0 || i === 3 ? 0 : Math.PI, f:foot.clone(), k:new THREE.Vector3()}); }); // 対角の2本ずつ（右前と左後ろ・右後ろと左前）が同じ動き
+  const V = new THREE.Vector3(0, 1, 0), tA = new THREE.Vector3(), tB = new THREE.Vector3(), tM = new THREE.Matrix4();
+  const setBar = (me, a, b, out) => { const d = tA.copy(b).sub(a), L = d.length(); d.divideScalar(L); me.position.copy(a).add(b).multiplyScalar(0.5); const z = tB.copy(out).addScaledVector(d, -out.dot(d)).normalize(), x = new THREE.Vector3().crossVectors(d, z);
+    me.quaternion.setFromRotationMatrix(tM.makeBasis(x, d, z)); me.scale.set(1, L, 1); };
+  // ph：歩く位相・amt：歩く強さ（0＝止まって立つ・1＝歩く）・mv：進む向き（胴の向きで見た xz、長さ1）・dy：胴の上下
+  const legsTo = (ph, amt, mv, dy) => { for (const l of legs) { const p = ph + l.ph, S = 0.6 * amt, f = l.f.copy(l.home);
+      if (mv) f.addScaledVector(mv, Math.sin(p) * S); f.y += Math.max(0, Math.cos(p)) * 0.7 * amt; // 前へ運ぶ間は足を上げる・後ろへ押す間は地面に着く
+      const h = new THREE.Vector3().copy(l.hip); h.y += dy || 0; const d = f.clone().sub(h), D = Math.max(Math.abs(l.L1 - l.L2) + 0.01, Math.min(l.L1 + l.L2 - 0.01, d.length())); d.normalize();
+      const aa = (l.L1 * l.L1 - l.L2 * l.L2 + D * D) / (2 * D), hh = Math.sqrt(Math.max(0, l.L1 * l.L1 - aa * aa)), bend = l.out.clone().multiplyScalar(0.35).add(V); bend.addScaledVector(d, -bend.dot(d)).normalize();
+      const K = l.k.copy(h).addScaledVector(d, aa).addScaledVector(bend, hh), F = h.clone().addScaledVector(d, D);
+      setBar(l.up, h, K, l.out.clone().add(V)); setBar(l.lo, K, F, l.out); setBar(l.gr, K.clone().lerp(F, 0.15), K.clone().lerp(F, 0.8), l.out); l.kn.position.copy(K); l.ft.position.copy(F).setY(F.y + 0.2); l.ft.rotation.set(Math.PI, 0, 0); } };
+  legsTo(0, 0, null, 0);
+  g.userData.body = body; g.userData.legs = legs; g.userData.mats = [hull, hull2, dark, trim]; g.userData.edge = eye; // mats[0]：状態異常の色（main.js）・edge：目の光
   // 当たり（見えない箱）：円柱の胴（体の当たりの柱より広い所）
   const hit = new THREE.Mesh(stFbBox(3.9, 2.3, 3.9), new THREE.MeshBasicMaterial({visible:false})); hit.position.set(0, -0.1, 0); body.add(hit); hit.geometry.computeBoundingBox();
-  return {g, body, body0:body.position.y, eye:g.userData.eye.material, hit, hatches:g.userData.hatches, cannons:g.userData.cannons, head:g.userData.head, pilot:g.userData.pilot};
+  g.scale.setScalar(ST_FB_K); const outer = new THREE.Group(); outer.add(g); outer.userData = g.userData; // 全体の大きさ（作者指定で小さく）。stFight が e.g.scale を1に戻すので、中の g で縮める
+  return {g:outer, inner:g, legsTo, body, body0:body.position.y, eye:g.userData.eye.material, hit, hatches:g.userData.hatches, cannons:g.userData.cannons, head:g.userData.head, pilot:g.userData.pilot};
 }
 
 /* ビット：type = guard / noise / attack / cannon。原点が核の真ん中 */
@@ -7465,7 +7476,7 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
     mv:{spd:3, strafe:1, near:3.5, far:6, tooFar:99}},
   summoner:{n:'召喚士', hp:700 /* 名前は仮。グラディオン800より少し低め（召喚物がいるので） */, sz:1.75 /* 身長約3.2m。肩幅の当たりは stBossMake の extraT */, gold:[700, 240], cards:[2, 1], drop:{C:30, R:40, E:24, L:6}, dmg:1, col:'#3f8cff', model:'summoner', // 2026-12-18 作者OKの案：青い玉の弾と召喚（ディジー・モッチ・ウィング・ナゲット）。数値は SMN
     mv:{spd:3.2, strafe:2.2, near:8, far:13, tooFar:99}},
-  fabricator:{n:'ファブリケーター', hp:800 /* 仮 */, sz:2.6 /* 高さ約5.5m（中のロボットの頭まで）。円柱の胴の当たりは stBossMake の extraT */, gold:[760, 260], cards:[2, 1], drop:{C:28, R:40, E:25, L:7}, dmg:1, col:'#ffaa22', model:'fabricator', // 2026-12-18 作者の手書き案：円柱の機械にロボットが乗る・ビット4体（ガード・キャノン・ノイズ・アタック）。数値は FBN
+  fabricator:{n:'ファブリケーター', hp:800 /* 仮 */, sz:1.75 /* 高さ約3.4m（2026-12-18 作者指定で小さく）。円柱の胴の当たりは stBossMake の extraT */, gold:[760, 260], cards:[2, 1], drop:{C:28, R:40, E:25, L:7}, dmg:1, col:'#ffaa22', model:'fabricator', // 2026-12-18 作者の手書き案：円柱の機械にロボットが乗る・ビット4体（ガード・キャノン・ノイズ・アタック）。数値は FBN
     mv:{spd:2.2, strafe:1.2, near:10, far:16, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
 const SH = {cd:[1.3, 0.85], // 次の攻撃までの間 [通常, 怒り]（ふだんの動きの速さ・保つ距離は ST_BOSS の mv）
   ryWind:[0.9, 0.75], ryT:0.25, ryGo:3, ryGoCast:6, ryDmg:20,           // A 両手斬り（溜め・回る時間・回りながら進む距離・詠唱中の距離・回転の刃・最後の交差斬り）
@@ -10688,31 +10699,31 @@ if (window.mapDbg) window.mapDbg.summoner = window.summoner;
      ノイズ（作者指定）：地面に降りて波動（30・ジャンプでよける・そのあと止まって無防備）／溜めて広い扇の音波（当たると6秒、詠唱時間2倍・詠唱中の移動-15%）。
    本体の攻撃（作者指定）：横の大砲2門で射撃。撃つ間は止まって構える（砲をゆっくり向ける・砲口が光る）。
      挟み撃ち連射 bpinch：右の砲はプレイヤーの右、左の砲は左（FBN.pSide m 外）を狙って6発ずつ交互に。真ん中にいれば当たらない（横へ動くと当たる）
-     薙ぎ払い連射 bsweepR / bsweepL：両方の砲が右（左）を向いて構え、右から左（左から右）へ振りながら FBN.sN 回（両方の砲が同時に・真ん中も通る）。弾の間をぬってよける
+     薙ぎ払い連射 bsweepR / bsweepL：両方の砲がプレイヤーの少し右（左）を向いて構え（床に薙ぐ範囲が赤い扇で出る）、右から左（左から右）へ速く振りながら連射。始まった側へ少し動けばよけられ、進む側へ逃げると当たる（作者指定）
    数値はすべて FBN。コンソール：fabricator.fight() → fabricator.spawn('attack') / kill('guard') / go('attack')（すぐ攻撃させる）、fabricator.quiet() でビットを出さない */
 const FBN = {
-  walk:2.2, turn:1.6, near:10, keep:16, strafe:1.2,                                                     // 本体：歩く速さ・向く速さ・これより近いと下がる・これより遠いと寄る・横へ回りこむ速さ
-  cd:[2.6, 3.8], wind:0.75, n:6, spd:17, r:0.3, dmg:10, life:4, rec:0.5, aimTurn:6,                     // 本体の射撃（作者指定・両側の大砲）：攻撃の間（秒）・構え（砲を向ける）・1門の発数・弾速・弾の半径・ダメージ・弾が残る秒数・撃ったあと・砲を向ける速さ
-  pGap:0.17, pSide:1.7,                                                                                 // 挟み撃ち連射：間（秒）・プレイヤーの左右どれだけ外を狙うか（m。真ん中にいれば当たらない）
-  sGap:0.12, sN:11, sAng:55,                                                                            // 薙ぎ払い連射：間（秒）・回数（奇数＝真ん中も通る）・プレイヤーへの向きから左右何°まで振るか
-  first:{guard:0, cannon:0, noise:10, attack:15, cannon2:20}, re:15, out:1.0, bitK:1.3, hp:45,                     // 出る時刻（戦いの始めから秒）・倒されてから再召喚まで（秒）・ハッチから持ち場までの秒数・ビットの大きさ（下書きの何倍）・ビットの体力（作者指定45）
-  idleH:6.6, idleR:2.0, idleSpd:6, bob:0.25,                                                            // 待機：床からの高さ・ボスの真上からの距離・追いつく速さ・ふわふわの幅
-  guard:{def:0.3, lvT:10, lvMax:4, lvDef:0.1, lvCol:['#3a8cff', '#2ab8ff', '#2ae0e0', '#7af0ff', '#e8f8ff'], r:0.55, // 段階（作者指定）：出てから10秒ごとに +10%（30→40→50→60→70%で止まる）・色
-          pts:[[0, 0, 0, 0.55]]},                                             // ガード：ボスの被ダメージ -30%（作者指定）・体の半径・持ち場の向き（ボスの前から右回りの割合）・当たりの球 [前, 高さ, 横, 半径]
-  cannon:{r:0.75, gap:[3.5, 5], pts:[[0, 0, 0, 0.75]],                                                 // キャノン（作者指定・シューター）：攻撃の間（秒）。攻撃のあとの硬直なし（弱点なし）
-    bWind:0.5, bN:2, bGap:0.16, bSpd:13, bR:0.3, bDmg:15, bLife:4,                                      // 魔弾2連（実弾・やや遅い・動く先を読む）：構え・発数・間（秒）・弾速・弾の半径・ダメージ・弾が残る秒数
+  walk:2.8, turn:1.6, near:8, keep:13, strafe:2.6,                                                     // 本体（作者指定：中距離型。8〜13m を保ちながら、蜘蛛の脚でカニのように横へ動く）：歩く速さ・向く速さ・これより近いと下がる・これより遠いと寄る・横へ回りこむ速さ
+  cd:[2.6, 3.8], wind:0.75, n:6, spd:17, r:0.3, dmg:20, life:4, rec:0.5, aimTurn:6,                     // 本体の射撃（作者指定・両側の大砲）：攻撃の間（秒）・構え（砲を向ける）・1門の発数・弾速・弾の半径・ダメージ・弾が残る秒数・撃ったあと・砲を向ける速さ
+  pGap:0.11, pSide:1.7,                                                                                 // 挟み撃ち連射：間（秒）・プレイヤーの左右どれだけ外を狙うか（m。真ん中にいれば当たらない）
+  sGap:0.08, sN:14, sA0:9, sA1:75,                                                                      // 薙ぎ払い連射：間（秒）・回数・はじめ（プレイヤーへの向きから始まる側へ何°）・終わり（反対側へ何°）。始まる側へ少し動けばよけられ、進む側へ逃げると当たる
+  first:{guard:0, cannon:0, noise:10, attack:15, cannon2:20}, re:15, out:1.0, bitK:0.85, hp:45,                     // 出る時刻（戦いの始めから秒）・倒されてから再召喚まで（秒）・ハッチから持ち場までの秒数・ビットの大きさ（下書きの何倍）・ビットの体力（作者指定45）
+  idleH:4.3, idleR:2.4, idleRw:0.8, idleHw:0.6, orbW:[0.5, 0.9], idleSpd:6, bob:0.2,                   // 待機（作者指定：ボスのまわりを飛び回る）：床からの高さ・ボスからの距離・距離のゆれ・高さのゆれ・回る速さ（rad/秒・ビットごとに向きも違う）・追いつく速さ・ふわふわの幅
+  guard:{def:0.3, lvT:10, lvMax:4, lvDef:0.1, lvCol:['#3a8cff', '#2ab8ff', '#2ae0e0', '#7af0ff', '#e8f8ff'], r:0.4, // 段階（作者指定）：出てから10秒ごとに +10%（30→40→50→60→70%で止まる）・色
+          pts:[[0, 0, 0, 0.45]]},                                             // ガード：ボスの被ダメージ -30%（作者指定）・体の半径・持ち場の向き（ボスの前から右回りの割合）・当たりの球 [前, 高さ, 横, 半径]
+  cannon:{r:0.5, gap:[3.5, 5], pts:[[0, 0, 0, 0.55]],                                                 // キャノン（作者指定・シューター）：攻撃の間（秒）。攻撃のあとの硬直なし（弱点なし）
+    bWind:0.5, bN:2, bGap:0.16, bSpd:13, bR:0.3, bDmg:30, bLife:4,                                      // 魔弾2連（実弾・やや遅い・動く先を読む）：構え・発数・間（秒）・弾速・弾の半径・ダメージ・弾が残る秒数
     lvT:5, lvMax:5, lvGap:[1, 0.78, 0.6, 0.46, 0.35, 0.26], lvCol:['#ffaa22', '#ff6a1a', '#ff2a3a', '#ff2aa8', '#b04aff', '#e8f4ff'], // 段階（作者指定「放置するとやばい」）：出てから lvT 秒ごとに1段階（最大 lvMax・倒されて出し直すと0から）。段階ごとの攻撃の間の倍率・色（オレンジ→赤→桃→紫→白）
-    lWind:1.3, lLock:0.3, lH:0.45, lDrop:9, lLen:26, lR:0.32, lTop:0.75, lDmg:30, lShow:0.35},          // 溜めてレーザー（ジャンプでよける）：溜め・向きが決まるのは何秒前・撃つ高さ（床から）・降りる速さ・長さ・太さ（半径）・足がこれより上ならよけた（床から）・ダメージ・光が残る秒数
-  noise:{r:0.55, gap:[5, 7], back:8, pts:[[0, 0, 0, 0.55], [0, 0.55, 0, 0.35]], // ノイズ（作者指定）：攻撃の間（秒）・戻る速さ
-    wAt:4.5, wH:0.9, wSpd:9, wWind:0.6, wSpread:9, wR:9, wTall:0.9, wDmg:30, wStay:1.6,                 // 地面の波動：プレイヤーから何mの所へ降りるか・降りた高さ（床から）・飛ぶ速さ・降りてから波動までの溜め・波動の広がる速さ（m/s）・届く半径・高さ（これより上を跳べばよける）・ダメージ30・波動のあと止まる秒数（無防備）
-    sWind:1.3, sLock:0.35, sAng:35, sLen:16, sDur:6},                                                   // 音波：溜め・向きが決まるのは何秒前・扇の半分の角度（°）・届く長さ（m）・デバフの秒数（詠唱時間2倍・詠唱中の移動-15%：main.js の NOISE_CAST・NOISE_SLOW）
-  attack:{r:0.6, gap:[4, 5.5], wind:0.9, lock:0.25, hitR:1.25, dmg:20, stun:1.4, back:9, posSpd:11, pts:[[0, 0, 0, 0.75]], // アタック（作者指定）：攻撃の間・ためる秒数・向きが決まるのは突進の何秒前・当たる距離・ダメージ・突進のあとの隙（秒）・戻る速さ・構える所へ飛ぶ速さ
+    lWind:1.3, lLock:0.3, lAim:0.1, lOver:2, lR:0.3, lDmg:40, lShow:0.35},                                // 溜めてレーザー（ジャンプでよける）：溜め・向きが決まるのは何秒前・ねらう高さ（足もとから）・足もとの先まで何m・太さ（半径）・ダメージ・光が残る秒数
+  noise:{r:0.4, gap:[5, 7], back:8, pts:[[0, 0, 0, 0.45], [0, 0.4, 0, 0.3]], // ノイズ（作者指定）：攻撃の間（秒）・戻る速さ
+    wAt:4.5, wH:0.56, wSpd:9, wWind:0.6, wSpread:15, wR:30, wTall:0.9, wDmg:30, wStay:1.6,                 // 地面の波動：プレイヤーから何mの所へ降りるか・降りた高さ（床から。下の2つのスピーカーが床に着く高さ：作者指定）・飛ぶ速さ・降りてから波動までの溜め・波動の広がる速さ（m/s）・届く半径・高さ（これより上を跳べばよける）・ダメージ30・波動のあと止まる秒数（無防備）
+    sWind:2.0, sLock:1.0, sAng:35, sLen:16, sDur:6, sFirst:10, sGap0:10, sStep:2, sMin:4},                                                   // 音波：溜め・向きが決まるのは何秒前（決まってから撃つまでの猶予1秒：作者指定で長く）・扇の半分の角度（°）・届く長さ（m）・デバフの秒数（詠唱時間2倍・詠唱中の移動-15%：main.js の NOISE_CAST・NOISE_SLOW）・はじめ（出てから秒）・2回目までの間・そのあと毎回縮める秒数・いちばん短い間
+  attack:{r:0.45, gap:[4, 5.5], wind:0.9, lock:0.25, hitR:1.1, dmg:60, stun:1.4, back:9, posSpd:11, pts:[[0, 0, 0, 0.55]], // アタック（作者指定）：攻撃の間・ためる秒数・向きが決まるのは突進の何秒前・当たる距離・ダメージ・突進のあとの隙（秒）・戻る速さ・構える所へ飛ぶ速さ
     fDist:9, spd:20, over:4,                                                                             // まっすぐ突進：プレイヤーから何mで構えるか・突進の速さ・プレイヤーの先まで何m
-    dBack:7, dH:8, dSpd:22, dLead:0.5, dR:1.4}                                                           // 急降下：プレイヤーから何m後ろの空で構えるか・高さ（床から）・速さ・動く先の読み（秒）・床の輪の半径
+    dBack:7, dH:6.5, dSpd:22, dLead:0.5, dR:1.4}                                                           // 急降下：プレイヤーから何m後ろの空で構えるか・高さ（床から）・速さ・動く先の読み（秒）・床の輪の半径
 };
 const FB_TYPES = ['guard', 'cannon', 'noise', 'attack'], FB_SLOTS = {guard:'guard', cannon:'cannon', noise:'noise', attack:'attack', cannon2:'cannon'}, FB_SLOT_A = {guard:0.5, cannon:0.3, cannon2:0.7, noise:0.85, attack:0.1}, // 持ち場の向き（ボスの前から回る割合）
       FB_JP = {guard:'ガード', cannon:'キャノン', noise:'ノイズ', attack:'アタック'}, FB_PK = {fbguard:'guard', fbcannon:'cannon', fbnoise:'noise', fbattack:'attack'};
-const FB_SHOT_JP = {bpinch:'本体：挟み撃ち連射（左右を狙う6発×2）', bsweepR:'本体：薙ぎ払い連射（右→左）', bsweepL:'本体：薙ぎ払い連射（左→右）'};
+const FB_SHOT_JP = {bpinch:'本体：挟み撃ち連射（左右を狙う6発×2）', bsweepR:'本体：薙ぎ払い連射（右→左・床の赤い扇の外へ）', bsweepL:'本体：薙ぎ払い連射（左→右・床の赤い扇の外へ）'};
 const FB_ATK_JP = {bpinch:FB_SHOT_JP.bpinch, bsweepR:FB_SHOT_JP.bsweepR, bsweepL:FB_SHOT_JP.bsweepL, fbguard:'ガード（生きている間ボスの被ダメージ-30%。10秒ごとに+10%・最大70%）', fbcannon:'キャノン（魔弾2連・溜めレーザー。5秒ごとに強くなる）', fbnoise:'ノイズ（地面の波動・音波で詠唱が遅くなる）', fbattack:'アタック（まっすぐ突進／空から急降下）'};
 const FB_COL = {guard:['#3a8cff', '#7d8596', '#ffffff'], cannon:['#ffaa22', '#7d8596', '#ffffff'], noise:['#b45cff', '#7d8596', '#ffffff'], attack:['#ff4a3a', '#7d8596', '#ffffff']};
 function fbTypesOk(){ const L = (ST.only || []).filter(q => FB_PK[q]).map(q => FB_PK[q]); return L.length ? L : ST.only && ST.only.length ? [] : FB_TYPES; } // 練習で本体の攻撃だけ選んだ時はビットを出さない
@@ -10732,32 +10743,44 @@ function fbTick(e, dt, t, k){ // ファブリケーター：距離を取って�
   fbAimRest(m, dt * k);
   stFace(e, dir, dt * k, FBN.turn); const p0 = ST.bp.clone(), v = stKeepDist({spd:FBN.walk, strafe:FBN.strafe, near:FBN.near, far:FBN.keep, tooFar:99}, dir, dist, a.sd || 1).multiplyScalar(dt * k);
   if (!stStep(e, v.x, v.z)) a.sd = -(a.sd || 1); stIn(ST.bp); if (Math.random() < dt * 0.2) a.sd = -(a.sd || 1);
-  const spd = ST.bp.distanceTo(p0) / Math.max(dt, 1e-4); m.wph += dt * (1 + spd * 2.5); m.body.position.y = m.body0 + Math.sin(m.wph * 2) * 0.06 * Math.min(1, spd / 1.5) + Math.sin(now() * 1.3) * 0.03; 
+  const mv = ST.bp.clone().sub(p0).setY(0), spd = mv.length() / Math.max(dt, 1e-4); fbLegs(e, mv, spd, dt); 
   a.cd -= dt * k; if (a.cd > 0 || ST.fbQuiet || ST.fbHold) return; const r = Math.random(), only = ST.only && ST.only.filter(q => FB_SHOT_JP[q]);
   const kk = only && only.length ? only[Math.floor(Math.random() * only.length)] : r < 0.5 ? 'bpinch' : r < 0.75 ? 'bsweepR' : 'bsweepL'; if (!ST.only || only.length) a.act = {k:kk, t:0, n:0}; }
+
+/* 歩く（作者指定：脚は左右にカニのよう・蜘蛛のように動く）。stFabricator の m.legsTo（2関節の IK）を、進む向き（胴から見た）と速さで動かす */
+function fbLegs(e, mv, spd, dt){ const m = e.mdl, want = Math.min(1, spd / 1.2); m.legA = (m.legA || 0) + (want - (m.legA || 0)) * Math.min(1, dt * 6);
+  if (spd > 0.05) { const l = mv.clone().normalize().applyAxisAngle(GD_Y, -e.g.rotation.y); m.legMv = (m.legMv || l.clone()).lerp(l, Math.min(1, dt * 8)).normalize(); }
+  m.wph = (m.wph || 0) + dt * Math.max(spd, 0.6 * m.legA) / (0.64 * 0.6 * ST_FB_K) ; // 足が地面を押す速さ＝歩く速さ（歩幅0.6m×大きさ）
+  const dy = Math.abs(Math.sin(m.wph)) * 0.08 * m.legA + Math.sin(now() * 1.3) * 0.03; m.body.position.y = m.body0 + dy; m.legsTo(m.wph, m.legA, m.legMv || null, dy); }
 
 /* 本体の射撃 */
 function fbAimGun0(m, gun, T, dt, rate){ // 砲（gun）を世界の点 T へ向ける（胴に対して yaw・pitch）
   const par = gun.parent; par.updateMatrixWorld(true); const l = par.worldToLocal(T.clone()).sub(gun.position), yaw = Math.atan2(-l.z, l.x), pit = Math.atan2(l.y, Math.hypot(l.x, l.z)), k = rate === Infinity ? 1 : Math.min(1, dt * rate);
   gun.rotation.y += (Math.max(-1.3, Math.min(1.3, yaw)) - gun.rotation.y) * k; gun.rotation.z += (Math.max(-0.6, Math.min(0.6, pit)) - gun.rotation.z) * k; }
 function fbAimRest(m, dt){ for (const g of m.cannons) { g.rotation.y *= Math.max(0, 1 - dt * 3); g.rotation.z *= Math.max(0, 1 - dt * 3); g.userData.muzzle.material.color.set('#ffaa22'); } }
+function fbSolid(R, col){ const g = new THREE.Group(), c = new THREE.Mesh(orbGeo, FB_BULLETM), b = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.22, 5, 10), new THREE.MeshPhongMaterial({color:col, shininess:30})); c.scale.setScalar(R); b.scale.setScalar(R); b.rotation.y = Math.PI / 2; g.add(c, b); return g; } // キャノンの魔弾：光らない実弾＋段階の色の帯（作者指定：弾は光らない）
+const FB_BULLETM = new THREE.MeshPhongMaterial({color:'#5a5f6a', emissive:'#1a1a1a', shininess:60, specular:'#ffffff'}); // 本体の弾：光らない実弾（作者指定）
 function fbGunFire(gun, dmg){ gun.updateMatrixWorld(true); const o = gun.localToWorld(SM_V(2.1, 0, 0)), d = gun.localToWorld(SM_V(3.1, 0, 0)).sub(o).normalize(); spark(o.clone());
-  sdShot(o, d, FBN.spd, FBN.r, smBall(FBN.r, new THREE.MeshBasicMaterial({color:'#ffaa22', transparent:true, opacity:0.65, blending:THREE.AdditiveBlending, depthWrite:false})), FBN.life, (p, dd) => stHurt(dmg, false, SM_V(dd.x, 0, dd.z).normalize())); }
+  const ball = new THREE.Mesh(orbGeo, FB_BULLETM); ball.scale.setScalar(FBN.r); sdShot(o, d, FBN.spd, FBN.r, ball, FBN.life, (p, dd) => stHurt(dmg, false, SM_V(dd.x, 0, dd.z).normalize())); }
 function fbShoot(e, x, dt, dir, dist){ const m = e.mdl, f = e.faceV || dir, rt = SM_V(-f.z, 0, f.x); stFace(e, dir, dt, FBN.turn * 0.35); stPlace(e); // 撃つ間は止まって、ゆっくり向く
   const me = stChest(), side = SM_V(-dir.z, 0, dir.x); // side：ボスから見て右（+）
   const tgt = i => { if (x.k === 'bpinch') return me.clone().addScaledVector(side, (i ? 1 : -1) * FBN.pSide); // 0：左の砲（-z）・1：右の砲（+z）
-    const u = Math.max(0, Math.min(1, (x.t - FBN.wind) / (FBN.sGap * (FBN.sN - 1)))), A = FBN.sAng * Math.PI / 180, a = x.k === 'bsweepR' ? A - 2 * A * u : -A + 2 * A * u; // ＋が右
+    const u = Math.max(0, Math.min(1, (x.t - FBN.wind) / (FBN.sGap * (FBN.sN - 1)))), A = FBN.sAng * Math.PI / 180, a0 = FBN.sA0 * Math.PI / 180, a1 = FBN.sA1 * Math.PI / 180, a = x.k === 'bsweepR' ? a0 - (a0 + a1) * u : -a0 + (a0 + a1) * u; void A; //A + 2 * A * u; // ＋が右
     const o = SM_V(ST.bp.x, me.y, ST.bp.z), v = me.clone().sub(o); return o.add(v.applyAxisAngle(GD_Y, -a)); }; // y 軸まわりに −a 回すと右へ（ボスから見て）
   m.cannons.forEach((g, i) => { fbAimGun0(m, g, tgt(i), dt, x.t < FBN.wind ? FBN.aimTurn : Infinity); g.userData.muzzle.material.color.setRGB(1, 0.67 + 0.33 * Math.min(1, x.t / FBN.wind), Math.min(1, x.t / FBN.wind) * 0.8); });
-  if (!x.s) { x.s = 1; stSnd('circle'); }
+  if (!x.s) { x.s = 1; stSnd('circle'); if (x.k !== 'bpinch') { // 薙ぎ払いの予告：薙ぐ範囲（逃げてはいけない側）を床に赤く。始まる側は少しだけ
+      const a0 = FBN.sA0 * Math.PI / 180, a1 = FBN.sA1 * Math.PI / 180, sh = new THREE.Shape(), lo = x.k === 'bsweepR' ? -a1 : -a0, hi = x.k === 'bsweepR' ? a0 : a1, R = Math.max(8, dist + 4); sh.moveTo(0, 0); for (let i = 0; i <= 24; i++) { const q = lo + (hi - lo) * i / 24; sh.lineTo(Math.cos(q) * R, Math.sin(q) * R); } sh.lineTo(0, 0);
+      const fan = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({color:'#ff3b30', transparent:true, opacity:0.18, side:THREE.DoubleSide, depthWrite:false})); fan.rotation.x = -Math.PI / 2; fan.position.set(ST.bp.x, ST_C[1] + 0.06, ST.bp.z); fan.rotation.z = Math.atan2(-dir.z, dir.x) - 0; // 床の上で、ボス→プレイヤーの向きが 0
+      x.fan = stFx(fan, FBN.wind + FBN.sGap * FBN.sN + 0.2, F => { fan.material.opacity = 0.12 + 0.1 * Math.sin(F.t * 14); }); } }
   const gap = x.k === 'bpinch' ? FBN.pGap : FBN.sGap, N = x.k === 'bpinch' ? FBN.n * 2 : FBN.sN;
   while (x.n < N && x.t >= FBN.wind + x.n * gap) { stSnd('beam'); if (x.k === 'bpinch') fbGunFire(m.cannons[x.n % 2], FBN.dmg); else { fbGunFire(m.cannons[0], FBN.dmg); fbGunFire(m.cannons[1], FBN.dmg); } x.n++; } // 挟み撃ちは左右交互・薙ぎ払いは両方同時
   if (x.n >= N && x.t >= FBN.wind + (N - 1) * gap + FBN.rec) { e.ai.act = null; e.ai.cd = FBN.cd[0] + Math.random() * (FBN.cd[1] - FBN.cd[0]); } }
 
 /* ビット */
-function fbSlot(e, s){ // 待機の持ち場：ボスの少し上。種類ごとに決まった向き（ボスの向きに合わせて回る）
-  const f = e.faceV || SM_V(1, 0, 0), a = Math.atan2(f.z, f.x) + FB_SLOT_A[s.id] * Math.PI * 2;
-  return SM_V(ST.bp.x + Math.cos(a) * FBN.idleR, ST_C[1] + FBN.idleH + Math.sin(s.age * 1.7 + s.ph) * FBN.bob, ST.bp.z + Math.sin(a) * FBN.idleR); }
+function fbSlot(e, s){ // 待機：ボスのまわりを、少し上で飛び回る（ビットごとに回る速さ・向き・半径・高さのゆれが違う）
+  if (s.ow == null) s.ow = (FBN.orbW[0] + Math.random() * (FBN.orbW[1] - FBN.orbW[0])) * (Math.random() < 0.5 ? -1 : 1);
+  const a = FB_SLOT_A[s.id] * Math.PI * 2 + s.ow * s.age, R = FBN.idleR + FBN.idleRw * Math.sin(s.age * 0.7 + s.ph);
+  return SM_V(ST.bp.x + Math.cos(a) * R, ST_C[1] + FBN.idleH + FBN.idleHw * Math.sin(s.age * 0.9 + s.ph * 2) + Math.sin(s.age * 2.3 + s.ph) * FBN.bob, ST.bp.z + Math.sin(a) * R); }
 function fbToward(s, goal, spd, dt){ const v = goal.clone().sub(s.pos), l = v.length(); if (l > 1e-4) s.pos.addScaledVector(v, Math.min(1, spd * dt / l)); return l; }
 function fbAdd(e, t, id){ // ハッチから1体出す
   const C = FBN[t], g = new THREE.Group(), b = stFbBit(t); b.scale.setScalar(FBN.bitK); g.add(b); const mats = [];
@@ -10834,7 +10857,7 @@ function fbAttack(e, s, dt, dir, dist){ const C = s.C;
 
 /* キャノン（作者指定・シューター）：最大2体。弱点なし（攻撃のあとの硬直なし）。攻撃は2つ
    ①魔弾2連 cshot：大砲を向けて、やや遅い実弾の魔弾を、動く先を読んで2発「パパーン」
-   ②溜めレーザー claser：大砲が床すれすれ（FBN.cannon.lH）に来るまで降りて溜める（同じ高さに赤い細い線）→ 足もとの高さのレーザー。ジャンプでよける → すぐ上へ戻る */
+   ②溜めレーザー claser：その場で大砲をプレイヤーの足もとへ向けて溜める（大砲から足もとへ赤い細い線）→ 大砲から足もとへレーザー。ジャンプでよける（2026-12-18 作者指定：キャノンから出る） → すぐ上へ戻る */
 const FB_RINGM = () => new THREE.MeshBasicMaterial({color:'#ff3b30', transparent:true, opacity:0.5, side:THREE.DoubleSide, depthWrite:false});
 function fbMuzzle(s){ s.g.updateMatrixWorld(true); return s.ud.gun.localToWorld(SM_V(1.1, 0, 0)); }
 function fbAimGun(s, tp, dt){ const d = tp.clone().sub(s.pos); smTurn(s, d.clone().setY(0).normalize(), dt, 8); s.gunP = (s.gunP || 0) + (Math.atan2(d.y, Math.hypot(d.x, d.z)) - (s.gunP || 0)) * Math.min(1, dt * 10); }
@@ -10843,30 +10866,31 @@ function fbCannon(e, s, dt, dir, dist){ const C = s.C;
   if (s.st === 'cshot') { fbToward(s, fbSlot(e, s), FBN.idleSpd, dt); const o = fbMuzzle(s), T = o.distanceTo(stChest()) / C.bSpd, tp = stLeadPos(T, 6).setY(P.pos[1] + 1.1);
     fbAimGun(s, tp, dt); s.glow = Math.min(1, s.st_t / C.bWind);
     while (s.n < C.bN && s.st_t >= C.bWind + s.n * C.bGap) { const d = tp.clone().sub(o).normalize(); stSnd('beam'); spark(o.clone()); s.n++;
-      sdShot(o, d, C.bSpd, C.bR, smBall(C.bR, new THREE.MeshBasicMaterial({color:C.lvCol[s.lv || 0], transparent:true, opacity:0.65, blending:THREE.AdditiveBlending, depthWrite:false})), C.bLife, (p, dd) => stHurt(C.bDmg, false, SM_V(dd.x, 0, dd.z).normalize())); }
+      sdShot(o, d, C.bSpd, C.bR, fbSolid(C.bR, C.lvCol[s.lv || 0]), C.bLife, (p, dd) => stHurt(C.bDmg, false, SM_V(dd.x, 0, dd.z).normalize())); }
     if (s.n >= C.bN) { s.st = 'idle'; s.st_t = 0; fbNextCd(s); } return; } // 硬直なし
-  if (s.st === 'claser') { const lock = s.st_t >= C.lWind - C.lLock, y = ST_C[1] + C.lH; // 床すれすれへ降りて溜める
-    const want = s.pos.clone(); want.y = y + 0.87; // 大砲（核の 0.87m 下）がレーザーの高さに来るように s.pos.y += Math.max(-C.lDrop * dt, Math.min(C.lDrop * dt, want.y - s.pos.y));
-    if (!lock) s.ld = SM_V(P.pos[0] - s.pos.x, 0, P.pos[2] - s.pos.z).normalize(); s.face.copy(s.ld); s.gunP = (s.gunP || 0) * Math.max(0, 1 - dt * 8); s.glow = Math.min(1, s.st_t / C.lWind);
-    const o = fbMuzzle(s).setY(y);
-    if (!s.mk) s.mk = stFx(fbLine(o, s.ld, C.lLen, '#ff3b30'), 0, () => {}); s.mk.m.position.copy(o); s.mk.m.quaternion.setFromUnitVectors(SM_V(1, 0, 0), s.ld); s.mk.m.scale.set(C.lLen, 1, 1); s.mk.m.children[0].material.opacity = 0.3 + 0.5 * s.glow * (lock ? 1 : 0.6);
-    if (s.st_t >= C.lWind) { stFxRm(s.mk); s.mk = null; stSnd('big'); const d = s.ld.clone();
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(C.lR, C.lR, 1, 12, 1, true), new THREE.MeshBasicMaterial({color:'#ffb347', transparent:true, opacity:0.9, blending:THREE.AdditiveBlending, depthWrite:false})), core = new THREE.Mesh(new THREE.CylinderGeometry(C.lR * 0.45, C.lR * 0.45, 1, 8), new THREE.MeshBasicMaterial({color:'#fff6e0'}));
-      const bg = new THREE.Group(); bg.add(beam, core); bg.position.copy(o).addScaledVector(d, C.lLen / 2); bg.quaternion.setFromUnitVectors(SM_V(0, 1, 0), d); bg.scale.set(1, C.lLen, 1);
-      stFx(bg, C.lShow, F => { const k = 1 - F.t / C.lShow; beam.material.opacity = 0.9 * k; bg.scale.set(0.4 + 0.6 * k, C.lLen, 0.4 + 0.6 * k); });
-      const v = SM_V(P.pos[0] - o.x, 0, P.pos[2] - o.z), along = v.dot(d), side = v.clone().addScaledVector(d, -along).length(); // 当たり：線の上（横 lR＋体の半径）で、足が lTop より下
-      if (!P.downUntil && along > 0 && along < C.lLen && side < C.lR + 0.35 && P.pos[1] < ST_C[1] + C.lTop) stHurt(C.lDmg, false, d.clone());
-      s.st = 'idle'; s.st_t = 0; fbNextCd(s); } return; } // 硬直なし：すぐ上へ戻る（fbIdle）
+  if (s.st === 'claser') { const lock = s.st_t >= C.lWind - C.lLock; fbToward(s, fbSlot(e, s), FBN.idleSpd * 0.3, dt); // その場で溜める（降りない）
+    if (!lock) s.tp = SM_V(P.pos[0], P.pos[1] + C.lAim, P.pos[2]); fbAimGun(s, s.tp, dt); s.glow = Math.min(1, s.st_t / C.lWind);
+    const o = fbMuzzle(s), d = s.tp.clone().sub(o), L = d.length() + C.lOver; d.normalize(); // 大砲から足もとへ（少し先の床まで）
+    if (!s.mk) s.mk = stFx(fbLine(o, d, L, '#ff3b30'), 0, () => {}); s.mk.m.position.copy(o); s.mk.m.quaternion.setFromUnitVectors(SM_V(1, 0, 0), d); s.mk.m.scale.set(L, 1 + s.glow, 1 + s.glow); s.mk.m.children[0].material.opacity = 0.3 + 0.5 * s.glow * (lock ? 1 : 0.6);
+    if (s.st_t >= C.lWind) { stFxRm(s.mk); s.mk = null; stSnd('big'); spark(o.clone());
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(C.lR, C.lR, 1, 12, 1, true), new THREE.MeshBasicMaterial({color:C.lvCol[s.lv || 0], transparent:true, opacity:0.9, blending:THREE.AdditiveBlending, depthWrite:false})), core = new THREE.Mesh(new THREE.CylinderGeometry(C.lR * 0.45, C.lR * 0.45, 1, 8), new THREE.MeshBasicMaterial({color:'#fff6e0'}));
+      const bg = new THREE.Group(); bg.add(beam, core); bg.position.copy(o).addScaledVector(d, L / 2); bg.quaternion.setFromUnitVectors(SM_V(0, 1, 0), d); bg.scale.set(1, L, 1);
+      stFx(bg, C.lShow, F => { const k = 1 - F.t / C.lShow; beam.material.opacity = 0.9 * k; bg.scale.set(0.4 + 0.6 * k, L, 0.4 + 0.6 * k); });
+      const end = o.clone().addScaledVector(d, L); spark(end.clone());
+      const f = SM_V(P.pos[0], P.pos[1] + 0.15, P.pos[2]), k = Math.max(0, Math.min(L, f.clone().sub(o).dot(d))), dd = o.clone().addScaledVector(d, k).distanceTo(f); // 当たり：足（床から0.15m）が光線から lR＋0.3 以内。跳べば足が光線から離れる
+      if (!P.downUntil && dd < C.lR + 0.3) stHurt(C.lDmg, false, d.clone().setY(0).normalize());
+      s.st = 'idle'; s.st_t = 0; fbNextCd(s); } return; } // 硬直なし
   fbIdle(e, s, dt, dir); s.st = 'idle'; }
 
-/* ノイズ（作者指定）：攻撃は2つ（交互に近い形でランダム）
+/* ノイズ（作者指定）：攻撃は2つ。地面の波動はふだんの間（gap）で。音波は自分の時計で、出てから10秒・その10秒後・あとは8・6・4秒…（最短 sMin）
    ①地面の波動 nwave：ボスの上からプレイヤーの近くへ飛んで、地面すれすれまで降りる → ノイズから地面を伝う波動（オレンジの輪＝ジャンプでよける・30）→ しばらく止まる（無防備）→ ボスの上へ戻る
    ②音波 nsonic：プレイヤーの方へスピーカーを向けて溜める（床に広い扇形の紫の予告）→ 扇の中にいると6秒「ノイズ」：詠唱時間2倍・詠唱中の移動速度さらに-15%（main.js が P.noiseUntil を見る） */
 function fbNoise(e, s, dt, dir, dist){ const C = s.C;
-  if (s.st === 'idle') { fbIdle(e, s, dt, dir); if (fbReadyAtk(s, dt)) { const k = s.force || (s.lastK === 'nwave' ? (Math.random() < 0.7 ? 'nsonic' : 'nwave') : s.lastK === 'nsonic' ? (Math.random() < 0.7 ? 'nwave' : 'nsonic') : (Math.random() < 0.5 ? 'nwave' : 'nsonic')); s.force = null; s.lastK = k;
+  if (s.sonT == null) { s.sonT = C.sFirst; s.sonN = 0; } if (!ST.fbHold) s.sonT -= dt; // 音波は自分の時計：出てから10秒・その10秒後・あとは2秒ずつ短く（作者指定）
+  if (s.st === 'idle') { fbIdle(e, s, dt, dir); const son = s.sonT <= 0 && !ST.fbHold; if (son || s.force || fbReadyAtk(s, dt)) { const k = s.force || (son ? 'nsonic' : 'nwave'); s.force = null; s.lastK = k; if (k === 'nsonic') { s.sonN++; s.sonT = Math.max(C.sMin, C.sGap0 - C.sStep * (s.sonN - 1)); } else if (son) s.sonT = 0;
       s.st = k === 'nwave' ? 'wgo' : 'swind'; s.st_t = 0; if (k === 'nwave') { const me = SM_V(P.pos[0], ST_C[1], P.pos[2]), v = s.pos.clone().setY(ST_C[1]).sub(me); v.y = 0; s.tp = stIn(me.addScaledVector(v.normalize(), C.wAt)).setY(ST_C[1] + C.wH); } else stSnd('circle'); } return; }
-  if (s.st === 'wgo') { smTurn(s, dir, dt, 6); s.glow = 0.3; if (fbToward(s, s.tp, C.wSpd, dt) < 0.15 || s.st_t > 4) { s.st = 'wland'; s.st_t = 0; stSnd('heavy'); } return; } // 降りていく
-  if (s.st === 'wland') { s.glow = Math.min(1, s.st_t / C.wWind); s.tilt = 0;
+  if (s.st === 'wgo') { smTurn(s, dir, dt, 6); s.glow = 0.3; if (fbToward(s, s.tp, C.wSpd, dt) < 0.05 || s.st_t > 4) { s.pos.copy(s.tp); s.st = 'wland'; s.st_t = 0; stSnd('heavy'); for (const q of s.ud.speakers || []) { q.updateMatrixWorld(true); spark(q.getWorldPosition(SM_V(0, 0, 0)).setY(ST_C[1] + 0.05)); } } return; } // 降りていく → スピーカーを床に着ける
+  if (s.st === 'wland') { s.glow = Math.min(1, s.st_t / C.wWind); s.tilt = 0; s.pos.y = s.tp.y; // 床に着いたまま（ふわふわしない）
     if (s.st_t >= C.wWind && !s.wv) { s.wv = 1; stSnd('big'); const o = s.pos.clone().setY(ST_C[1] + 0.06), hit = {d:0};
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 56), new THREE.MeshBasicMaterial({color:'#ff9a2a', transparent:true, opacity:0.85, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false})); ring.rotation.x = -Math.PI / 2; ring.position.copy(o);
       const wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 56, 1, true), new THREE.MeshBasicMaterial({color:'#c07aff', transparent:true, opacity:0.35, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false})); wall.position.copy(o); ring.add(wall); wall.rotation.x = Math.PI / 2; wall.position.set(0, 0, 0);
@@ -12672,21 +12696,21 @@ const BOSS_GUIDE = [
   {id:'fabricator', ch:'第11章', n:'ファブリケーター', col:'#ffaa22', hp:800, kind:'射撃＋ビット（召喚）',
     stage:'石の闘技場',
     pas:[
-      '円柱の機械にロボットが乗って操縦している。横に大砲2門。距離を取って歩く（10〜16m）。',
-      '<b>ビット</b>（体力45・撃てば壊れる）はボスの少し上をふわふわ漂い、攻撃もボスの上から飛んでくる。<b>決まった順に出る</b>：始めはガードとキャノン → 10秒でノイズ → 15秒でアタック → 20秒で2体目のキャノン（キャノンだけ最大2体）。',
+      '円柱の機械にロボットが乗って操縦している。横に大砲2門。中距離（8〜13m）を保ちながら、蜘蛛のような脚でカニのように横へ動く。',
+      '<b>ビット</b>（体力45・撃てば壊れる）はボスのまわりを少し上で飛び回り、攻撃もボスの上から飛んでくる。<b>決まった順に出る</b>：始めはガードとキャノン → 10秒でノイズ → 15秒でアタック → 20秒で2体目のキャノン（キャノンだけ最大2体）。',
       '倒したビットは、<b>そのビットだけ15秒後に</b>胴のハッチからまた出てくる。',
       '<b>ガード</b>：生きている間、ボスへのダメージ<b>-30%</b>。出てから<b>10秒ごとに+10%</b>（最大-70%・色が変わる）。体力バーの下に今の%が出る。',
       '<b>キャノン</b>：出てから<b>5秒ごとに強くなる</b>（最大5段階・オレンジ→赤→桃→紫→白）。段階が上がるほど攻撃の間が短くなる。<b>放置するとやばい</b>。弱点（攻撃後の隙）なし。'],
     atk:[
-      {n:'本体：挟み撃ち連射', d:'10 ×12', s:'両側の大砲を構え（0.75秒・砲口が光る）、右の砲はプレイヤーの右、左の砲は左を1.7m外して6発ずつ交互に。', v:'<b>動かずに真ん中</b>にいれば当たらない。横へ動くと当たる。'},
-      {n:'本体：薙ぎ払い連射（右→左／左→右）', d:'10 ×2 ×11', s:'両方の砲が右（左）を向いて構え、±55°を振りながら11回、両方の砲が同時に撃つ。真ん中も通る。', v:'弾の間をぬう。構えた向きと逆の側へ動くと早く抜けられる。'},
+      {n:'本体：挟み撃ち連射', d:'20 ×12', s:'両側の大砲を構え（0.75秒・砲口が光る）、右の砲はプレイヤーの右、左の砲は左を1.7m外して6発ずつ交互に（実弾・0.11秒おき）。', v:'<b>動かずに真ん中</b>にいれば当たらない。横へ動くと当たる。'},
+      {n:'本体：薙ぎ払い連射（右→左／左→右）', d:'20 ×2 ×14', s:'両方の砲がプレイヤーの少し右（左）を向いて構え、床に薙ぐ範囲が赤い扇で出る → 反対側へ75°まで速く振りながら連射。', v:'<b>薙ぎが始まった側へ少し</b>動けばよけられる。進む側（赤い扇の中）へ逃げると当たる。'},
       {n:'ガード', d:'—', s:'攻撃しない。生きている間ボスへのダメージを減らす（30%→最大70%）。', v:'<b>早めに落とす</b>。'},
-      {n:'キャノン：魔弾2連', d:'15 ×2', s:'やや遅い実弾の魔弾を、動く先を読んで2発「パパン」。', v:'<b>切り返す</b>。'},
-      {n:'キャノン：溜めレーザー', d:'30', s:'大砲が床すれすれに来るまで降りて溜める（1.3秒・同じ高さに赤い細い線）→ 足もとの高さのレーザー。', v:'<b>ジャンプ</b>。'},
-      {n:'ノイズ：地面の波動', d:'30', s:'プレイヤーの近くへ飛んで地面すれすれに降りる → オレンジの輪が地面を広がる（半径9m）→ 1.6秒止まる。', v:'輪は<b>ジャンプ</b>。止まっている間は<b>撃ち落としどき</b>。'},
-      {n:'ノイズ：音波', d:'6秒「ノイズ」', s:'溜め1.3秒（床に広い紫の扇・最後の0.35秒で向きが決まる）→ 扇の中にいると6秒、<b>詠唱時間2倍・詠唱中の移動さらに-15%</b>。', v:'扇の<b>外へ</b>（横へ大きく）。'},
-      {n:'アタック：まっすぐ突進', d:'20', s:'プレイヤーと同じ高さに降りて構える。下の2本のとがった棒が光り、胸の高さの赤い線で予告 → 線にそって突進。', v:'線の上から<b>横へ</b>。突進のあと1.4秒止まる（撃ち落としどき）。'},
-      {n:'アタック：急降下', d:'20', s:'空の高い所へ上がって構え、動く先を読んだ所に床の赤い輪 → 空から斜めにさーっと降りてくる。', v:'輪が止まったら<b>切り返す</b>。降りたあと1.4秒止まる。'}]}
+      {n:'キャノン：魔弾2連', d:'30 ×2', s:'やや遅い実弾の魔弾を、動く先を読んで2発「パパン」。', v:'<b>切り返す</b>。'},
+      {n:'キャノン：溜めレーザー', d:'40', s:'大砲を足もとへ向けて溜める（1.3秒・大砲から足もとへ赤い細い線・最後の0.3秒で向きが決まる）→ 大砲から足もとへレーザー。', v:'<b>ジャンプ</b>。'},
+      {n:'ノイズ：地面の波動', d:'30', s:'プレイヤーの近くへ飛んで地面すれすれに降りる → 下の2つのスピーカーを床に着けてオレンジの輪を出す（30mまで広がる）→ 1.6秒止まる。', v:'輪は<b>ジャンプ</b>。止まっている間は<b>撃ち落としどき</b>。'},
+      {n:'ノイズ：音波', d:'6秒「ノイズ」', s:'出てから10秒・その10秒後・あとは2秒ずつ短い間隔（最短4秒）。溜め2秒（床に広い紫の扇・最後の1秒は向きが決まっている）→ 扇の中にいると6秒、<b>詠唱時間2倍・詠唱中の移動さらに-15%</b>。', v:'扇の<b>外へ</b>（横へ大きく）。'},
+      {n:'アタック：まっすぐ突進', d:'60', s:'プレイヤーと同じ高さに降りて構える。下の2本のとがった棒が光り、胸の高さの赤い線で予告 → 線にそって突進。', v:'線の上から<b>横へ</b>。突進のあと1.4秒止まる（撃ち落としどき）。'},
+      {n:'アタック：急降下', d:'60', s:'空の高い所へ上がって構え、動く先を読んだ所に床の赤い輪 → 空から斜めにさーっと降りてくる。', v:'輪が止まったら<b>切り返す</b>。降りたあと1.4秒止まる。'}]}
 ];
 
 let bossGuideSel = 'common';
