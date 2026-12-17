@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 16:23 · e51929f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 16:26 · 58c7529</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4369,6 +4369,9 @@ function applyCross(){ const el = $('#cross'); if (el) el.innerHTML = chSvg(CH.s
 applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
+  {v:'2026-12-17a', d:'12月17日', items:[
+    'イフリート：火の玉3つを少し遅く（秒速13m→10.5m）',
+  ]},
   {v:'2026-12-15a', d:'12月15日', items:[
     'イフリート：揺れる炎は、撃つ瞬間にジャンプしても高さがずれない（いつも同じ高さで飛んでくる）',
     'ワイバーン：氷の玉を速く。詠唱しながら動いていると当たり、詠唱せずに横へ動き続ければよけられる',
@@ -7703,7 +7706,7 @@ function ifBallHit(p, r){ if (P.downUntil) return false; const [mn, mx] = stMeBo
 function ifBall(){ return stFmWisp(IF.swR); } // 火の玉の見た目（鬼火。2026-12-14 ユーザーが案Cを選んだ）
 // ---------- 2026-12-15 仕様書の追加分：通常攻撃2（火の玉3つ）と、大技3種（炎の壁・閃光弾・炎の玉）。大技はふだんの攻撃とは別に、同時にしてくる ----------
 const IFX = { // 数値はここで調整
-  trN:3, trWait:0.6, trOff:[-3, 0, 3], trLat:0.45, trHomeAt:0.4, trHomeR:11, trHomeAng:35 * Math.PI / 180, trTurn:1.4, trSpd:13, trDmg:14, // 通常攻撃2：弾の数・出してから撃つまで・自分の所での横の位置（幅6m）・出す所の横の間・誘導が始まるまで（撃ってから）・誘導する範囲（前方の距離・角度）・曲がる速さ（ラジアン/秒）・速さ（m/秒）・ダメージ
+  trN:3, trWait:0.6, trOff:[-3, 0, 3], trLat:0.45, trHomeAt:0.4, trHomeR:11, trHomeAng:35 * Math.PI / 180, trTurn:1.4, trSpd:10.5 /* 13→10.5（2026-12-17 ユーザー指示：少し遅く） */, trDmg:14, // 通常攻撃2：弾の数・出してから撃つまで・自分の所での横の位置（幅6m）・出す所の横の間・誘導が始まるまで（撃ってから）・誘導する範囲（前方の距離・角度）・曲がる速さ（ラジアン/秒）・速さ（m/秒）・ダメージ
   bigFirst:[4, 6], bigCd:[5, 8],                                // 大技：戦いが始まってから最初の大技まで・次の大技まで（この間でランダム）
   wlTouch:2, wlTouchGo:0.55, wlSpd:8, wlMax:50, wlIgnite:1, wlFirst:0.9, wlEvery:10, wlLife:20, wlFade:0.8, wlDmg:25, wlW:0.35, wlLow:0.45, wlSeg:0.5, wlHitGap:1, // 炎の壁：床に手をついている時間・手をついてから割れ目が出るまで・引く速さ（m/秒）・最長・割れ目が入ってから燃え出すまで・戦いが始まってから最初の1回まで・そのあとの間（決まった行動。2026-12-15 ユーザー指示）・残る時間・消えかけの時間・ダメージ・当たりの幅（片側）・炎の高さ（見た目も当たりも。ジャンプで越えられる）・1かけらの長さ・同じ壁で続けて当たる間
   flHold:2, flFuse:1, flFwd:1.5, flUp:0.3, flT:3, flDot:0.6,       // 閃光弾：手に持っている時間・手を離れてから炸裂まで・手から前へ飛ぶ距離・上がる高さ・閃光の長さ・「見ている」とみなす向き（視線との内積）
