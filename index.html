@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 01:41 · 3d90581</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:03 · 268546c</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -425,6 +425,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
       <span></span><span style="color:var(--mute);font-size:13px">キーは Tab の設定画面で変更できます</span>
     </div>
     <button class="big" id="go">クリックで開始</button>
+    <button class="btn" id="bossgo" style="width:100%;margin-top:8px">ボス攻略（全ボスの攻撃・よけ方・パッシブ）</button>
     <button class="btn" id="newsgo" style="width:100%;margin-top:8px">お知らせ（アップデート内容）<span id="newsbadge" class="nbadge" hidden>NEW</span></button>
     <button class="btn" id="tutgo" style="width:100%;margin-top:8px">チュートリアル（対人モードの流れ・縮むエリア）</button>
     <div id="net"><h3>オンライン対戦（試作）</h3>
@@ -449,6 +450,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
     <button class="mtab" data-mt="cards" role="tab">カード</button>
     <button class="mtab" data-mt="story" role="tab" style="color:#ffe27a">ストーリー</button>
     <button class="mtab" data-mt="dex" role="tab">デバフ図鑑</button>
+    <button class="mtab" data-mt="bossg" role="tab">ボス攻略</button>
     <button class="mtab" data-mt="game" role="tab">対人モード</button>
     <button class="mtab" data-mt="host" role="tab" hidden>部屋主</button>
     <button class="mtab tteam" data-mt="team" role="tab" hidden>団体戦</button>
@@ -480,6 +482,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
       </section>
   </div>
   <div class="mpage" data-mp="dex" hidden><section class="pg" id="dexpg"></section></div>
+  <div class="mpage" data-mp="bossg" hidden><section class="pg" id="bossgpg"></section></div>
   <div class="mpage" data-mp="game" hidden><section class="pg" id="gamepg"></section></div>
   <div class="mpage" data-mp="host" hidden><section class="pg" id="hostpg"></section><section class="pg" id="duelpg" style="margin-top:14px"></section></div>
   <div class="mpage" data-mp="team" hidden><section class="pg" id="teampg"></section></div>
@@ -535,7 +538,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
         
   </section></div>
   <div class="mpage" data-mp="screen" hidden><section class="pg"><h2>画面</h2>
-    <div class="btns"><button class="btn" id="fullgo">全画面にする／戻す（F）</button><button class="btn" id="newsgo2">お知らせ（アップデート内容）</button></div>
+    <div class="btns"><button class="btn" id="fullgo">全画面にする／戻す（F）</button><button class="btn" id="newsgo2">お知らせ（アップデート内容）</button><button class="btn" id="bossgo2">ボス攻略</button></div>
     <div class="row" style="margin-top:8px">UIの大きさ <input type="range" id="uiscale" min="0.6" max="1.6" step="0.05" value="1" style="flex:1"><span id="uiscalen" class="mono">100%</span></div>
     <div class="row" style="margin-top:8px">自分の弾の濃さ <input type="range" id="shota" min="0.1" max="1" step="0.05" value="1" style="flex:1"><span id="shotan" class="mono">100%</span></div>
     <h2 style="margin-top:14px">録画</h2>
@@ -4376,6 +4379,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-18a', d:'12月18日', items:[
+    '新しく「ボス攻略」：全ボスの攻撃・よけ方・パッシブ（いつもかかっている効果やしくみ）を一覧で見られる。タイトル画面・Tab の「ボス攻略」タブ・ストーリーの出撃画面から開ける',
     '断罪の騎士グラディオン：お供の横の薙ぎ払いは、撃つ直前に細い光の線が奥まで伸びて、薙ぐ向きへ少し動いてから本物のレーザーになる（向きが分かる）',
     '断罪の騎士グラディオン：ハイパービームの戻りが速く（0.45秒）・端で止まるのは一瞬に。回転斬りの構えを長く（0.7秒）。回転斬りと振り下ろしの床の赤い予告をなくした（構えの動きで見る）',
     '断罪の騎士グラディオン：ハイパービームの低い方をジャンプでよけやすくした（細く低く。跳ぶタイミングの幅が約2倍）',
@@ -4917,6 +4921,7 @@ function openNews(){
 function closeNews(){ const el = $('#news'); if (!el || el.hidden) return; el.hidden = true; if (started && !menuOpen && !gPicking && !(GAME.on && GAME.phase === 'end')) $('#paused').hidden = false; } /* 閉じたら一時停止画面に戻る（クリックで再開） */
 $('#newsgo').onclick = e => { e.stopPropagation(); openNews(); };
 $('#newsgo2').onclick = e => { e.stopPropagation(); openNews(); };
+for (const q of ['#bossgo', '#bossgo2']) { const b = $(q); if (b) b.onclick = e => { e.stopPropagation(); openBossGuide(); }; } // ボス攻略（src/bossguide.js）
 newsBadge();
 /* ---------- 設定の書（Tab） ---------- */
 function renderMaps(){
@@ -10648,7 +10653,7 @@ function stView(){
     <div style="margin-top:6px">所持カード（${SV.deck.length}枚・押すと持っていく。ボスを倒すと増える）</div><div class="deck">${Object.entries(SV.deck.reduce((o, id) => (o[id] = (o[id] || 0) + 1, o), {})).map(([id, n]) => { const left = n - stCount(SV.load, id); return `<span data-s="equip" data-c="${id}" style="cursor:pointer;${left ? '' : 'opacity:.4'}" title="${(stCard(id) || {}).fx || ''}">${(stCard(id) || {n:id}).n}${n > 1 ? '×' + n : ''}</span>`; }).join('') || '<span>なし</span>'}</div>`}
     <div class="sx" style="margin-top:4px">${stStatsLine()}</div>
     <div style="margin-top:8px">練習（押して選ぶ・選んだ攻撃だけをくり返す。報酬・記録なし）</div><div class="deck">${Object.entries(atk).map(([k, v]) => `<span data-s="prac" data-c="${k}" style="cursor:pointer;${(ST.pracSel || []).includes(k) ? 'background:#7ad7ff;color:#111' : ''}">${v}</span>`).join('')}</div>`,
-    btn:[['title', 'タイトルへ'], ...(ST_NOCARD ? [] : [['shop', 'ショップ']]), ['pracgo', '練習（選んだ攻撃だけ）'], ['fight', `出撃（Enter）`, 'go']]};
+    btn:[['title', 'タイトルへ'], ['guide', 'ボス攻略'], ...(ST_NOCARD ? [] : [['shop', 'ショップ']]), ['pracgo', '練習（選んだ攻撃だけ）'], ['fight', `出撃（Enter）`, 'go']]};
 }
 function stRender(){
   if (!ST.on || ST.st === 'fight') { stEl.hidden = true; return; }
@@ -10663,6 +10668,7 @@ const stHub = () => { ST.st = 'hub'; ST.view = ''; stRender(); };
 function stAct(k, i, c){
   if (k === 'next') { ST.talk.i++; if (ST.talk.i >= ST.talk.lines.length) ST.talk.then(); else stRender(); return; }
   if (k === 'skip') { ST.talk.then(); return; }
+  if (k === 'guide') { const c = ST_CH[ST.sel || 0]; openBossGuide(c && c.boss); return; } // ボス攻略（src/bossguide.js）をこのボスで開く
   if (k === 'sel') { if (ST.sel !== i) ST.pracSel = []; ST.sel = i; stRender(); return; }
   if (k === 'prac') { const L = ST.pracSel = ST.pracSel || []; const j = L.indexOf(c); if (j >= 0) L.splice(j, 1); else L.push(c); stRender(); return; }
   if (k === 'pracgo') { if (!(ST.pracSel || []).length) { note('練習する攻撃を選んでください'); return; } ST.prac = true; ST.only = [...ST.pracSel]; stFight(ST.sel || 0); return; }
@@ -11963,6 +11969,7 @@ function menuTabSet(t){
   const sel = document.querySelector(`#mtabs [data-mt="${t}"]`); if (sel && sel.scrollIntoView) sel.scrollIntoView({block:'nearest', inline:'nearest'});
   if (t === 'tut') menuTutUi();
   if (t === 'dex') renderDex();
+  if (t === 'bossg') renderBossGuidePg();
   if (t === 'relic' || t === 'host') relicMenus();
 }
 function menuTutUi(){
@@ -12117,6 +12124,235 @@ document.addEventListener('mousedown', e => { if (bound('peek', 'Mouse' + e.butt
 document.addEventListener('mouseup', e => { if (bound('peek', 'Mouse' + e.button)) peekSet(false); });
 addEventListener('blur', () => peekSet(false));
 setInterval(peekDraw, 200);
+/* ---------- ボス攻略（src/bossguide.js） ----------
+   全ボスの「攻撃・よけ方・パッシブ（いつもかかっている効果やしくみ）」の一覧。2026-12-18 作者の依頼。
+   開く所：タイトル画面の「ボス攻略」・Tab の「ボス攻略」タブ・ストーリーの出撃画面の「ボス攻略」（そのボスを開く）。
+   ストーリーの数値（story.js の SH・GL・HG・IF・WY・HM・SD・BT・MC・GD）は、ストーリーに入るまで読み込まれない（stBoot）ので、ここには数値を書き写してある。
+   ボスの数値・攻撃を変えたら、ここも直す（BOSS_GUIDE_AT の日付も）。召喚士（ST_SUMMONER=false）とまだゲームにないボスは載せない。 */
+const BOSS_GUIDE_AT = '2026-12-18';
+const BOSS_GUIDE_COMMON = [
+  'プレイヤーの体力は100（カードなし）。ダメージはこの100に対しての数字。',
+  'ロールは2回まで、1回分が5秒でたまる。ロールの無敵は押した瞬間から0.3秒。「ロールでしかよけられない」攻撃は、当たる直前に合わせる。',
+  '詠唱は最低0.35秒かかり、詠唱中は移動がとても遅くなる（いつもの約0.5倍）。止まって詠唱していると狙い撃ちにされる攻撃が多い。撃つタイミングが大事。',
+  '予告の色（主に第1章）：赤＝ロール・移動でかわす／オレンジ＝ジャンプでかわす／紫＝詠唱していなければ当たらない。',
+  '倒されたら Enter か R ですぐやり直せる（会話なし）。',
+  '練習：出撃画面で攻撃を押して選び「練習」で、その攻撃だけをくり返し試せる（報酬・記録なし）。'
+];
+const BOSS_GUIDE = [
+  {id:'shade', ch:'第1章', n:'双刃の暗殺者 シェイド', col:'#ff7a9a', hp:500, kind:'近接・二刀流',
+    stage:'石の闘技場（障害物なし）',
+    pas:[
+      '体力が半分を切ると<b>怒り</b>：目が赤くなり、攻撃の間が短く・溜めが速く・回数が多くなる。',
+      '怒った瞬間に1回だけ、特殊行動の<b>大魔法陣</b>を使う。',
+      '両方の剣で斬る攻撃（両手斬り・斜め斬り・三連斬りの3発目・飛びかかり）は剣1本ごとにダメージ。2本とも当たると2倍。',
+      '攻撃のあとは振り終わりの姿勢で少し止まる（隙）。よけたらここで撃ち込む。',
+      '8mより離れると飛びかかり、11mより離れるとすぐ飛びかかってくる。'],
+    atk:[
+      {n:'両手斬り', d:'20（剣1本）', s:'両刃を左右に大きく広げて溜める（0.9秒・怒り0.75秒）。床に赤い線。', v:'左右どちらにも逃げ場がない。<b>後ろへ下がる</b>。詠唱中だと深く踏み込んでくる。'},
+      {n:'斜め斬り', d:'22（剣1本）', s:'両刃を右肩の上へ振りかぶる（0.85秒）。赤い板が出る。怒ると2回。', v:'ボスの右側（<b>自分から見て左</b>）には届かない。左へ回る。'},
+      {n:'三連斬り', d:'16・16・18（3発目は剣1本ごと）', s:'右・左と踏み込んで斬り、3発目の前に頭の上で長く溜める。', v:'1・2発目は下がる。3発目の溜めの間に<b>しっかり下がる</b>。詠唱中だと3発目が深く来る。'},
+      {n:'合体剣の回転斬り→斬り上げ', d:'32 → 28', s:'2本の剣を合わせて長い光の剣にし、低く沈んでひねる。', v:'回転斬りは足元を薙ぐので<b>ジャンプ</b>。続く斬り上げは、ジャンプのあと<b>横へずれる</b>と外れる。'},
+      {n:'納刀魔法斬り', d:'光線20・最後の一太刀28', s:'左の剣を納めて、跳ねながら回りこんで近づく（2〜3回）。跳ぶたびに魔法陣を3つ置く。', v:'光線は「置いた時の向き」へまっすぐ。魔法陣の正面から横へずれる。最後に7m以内なら一太刀が来るので下がる。'},
+      {n:'納刀魔法・狙い撃ち', d:'15（1本）', s:'頭の上の左右に魔法陣を置いて、自分を狙う光線。', v:'魔法陣が出たら<b>横へ動き続ける</b>。'},
+      {n:'大魔法陣（怒った時に1回）', d:'60', s:'剣を1本納め、体の前に大きな魔法陣を溜めながら歩いてくる（6秒）。飛んでくる魔弾は剣で斬り落とす（続けて3〜4発まで）。', v:'魔法陣の<b>はみ出た所を撃てば壊せる</b>（体力60）。溜めきると即着の一撃なので、間に合わなければ<b>ロールの無敵</b>を合わせる。'},
+      {n:'飛びかかり', d:'16（剣1本）', s:'離れている時。屈んで両刃を引き絞り、跳ぶ。降りる所に赤い輪。', v:'跳んでいる間に自分が動く先へ降りてくる。<b>赤い輪から出る</b>か、着地に合わせてロール。'}]},
+
+  {id:'golem', ch:'第2章', n:'結晶のゴーレム', col:'#c79bff', hp:600, kind:'近接・ハンマー（鈍重）',
+    stage:'石の闘技場',
+    pas:[
+      '<b>背中が弱点</b>：背中側に当てると100%、それ以外は50%しか入らない。',
+      'ハンマーに当たると吹っ飛び、<b>鈍重</b>（移動が遅くなる。1.6秒・0.55倍。岩は3秒）。',
+      '<b>ノックアップ</b>（打ち上げ）を当てると、すぐに<b>ハンマー投げ</b>（80ダメージ）につなげてくる。',
+      '8m以内で背中側に回りこまれると、振り向きざまに斜め振りをしてくる（回りこんだ側から）。',
+      '振り向きが遅い。攻撃のあとの隙も長め（1.2〜2.2秒）。'],
+    atk:[
+      {n:'叩きつけ', d:'60（ハンマー）・30（魔法陣）', s:'ハンマーを頭の上へ振りかぶる。向きは振りかぶりの前半で決まる。ハンマーに魔法陣が出る。', v:'まっすぐ振り下ろすので<b>横へ</b>ずれる。'},
+      {n:'横払い（右→左／左→右）', d:'60', s:'右うしろか左へ大きく引いてから、正面を低く払う。', v:'<b>下がって届かない所へ</b>出るか、ロールで抜ける。'},
+      {n:'斜め振り（右から／左から）', d:'60', s:'片側に低く構え、反対の上へ斜めに振り上げる。', v:'振り始めた側と正面に当たる。<b>振り始めの逆側</b>は安全。'},
+      {n:'足踏み', d:'15＋ノックアップ', s:'近くにいる時、左足を上げて踏み下ろす。足元から輪が広がる。', v:'<b>ジャンプ</b>で輪を越える。'},
+      {n:'岩打ち', d:'40＋吹っ飛び・鈍重3秒', s:'結晶陣から岩を呼び、ハンマーで打って飛ばす（打った瞬間の自分の所へまっすぐ）。', v:'先は読まないので、打つ瞬間に<b>横へ動く</b>。近いとハンマーにも当たる。'},
+      {n:'突進→飛びかかり', d:'ぶつかる30・ハンマー60・波動10＋ノックアップ', s:'離れている時。結晶が強く光る溜めのあと、曲がりながら走ってきて、近づくと飛びかかって叩きつける。グレーの輪が広がる。', v:'走ってくる線から<b>横へ</b>。叩きつけの輪は<b>ジャンプ</b>。外れると5秒止まるので撃ち込む。'},
+      {n:'溜め叩きつけ（結晶陣の波）', d:'16＋ノックアップ（陣ごと）', s:'長く振りかぶって地面を叩くと、大きな結晶陣が自分の方へポンポンと9つ続けて出る。ときどき2回。', v:'陣は横へ逃げきれない大きさ。<b>ジャンプ</b>でかわす。'},
+      {n:'ハンマー投げ（ノックアップさせた時）', d:'80＋吹っ飛び・鈍重2秒', s:'打ち上げたあと、紫の光を集めてハンマーを投げる。着地の0.25秒後に届くように投げてくる。', v:'<b>着地してすぐロール</b>。そもそもノックアップを食らわないのが一番。'}]},
+
+  {id:'hourglass', ch:'第3章', n:'時の砂', col:'#7fd8ff', hp:700, kind:'遠距離・レーザー',
+    stage:'石の闘技場',
+    pas:[
+      '<b>砂時計の呪い</b>：15秒で砂が落ちきるとひっくり返り、5秒間「衰弱の呪い」。体力バーの下に残り秒数が出る。',
+      '呪いの間に<b>補充（リロード）すると衰弱</b>：はじめ40、周期ごとに+15。5秒残る。衰弱だけでは倒れない（体力1で止まる）が、そのあと攻撃が当たると倒れる。<b>呪いの間はリロードしない</b>。',
+      '<b>赤い核が弱点</b>：真ん中の小さい玉に当てるとダメージ1.5倍。',
+      '少し浮いて止まらずに動き、8〜13mの距離を保つ。攻撃中も動く。怒りはない。'],
+    atk:[
+      {n:'先読みレーザー', d:'25 ×2', s:'時の陣が1つ出て、自分の動きを先読みした所へ2発（0.5秒おき）。撃つ0.28秒前に狙いが止まる。', v:'狙いが止まったら<b>向きを変える</b>（切り返す）。まっすぐ動き続けると当たる。'},
+      {n:'通常レーザー', d:'15 ×4', s:'赤い核が光り、0.15秒おきに4発。0.6秒前に自分がいた所を撃つ。', v:'<b>動き続ければ当たらない</b>。詠唱中は今いる所を撃たれるので当たる。'},
+      {n:'細いレーザー3本の薙ぎ払い', d:'25', s:'核から下向きに3本出て、0.6秒後に下から上へ薙ぎ払う。', v:'詠唱をやめて<b>横へ逃げる</b>か、ロール。'},
+      {n:'追いレーザーの陣（ドーナツ）', d:'24（0.2秒ごと）', s:'ドーナツ形の陣を宙に呼ぶ。2秒溜めて、1秒前の自分の場所を6秒間撃ち続ける。出ている間はほかの攻撃は回転薙ぎ払いだけ。', v:'<b>止まらずに動く</b>。<b>輪を撃てば壊せる</b>（体力60）。'},
+      {n:'回転薙ぎ払い', d:'30', s:'1秒ひねる予備動作のあと、足元の高さの光線2本（前と後ろ）で1回転。', v:'<b>ジャンプ2回</b>か、ロール。近すぎると光線が高くてロールしかない。'}]},
+
+  {id:'ifrit', ch:'第4章', n:'炎の魔人 イフリート', col:'#ff8a3a', hp:700, kind:'遠距離・炎（間合いを保つ）',
+    stage:'炎の祭壇（石の闘技場）',
+    pas:[
+      '<b>インフェルノ</b>：攻撃はすべて、当たった瞬間ではなく「燃える」ダメージになる。4秒で元のダメージ分の速さで、0.25秒ごとに<b>止まるまでずっと</b>減り続ける。重ねて当たると全部足される。',
+      '<b>1.5秒止まると火が消える</b>（止まっている間も焼かれる）。燃えている間はロールの無敵でも止まらない。',
+      '<b>炎の壁</b>：戦いの始め（0.9秒後）と、そのあと<b>10秒ごと</b>に必ず使う。',
+      '<b>大技</b>（閃光弾・炎の玉）を、ふだんの攻撃と<b>同時に</b>使う（最初は4〜6秒、そのあと5〜8秒ごと）。',
+      '動く速さはプレイヤーと同じ。9〜14mの距離を保つ。'],
+    atk:[
+      {n:'揺れる炎', d:'14（燃える）', s:'右手から片側に火の玉を横一列に出し（0.45秒）、0.45秒後に一斉に撃つ。いつも左か右の片側。', v:'炎の列は自分の所で幅8m（出した側へ6.5m、逆側へ1.5m）。すき間はない。<b>出した側の逆へ約3m</b>逃げる。'},
+      {n:'火の玉3つ（少し誘導）', d:'14 ×3（燃える）', s:'前に火の玉を3つ並べ、0.6秒後に撃つ。自分の所で幅6m。撃って0.4秒後から、前方11m・35°の中にいると少し曲がってくる。', v:'玉のすき間か外へ。近い時は<b>横へ大きく</b>動いて誘導の範囲から出る。'},
+      {n:'近距離の炎（火炎放射）', d:'26（燃える）', s:'5mより近づくと使う。両手に炎を溜める（1.5秒・その間は遅く詰めてくる）。', v:'届くのは8m・扇形。<b>横へ外れる</b>か、<b>8mより離れる</b>。'},
+      {n:'炎の壁（10秒ごと）', d:'25（燃える）', s:'床に左手をつき（2秒）、自分の方とボスの後ろへ割れ目を引く（毎秒8m）。割れ目が入ってから1秒後に燃え出す。20秒残る。', v:'燃えるのは足元だけ（高さ0.45m）。<b>ジャンプで越える</b>。割れ目の上に立たない。'},
+      {n:'大技：閃光弾', d:'なし（閃光3秒）', s:'左手に光の玉を2秒持ってから、手の前へ放す。1秒後に炸裂。', v:'炸裂の時に<b>見ていなければ効かない</b>。目をそらす。'},
+      {n:'大技：炎の玉', d:'30（燃える）', s:'大きな火の玉を1秒持ってから、自分の所へふんわり投げる（1.6〜3.2秒で届く）。落ちた所に直径8mの魔法陣が3秒。', v:'落ちる所から<b>離れる</b>。魔法陣の中に入らない。'}]},
+
+  {id:'wyvern', ch:'第5章', n:'氷晶竜 ワイバーン', col:'#8fe6ff', hp:1000, kind:'中距離・氷と突進',
+    stage:'崖の上の高台（直径30m・さくなし）',
+    pas:[
+      '<b>落ちたら即死</b>：高台から8m下まで落ちると倒れる。縁に立たない。',
+      '<b>凍結</b>：氷に当たると3秒、移動と詠唱が半分になる（重ならず、時間が延びるだけ）。',
+      '<b>氷のブロック</b>：氷吐き2の玉が床に当たると60%でできる（6つまで・20秒で溶ける）。突進を止め、盾になる。',
+      '<b>特殊行動</b>：体力が600を切ると「氷の薙ぎ払い」、200を切ると「風圧の突き落とし」を1回ずつ。特殊行動の間は<b>魔法防御50%</b>（ダメージ半分）。',
+      '4m以内に入ると、すぐ尻尾払いをしてくる。8〜14mの距離を保つ。'],
+    atk:[
+      {n:'氷吐き1（地上から2発）', d:'40 ×2＋凍結', s:'首を上に引いて0.6秒溜め、速い氷の玉を2発（0.3秒おき）。', v:'<b>ふつうに歩き続ければ</b>よけられる。詠唱しながら横へ動いていると当たる。'},
+      {n:'氷吐き2（飛んで2発）', d:'40 ×2＋凍結', s:'羽ばたいて4m飛び上がり、上から2発。床に当たると氷のブロックができることがある。', v:'歩き続ける。できたブロックは盾に使える。'},
+      {n:'氷のブレス', d:'8 ×5（計40）＋凍結', s:'6〜10m（8m前後）で出やすい。首と頭を上げて1秒溜め、振り下ろしながら前へ吐く。向きは溜め終わりに決まる。', v:'幅60°・届くのは8m。<b>横へ</b>外れるか、<b>8mより離れる</b>。'},
+      {n:'突進（1回／2連／3連）', d:'35＋大きく吹っ飛ぶ', s:'構えの間に口から白い息（前兆）。0.6秒前に向きが決まり、1.2秒まっすぐ突っこむ。2連・3連は振り向いて短い構えから次。', v:'向きが決まったら<b>横へ</b>。吹っ飛びで場外に落とされるので、<b>縁を背にしない</b>。氷のブロックで止まる。'},
+      {n:'飛び上がり突進', d:'35＋大きく吹っ飛ぶ', s:'5m飛び上がり、空中で構えてから急降下（毎秒30m）。0.3秒前にねらいが決まる。', v:'ねらいが決まったら<b>横へ</b>動く。'},
+      {n:'尻尾払い', d:'30＋横へ吹っ飛ぶ', s:'4m以内に来るとすぐ。0.5秒、体をひねって尻尾を引く。', v:'地面を払うので<b>ジャンプ</b>。4mより離れていれば来ない。'},
+      {n:'特殊行動1：氷の薙ぎ払い（体力600）', d:'30（行き）＋30（帰り）', s:'飛び上がって3連の玉で必ず氷のブロックを作る → 東西南北どこかの崖の外へ飛び、往復で薙ぎ払う。', v:'<b>氷のブロックの陰</b>に隠れる（ブレス側から見て後ろ）。'},
+      {n:'特殊行動2：風圧の突き落とし（体力200）', d:'落ちたら即死', s:'自分めがけて3連の玉 → 落ちた所に高さ4mの氷の柱が3本。空を1周旋回して中央でホバリング、約5秒溜めてから4.5秒、中央から外へ強い風。', v:'風は歩く速さより強く、何もない所では必ず落ちる。<b>柱のすぐ外側（風下）</b>に立つか、<b>柱の上に乗る</b>。'}]},
+
+  {id:'hammo', ch:'第6章', n:'飛行機兵 HAMMO-1', col:'#ffb347', hp:600, kind:'空中・射撃と爆撃',
+    stage:'40m四方の広場（まわりに見えないバリア）',
+    pas:[
+      '空の高い所（胴が床から約9〜13m）を飛び回る。胴・翼・砲に弾が当たる（魔法陣には当たらない）。',
+      '翼の砲（バースト↔交差射撃を交互）と大砲（爆撃→大型弾→波動弾の順）は<b>同時に</b>撃ってくる。',
+      '爆撃の前は<b>急接近</b>してくる。ときどき止まってホバリングする。',
+      '慣性つきで、少し遅れてプレイヤーについてくる。'],
+    atk:[
+      {n:'翼：バースト射撃', d:'10（1発）', s:'左右の砲ポッドが同時に「パンパン」×5回（0.25秒おき）→ 1.5秒リロード（上を向く）。撃った時の胸をねらう。', v:'先読みしないので<b>横へ動き続ける</b>。'},
+      {n:'翼：交差射撃', d:'10（1発）', s:'左右5mから撃ち始め、1.6秒で真ん中へ寄せてX字に交わる。交わる所が足元を少し遅れて追う。', v:'追う速さは歩くより遅い。<b>走って引き離す</b>。'},
+      {n:'大砲①：爆撃', d:'真ん中30・端20', s:'急接近のあと、大砲の前に魔法陣が8つ溜まる → 手前から奥へジグザグに着弾（1つの陣から3発・計24発）。撃つ間は速く旋回。', v:'爆発の端まで約6.4m。<b>横へ7m</b>離れれば安全。'},
+      {n:'大砲②：大型弾', d:'真ん中60・端30（1回で1発分まで）', s:'2.4秒の長い溜め → 左右の大砲から1発ずつ、自分の左右4mへ。遅い弾で、届くまで約1.7秒。爆発の半径6.5m。', v:'ねらいは撃つ0.3秒前に決まる。弾が来る間に<b>どちらかの外へ大きく</b>離れる。'},
+      {n:'大砲③：波動弾', d:'25（輪1つ）', s:'左右から2連発ずつ計4発。自分の4m手前に落ちて、高さ0.45mの輪が広がる。連発ごとに左右3m・7.5mへ散らす。', v:'輪を<b>ジャンプ</b>で越える。立つ位置で当たる輪が変わる。'}]},
+
+  {id:'shadow', ch:'第7章', n:'影の狩人 シャドウ', col:'#9b8cff', hp:800, kind:'近接・ライフルとナイフ',
+    stage:'古い闘技場',
+    pas:[
+      '<b>パラノイア</b>：闇の玉・闇の大玉・リーヤで目が利かなくなる（遠くが見えない・<b>音も全部消える</b>）。',
+      '動く速さはプレイヤーの1.1倍。距離を取らず、ぴったり寄ってくる。',
+      '特殊行動（闇の大玉・リーヤ召喚・テレポート切りつけ）は体力に関係なく、ふだんの攻撃と同じように<b>いつでも</b>出る。同じ特殊行動は続けない。',
+      'パラノイア中は、近くてもライフル（止まると当たる）と闇の玉（動くと当たる）の二択を迫ってくる。ロールで抜ける。'],
+    atk:[
+      {n:'ライフル2連射', d:'15 ×2', s:'腰から抜いて構え、0.5秒ねらう（頭を下げてスコープをのぞく・銃口が光る）。撃つ0.15秒前に向きが決まり、2発とも同じ向き。5mより近いと使わない（パラノイア中は使う）。', v:'銃口が光ったら<b>動いて</b>向きを外す。止まると当たる。'},
+      {n:'ナイフの切りつけ', d:'70', s:'左右どちらかに構え（0.15秒）→ 0.35秒近づく → 構えた側へ踏み込んで、横を切り抜けて後ろへ（6〜9m）。切る0.3秒前に向きが決まる。7m以内で使う。', v:'当たるのは<b>構えた側の横4m</b>。<b>逆の側へ回る</b>（反対側は1mしか届かない）か、ロール。'},
+      {n:'闇の玉', d:'35＋パラノイア3秒', s:'左手を前へ出し、体の前に闇の玉を横一列に並べて一斉に放つ（8発）。自分の所で真ん中±1.6mが空いた左右対称の列で、そろって横に揺れる。', v:'<b>動かずに真ん中</b>にいれば当たらない。横へ動くと当たる。'},
+      {n:'特殊：闇の大玉', d:'なし（パラノイア4秒）', s:'前に魔法陣を描き（1秒）、大きな闇の玉を撃つ。発射の0.5秒前にねらいが決まる。', v:'玉のまわり6.5mに入るとパラノイア。ねらいが決まったら<b>横へ大きく</b>。'},
+      {n:'特殊：リーヤ召喚', d:'なし（見るとパラノイア）', s:'右手を上げて、頭の上（約2.6m）に紫の監視の目「リーヤ」を置く。時間では消えない。', v:'<b>撃って壊す</b>（体力50）。残っている間は次を呼ばない。パラノイア中も紫に光って見える。'},
+      {n:'特殊：テレポート切りつけ', d:'70', s:'プレイヤーの背後に魔法陣（0.7秒）→ 2.5m後ろに一瞬で出て、振り向いてナイフの切りつけ（0.55秒後）。', v:'振り向いて<b>構えている側を見て逆へ</b>。間に合わなければロール。'}]},
+
+  {id:'barteus', ch:'第8章', n:'空中要塞 バルテウス', col:'#7fd0ff', hp:400, kind:'空中・シールドと光の刃',
+    stage:'52m四方の夕焼けの荒野（オレンジのバリア）',
+    pas:[
+      '<b>シールド200</b>：先にシールドが受ける。割った1発の残りは体力へ。自然には回復しない。シールドの数字は水色。',
+      '<b>割れると</b>：3秒よろけて遅くなる（撃ち込みどき）→ そのあとブースターに火がついて1.5倍速く、光の刃（④）と波動弾（⑤）を使う。',
+      '<b>シールドの復旧</b>：割れて15秒で止まって3秒溜め、<b>電磁波</b>を出して全回復。',
+      '機体は小さく、床すれすれを速く飛び回る（急に横へ滑る）。プレイヤーとの横の距離は5m以上。',
+      'シールドがある間は①②③、割れている間は③④⑤。'],
+    atk:[
+      {n:'① 誘導弾（シールドがある時）', d:'5（1発）・計60発', s:'ドームを広げ、光る輪の上の6か所から10発ずつ連射。まっすぐ1.5m進んでから弱く誘導。', v:'<b>横へ動き続ける</b>（当たっても1回に2〜3発）。'},
+      {n:'② 魔法の雨（シールドがある時）', d:'真ん中10', s:'5秒間、プレイヤーのまわりに20発降らせる。落ちる所に魔法陣。', v:'魔法陣を見て<b>よけながら動き続ける</b>。'},
+      {n:'③ 砲撃（先読み・爆発）', d:'真ん中30・端15', s:'右の大砲に魔法陣（1.3秒）。撃つ0.7秒前に向きが決まり、魔法陣が大きく明るくなって砲口がピタッと止まる。先読みして撃つ（爆発の半径3.2m）。', v:'<b>固定した瞬間に切り返す</b>（動いていた向きの逆へ）。'},
+      {n:'④ ブレード：足元の払い（割れた時）', d:'60', s:'左の大砲が長さ15mの光の刃に変わる。構え1秒。振る0.5秒前に狙いが止まって刃が白く光る。', v:'足元を払うので<b>ジャンプ</b>。'},
+      {n:'④ ブレード：右／左からの斜め斬り（割れた時）', d:'60', s:'刃を斜めに上げて構え（1秒）、プレイヤーを通り過ぎて反対側の下まで振り抜く。白く光ったら0.5秒で振る。', v:'<b>白く光ったらすぐ、刃の上がっている側へ</b>動く（0.4秒前からなら間に合う）。'},
+      {n:'⑤ 波動弾（割れた時）', d:'20（輪1つ）', s:'右の大砲から2発。自分の4m手前に落ちて輪が広がる。', v:'<b>ジャンプ</b>で輪を越える。'},
+      {n:'シールド復旧の電磁波', d:'40', s:'割れて15秒で止まり、3秒溜める（まわりから光の粒・電気の筋・地面の輪が縮む・最後に光りきって止まる）。半径20m。', v:'溜めの始めから<b>走って20mの外へ</b>（6mからでも間に合う）。近ければ光った瞬間（0.05〜0.15秒前）に<b>ロール</b>。'}]},
+
+  {id:'mech', ch:'第9章', n:'巨大メカ', col:'#ffd27f', hp:4000, kind:'超大型・4本脚',
+    stage:'100m四方の石の広場（柱4本・低い石の壁）',
+    pas:[
+      '<b>弱点は脚の接合部</b>（ひざの金の多面体と足首の金の輪）。脚ごとに体力500。接合部に当てると接合部と本体の両方が減る。',
+      '接合部を<b>1つ壊すと本体の体力が2000まで下がり</b>、<b>2つ壊すと体力に関係なく撃破</b>。',
+      '体力バーの下に、最後に当てた接合部の体力が出て、その接合部が光る。',
+      '歩きは2.5m/秒・向きを変えるのは1秒に30°まで（遅い）。足は通り抜けられない。',
+      'レーザーは<b>戦いの始めから15秒は撃たない</b>・<b>15秒に1回まで</b>。'],
+    atk:[
+      {n:'踏みつけ', d:'50＋波動20', s:'前脚で2〜3歩、体は走るより速く追ってくる。足を上げて足元を追い（床に赤い印）、印が止まってから0.9秒でゆっくり踏む。踏んだ所から波動の輪。', v:'走る先を読んで踏むので、<b>印が止まったら切り返す</b>。輪は<b>ジャンプ</b>。'},
+      {n:'斜め斬り', d:'35', s:'腕のブレードを伸ばして横の上へ振り上げ（0.9秒）、斜めに振り下ろして床すれすれを払う。', v:'床すれすれの刃は<b>ジャンプ</b>でよける。'},
+      {n:'足元払い', d:'30', s:'低く沈んで刃を横に寝かせて構え（1秒）、足元を払う。', v:'<b>ジャンプ</b>。'},
+      {n:'大振り', d:'45', s:'右のブレードを最大まで伸ばし、右後ろへ大きく振りかぶる（1.4秒・床に範囲）→ 床すれすれを右から左へ水平に払う。届くのは中心から24m・前の左右110°。', v:'高さは関係なし（ジャンプ不可）。<b>範囲の外へ離れる</b>か、刃が来る時にロール。'},
+      {n:'爆発弾', d:'真ん中70・端35', s:'魔導砲2門から1発ずつ（1.6秒溜め・0.6秒前にねらいが決まる）。自分の左右4.5mへ、爆発の半径8.5m。', v:'遅い弾。<b>外へ大きく</b>離れる。'},
+      {n:'レーザー', d:'100（1本）・2本同時', s:'魔導砲が2.4秒だんだん強く光り、音が速くなる → 3秒照射。床を焼く赤い跡が迫ってくる。走っても・ジャンプしても追いつく。', v:'<b>ロールの無敵でしかよけられない</b>。近づいた合図の音で<b>ロール</b>（1回で2本ともよけられる。通り過ぎたら戻らない）。ロールを1回残しておく。'}]},
+
+  {id:'gladion', ch:'第10章', n:'断罪の騎士グラディオン', col:'#ff5a6a', hp:800, kind:'近接・伸びる魔力剣＋お供',
+    stage:'石の闘技場',
+    pas:[
+      '<b>お供（召喚物）</b>：戦いの始めから2体。<b>18秒ごと</b>に召喚モーション（剣を地面に立てて右手を上げる・足元に赤い魔法陣）で2体、場に3体まで。',
+      'お供は体力60、<b>撃てば壊れる</b>。3体そろうとかなり痛い（止まっていると20秒で約300）ので、<b>壊すのが前提</b>。',
+      '<b>ハイパービーム</b>を<b>20秒ごとに必ず</b>使う。',
+      '7mより遠いと突進斬り、近いと振り下ろし・横薙ぎ2連が出やすい。攻撃の間は1〜1.5秒歩いて向く。',
+      'ふだんは剣を左の体の横に携え、攻撃の時に刃が伸びる。'],
+    atk:[
+      {n:'突進斬り', d:'60', s:'溜め0.7秒。踏み込みの0.3秒前に向きが決まり、10mを0.4秒で斬り抜ける。刃は2.6倍に伸びる。', v:'線の左右1.6mが当たる。向きが決まったら<b>横へ</b>。'},
+      {n:'回転斬り（突進斬りの派生）', d:'60', s:'突進斬りのあと50%で続く。構え0.7秒（体をひねって剣を後ろへ）→ 0.5秒で水平に1回転。半径7.5m。', v:'刃が来る少し前に<b>ジャンプ</b>、<b>円の外へ</b>（構えを見てから4m以上なら走って間に合う）、かロール。'},
+      {n:'横薙ぎ2連（近い時）', d:'35 ×2', s:'構え0.5秒、前120°を右→左、0.45秒あけて左→右。7mまで届く。', v:'騎士から4mまではジャンプしても当たる。<b>5.5〜7mならジャンプ2回</b>でよけられる。<b>7mより離れる</b>のが確実。'},
+      {n:'振り下ろし（衝撃の線）', d:'70', s:'溜め0.6秒（向きは0.3秒前に決まる）→ 叩きつけると、幅1.2m×長さ14mの衝撃の線が前へ走る。', v:'向きが決まったら<b>横へ</b>。線の上に立たない。'},
+      {n:'ハイパービーム（20秒ごと）', d:'80（1回の薙ぎ）', s:'剣を左の腰に下ろし、右手のひらに光を集める（1.5秒）→ 手から極太ビームで180°を0.7秒で薙ぎ、端で一瞬止まって逆へ0.45秒。1回は低い・1回は高い（順はランダム）。次の高さは赤い扇形の帯で予告。', v:'<b>低い方はジャンプ</b>（来る0.45〜0.25秒前に跳ぶ）、<b>高い方は跳ばない</b>（立っていれば頭の上を通る）。'},
+      {n:'召喚（18秒ごと）', d:'—', s:'剣を地面に立てて右手を上げ、足元に赤い魔法陣。2体呼ぶ（場に3体まで）。', v:'召喚の間は止まっているので撃ち込みどき。出てきたお供はすぐ壊す。'},
+      {n:'お供：レーザー2連射', d:'24 ×2', s:'細い予告線が0.6秒（最後の0.2秒で向きが止まる）→ 撃つ。', v:'予告線が止まったら<b>横へ</b>ずれる。'},
+      {n:'お供：エネルギー弾3連発', d:'20 ×3', s:'光る溜めのあと3発。移動先を読み、2発目は動く向きへ1m、3発目は2m先。', v:'<b>切り返す</b>（同じ向きに走り続けると当たる）。'},
+      {n:'お供：横の薙ぎ払い', d:'40', s:'溜め1.2秒（上下の三角が玉のまわりを2回転）→ 撃つ0.4秒前に細い光の線が奥まで伸びる → プレイヤーの横3mから反対側へ0.8秒で薙ぐ。自分の所で床から0.5m。', v:'<b>ジャンプ</b>かロール。'}]}
+];
+
+let bossGuideSel = 'common';
+function bossGuideHtml(sel){
+  const b = BOSS_GUIDE.find(x => x.id === sel), esc = s => String(s);
+  const chips = `<div class="bgchips"><button data-bg="common" class="${!b ? 'on' : ''}">共通のきまり</button>${BOSS_GUIDE.map(x => `<button data-bg="${x.id}" class="${b && b.id === x.id ? 'on' : ''}" style="--bc:${x.col}"><small>${x.ch}</small>${x.n}</button>`).join('')}</div>`;
+  if (!b) return chips + `<div class="bgbody"><h3>共通のきまり（ストーリーモード）</h3><ul>${BOSS_GUIDE_COMMON.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+    <p class="bgsub">上のボスを押すと、そのボスの攻撃・よけ方・パッシブ（いつもかかっている効果やしくみ）が出ます。数値は ${BOSS_GUIDE_AT} 時点のものです。</p></div>`;
+  return chips + `<div class="bgbody" style="--bc:${b.col}"><div class="bghead"><b>${b.n}</b><span>${b.ch}・体力 ${b.hp}・${b.kind}</span><span>ステージ：${b.stage}</span></div>
+    <h4>パッシブ・しくみ</h4><ul>${b.pas.map(s => `<li>${s}</li>`).join('')}</ul>
+    <h4>攻撃とよけ方</h4><div class="bgatk">${b.atk.map(a => `<div class="bga"><div class="bgan"><b>${a.n}</b><span class="bgd">${a.d}</span></div><div><small>どんな攻撃</small>${a.s}</div><div class="bgv"><small>よけ方</small>${a.v}</div></div>`).join('')}</div>
+    <p class="bgsub">数値は ${BOSS_GUIDE_AT} 時点。ダメージはプレイヤーの体力100に対して。</p></div>`;
+}
+function bossGuideStyle(){ if (document.getElementById('bgstyle')) return; const s = document.createElement('style'); s.id = 'bgstyle';
+  s.textContent = `#bossg{position:fixed;inset:0;z-index:90;background:rgba(8,6,20,.85);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#bossg .box{width:min(900px,94vw);max-height:88vh;overflow:auto;background:var(--panel,#161228);border:1px solid var(--line,#3a3160);border-radius:14px;padding:16px 20px;zoom:var(--ui,1)}
+#bossg h2{margin:0 0 8px;color:var(--gold,#ffe27a)}
+.bgchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.bgchips button{font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.06);color:#e8e4ff;border:1px solid var(--bc,#6a5fa0);border-radius:8px;padding:4px 9px;line-height:1.25;text-align:left}
+.bgchips button small{display:block;font-size:10px;opacity:.7;font-weight:600}
+.bgchips button.on{background:var(--bc,#ffe27a);color:#111}
+.bgbody{line-height:1.65;font-size:14px}
+.bgbody h3{margin:4px 0 6px}
+.bgbody h4{margin:12px 0 4px;color:var(--bc,#ffe27a);font-size:15px}
+.bgbody ul{margin:0;padding-left:20px}
+.bghead{display:flex;flex-direction:column;border-left:4px solid var(--bc,#fff);padding-left:10px}
+.bghead b{font-size:20px;color:var(--bc,#fff)} .bghead span{font-size:13px;opacity:.85}
+.bgatk{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.bga{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.55}
+.bga small{display:block;font-size:10px;opacity:.6;font-weight:700;margin-top:4px}
+.bgan{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bgan b{font-size:14px}
+.bgd{color:#ff8a8a;font-weight:800;white-space:nowrap;font-size:12px}
+.bgv{color:#bff0c8}
+.bgsub{font-size:12px;opacity:.6;margin:10px 0 0}`;
+  document.head.appendChild(s); }
+function bossGuideBind(el, re){ el.addEventListener('click', e => { const b = e.target.closest('[data-bg]'); if (!b) return; e.stopPropagation(); bossGuideSel = b.dataset.bg; re(); }); }
+function renderBossGuidePg(){ const el = document.getElementById('bossgpg'); if (!el) return; bossGuideStyle(); const re = () => { el.innerHTML = `<h2>ボス攻略</h2>` + bossGuideHtml(bossGuideSel); }; if (!el.dataset.bound) { el.dataset.bound = 1; bossGuideBind(el, re); } re(); }
+function openBossGuide(id){ // id：開くボス（なければ前に見ていたもの）
+  bossGuideStyle(); if (id) bossGuideSel = id;
+  let el = document.getElementById('bossg'); if (!el) { el = document.createElement('div'); el.id = 'bossg'; document.body.appendChild(el);
+    el.addEventListener('mousedown', e => e.stopPropagation()); el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') closeBossGuide(); });
+    el.addEventListener('click', e => { e.stopPropagation(); if (e.target === el || e.target.closest('#bossgx')) closeBossGuide(); });
+    bossGuideBind(el, () => openBossGuide()); }
+  el.innerHTML = `<div class="box" tabindex="-1"><h2>ボス攻略 <small style="font-size:12px;opacity:.6;font-weight:600">全ボスの攻撃・よけ方・パッシブ</small></h2>${bossGuideHtml(bossGuideSel)}<div class="btns" style="margin-top:14px"><button class="big" id="bossgx" style="width:auto">閉じる</button></div></div>`;
+  el.hidden = false; try { held.clear(); P.holding = false; P.castT = 0; if (locked()) document.exitPointerLock(); } catch (e) {}
+  const bx = el.querySelector('.box'); if (bx) bx.focus({preventScroll:true});
+}
+function closeBossGuide(){ const el = document.getElementById('bossg'); if (el) el.hidden = true; }
+window.openBossGuide = openBossGuide;
 /* ================= 録画とハイライト（src/replay.js） =================
    ・録画：キー（初期 F9）で開始・停止。止めると .webm を保存する。
    ・ハイライト：チーム戦の間だけ、自分の画面を数秒ごとに区切って録っておき、
