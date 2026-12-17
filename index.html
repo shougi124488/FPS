@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 19:29 · 1f73ce5</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 20:27 · 029b196</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    '巨大メカ：踏みつけは走る先を読むように。走っている時は、印が決まってから着地まで（約0.9秒）に進む先に印が出るので、まっすぐ走り続けると踏まれる。印が決まったら向きを変える・止まる・横へよけるとかわせる（立ち止まっている時は今までどおり足元）',
     '巨大メカ：大振りのモーションを作り直し。右のブレードを24mまで伸ばして右後ろへ高く振りかぶり、胴をひねって沈む → 胴ごと右から左へ床すれすれを一気に払う（刃の軌跡が光って残る）→ 振り抜いて止まり、刃を縮めて戻る。刃が自分のいる角度を通った時に当たる（離れればよけられる・ジャンプではよけられない）',
     '巨大メカ：レーザーをロールでよけられるように。2本は同じ所を焼いて同時に通り過ぎ、ロールで抜けたらもう戻ってこない。床に赤く焼ける跡が迫ってくるのが見え、近づくと音が鳴る（ロールの合図）。届く約0.4秒前〜直前のロールでよけられる（走っていれば約0.7秒前から）。走る・ジャンプでは今までどおりよけられない',
     'シャドウ：ナイフの踏み込みが長くなり、プレイヤーの横を切り抜けて後ろまで抜ける。闇の玉は3連発をやめ、横一列に並べて一斉に放つ（真ん中が空いていて、動かなければ当たらず、横へ逃げると当たる。1発35ダメージ＋パラノイア3秒）',
@@ -9484,7 +9485,7 @@ const MC = { // 数値はここで調整（仮の値）
   jointHp:500, oneBreak:2000, kneeR:1.56, ringR:1.32, ringH:0.5, // 接合部の体力・1つ壊れた時の本体の体力・ひざの関節の半径・足首の輪の半径と高さ（m。当たり判定）
   cd:[1.4, 2.4],                                          // 攻撃の間（秒）
   // 踏みつけ：追いかけて前脚で1歩ずつ。上げて（stUp）・足元を追って（stTrk：床に赤い印）・印が止まって（stLock）・ゆっくり踏み下ろす（stDown）
-  stN:4, stUp:0.3, stTrk:0.45, stLock:0.45, stDown:0.45 /* 位置が決まってから着地まで0.9秒（作者指定・前は0.55秒） */, stRec:0.25, stH:7, stR:2.2 /* 足の裏（3.6m四方）とほぼ同じ広さの円。前は3.8で足の外でも当たった */, stDmg:50, stSpd:10, stAcc:14, stTurn:1.2, stGait:0.45, // 回数・各段の秒数・足を上げる高さ（m）・踏まれる範囲（足の中心から m）・ダメージ・その間の体の速さ（m/秒：走る5より速い）・加速・向きを変える速さ・ほかの脚の1歩の秒数
+  stN:4, stUp:0.3, stTrk:0.45, stLock:0.45, stDown:0.45 /* 位置が決まってから着地まで0.9秒（作者指定・前は0.55秒） */, stRec:0.25, stLead:7, stH:7, stR:2.2 /* 足の裏（3.6m四方）とほぼ同じ広さの円。前は3.8で足の外でも当たった */, stDmg:50, stSpd:10, stAcc:14, stTurn:1.2, stGait:0.45, // 回数・各段の秒数・足を上げる高さ（m）・踏まれる範囲（足の中心から m）・ダメージ・その間の体の速さ（m/秒：走る5より速い）・加速・向きを変える速さ・ほかの脚の1歩の秒数
   stWave:{H:0.45, vH:0.3, vA:0.42, wR:16, wV:12, dmg:20}, // 踏み下ろした所から広がる波動の輪（HAMMO-1 と同じ形。ジャンプでよける）：高さ・見た目の高さ・濃さ・広がる半径・速さ・ダメージ
   // ブレード（腕の伸縮ブレード）。low：地面すれすれ（足が jumpH より上ならよけられる）
   bladeR:0.5, jumpH:0.55, crouch:1.1,                    // 刃の太さ（当たり判定の半径 m）・ジャンプでよけられる足の高さ（m）・低く構える時に体を沈める量（モデルの単位）
@@ -9645,9 +9646,10 @@ function mcStomp(e, x, dt){ const c = e.mc, o = MC, b = ST.bp;
   if (!x.s) { x.s = {i:0, t:0, ph:'up', k:mcSide(e) > 0 ? 'FR' : 'FL'}; stSnd('wind'); }
   const s = x.s, k = s.k, L = c.L[k]; c.res = k; s.t += dt;
   const me = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), {dir} = stToMe(e);
-  if (s.ph === 'up' || s.ph === 'trk') { s.aim = me.clone(); mcIn(s.aim, 3); } // ねらう所（体はここへ寄る）
+  if (s.lp && dt > 0) { const v = new THREE.Vector3((me.x - s.lp.x) / dt, 0, (me.z - s.lp.z) / dt); if (v.length() < 30) s.pv = (s.pv || v.clone()).lerp(v, Math.min(1, dt * 10)); } s.lp = me.clone(); // 自分の動き（なめらかにした速さ）
+  if (s.ph === 'up' || s.ph === 'trk') { const lead = (s.pv || new THREE.Vector3()).clone().multiplyScalar(o.stLock + o.stDown); if (lead.length() > o.stLead) lead.setLength(o.stLead); s.aim = me.clone().add(lead); mcIn(s.aim, 3); } // ねらう所＝走る先を読む（決まってから着地までの分だけ先。2026-12-17 作者の選択「走る先を読んで踏む」）。止まっていれば足元。体はここへ寄る
   s.tg = mcFitG(e, k, s.aim); if (s.ph !== 'rec') { if (!s.mk) s.mk = hmMark(o.stR); s.mk.m.position.set(s.tg.x, ST_C[1] + 0.04, s.tg.z); } // 足が実際に下りる所（脚が届かない時は届く所）に印
-  const h = mcHome(e, k, 0), want = new THREE.Vector3(s.aim.x - h.x, 0, s.aim.z - h.z), dd = want.length(), vmax = s.ph === 'down' || s.ph === 'rec' ? 2 : o.stSpd; // 体：踏む脚の置き場所が印に来るように、走るより速く寄る
+  const h = mcHome(e, k, 0), want = new THREE.Vector3(s.aim.x - h.x, 0, s.aim.z - h.z), dd = want.length(), vmax = s.ph === 'rec' ? 2 : o.stSpd; // 体：踏む脚の置き場所が印に来るように、走るより速く寄る
   c.drift = c.drift || new THREE.Vector3(); const dv = want.clone().setLength(Math.min(vmax, dd * 3)).sub(c.drift), am = o.stAcc * dt; if (dv.length() > am) dv.setLength(am); c.drift.add(dv); b.x += c.drift.x * dt; b.z += c.drift.z * dt; mcIn(b);
   stFace(e, dir, dt, o.stTurn); c.v = 0;
   const top = new THREE.Vector3(s.tg.x, ST_C[1] + o.stH, s.tg.z);
