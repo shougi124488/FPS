@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:23 · 8d966c7</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 18:25 · 144c09d</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    'バルテウス：電磁波の溜めを3秒に（走れば範囲の外へ逃げられる）。砲撃は撃つ0.7秒前に向きが固定（魔法陣が明るくなる）され、もっと先を読んで撃つ。固定した瞬間に切り返そう。シールドが割れるとリングを畳み、復旧の時に起こす。誘導弾の光の尾はなくした',
     'バルテウス：シールドの膜を本体をまるごと囲む球に。誘導弾と雨の撃ち上げは、本体ではなく光る輪の上から出るように。雨の落ちる所の印は前の魔法陣に戻した',
     '巨大メカ：何もしていないのにプレイヤーが勝手に動く不具合を直した（踏みつけで頭の上を追ってくる足に押されて、引きずられていた。床に着いた足だけがぶつかるように）',
     'バルテウス：低く飛び、いつもこちらへ30°傾くように。シールドがある間は本体を包むバリアの膜（当たると波紋・減るとひび・割れると砕ける）。誘導弾は6か所から10発ずつ連射（1発5）。雨・砲撃・波動の落ちる所に、縮む輪の印（青→赤で落ちる）。ブレードは攻撃の直前だけ伸び、最後まで振り抜く。電磁波の溜めは2秒になり、まわりから光を吸い集めるように。機体を小さく（0.65倍）・横への切り返しを速くして当てにくく、そのぶんシールド300→200・体力700→400',
@@ -9083,13 +9084,13 @@ function sdTele(e, x, dt, t, dir){ // 特殊3 テレポート切りつけ：プ�
    コンソール：storyMode.start() → barteus.fight() → barteus.orbs() / rain() / shell() / blade('low') / wave() / emp() / brk() など */
 const BT = { // 数値はここで調整
   shMax:200, shBack:15,                                // シールド：最大値・削り切ってから復旧が始まるまでの秒数（作者指定。最大値は 300→200）
-  empT:2.0, empHold:0.25, empR:20, empDmg:40, empStop:0.3,           // 復旧の電磁波：チャージの秒数（作者指定 1.5→2。まわりから光を吸い集める）・最後に光りきって止まる秒数（チャージの中に含む）・範囲（ボスの真下からの水平距離 m）・ダメージ（作者指定）・止まるまでの秒数
+  empT:3.0, empHold:0.25, empR:20, empDmg:40, empStop:0.3,           // 復旧の電磁波：チャージの秒数（作者指定 1.5→2→3。まわりから光を吸い集める）・最後に光りきって止まる秒数（チャージの中に含む）・範囲（ボスの真下からの水平距離 m）・ダメージ（作者指定）・止まるまでの秒数
   W:26, size:0.65, flyH:1.6, edge:4.5, turn:1.3, bobA:0.45, bobF:1.2, bob2:0.2, bob2F:2.9, tilt:0.05, tiltMax:0.2, lean:30, clr:0.25, bbPad:1.05, // ステージの半分の広さ（52m×52m）・機体の大きさ（作者指定 0.65倍：小さくして当てにくく。当たり・膜・発射口もいっしょに縮む。刃の長さと攻撃の範囲は変えない）・飛ぶ高さ（土台が床から何m。2026-12-17 作者指定で 7.5→2.4＝床すれすれ。前に30°倒すので、これより下げると前の縁が床に当たる）・バリアから何m内側までか・コアが向く速さ・ふわふわ上下（m・速さ。2つの波を重ねる）・進む向きへの傾き（速さあたり・いちばん大きくて tiltMax ラジアン）・いつもプレイヤーの方へ前に倒す角度（度。作者指定30°：ドームの口がこちらを向く）・機体のいちばん下が床から離れている最低の高さ（m。めり込まない）・シールドの膜（球）の大きさ（真ん中から一番遠い部品までの何倍）
   inT:1.4, inDrop:6, inDep:1.6, inLit:0.9,             // 登場：上から降りてくる秒数・何m上から・ドームが開く秒数・シールドが光るまでの秒数（この間は無敵で動かない）
   acc:16, lag:1.6, wobR:3, wobF:0.45,                   // 加速の上限（m/秒²。HAMMO-1 は4。作者指定で 8→16：切り返しが速く、急に横へ滑る）・目標がプレイヤーについていく速さ（HAMMO-1 は1.2）・目標のずれ（m。2）・ずれが動く速さ（0.25）
   orbR:[8, 17], orbRT:[1.5, 3.5], orbK:1.6, orbSpd:9, orbH:0.4, orbHF:0.55, orbFlip:0.22, minD:5, // すり鉢飛行：保つ距離（この間で）・それを変える間隔（秒）・距離を戻す強さ・最高速度（m/秒。HAMMO-1 は5）・高さの上下（m）とその速さ・回る向きを変える確率（1秒あたり。HAMMO-1 は0.08）・プレイヤーとの水平距離の下限（m）
   brEase:0.6, brK:0.4,                                 // 攻撃の溜めで飛行を緩める：かける秒数・何倍まで
-  boostK:1.5, stagT:3, stagK:0.35,                     // 割れた時：ブースターで速くなる倍率・直後のよろける秒数・その間の速さの倍率
+  boostK:1.5, stagT:3, stagK:0.35, foldT:1.2, unfoldT:1.6,                     // 割れた時：ブースターで速くなる倍率・直後のよろける秒数・その間の速さの倍率・ドームのリングを畳む秒数（割れたらミサイル魔法を使わないのでしまう。作者指定）・起こす秒数（電磁波のチャージ中）
   gnIdle:2, gnAim:3.5, gnKick:0.45, gnBack:6, gnCharge:0.8, // 大砲：ふだんプレイヤーを追う速さ・指定の所へ向く速さ（ラジアン/秒）・反動で下がる距離（m）・戻る速さ・溜めの秒数
   cySpin:0.6, cySpinMax:10, rgSpin:2.5,                // 結晶のふだんの回転・溜めきった時の回転（ラジアン/秒）・ドームを回す速さ
   // 攻撃の流れ
@@ -9099,7 +9100,7 @@ const BT = { // 数値はここで調整
   // ② 魔法の雨
   rnWind:0.9, rnN:20, rnT:5, rnNear:0.3, rnNearR:1.5, rnFar:7, rnH:18, rnSpd:22, rnWarn:1.0, rnR:1.8, rnDmg:10, rnFall:0.4, rnMark:true, lmA:2.2, // 溜め・弾の数・降らせる秒数・プレイヤーのすぐそば（rnNearR m 以内）を狙う割合・それ以外の広さ（m）・落ちてくる高さ・速さ・印が出てから落ちるまで・爆発の半径・ダメージ（真ん中）・端での減り・印を出すか・着地の印：外から縮んでくる輪のはじめの大きさ（爆発の半径の何倍）
   // ③ 砲撃（右の大砲）
-  shWind:1.1, shSpd:34, shLead:0.15, shLeadMax:9, shR:3.2, shDmg:30, shFall:0.5, shRec:0.6, // 溜め（魔法陣）・弾の速さ・先読みに足す秒・先読みの最大（m）・爆発の半径・ダメージ（真ん中）・端での減り・戻すまで
+  shWind:1.3, shLock:0.7, shSpd:34, shLead:0.15, shLeadMax:14, shR:3.2, shDmg:30, shFall:0.5, shRec:0.6, // 溜め（魔法陣）・撃つ何秒前に向きを固定するか（作者指定：長く。固定した時に魔法陣が明るくなり、砲口がピタッと止まる）・弾の速さ・先読みに足す秒（固定から撃つまで＋弾が飛ぶ時間＋これ）・先読みの最大（m）・爆発の半径・ダメージ（真ん中）・端での減り・戻すまで
   // ④ レーザーブレード（左の大砲が変形）
   bdLen:15, bdGrow:0.6, bdExt:0.35, bdRet:0.25, bdLock:0.4, bdDmg:60, bdPad:0.25, bdH:2.6, bdRush:16, bdRushAcc:30, // 刃の長さ（m）・大砲が変形する秒数・刃が伸びる秒数（攻撃の構えの始めにシュッと。これが合図）・縮む秒数（振り終わったら）・振る何秒前にねらいが決まるか（そこから刃が白く光って止まる＝よける合図）・ダメージ（作者指定）・刃の太さ（当たり）・攻撃する時の高さ（土台の下が床から何m）・急接近の速さ・その加速
   bdLowWind:1.0, bdLowD:11.5, bdLowY:0.35, bdLowA:80, bdLowOver:1.45, bdLowT:0.75, // 足元の払い：構え・プレイヤーとの水平距離・刃が通る高さ（足元。ジャンプでよける）・振る角度（始めの側・度）・振り抜く大きさ（反対側へ何倍まで。作者指定「最後まで振り切る」）・振る秒数（はじめ速く、終わりはゆっくり止まる）
@@ -9171,7 +9172,7 @@ function btBubble(e, b){ const m = e.mdl; if (m.bub) return m.bub; const c = b.g
   const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 28), BT_BUB_M); bub.position.copy(c); bub.scale.setScalar(r * BT.bbPad); /* 本体をまるごと囲む球（作者指定） */ bub.renderOrder = 5; bub.raycast = () => {}; e.g.add(bub); m.bub = bub; return bub; }
 function btBubHit(e, at){ const b = e.mdl.bub; if (!b || !at) return; const q = b.worldToLocal(at.clone()); if (q.lengthSq() < 1e-6) return; q.normalize(); const H = BT_BUB_M.uniforms.uH.value, i = (e.bt.bi = ((e.bt.bi || 0) + 1) % 4); H[i].set(q.x, q.y, q.z, now()); } // 当たった所に波紋
 function btBreak(e){ const h = e.bt, m = e.mdl, L = (ST.only || []).filter(q => q in BT_ATK_JP); h.sh = 0; h.backT = L.length && !L.some(k => k === 'bemp' || k === 'b1' || k === 'b2') ? Infinity : BT.shBack; h.brokeT = 0; h.relit = -1; stSnd('brk'); note('シールドが割れた！'); e.g.updateMatrixWorld(true);
-  btMainStop(e); h.pt.bcd = 0.4; h.pt.ccd = Math.max(h.pt.ccd, BT.stagT); h.bladeTo = 1; stSnd('sheathe'); // 左の大砲がブレードに変形（よろけている間に伸びる）
+  btMainStop(e); h.dkTo = 0; h.dkT = BT.foldT; h.pt.bcd = 0.4; h.pt.ccd = Math.max(h.pt.ccd, BT.stagT); h.bladeTo = 1; stSnd('sheathe'); // 左の大砲がブレードに変形（よろけている間に伸びる）
   const c = m.rings.getWorldPosition(new THREE.Vector3()), mat = new THREE.MeshBasicMaterial({color:'#9fe8ff', transparent:true, opacity:0.95, depthWrite:false, blending:THREE.AdditiveBlending}), geo = new THREE.TetrahedronGeometry(0.22, 0);
   if (m.bub) { h.bubK = 0; h.bubFl = 1; const hm = new THREE.MeshBasicMaterial({color:'#bff0ff', transparent:true, opacity:0.9, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending}), hg = new THREE.CircleGeometry(0.45, 6); // 膜が砕け散る
     for (let i = 0; i < 40; i++) { const u = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), p0 = m.bub.localToWorld(u.clone()), cw = m.bub.getWorldPosition(new THREE.Vector3()), out = p0.clone().sub(cw).normalize(), s = new THREE.Mesh(hg, hm); s.position.copy(p0); s.lookAt(p0.clone().add(out)); s.scale.setScalar(0.6 + Math.random() * 0.8);
@@ -9203,7 +9204,7 @@ function btBar(e){ const h = e.bt; if (!h) return ''; const br = h.inDone && h.s
   return `<div class="sg${br ? ' br' : ''}"><i style="width:${(p * 100).toFixed(1)}%"></i>${br && h.backT !== Infinity ? `<u style="width:${((h.emp ? 1 : Math.max(0, 1 - h.backT / BT.shBack)) * 100).toFixed(1)}%"></u>` : ''}</div><div class="ss">${tx}</div>`; }
 
 /* 復旧の電磁波：止まって BT.empT 秒チャージ（結晶とリングが光を強め、地面に範囲の輪・放電）→ まわり BT.empR m の中にいると BT.empDmg → シールド全快 */
-function btEmp(e){ const h = e.bt; if (h.emp) return; btBladeStop(e); h.bladeTo = 0; btMainStop(e); h.emp = {t:0}; stSnd('merge'); stSnd('circle'); note('電磁波のチャージ！'); e.g.updateMatrixWorld(true); hmFlash(e.mdl.crystal.getWorldPosition(new THREE.Vector3()), 1.4, '#bff4ff');
+function btEmp(e){ const h = e.bt; if (h.emp) return; btBladeStop(e); h.bladeTo = 0; btMainStop(e); h.emp = {t:0}; h.dkTo = 1; h.dkT = BT.unfoldT; stSnd('merge'); stSnd('circle'); note('電磁波のチャージ！'); e.g.updateMatrixWorld(true); hmFlash(e.mdl.crystal.getWorldPosition(new THREE.Vector3()), 1.4, '#bff4ff');
   const R = BT.empR, g = new THREE.Group(), rm = new THREE.MeshBasicMaterial({color:'#8fe8ff', transparent:true, opacity:0.5, side:THREE.DoubleSide, depthWrite:false}), fm = new THREE.MeshBasicMaterial({color:'#8fe8ff', transparent:true, opacity:0.05, side:THREE.DoubleSide, depthWrite:false});
   const ring = new THREE.Mesh(new THREE.RingGeometry(R - 0.25, R, 96), rm), fill = new THREE.Mesh(new THREE.CircleGeometry(R, 64), fm); for (const q of [ring, fill]) { q.rotation.x = -Math.PI / 2; g.add(q); } g.position.set(ST.bp.x, ST_C[1] + 0.03, ST.bp.z);
   h.emp.mk = stFx(g, 0, F => { g.position.set(ST.bp.x, ST_C[1] + 0.03, ST.bp.z); const k = Math.min(1, F.t / BT.empT), hd = F.t >= BT.empT - BT.empHold; rm.opacity = hd ? 1 : 0.55 + 0.4 * k * (0.6 + 0.4 * Math.sin(F.t * 30)); fm.opacity = hd ? 0.3 : 0.05 + 0.14 * k; fill.scale.setScalar(Math.max(0.01, k)); }); }
@@ -9271,6 +9272,7 @@ function btTick(e, dt, t, k){
   stTrackMe(dt);
   if (h.brokeT >= 0) h.brokeT += dt; const stag = h.brokeT >= 0 && h.brokeT < BT.stagT; // 割れた直後はよろける → そのあとブースト
   h.spdK += ((h.brokeT < 0 ? 1 : stag ? BT.stagK : BT.boostK) - h.spdK) * Math.min(1, dt * 3);
+  if (h.dkTo != null && h.dk !== h.dkTo) { const dk0 = h.dk; h.dk += Math.sign(h.dkTo - h.dk) * Math.min(Math.abs(h.dkTo - h.dk), dt / h.dkT); m.deploy(h.dk); m.petals.forEach((p, i) => { const th = (i / 6 * 0.8 + 0.45) / 1.8; if ((dk0 - th) * (h.dk - th) < 0) stSnd('sheathe'); }); } // リングを畳む／起こす（1枚ずつパタッ）
   if (h.emp) btEmpTick(e, dt * k);
   for (const x of h.acts.slice()) { x.t += dt * k; if (x.fn(e, x, dt * k)) { const i = h.acts.indexOf(x); if (i >= 0) h.acts.splice(i, 1); if (x.end) x.end(); } }
   const to = h.faceAt ? (h.faceAt.isVector3 ? h.faceAt : h.faceAt()).clone().sub(ST.bp).setY(0) : stToMe(e).dir; if (to.lengthSq() > 1e-6) stFace(e, to.normalize(), dt * k * (stag ? 0.4 : 1), h.turnSpd); // コアの向き（ふだんはプレイヤー）
@@ -9308,7 +9310,7 @@ function btPracStart(e){ const L = (ST.only || []).filter(q => q in BT_ATK_JP); 
 const BT_DROP_G = (() => { const pts = [], r = 0.085; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.0005, Math.sin(a) * r), Math.cos(a) * r)); } for (const [x, y] of [[0.08, -0.06], [0.06, -0.15], [0.038, -0.26], [0.018, -0.36], [0.003, -0.44]]) pts.push(new THREE.Vector2(x, y)); return new THREE.LatheGeometry(pts, 12); })();
 const BT_DROP_M = new THREE.MeshPhongMaterial({color:'#4aa8ff', emissive:'#1a4aa0', specular:'#ffffff', shininess:90, transparent:true, opacity:0.72, side:THREE.DoubleSide}), BT_DROP_IN = new THREE.MeshBasicMaterial({color:'#cdeeff', transparent:true, opacity:0.9, depthWrite:false, blending:THREE.AdditiveBlending});
 const BT_TAIL_G = new THREE.ConeGeometry(0.07, 1, 8, 1, true).translate(0, -0.5, 0), BT_TAIL_M = new THREE.MeshBasicMaterial({color:'#6ac8ff', transparent:true, opacity:0.32, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide});
-function btDropMesh(){ const g = new THREE.Group(), body = new THREE.Mesh(BT_DROP_G, BT_DROP_M), core = new THREE.Mesh(orbGeo, BT_DROP_IN), tail = new THREE.Mesh(BT_TAIL_G, BT_TAIL_M); core.scale.setScalar(0.045); tail.position.y = -0.3; tail.scale.set(1, 0.9, 1); g.add(body, core, tail); return g; } // +y が頭
+function btDropMesh(){ const g = new THREE.Group(), body = new THREE.Mesh(BT_DROP_G, BT_DROP_M), core = new THREE.Mesh(orbGeo, BT_DROP_IN), tail = new THREE.Mesh(BT_TAIL_G, BT_TAIL_M); core.scale.setScalar(0.045); tail.position.y = -0.3; tail.scale.set(1, 0.9, 1); g.add(body, core); return g; } // +y が頭。光の尾は付けない（作者指定：青い玉だけで十分）
 function btMissile(from, dir, o){ // 弾：はじめ o.straight m まっすぐ（速さ o.v0）→ そのあと o.home ラジアン/秒で誘導しながら o.v1 まで速くなる。o.land(p)：床・壁・プレイヤーに当たった時（なければ直接ダメージ）
   const g = btDropMesh(), v = dir.clone().normalize(); let go = 0, sp = o.v0; g.position.copy(from); g.quaternion.setFromUnitVectors(BT_UP, v);
   return stFx(g, 0, (F, dt) => { if (F.done) return; const p = g.position;
@@ -9357,11 +9359,11 @@ function btIn2(v){ const L = BT.W - 0.8; v.x = Math.max(ST_C[0] - L, Math.min(ST
 
 /* ③ 砲撃：右の大砲の先に魔法陣 → 移動先を読んで速い弾 → 着弾で爆発（切り返しでよける） */
 function btShell(e){ e = e || ST.boss; if (!e || !e.bt || e.bt.cn) return null; const o = BT, G = e.mdl.guns[0], tg = new THREE.Vector3(); if (!e.bt.bd && !e.bt.main) btBrace(e, o.shWind, 0.6); btCharge(e, 0, o.shWind);
-  const mc = hmCircle(0.45, '#ffb060'); const lead = () => { e.g.updateMatrixWorld(true); const at = G.muzzle.getWorldPosition(new THREE.Vector3()), T = at.distanceTo(stChest()) / o.shSpd + o.shLead; return btIn2(stLeadPos(T, o.shLeadMax)); };
+  const mc = hmCircle(0.45, '#ffb060'); const lead = () => { e.g.updateMatrixWorld(true); const at = G.muzzle.getWorldPosition(new THREE.Vector3()), T0 = at.distanceTo(stChest()) / o.shSpd + o.shLead, T = T0 + (x ? Math.max(0, o.shWind - x.t) : o.shWind); return btIn2(stLeadPos(T, o.shLeadMax)); }; let x = null; /* 撃つまでの残り時間＋弾が飛ぶ時間 先の所を読む（固定した時の値で撃つ） */
   tg.copy(lead()); btAim(e, 0, () => tg, BT.gnAim);
-  const x = e.bt.cn = btAct(e, (e, x) => { if (!x.f) tg.copy(lead()); e.g.updateMatrixWorld(true); const at = G.muzzle.getWorldPosition(new THREE.Vector3()), q = G.muzzle.getWorldQuaternion(new THREE.Quaternion());
-    if (ST.fx.includes(mc)) { mc.m.position.copy(at).add(HM_X.clone().applyQuaternion(q).multiplyScalar(0.25)); mc.m.lookAt(at.clone().add(HM_X.clone().applyQuaternion(q))); mc.fill(Math.min(1, x.t / o.shWind)); }
-    if (!x.f && x.t >= o.shWind) { x.f = 1; stFxRm(mc); const to = lead(); tg.copy(to); x.to = to.clone(); btFire(e, 0, {kick:0.6}); hmShell(at, to, {spd:o.shSpd, r:0.3, R:o.shR, dmg:o.shDmg, fall:o.shFall, once:{}}, btLandMk(to, o.shR, at.distanceTo(to) / o.shSpd)); /* 着弾の印（爆発の大きさ） */ stSnd('big'); }
+  x = e.bt.cn = btAct(e, (e, x) => { if (!x.lk) { tg.copy(lead()); if (x.t >= o.shWind - o.shLock) { x.lk = 1; tg.copy(lead()); x.lk = 2; btAim(e, 0, () => tg, 12); mc.m.scale.setScalar(1.25); stSnd('circle'); } } /* 向きを固定（砲口がピタッと止まる・魔法陣が大きく明るく） */ e.g.updateMatrixWorld(true); const at = G.muzzle.getWorldPosition(new THREE.Vector3()), q = G.muzzle.getWorldQuaternion(new THREE.Quaternion());
+    if (ST.fx.includes(mc)) { mc.m.position.copy(at).add(HM_X.clone().applyQuaternion(q).multiplyScalar(0.25)); mc.m.lookAt(at.clone().add(HM_X.clone().applyQuaternion(q))); mc.fill(x.lk ? 1 : Math.min(1, x.t / o.shWind)); if (x.lk) mc.m.children[0].children.forEach(q => { q.material.color.set('#fff0c0'); }); }
+    if (!x.f && x.t >= o.shWind) { x.f = 1; stFxRm(mc); const to = tg.clone(); x.to = to.clone(); btFire(e, 0, {kick:0.6}); hmShell(at, to, {spd:o.shSpd, r:0.3, R:o.shR, dmg:o.shDmg, fall:o.shFall, once:{}}, btLandMk(to, o.shR, at.distanceTo(to) / o.shSpd)); /* 着弾の印（爆発の大きさ） */ stSnd('big'); }
     return x.t >= o.shWind + o.shRec; }, {k:'b3', end:() => { if (ST.fx.includes(mc)) stFxRm(mc); btAim(e, 0, null); if (e.bt.cn === x) e.bt.cn = null; }}); return x; }
 
 /* ⑤ 波動弾：右の大砲から（HAMMO-1 の波動と同じ輪。ジャンプでよける・輪1つに1回） */
