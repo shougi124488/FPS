@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:00 · 0bf3ea7</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:09 · da7b6bc</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4370,6 +4370,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    'HAMMO-1：もっと空高く（約9〜13m）を飛ぶように。爆撃は幅が広がり、1つの魔法陣から真ん中と左右の3発ずつ（床の予告はなし・横へ大きく走るかロールでよける）。波動弾はプレイヤーの左右に散らばって着弾（立つ位置で当たる輪が変わる）。攻撃が全体的に痛くなった（バースト・交差1発10、波動25、大型弾 真ん中60・端30、爆撃 真ん中30・端20）',
     'HAMMO-1：攻撃がつきました。翼の2連装砲は「パンパン×5回→リロード」のバースト射撃と、左右から寄せてX字に交わる交差射撃（前か後ろへ抜けてよける）。機首下の大砲は ①爆撃（床の魔法陣が溜まったら手前から奥へ着弾・横へ逃げる）②大型弾（長い溜めのあと遅い弾で超広範囲の爆発・前へ走り抜ける）③波動弾（低い輪が広がる・ジャンプで越える）。動きは慣性つきで、まわりを回る・ふわっと留まる・急接近の3つ',
     'ストーリー第6章「HAMMO-1」を追加（お試し中）：魔法陣で浮かぶ飛行メカ。ステージは空の開けた広場で、まわりは近づくと光る見えないバリア。攻撃（翼の2連装砲・機首下の大砲の爆発弾）は部品だけで、出し方はこれから組む',
     'ワイバーン：体力200で新しい特殊行動（風圧の突き落とし）。中央の上で羽ばたいて、外へ強い風。何もない所では必ず崖から落ちるので、氷の柱の前（中央側）に行き、氷を足場にして耐える',
@@ -8322,23 +8323,23 @@ function wyFell(){ if (!ST.cliff || P.downUntil || P.pos[1] > ST_C[1] - WY.kill)
    コンソールから：storyMode.start() → hammo.fight()（攻撃しない）→ hammo.guns() / cross() / carpet() / big() / wave() / move('hover') / auto()（流れを動かす） */
 const HM = { // 数値はここで調整（仮の値）
   W:20, wallH:40, barNear:7,                           // ステージ：正方形の半分の広さ（40m×40m）・バリアの高さ・バリアが見え始める距離（これより近いとうっすら見える）
-  flyH:4.5, edge:4, turn:1.6, bobA:0.25, bobF:1.3, spin:1.6, tilt:0.1, // 飛び方：胴の高さ（床から）・バリアから何m内側までしか飛ばないか・向きを変える速さ（ラジアン/秒）・上下のゆれ（m・速さ）・魔法陣が回る速さ・進む向きへの傾き
+  flyH:11.25, edge:4, turn:1.6, bobA:0.4, bobF:1.3, spin:1.6, tilt:0.1, // 飛び方：胴の高さ（床から）・バリアから何m内側までしか飛ばないか・向きを変える速さ（ラジアン/秒）・上下のゆれ（m・速さ）・魔法陣が回る速さ・進む向きへの傾き
   aimSpd:4, aimBack:2.5,                               // 砲が向く速さ・戻る速さ（ラジアン/秒）
   // 動き（慣性つき）
   acc:4, lag:1.2, wobR:2, wobF:0.25,                   // 加速の上限（m/秒²：速さを変えたり曲がったりはこれ以上速くできない）・目標がプレイヤーについていく速さ（小さいほど遅れる）・目標のずれ（m）・ずれが動く速さ
-  orbR:15, orbK:1.2, orbSpd:5, orbH:0.8, orbHF:0.35, orbFlip:0.08, orbCarp:1.6, // すり鉢飛行：保つ距離（m）・距離を戻す強さ・最高速度（m/秒）・高さの上下（m）とその速さ・回る向きを変える確率（1秒あたり）・爆撃中は何倍速く回るか
-  hovT:[2, 3.5], hovEvery:[7, 12], hovBob:0.5,         // ホバリング：続く秒数・何秒おきに入るか（すり鉢飛行の間）・ふわっと上下する大きさ（m）
+  orbR:15, orbK:1.2, orbSpd:5, orbH:2, orbHF:0.35, orbFlip:0.08, orbCarp:1.6, // すり鉢飛行：保つ距離（m）・距離を戻す強さ・最高速度（m/秒）・高さの上下（m）とその速さ・回る向きを変える確率（1秒あたり）・爆撃中は何倍速く回るか
+  hovT:[2, 3.5], hovEvery:[7, 12], hovBob:0.8,         // ホバリング：続く秒数・何秒おきに入るか（すり鉢飛行の間）・ふわっと上下する大きさ（m）
   rushD:7, rushV0:1, rushJ:12, rushMax:14, rushAcc:22, rushT:2.5, // 急接近：プレイヤーから何mまで寄るか・はじめの速さ・加速のつき方（速さ＝V0＋J×秒²）・最高速度・その間の加速の上限・最長の秒数
   // 翼の2連装砲 A：バースト射撃（左右の砲ポッドが同時に、2連の砲口から「パンパン」と続けて撃つ。これを5回→リロード）。撃った時の胸をねらう（先読みなし）
-  gnWind:0.5, gnN:5, gnPer:2, gnGap:0.08, gnInt:0.25, gnSpd:26, gnDmg:3, gnR:0.2, gnKick:0.18, gnRec:1.5, // 向けてから撃ち始めるまで・くり返す回数・1回の弾数（砲口ごと）・「パンパン」の間・「トントン」の間・弾の速さ・1発のダメージ・弾の大きさ・反動・リロード（ポッドが上を向く）
+  gnWind:0.5, gnN:5, gnPer:2, gnGap:0.08, gnInt:0.25, gnSpd:26, gnDmg:10, gnR:0.2, gnKick:0.18, gnRec:1.5, // 向けてから撃ち始めるまで・くり返す回数・1回の弾数（砲口ごと）・「パンパン」の間・「トントン」の間・弾の速さ・1発のダメージ・弾の大きさ・反動・リロード（ポッドが上を向く）
   // 翼の2連装砲 B：交差射撃（左右のポッドがプレイヤーの左右 xsOff m の地点から撃ち始め、ねらいを真ん中へ寄せてX字に交わる。交わる所＝撃ち始めた時のプレイヤーの足元）
-  xsWind:0.5, xsOff:5, xsT:1.6, xsOver:0.35, xsRate:0.07, xsSpd:30, xsDmg:3, xsR:0.18, xsRec:1.0, // 溜め・はじめのずれ（m）・真ん中まで寄せる秒数・交わったあと反対側へどれだけ行き過ぎるか（割合）・弾の間隔（ポッドごと）・弾の速さ・ダメージ・大きさ・終わってから戻すまで
-  // 大砲 ①：爆撃（大砲1門に4つ・計8つの魔法陣。プレイヤーを中心に、手前から奥へ順に着弾。床に警戒の魔法陣が出て、だんだん塗りつぶされる）
-  cpWind:1.6, cpN:8, cpLen:14, cpSide:1.2, cpR:2.2, cpGap:0.18, cpSpd:40, cpShell:0.25, cpDmg:15, cpFall:0.4, cpRec:0.8, // 溜め（魔法陣が溜まる）・数・並びの長さ（手前の端から奥の端・m）・左右のずらし（ジグザグ・m）・1つの爆発の半径・「ドン、ドン」の間・弾の速さ・弾の大きさ・ダメージ（真ん中）・端での減り・戻すまで
+  xsWind:0.5, xsOff:5, xsT:1.6, xsOver:0.35, xsRate:0.07, xsSpd:30, xsDmg:10, xsR:0.18, xsRec:1.0, // 溜め・はじめのずれ（m）・真ん中まで寄せる秒数・交わったあと反対側へどれだけ行き過ぎるか（割合）・弾の間隔（ポッドごと）・弾の速さ・ダメージ・大きさ・終わってから戻すまで
+  // 大砲 ①：爆撃（大砲1門に4つ・計8つの魔法陣。プレイヤーを中心に、手前から奥へ順に着弾。1つの魔法陣から3発＝真ん中と左右。床の予告はなし）
+  cpWind:1.6, cpN:8, cpLen:14, cpSide:1.5, cpWide:2.7, cpR:2.2, cpGap:0.18, cpSpd:40, cpShell:0.25, cpDmg:30, cpFall:0.3333, cpRec:0.8, // 溜め（魔法陣が溜まる）・数・並びの長さ（手前の端から奥の端・m）・左右のずらし（ジグザグ・m）・各着弾の左右に足す2発の間隔（m。端まで約 side＋wide＋R＝6.4m）・1つの爆発の半径・「ドン、ドン」の間・弾の速さ・弾の大きさ・ダメージ（真ん中）・端での減り・戻すまで
   // 大砲 ②：大型弾（長い溜め → 左右の大砲から1発ずつ、プレイヤーの左右 bgOff m へ。遅い弾・ニュークリア並みの範囲。1回の攻撃で当たるのは1発分だけ）
-  bgWind:2.4, bgLock:0.3, bgOff:4, bgSpd:8, bgShell:0.7, bgR:6.5, bgDmg:45, bgFall:0.7, bgKick:0.8, bgRec:1.2, // 溜め・撃つ何秒前にねらいが決まるか・左右のずれ（m）・弾の速さ・弾の大きさ・爆発の半径（ニュークリアと同じ6.5m）・ダメージ（真ん中）・端での減り（0.7＝端で30%）・反動・戻すまで
+  bgWind:2.4, bgLock:0.3, bgOff:4, bgSpd:9.3, bgShell:0.7, bgR:6.5, bgDmg:60, bgFall:0.5, bgKick:0.8, bgRec:1.2, // 溜め・撃つ何秒前にねらいが決まるか・左右のずれ（m）・弾の速さ・弾の大きさ・爆発の半径（ニュークリアと同じ6.5m）・ダメージ（真ん中）・端での減り（0.5＝端で50%＝30）・反動・戻すまで
   // 大砲 ③：波動弾（左右の大砲から2連発ずつ＝計4発。着弾すると床に低い輪が広がる。輪に触れるとダメージ。ジャンプで越えられる）
-  wvWind:1.0, wvVol:2, wvGap:1.1, wvShort:4, wvSpd:30, wvShell:0.3, wvR:10, wvV:9, wvH:0.45, wvDmg:15, wvRec:0.8, // 溜め・何連発か・連発の間（秒）・プレイヤーの何m手前に落とすか・弾の速さ・弾の大きさ・輪の広がる半径（m）・輪の広がる速さ（m/秒）・輪の高さ（m：これより高く跳んでいればよけられる）・ダメージ（同じ連発の左右の輪で1回だけ）・戻すまで
+  wvWind:1.0, wvVol:2, wvGap:1.1, wvShort:4, wvLat:[3, 7.5], wvSpd:30, wvShell:0.3, wvR:7.5, wvV:9, wvH:0.45, wvDmg:25, wvRec:0.8, // 溜め・何連発か・連発の間（秒）・プレイヤーの何m手前に落とすか・左右へのずらし（m、連発ごと：1連目はプレイヤーの左右3m、2連目は7.5m。輪が重なる所・すき間ができる）・弾の速さ・弾の大きさ・輪の広がる半径（m）・輪の広がる速さ（m/秒）・輪の高さ（m：これより高く跳んでいればよけられる）・ダメージ（同じ連発の左右の輪で1回だけ）・戻すまで
   // 攻撃の流れ（仮の値）
   patWing:['hgun', 'hcross'], patOrder:['hcarpet', 'hbig', 'hwave'], patWing0:1.2, patWingGap:0.5, patCn0:3, patGap:3.5, // 翼の攻撃の順（交互にくり返す）・大砲の攻撃の順・はじめの翼まで・翼の攻撃の間・はじめの大砲まで・大砲の攻撃が終わってから次まで
   // （古い部品）機首下の大砲の爆発弾 hmCannon：コンソールの hammo.cannon() 用
@@ -8483,21 +8484,21 @@ function hmCircle(R, col, flat){ // 魔法陣（外の輪・溜まっていく�
   const g = new THREE.Group(), mk = o => new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:o, side:THREE.DoubleSide, depthWrite:false}), ring = new THREE.Mesh(HM_CIRC_G[0], mk(0.85)), fill = new THREE.Mesh(HM_CIRC_G[1], mk(0.3)), hex = new THREE.Mesh(HM_CIRC_G[2], mk(0.7));
   const q = new THREE.Group(); q.add(ring, fill, hex); q.scale.setScalar(R); if (flat) q.rotation.x = -Math.PI / 2; g.add(q); fill.scale.setScalar(0.01);
   const f = stFx(g, 0, F => { hex.rotation.z = F.t * 1.5; }); f.fill = k => { fill.scale.setScalar(Math.max(0.01, k)); fill.material.opacity = 0.18 + 0.3 * k; ring.material.opacity = 0.5 + 0.45 * k; }; return f; }
-function hmCarpet(e, o){ // 大砲 ①：爆撃1回分（o：{wind, n, len, side, R, gap, spd, shell, dmg, fall, rec}）。大砲1門に4つの魔法陣・床に警戒の魔法陣8つ（だんだん溜まる）→ 手前から奥へ順に着弾。撃つ間はまわりを速く回る
-  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmCnBusy(e)) return null; o = {wind:HM.cpWind, n:HM.cpN, len:HM.cpLen, side:HM.cpSide, R:HM.cpR, gap:HM.cpGap, spd:HM.cpSpd, r:HM.cpShell, dmg:HM.cpDmg, fall:HM.cpFall, rec:HM.cpRec, ...o};
+function hmCarpet(e, o){ // 大砲 ①：爆撃1回分（o：{wind, n, len, side, wide, R, gap, spd, shell, dmg, fall, rec}）。大砲1門に4つの魔法陣（だんだん溜まる）→ 手前から奥へ順に、1つの魔法陣から真ん中＋左右の3発ずつ着弾。撃つ間はまわりを速く回る
+  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmCnBusy(e)) return null; o = {wind:HM.cpWind, n:HM.cpN, len:HM.cpLen, side:HM.cpSide, wide:HM.cpWide, R:HM.cpR, gap:HM.cpGap, spd:HM.cpSpd, r:HM.cpShell, dmg:HM.cpDmg, fall:HM.cpFall, rec:HM.cpRec, ...o};
   const c = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), d = c.clone().sub(ST.bp).setY(0); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize(); const l = new THREE.Vector3(-d.z, 0, d.x), C = e.mdl.cannons; e.g.updateMatrixWorld(true);
   const pts = [...Array(o.n)].map((_, i) => c.clone().addScaledVector(d, -o.len / 2 + o.len * i / Math.max(1, o.n - 1)).addScaledVector(l, (i % 2 ? 1 : -1) * o.side)); // 手前（ボス側）から奥へ、左右にジグザグ
-  const who = pts.map(p => C.indexOf(hmNear(C, p))), gc = pts.map(p => { const f = hmCircle(o.R, '#ff5a3a', true); f.m.position.set(p.x, ST_C[1] + 0.03, p.z); return f; });
+  const who = pts.map(p => C.indexOf(hmNear(C, p))), gc = []; // 床の予告（警戒の魔法陣）は出さない（2026-12-17 ユーザー指示）
   const cnt = [0, 0], sky = pts.map((p, i) => { const k = cnt[who[i]]++; const f = hmCircle(0.32, '#ffb060'); f.slot = [[0.5, 0.5], [0.5, -0.5], [-0.5, 0.5], [-0.5, -0.5]][k % 4]; return f; }); // 大砲の前に4つずつ（2×2）
-  const x = {k:'hcarpet', t:0, n:0, o, parts:C, fn:hmCarpetTick, pts, who, gc, sky, end:() => { for (const f of [...gc, ...sky]) if (f && ST.fx.includes(f)) stFxRm(f); }}; e.hm.acts.push(x); stSnd('merge'); return x; }
+  const x = {k:'hcarpet', t:0, n:0, o, parts:C, fn:hmCarpetTick, pts, who, gc, sky, l, end:() => { for (const f of [...gc, ...sky]) if (f && ST.fx.includes(f)) stFxRm(f); }}; e.hm.acts.push(x); stSnd('merge'); return x; }
 function hmCarpetTick(e, x, dt){
   const o = x.o, C = e.mdl.cannons, k = Math.min(1, x.t / o.wind), mid = x.pts[Math.floor(x.pts.length / 2)];
   for (let i = 0; i < C.length; i++) hmAim(C[i], x.n < x.pts.length ? x.pts[x.who.indexOf(i, x.n) >= 0 ? x.who.indexOf(i, x.n) : x.who.indexOf(i)] || mid : mid, dt * 1.5);
   x.sky.forEach((f, i) => { if (!f) return; const p = C[x.who[i]], at = p.muzzle.getWorldPosition(new THREE.Vector3()), q = p.muzzle.getWorldQuaternion(new THREE.Quaternion());
     f.m.position.copy(at).add(new THREE.Vector3(0.6, f.slot[0], f.slot[1]).applyQuaternion(q)); f.m.lookAt(x.pts[i]); f.fill(k); });
-  for (const f of x.gc) if (f) f.fill(k * k); hmGlow(C, C.map(() => x.n < x.pts.length ? k : 0));
+  hmGlow(C, C.map(() => x.n < x.pts.length ? k : 0));
   while (x.n < x.pts.length && x.t >= o.wind + x.n * o.gap) { const i = x.n++, f = x.sky[i], p = C[x.who[i]], at = f.m.position.clone(); stFxRm(f); x.sky[i] = null;
-    hmShell(at, x.pts[i].clone(), o, x.gc[i]); x.gc[i] = null; p.kick.position.x = -0.3; hmFlash(at, 0.4, '#ffb060'); stSnd('heavy'); } // 「ドン」
+    const once = {}; for (const s of [0, -1, 1]) hmShell(at, x.pts[i].clone().addScaledVector(x.l, s * o.wide), {...o, once}); p.kick.position.x = -0.3; hmFlash(at, 0.4, '#ffb060'); stSnd('heavy'); } // 「ドン」：真ん中と左右に1発ずつ（同じ列の3発で当たるのは1回だけ）
   return x.t >= o.wind + (x.pts.length - 1) * o.gap + o.rec; }
 function hmBigShell(e, o){ // 大砲 ②：大型弾1回分（o：{wind, lock, off, spd, shell, R, dmg, fall, kick, rec}）。長い溜め → 左右の大砲から1発ずつ、プレイヤーの左右 off m へ。遅い・範囲が広い
   e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmCnBusy(e)) return null; o = {wind:HM.bgWind, lock:HM.bgLock, off:HM.bgOff, spd:HM.bgSpd, r:HM.bgShell, R:HM.bgR, dmg:HM.bgDmg, fall:HM.bgFall, kick:HM.bgKick, rec:HM.bgRec, once:{}, ...o};
@@ -8520,14 +8521,15 @@ function hmWaveRing(at, o){ // 波動：床に低い輪が広がる。輪が通�
     if (!hit && !(o.once && o.once.hit) && !P.downUntil) { const d = Math.hypot(P.pos[0] - at.x, P.pos[2] - at.z), w = PR + 0.2; if (d >= r0 - w && d <= r + w && P.pos[1] - ST_C[1] < o.H) { hit = true; const hp = P.hp; stHurt(o.dmg, true, new THREE.Vector3(P.pos[0] - at.x, 0, P.pos[2] - at.z).normalize()); if (o.once && P.hp < hp) o.once.hit = 1; } }
     if (r >= o.wR) { F.done = 1; F.dur = F.t + 0.01; } }); }
 function hmWave(e, o){ // 大砲 ③：波動弾1回分（o：{wind, vol, gap, short, spd, shell, wR, wV, H, dmg, rec}）。左右の大砲から同時に1発ずつ × vol 連発。プレイヤーの short m 手前に落ちて輪が広がる
-  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmCnBusy(e)) return null; o = {wind:HM.wvWind, vol:HM.wvVol, gap:HM.wvGap, short:HM.wvShort, spd:HM.wvSpd, r:HM.wvShell, wR:HM.wvR, wV:HM.wvV, H:HM.wvH, dmg:HM.wvDmg, rec:HM.wvRec, ...o};
+  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmCnBusy(e)) return null; o = {wind:HM.wvWind, vol:HM.wvVol, gap:HM.wvGap, short:HM.wvShort, lat:HM.wvLat, spd:HM.wvSpd, r:HM.wvShell, wR:HM.wvR, wV:HM.wvV, H:HM.wvH, dmg:HM.wvDmg, rec:HM.wvRec, ...o};
   const x = {k:'hwave', t:0, n:0, o, parts:e.mdl.cannons, fn:hmWaveTick}; e.hm.acts.push(x); stSnd('merge'); return x; }
 function hmWaveTick(e, x, dt){
   const o = x.o, C = e.mdl.cannons, fireAt = i => o.wind + i * o.gap, c = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), d = c.clone().sub(ST.bp).setY(0); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize();
   const tg = c.clone().addScaledVector(d, -o.short); for (const p of C) hmAim(p, tg, dt * 2);
   const nx = x.n < o.vol ? fireAt(x.n) : 0; hmGlow(C, C.map(() => x.n < o.vol ? Math.max(0, 1 - (nx - x.t) / (x.n ? o.gap : o.wind)) : 0));
   while (x.n < o.vol && x.t >= fireAt(x.n)) { x.n++; const once = {}, l = new THREE.Vector3(-d.z, 0, d.x); e.g.updateMatrixWorld(true); // 左右同時に「ポン」。同じ連発の2つの輪で当たるのは1回だけ
-    C.forEach((p, i) => { const at = p.muzzle.getWorldPosition(new THREE.Vector3()), to = tg.clone().addScaledVector(l, (i ? -1 : 1) * 0.5); hmShell(at, to, {...o, once, land:q => hmWaveRing(q, {...o, once})}); p.kick.position.x = -0.35; hmFlash(at, 0.5, '#7fe8ff'); }); stSnd('heavy'); }
+    const w = o.lat[Math.min(x.n - 1, o.lat.length - 1)], A = [tg.clone().addScaledVector(l, w), tg.clone().addScaledVector(l, -w)], sw = hmNear(C, A[0]) !== C[0]; // 左右の大砲はそれぞれ近いほうへ（弾が交差しない）
+    C.forEach((p, i) => { const at = p.muzzle.getWorldPosition(new THREE.Vector3()), to = A[sw ? 1 - i : i]; hmIn(to); hmShell(at, to, {...o, once, land:q => hmWaveRing(q, {...o, once})}); p.kick.position.x = -0.35; hmFlash(at, 0.5, '#7fe8ff'); }); stSnd('heavy'); }
   return x.t >= fireAt(o.vol - 1) + o.rec; }
 const HM_DO = {hgun:e => hmGuns(e), hcross:e => hmCross(e), hcarpet:e => hmCarpet(e), hbig:e => hmBigShell(e), hwave:e => hmWave(e)};
 function hmStop(e){ if (e && e.hm) { for (const x of e.hm.acts) if (x.end) x.end(); e.hm.acts.length = 0; e.hm.pend = 0; if (e.hm.mv.mode === 'rush') e.hm.mv = {mode:'orbit', t:0}; } }
