@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 23:52 · 2825944</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 23:53 · 9cbedec</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    '巨大メカ：踏みつけの赤い印は、決まった（濃い赤になった）あとは絶対に動かないように。決まったらメカも寄るのと向きを変えるのをやめ、足はその印にそのまま下りる',
     '巨大メカ：踏みつけの出る割合と8秒の間は元に戻し、代わりに歩と歩のあいだを長くした（着地したら足を下ろしたまま少し止まる。着地から次の着地まで約2.35秒→約3.5秒）。1回の踏みつけは2〜3歩のまま',
     '巨大メカ：踏みつけを減らした。出る割合は半分（その分ブレード攻撃が増える）、1回の踏みつけは4歩→2〜3歩、歩と歩のあいだに約0.4秒の立て直す間、終わってから8秒は次の踏みつけをしない',
     '巨大メカ：踏みつけは走る先を読むように。走っている時は、印が決まってから着地まで（約0.9秒）に進む先に印が出るので、まっすぐ走り続けると踏まれる。印が決まったら向きを変える・止まる・横へよけるとかわせる（立ち止まっている時は今までどおり足元）',
@@ -9650,13 +9651,13 @@ function mcStomp(e, x, dt){ const c = e.mc, o = MC, b = ST.bp;
   const me = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), {dir} = stToMe(e);
   if (s.lp && dt > 0) { const v = new THREE.Vector3((me.x - s.lp.x) / dt, 0, (me.z - s.lp.z) / dt); if (v.length() < 30) s.pv = (s.pv || v.clone()).lerp(v, Math.min(1, dt * 10)); } s.lp = me.clone(); // 自分の動き（なめらかにした速さ）
   if (s.ph === 'up' || s.ph === 'trk') { const lead = (s.pv || new THREE.Vector3()).clone().multiplyScalar(o.stLock + o.stDown); if (lead.length() > o.stLead) lead.setLength(o.stLead); s.aim = me.clone().add(lead); mcIn(s.aim, 3); } // ねらう所＝走る先を読む（決まってから着地までの分だけ先。2026-12-17 作者の選択「走る先を読んで踏む」）。止まっていれば足元。体はここへ寄る
-  s.tg = mcFitG(e, k, s.aim); if (s.ph !== 'rec') { if (!s.mk) s.mk = hmMark(o.stR); s.mk.m.position.set(s.tg.x, ST_C[1] + 0.04, s.tg.z); } // 足が実際に下りる所（脚が届かない時は届く所）に印
-  const h = mcHome(e, k, 0), want = new THREE.Vector3(s.aim.x - h.x, 0, s.aim.z - h.z), dd = want.length(), vmax = s.ph === 'rec' ? 0.3 : o.stSpd; // 体：踏む脚の置き場所が印に来るように、走るより速く寄る
+  if (s.ph === 'up' || s.ph === 'trk' || !s.tg) s.tg = mcFitG(e, k, s.aim); /* 印が決まったら（lock から）着地点は一切動かさない（届かない時は決まった時の届く所） */ if (s.ph !== 'rec') { if (!s.mk) s.mk = hmMark(o.stR); s.mk.m.position.set(s.tg.x, ST_C[1] + 0.04, s.tg.z); } // 足が実際に下りる所（脚が届かない時は届く所）に印
+  const h = mcHome(e, k, 0), want = new THREE.Vector3(s.aim.x - h.x, 0, s.aim.z - h.z), dd = want.length(), vmax = s.ph === 'rec' ? 0.3 : s.ph === 'lock' || s.ph === 'down' ? 0 : o.stSpd; // 体：踏む脚の置き場所が印に来るように、走るより速く寄る
   c.drift = c.drift || new THREE.Vector3(); const dv = want.clone().setLength(Math.min(vmax, dd * 3)).sub(c.drift), am = o.stAcc * dt; if (dv.length() > am) dv.setLength(am); c.drift.add(dv); b.x += c.drift.x * dt; b.z += c.drift.z * dt; mcIn(b);
-  stFace(e, dir, dt, o.stTurn); c.v = 0;
+  if (s.ph !== 'lock' && s.ph !== 'down') stFace(e, dir, dt, o.stTurn); c.v = 0; // 印が決まったら向きも変えない（脚の付け根が動いて着地点がずれないように）
   const top = new THREE.Vector3(s.tg.x, ST_C[1] + o.stH, s.tg.z);
   if (s.ph === 'up') { if (!s.from) s.from = L.p.clone(); L.p.lerpVectors(s.from, top, mcSm(s.t / o.stUp)); if (s.t >= o.stUp) { s.ph = 'trk'; s.t = 0; } }
-  else if (s.ph === 'trk') { L.p.lerp(top, Math.min(1, dt * 10)); if (s.t >= o.stTrk) { s.ph = 'lock'; s.t = 0; s.mk.m.children.forEach(q => q.material.color.set('#ff1a1a')); s.mk.upd = () => {}; s.mk.m.children[1].material.opacity = 0.42; s.mk.m.children[0].material.opacity = 1;  /* 位置が決まった：濃い赤で点滅が止まる */ } }
+  else if (s.ph === 'trk') { L.p.lerp(top, Math.min(1, dt * 10)); if (s.t >= o.stTrk) { s.ph = 'lock'; s.t = 0; if (c.drift) c.drift.set(0, 0, 0); /* 印が決まったら体は寄らない（止まる） */ s.mk.m.children.forEach(q => q.material.color.set('#ff1a1a')); s.mk.upd = () => {}; s.mk.m.children[1].material.opacity = 0.42; s.mk.m.children[0].material.opacity = 1;  /* 位置が決まった：濃い赤で点滅が止まる */ } }
   else if (s.ph === 'lock') { L.p.lerp(top, Math.min(1, dt * 10)); if (s.t >= o.stLock) { s.ph = 'down'; s.t = 0; s.p0 = L.p.clone(); stSnd('swing'); } }
   else if (s.ph === 'down') { const u = Math.min(1, s.t / o.stDown), q = u * u * u, w = Math.min(1, u * 3); L.p.set(s.p0.x + (s.tg.x - s.p0.x) * w, s.p0.y + (ST_C[1] - s.p0.y) * q, s.p0.z + (s.tg.z - s.p0.z) * w); // だんだん速く落ちる
     if (u >= 1) { L.p.y = ST_C[1]; stFxRm(s.mk); s.mk = null; const at = new THREE.Vector3(L.p.x, ST_C[1], L.p.z); c.stAt = at.clone(); c.stMk = s.tg.clone(); mcLand(e, k, at, true); hmWaveRing(at, o.stWave);
