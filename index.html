@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 00:35 · a28e3b3</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 00:48 · 2b99b1a</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-18a', d:'12月18日', items:[
+    '断罪の騎士グラディオン：ハイパービームの薙ぎ払いが速くなった（180°を1.2秒→0.7秒・往復とも）',
     '断罪の騎士グラディオン：お供の横の薙ぎ払いが分かりやすくなった（溜め1.2秒の間に上と下の三角が玉のまわりを2回ぐるぐる回ってから撃つ。予告線は後半0.6秒）',
     '断罪の騎士グラディオン：攻撃力を全部2倍に（突進斬り60・振り下ろし70・ハイパービーム80・お供のレーザー24・エネルギー弾20・横の薙ぎ払い40）',
     '断罪の騎士グラディオン：戦いの始めからお供（召喚物）が2体いる／突進斬りの剣がもっと長く伸びる（2.6倍・届く所も伸びた）／振り下ろしの振りかぶりが早くなった（溜め0.6秒）／ハイパービームは剣を腰に下ろして右手から撃ち、撃ち始めは一気に太く伸びて画面が揺れる',
@@ -9916,7 +9917,7 @@ const GD = {
   smSlot:[110, -110, 180], smSwing:25, smRad:[2.6, 3.3], smY:[2.4, 3.4], smDrift:0.25, // 持ち場：騎士の向きから何度の所か・そこから左右にゆっくり揺れる幅（度）・騎士からの距離（この間でゆっくり変わる）・高さ（床から）・持ち場が動く速さ
   smK:3.0, smC:2.4, smAcc:9, smMaxV:6.5, smSep:1.4, smSepK:8, smBob:0.22, smBobF:1.1, smSpin:0.8, smGrowT:0.5, // ふんわり追う：ばねの強さ・ブレーキ・加速の上限・速さの上限・召喚物どうしの間・離れる強さ・上下の揺れ（m）と速さ・三角の回る速さ・出てくる時に大きくなる秒数
   // ハイパービーム（作者指定：20秒ごと）
-  hbEvery:20, hbWind:1.5, hbLock:0.3, hbSheath:0.7, hbR:0.45, hbLen:25, hbFrom:1.8, hbBurst:0.15, hbBurstK:1.5, hbShake:0.03, hbArc:180, hbT:1.2, hbPause:0.4, hbLowY:0.45, hbHighY:2.45, hbDmg:80, hbRet:0.4, hbRec:0.9, // 何秒ごと・溜め・真ん中の向きが決まるのは何秒前か・腰に下ろした剣の刃の倍率（2026-12-18 作者指定：剣を腰へやって少し縮め、右手から撃つ）・ビームの太さ（半径 m）・長さ・騎士の前の何mから（手のひらからここまではつなぎの光）・撃ち始めに先が伸びきるまでの秒数（作者指定「最初はすごい勢いよく」）・その時の太さの倍率・画面の揺れ・薙ぐ角度（度）・1回の薙ぎの秒数・端で止まる秒数・低いビームの真ん中の高さ（床から。上の端 0.9m＝ジャンプで越える）・高いビーム（下の端 2.0m＝立っている頭 1.8m の上、ジャンプすると当たる）・ダメージ（1回）・刃が戻る秒数・あとの隙
+  hbEvery:20, hbWind:1.5, hbLock:0.3, hbSheath:0.7, hbR:0.45, hbLen:25, hbFrom:1.8, hbBurst:0.15, hbBurstK:1.5, hbShake:0.03, hbArc:180, hbT:0.7, hbPause:0.4, hbLowY:0.45, hbHighY:2.45, hbDmg:80, hbRet:0.4, hbRec:0.9, // 何秒ごと・溜め・真ん中の向きが決まるのは何秒前か・腰に下ろした剣の刃の倍率（2026-12-18 作者指定：剣を腰へやって少し縮め、右手から撃つ）・ビームの太さ（半径 m）・長さ・騎士の前の何mから（手のひらからここまではつなぎの光）・撃ち始めに先が伸びきるまでの秒数（作者指定「最初はすごい勢いよく」）・その時の太さの倍率・画面の揺れ・薙ぐ角度（度）・1回の薙ぎの秒数・端で止まる秒数・低いビームの真ん中の高さ（床から。上の端 0.9m＝ジャンプで越える）・高いビーム（下の端 2.0m＝立っている頭 1.8m の上、ジャンプすると当たる）・ダメージ（1回）・刃が戻る秒数・あとの隙
   // 召喚物の攻撃（作者指定の3種類）
   saGap:[2, 4], saFirst:1.5, saApart:0.8,                                     // 1体ごとの間（秒・この間でランダム。作者指定 4〜6→2〜4）・出てきてから最初の攻撃まで（持ち場ごとに saApart×1.5 ずつ遅らせる）・ほかの召喚物と撃ち始めをずらす秒数
   lzWarn:0.6, lzLock:0.2, lzGap:0.35, lzShow:0.15, lzR:0.12, lzDmg:24,      // ① レーザー2連射：予告線の秒数・最後に向きが止まる秒数・撃ってから次の予告まで・光っている秒数・太さ（当たりの半径）・ダメージ（1発）
