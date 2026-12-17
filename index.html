@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 16:42 · ad1bfbb</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 16:49 · 600e5f7</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4370,6 +4370,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    'ストーリー第6章「HAMMO-1」を追加（お試し中）：魔法陣で浮かぶ飛行メカ。ステージは空の開けた広場で、まわりは近づくと光る見えないバリア。攻撃（翼の2連装砲・機首下の大砲の爆発弾）は部品だけで、出し方はこれから組む',
     'ワイバーン：体力200で新しい特殊行動（風圧の突き落とし）。中央の上で羽ばたいて、外へ強い風。何もない所では必ず崖から落ちるので、氷の柱の前（中央側）に行き、氷を足場にして耐える',
     'ワイバーン：遠くにいると、走って一気に詰め寄ってから尻尾払い（ためは0.5秒）',
     'ワイバーン：空から降りてくる時は飛びつく姿勢に（翼を振り上げ、爪を前へ。降りる直前に羽ばたいてブレーキ）',
@@ -6143,6 +6144,7 @@ window.bulletTutorial = {start:btStart, stop:btStop, get on(){ return BT.on; }, 
 let stTick = () => {}, stStats = () => {}, stEval = null, stBooted = false;
 const stHooks = (t, s) => { stTick = t; stStats = s; };
 window.storyMode = {on:false, start(){ stBoot(); window.storyMode.start(); }, stop(){}};
+window.hammo = {fight(){ if (!window.THREE) return; stBoot(); return window.hammo.fight(); }}; // HAMMO-1 の攻撃の部品を試す入口（中身は story.js が入れる：hammo.guns()・hammo.cannon()）
 for (const id of ['mstory', 'gostory']) { const b = document.getElementById(id); if (b) b.onclick = () => { if (!window.THREE) return; stBoot(); window.storyMode.start(); }; }
 { // テスト・録画の道具（qa/）が足す window.__ev から、ストーリーの中の名前（ST・stAct など）も見えるように。使われた時にストーリーを動かす
   let f = null; Object.defineProperty(window, '__ev', {configurable:true, get(){ return f && (s => { stBoot(); return stEval(s); }); }, set(v){ f = v; }});
@@ -6645,6 +6647,62 @@ function stWyvern(o){o=o||{};const L=ST_WY,g=new THREE.Group();
  g.userData.mats=[mb];g.userData.edge=mi;g.userData.hit=hit;
  if(o.ghost){const gm=new THREE.MeshBasicMaterial({color:L.ghost,transparent:true,opacity:0.5,depthWrite:false,side:THREE.DoubleSide});g.traverse(m=>{if(m.isMesh&&m.material!==eyeM)m.material=gm;});g.userData.mats=[gm];}
  return {g,body,neck,head,jaw,tail,wingR:wings.R,wingL:wings.L,legR:legs.R.th,legL:legs.L.th,shinR:legs.R.sh,shinL:legs.L.sh,footR:legs.R.ft,footL:legs.L.ft,eye:eyeM,hit};}
+
+/* ---------- HAMMO-1（飛行メカ・2026-12-17。見た目は qa/hammo/new_hammo_v10.png）前が +x、g の原点はお腹のすぐ下 ----------
+   動かす所：rotors（上の魔法陣2つ・回す）・guns（翼の先の砲ポッド2つ。aim を回すと砲が向き、kick を -x へずらすと反動。muzzle は砲口4つ [右上, 左上, 右下, 左下]）
+   cannons（機首の下の大砲2門。aim・kick・muzzle・glow＝溜めで光る砲口） */
+const ST_HM_C = {metal:'#5e6672', dark:'#363b47', gold:'#c9a24a', glow:'#4ad8ff', red:'#ff4a5a', fire:'#ff7a3a'};
+const ST_HM_BODY_Y = 1.2; // 胴の中心の高さ（g の原点から）
+function stHmP(c, em, sh){ return new THREE.MeshPhongMaterial({color:c, emissive:em || '#000', flatShading:true, shininess:sh || 0, specular:sh ? '#ffffff' : '#000'}); }
+function stHmB(c, op){ return new THREE.MeshBasicMaterial({color:c, transparent:op < 1, opacity:op || 1, depthWrite:!(op < 1), side:THREE.DoubleSide}); }
+function stHmAdd(p, geo, m, x, y, z, sx, sy, sz, rx, ry, rz){ const me = new THREE.Mesh(geo, m); me.position.set(x || 0, y || 0, z || 0); me.scale.set(sx || 1, sy || 1, sz || 1); me.rotation.set(rx || 0, ry || 0, rz || 0); p.add(me); return me; }
+const stHmBox = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function stHmLift(R){ // 揚力の魔法陣（水平・回る）：外の輪・内の輪・六芒星・目盛り
+  const g = new THREE.Group(), m = stHmB(ST_HM_C.glow, 0.85), m2 = stHmB('#b06bff', 0.7);
+  const ring = (r, w, mm) => { const x = new THREE.Mesh(new THREE.RingGeometry(r - w, r, 40), mm); x.rotation.x = -Math.PI / 2; g.add(x); };
+  ring(R, 0.08, m); ring(R * 0.82, 0.05, m); ring(R * 0.35, 0.05, m2);
+  for (let i = 0; i < 2; i++) { const s = new THREE.Shape(), a0 = i * Math.PI / 3; for (let k = 0; k <= 3; k++) { const a = a0 + k * Math.PI * 2 / 3, p = [Math.cos(a) * R * 0.8, Math.sin(a) * R * 0.8]; k ? s.lineTo(...p) : s.moveTo(...p); }
+    const pts = s.getPoints(); for (let k = 0; k < 3; k++) { const p0 = pts[k], p1 = pts[k + 1], d = Math.hypot(p1.x - p0.x, p1.y - p0.y), b = new THREE.Mesh(new THREE.PlaneGeometry(d, 0.05), m2); b.rotation.x = -Math.PI / 2; b.position.set((p0.x + p1.x) / 2, 0.01, -(p0.y + p1.y) / 2); b.rotation.z = Math.atan2(p1.y - p0.y, p1.x - p0.x); g.add(b); } }
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, t = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.14), m); t.rotation.x = -Math.PI / 2; t.rotation.z = -a; t.position.set(Math.cos(a) * R * 0.91, 0, Math.sin(a) * R * 0.91); g.add(t); }
+  return g;
+}
+function stHammo(){
+  const g = new THREE.Group(), M = stHmP(ST_HM_C.metal), D = stHmP(ST_HM_C.dark), G = stHmP(ST_HM_C.gold, '#2a1e00', 20), red = stHmB(ST_HM_C.red, 1), glass = stHmP('#3a3d4a', '#120c10', 60);
+  const body = new THREE.Group(); body.position.y = ST_HM_BODY_Y; g.add(body); const hull = []; // hull：弾が当たる部品
+  const prof = (pts, d, m, z) => { const sh = new THREE.Shape(); pts.forEach(([x, y], k) => k ? sh.lineTo(x, y) : sh.moveTo(x, y)); const geo = new THREE.ExtrudeGeometry(sh, {depth:d, bevelEnabled:false}); geo.translate(0, 0, -d / 2 + (z || 0)); const me = stHmAdd(body, geo, m); hull.push(me); return me; }; // 横から見た形を押し出す
+  prof([[-1.7, -0.8], [0.6, -0.8], [0.6, 0.55], [0.25, 0.95], [-1.5, 0.95], [-1.7, 0.7]], 1.8, M); // 後ろの大きい段（胴）
+  prof([[-1.55, 0.95], [0.2, 0.95], [-0.05, 1.15], [-1.4, 1.15]], 1.3, D); // 背中の段
+  prof([[0.55, -0.72], [1.85, -0.5], [2.2, -0.05], [2.05, 0.42], [0.55, 0.55]], 1.4, D); // 前の段（ひとまわり小さい）
+  prof([[1.8, -0.42], [2.5, -0.2], [2.6, 0.05], [2.15, 0.05], [2.05, -0.1]], 0.9, M); // いちばん前の小さな段（あご）
+  stHmAdd(body, stHmBox(0.05, 0.4, 1.0), glass, 2.12, 0.22, 0, 1, 1, 1, 0, 0, -0.35); // 操縦席の窓
+  [1, -1].forEach(z => stHmAdd(body, stHmBox(1.2, 0.08, 0.04), G, 1.2, 0.1, 0.71 * z)); // 段の境目の金の線
+  hull.push(stHmAdd(body, stHmBox(1.6, 0.35, 1.1), D, -0.6, 1.3, 0)); // 上の台
+  const rotors = []; // ローターの代わりに、宙に浮かせる魔法陣（ここから揚力を得て飛ぶ）
+  [1, -1].forEach(s => { const r = new THREE.Group(); r.position.set(-0.3, 1.45, 1.25 * s); body.add(r); stHmAdd(r, new THREE.CylinderGeometry(0.12, 0.16, 0.45, 6), D, 0, -0.2, -0.5 * s, 1, 1, 1, 0.7 * s, 0, 0);
+    const c = stHmLift(2.0); r.add(c); r.userData.circle = c; rotors.push(r); });
+  const gunM = stHmP('#3a3f4a', '#000', 20), guns = [];
+  [1, -1].forEach(s => { hull.push(stHmAdd(body, stHmBox(1.4, 0.18, 2.6), D, -0.1, 0.55, 1.85 * s)); stHmAdd(body, stHmBox(0.08, 0.2, 2.62), G, 0.62, 0.55, 1.85 * s); // 胴の上から横へ伸びる板の翼
+    stHmAdd(body, stHmBox(0.3, 0.35, 0.35), D, 0, 0.3, 2.6 * s); // 翼と砲ポッドをつなぐ台（動かない）
+    const aim = new THREE.Group(); aim.position.set(0, -0.2, 2.6 * s); body.add(aim); const kick = new THREE.Group(); aim.add(kick); // aim：向き（砲を下・プレイヤーへ）・kick：撃った時の反動
+    hull.push(stHmAdd(kick, stHmBox(1.3, 0.9, 0.6), gunM, 0, 0, 0)); stHmAdd(kick, stHmBox(0.1, 0.94, 0.64), G, 0.62, 0, 0);
+    const muzzle = [];
+    for (let i = 0; i < 2; i++) { const gy = i ? -0.2 : 0.2; stHmAdd(kick, new THREE.CylinderGeometry(0.08, 0.08, 0.6, 6), gunM, 0.95, gy, 0, 1, 1, 1, 0, 0, -Math.PI / 2); stHmAdd(kick, new THREE.TorusGeometry(0.09, 0.03, 4, 8), red, 1.26, gy, 0, 1, 1, 1, 0, Math.PI / 2, 0);
+      const mz = new THREE.Object3D(); mz.position.set(1.3, gy, 0); kick.add(mz); muzzle.push(mz); } // 前に砲口2つ（縦に2連）
+    guns.push({aim, kick, muzzle, side:s}); });
+  const cannons = [];
+  [1, -1].forEach(s => { const c = new THREE.Group(); c.position.set(0.3, -0.95, 0.5 * s); c.scale.setScalar(0.62); body.add(c); hull.push(stHmAdd(c, stHmBox(1.4, 0.6, 0.6), D)); // 下に巨大な魔法砲2門（台は動かない）
+    const aim = new THREE.Group(); aim.position.set(0.3, 0, 0); c.add(aim); const kick = new THREE.Group(); aim.add(kick);
+    hull.push(stHmAdd(kick, new THREE.CylinderGeometry(0.26, 0.3, 2.6, 8), M, 1.3, 0, 0, 1, 1, 1, 0, 0, -Math.PI / 2));
+    for (let i = 0; i < 3; i++) stHmAdd(kick, new THREE.TorusGeometry(0.33, 0.05, 4, 10), G, 0.5 + i * 0.6, 0, 0, 1, 1, 1, 0, Math.PI / 2, 0);
+    const mm = stHmB(ST_HM_C.fire, 1); stHmAdd(kick, new THREE.CylinderGeometry(0.22, 0.22, 0.05, 10), mm, 2.62, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2); // 先にオレンジの砲口
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8), new THREE.MeshBasicMaterial({color:'#ffb060', transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending})); glow.position.set(2.7, 0, 0); kick.add(glow); // 溜めの光
+    const muzzle = new THREE.Object3D(); muzzle.position.set(2.75, 0, 0); kick.add(muzzle);
+    cannons.push({aim, kick, muzzle, glow, mm, side:s}); });
+  stHmAdd(body, stHmBox(1.2, 0.3, 0.3), D, -2.2, 0.1, 0); stHmAdd(body, stHmBox(0.4, 0.8, 0.08), M, -2.7, 0.4, 0); // しっぽ
+  for (const h of hull) h.geometry.computeBoundingBox();
+  g.userData.mats = [M]; g.userData.edge = red;
+  return {g, body, rotors, guns, cannons, hull, eye:glass};
+}
 /* ---------- ストーリーモード（1人用・src/story.js） ----------
    入口：storyMode.start()（Tab の「ストーリー」・タイトル画面のボタン）。終わる：storyMode.stop()
    流れ：ハブ（章を選ぶ・ショップ）→ 会話 → ボス戦 → 報酬（お金＋カードの強制追加）→ ハブ。倒したボスは何度でも周回できる（お金がたまる）
@@ -6670,7 +6728,9 @@ const ST_BOSS = { // hp：本当の体力・sz：大きさ（当たり判定）�
   ifrit:{n:'炎の魔人 イフリート', hp:700 /* 800→700：2026-12-17 ユーザー指示 */, sz:1, gold:[360, 120], cards:[2, 1], drop:{C:45, R:38, E:14, L:3}, dmg:1, col:'#ff8a3a', model:'ifrit', // 2026-12-14 ユーザー指定：遠距離型（離れて揺れる炎、近づかれたら火炎放射で追い返す）・動く速さはプレイヤーと同じ（spd は使わず S.move）・攻撃は全部インフェルノ（IF）
     mv:{spd:5, strafe:3, near:9, far:14, tooFar:99}},
   wyvern:{n:'氷晶竜 ワイバーン', hp:1000, sz:1.9, gold:[420, 140], cards:[2, 1], drop:{C:40, R:40, E:16, L:4}, dmg:1, col:'#8fe6ff', model:'wyvern', /* 体力1000：2026-12-15 ユーザー指示 */ // 2026-12-15 ユーザーの手書き仕様書：氷の玉で凍結・突進で吹っ飛び・崖の上の高台（落ちたら即死）。数値は WY
-    mv:{spd:4.5, strafe:2.6, near:8, far:14, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
+    mv:{spd:4.5, strafe:2.6, near:8, far:14, tooFar:99}},
+  hammo:{n:'飛行機兵 HAMMO-1', hp:800, sz:1.3, gold:[480, 160], cards:[2, 1], drop:{C:38, R:40, E:18, L:4}, dmg:1, col:'#ffb347', model:'hammo', // 2026-12-17 ユーザー指定：空中（高さ4.5m）を飛び回る飛行メカ。攻撃は部品（HM）だけで、パターンは作者が組む
+    mv:{spd:3.5, strafe:2.4, near:9, far:15, tooFar:99}}}; // 動き：速さの上限・横へ回りこむ速さ・これより近いと下がる・これより遠いと寄る（この間の距離を保つ）・これより離れたら特殊行動（farAct の攻撃）
 const SH = {cd:[1.3, 0.85], // 次の攻撃までの間 [通常, 怒り]（ふだんの動きの速さ・保つ距離は ST_BOSS の mv）
   ryWind:[0.9, 0.75], ryT:0.25, ryGo:3, ryGoCast:6, ryDmg:20,           // A 両手斬り（溜め・回る時間・回りながら進む距離・詠唱中の距離・回転の刃・最後の交差斬り）
   nnWind:[0.85, 0.7], nnTrack:0.3, nnT:0.24, nnStep:2.2, nnBias:0, nnDmg:22,                                   // B 斜め斬り（振りかぶり・そのうち向きを追う割合（あとは固定）・振り下ろす時間・踏み込む距離・ダメージ）。怒ると2回
@@ -6747,7 +6807,12 @@ const ST_CH = [
     ['師匠', 'ワイバーンだ。氷に当たると体が凍って、動きも詠唱も半分になるぞ。'],
     ['師匠', '氷の柱は盾になる。ただし玉を1回防ぐと割れる。'],
     ['師匠', '口から白い息を吐いて低く構えたら、突っこんでくる。縁に立つな。落ちたら終わりだ。']],
-   post:[['', '竜は氷の粒になって風に散った。崖の向こうに、朝の光が差している。（ストーリーはここまで。続きは今後追加）']]}];
+   post:[['', '竜は氷の粒になって風に散った。崖の向こうに、朝の光が差している。']]},
+  {boss:'hammo', t:'第6章　鋼の空', pre:[
+    ['', '崖を越えた先の草原。見えない壁に囲まれた広場の上を、魔法陣で浮かぶ鉄の機械がゆっくりと旋回している。'],
+    ['師匠', 'HAMMO-1……軍団の飛行兵器だ。翼の砲は魔法の弾をばらまく。横へ動き続けろ。'],
+    ['師匠', '機首の下の大砲が光ったら爆発弾だ。床の赤い輪から離れろ。']],
+   post:[['', '鉄の機械は煙を吹いて草原に落ちた。（ストーリーはここまで。続きは今後追加）']]}];
 /* ============================================================ */
 
 const ST_C = [22, 1, -80], ST_W = 22;                     // 闘技場の中心（床の高さ1）と半分の広さ
@@ -6893,11 +6958,12 @@ function stMeshT(m, o, d, len, pad){ // 線分（o から d へ len）がメッ�
 function stBossMake(kind){
   if (ST.bosses[kind]) return ST.bosses[kind];
   const e = makeEnemy('target', '#888888'); scene.remove(e.g); // 人型の代わりにボスの見た目を使う（src/storymodel.js）
-  const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : ST_BOSS[kind].model === 'hourglass' ? stHourglass() : ST_BOSS[kind].model === 'ifrit' ? stFireMage() : ST_BOSS[kind].model === 'wyvern' ? stWyvern() : stAssassin();
+  const mdl = ST_BOSS[kind].model === 'golem' ? stGolemBoss() : ST_BOSS[kind].model === 'hourglass' ? stHourglass() : ST_BOSS[kind].model === 'ifrit' ? stFireMage() : ST_BOSS[kind].model === 'wyvern' ? stWyvern() : ST_BOSS[kind].model === 'hammo' ? stHammo() : stAssassin();
   e.g = mdl.g; e.mdl = mdl; mdl.eye0 = mdl.eye.color.getHex(); e.g.add(e.stunRing); e.stunRing.position.y = 1.88 * ST_BOSS[kind].sz + 0.2; e.stunRing.scale.setScalar(ST_BOSS[kind].sz); scene.add(e.g);
   if (ST_BOSS[kind].model === 'golem') { e.dmgK = at => glDmgK(e, at); mdl.hamHome = {par:mdl.hammer.parent, p:mdl.hammer.position.clone(), q:mdl.hammer.quaternion.clone()}; // 背中が弱点（ほかは50%カット）・投げたハンマーを戻す所
     const br = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), mdl.g.userData.mats[1]); br.position.set(-0.5, 0.5, 0); br.scale.set(0.8, 1.1, 1.25); mdl.chest.add(br); mdl.backRock = br; br.geometry.computeBoundingBox(); e.extraT = (o, d, len, pad) => stMeshT(br, o, d, len, pad); } // 背中の大きな岩（弱点）
   if (ST_BOSS[kind].model === 'wyvern') wySetup(e);
+  if (ST_BOSS[kind].model === 'hammo') hmSetup(e);
   e.hb.classList.add('stboss'); e.on = false; e.g.visible = false; e.stKind = kind; e.sz = ST_BOSS[kind].sz; e.btMove = () => {}; // 動きは stTick で決める
   ST.bosses[kind] = e; return e;
 }
@@ -7984,9 +8050,10 @@ function wyBuild(){
   for (const [y, o] of [[12, 0.16], [17, 0.25], [23, 0.4]]) add(new THREE.CircleGeometry(190, 40), B('#a9c8e8', o), 0, cy - y, 0).rotation.x = -Math.PI / 2; // もや（即死の面＝8m下より下）
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + 0.22, d = 48 + (i * 37 % 30), h = 26 + (i * 23 % 22); add(new THREE.ConeGeometry(6 + i % 4 * 1.6, h, 5), L(i % 2 ? '#4d6685' : '#5f7c9e'), Math.cos(a) * d, cy - 34 + h / 2, Math.sin(a) * d).rotation.y = i; } // まわりの岩山
 }
-function stArena(cliff){ // 闘技場を切りかえる（cliff：崖の上の高台）
-  if (cliff) wyBuild(); ST.cliff = cliff; wyIceClear(); boxes.length = 0; boxes.push(...(cliff ? wyBoxes : stBoxes)); gridBuild(); stGroup.visible = !cliff; wyGroup.visible = cliff;
-  if (cliff) { if (!ST.bg0) ST.bg0 = scene.background; scene.background = WY_SKY; } else if (ST.bg0) { scene.background = ST.bg0; ST.bg0 = null; } }
+function stArena(cliff){ // 闘技場を切りかえる（cliff：true＝崖の上の高台・'sky'＝HAMMO-1 の空の広場）
+  const sky = cliff === 'sky'; cliff = cliff === true; if (sky) hmBuild(); if (cliff) wyBuild(); ST.cliff = cliff; ST.sky = sky; wyIceClear(); boxes.length = 0; boxes.push(...stArenaBoxes()); gridBuild(); stGroup.visible = !cliff && !sky; wyGroup.visible = cliff; hmGroup.visible = sky;
+  if (cliff || sky) { if (!ST.bg0) ST.bg0 = scene.background; scene.background = sky ? HM_SKY : WY_SKY; } else if (ST.bg0) { scene.background = ST.bg0; ST.bg0 = null; } }
+const stArenaKind = boss => boss === 'wyvern' ? true : boss === 'hammo' ? 'sky' : false, stArenaBoxes = () => ST.sky ? hmBoxes : ST.cliff ? wyBoxes : stBoxes;
 
 /* 氷のブロック：プレイヤーも弾も通さない。氷の玉を1回防ぐか、突進が当たると割れる */
 const WY_OCT = new THREE.OctahedronGeometry(1, 0), WY_ICO = new THREE.IcosahedronGeometry(1, 0), WY_ICOE = new THREE.EdgesGeometry(WY_ICO), WY_EDGE = new THREE.LineBasicMaterial({color:'#ffffff'});
@@ -8244,24 +8311,137 @@ function wySpecial2(e, x, dt, t, dir){
   if (u >= 1) { b.y = C[1]; stSnd('big'); wyStep(0, 0); for (const q of ST.ice) if (q.keep) { q.keep = 0; q.born = Math.max(q.born, t - WY.iceLife + 4); } stFxRm(x.fx); wyEnd(e); } }
 function wyFell(){ if (!ST.cliff || P.downUntil || P.pos[1] > ST_C[1] - WY.kill) return; ST.fell = 1; P.hp = 0; P.downUntil = now() + 1.2; note('崖から落ちた…'); } // 床から8m下まで落ちたら即死
 
+/* ---------- 第6章 HAMMO-1（飛行メカ）：2026-12-17 ----------
+   ボスは空中（胴の高さ HM.flyH）をゆっくり飛び回って、プレイヤーの方を向くだけ。攻撃パターン（どれを・いつ・どの順で）は作者が組む（ユーザー指示）。
+   ここにあるのは攻撃の「部品」：hmGuns(e, o)＝翼の2連装砲（魔法の弾の連射）・hmCannon(e, o)＝機首下の大砲（溜め→爆発弾）。どちらも1回分を始めるだけで、終わると勝手に砲が元に戻る。
+   パターンは hmPattern(e, dt, t) の中に書く（毎フレーム呼ばれる。今は空）。hmBusy(e) で攻撃の最中か分かる。
+   コンソールから：storyMode.start() → hammo.fight() → hammo.guns() / hammo.cannon()（{n:20, gap:0.08} のように数値を上書きして試せる） */
+const HM = { // 数値はここで調整（仮の値）
+  W:20, wallH:40, barNear:7,                           // ステージ：正方形の半分の広さ（40m×40m）・バリアの高さ・バリアが見え始める距離（これより近いとうっすら見える）
+  flyH:4.5, edge:4, turn:1.6, bobA:0.25, bobF:1.3, spin:1.6, tilt:0.1, // 飛び方：胴の高さ（床から）・バリアから何m内側までしか飛ばないか・向きを変える速さ（ラジアン/秒）・上下のゆれ（m・速さ）・魔法陣が回る速さ・進む向きへの傾き
+  aimSpd:4, aimBack:2.5,                               // 砲が向く速さ・戻る速さ（ラジアン/秒）
+  // ① 翼の2連装砲（魔法の弾）：砲ポッドを下（プレイヤー）へ向けて、左右・上下の砲口から交互に連射。撃った時のプレイヤーの胸をねらう（先読みなし）ので、横へ動けばよけられる
+  gnWind:0.6, gnN:12, gnGap:0.14, gnSpd:24, gnDmg:6, gnR:0.2, gnKick:0.18, gnRec:0.5,   // 向けてから撃ち始めるまで・弾の数・間隔（秒）・弾の速さ（m/秒）・1発のダメージ・弾の大きさ（半径）・反動（m）・撃ち終わってから戻すまで
+  // ② 機首下の大砲（爆発弾）：大砲を下へ向けて溜め（砲口のオレンジが光る）→ 爆発弾。着弾すると範囲爆発。落ちる所に印
+  cnWind:1.2, cnLock:0.3, cnN:2, cnGap:0.6, cnSpd:18, cnShell:0.3, cnDmg:30, cnR:3.5, cnFall:0.5, cnKick:0.45, cnRec:0.8, cnMark:true // 溜め・撃つ何秒前にねらいが決まるか・弾の数（左右の大砲から交互）・間隔・弾の速さ・弾の大きさ・ダメージ（真ん中）・爆発の半径（m）・端でのダメージの減り（0.5＝半分）・反動・戻すまで・落ちる所の印を出すか
+};
+const HM_ATK_JP = {hgun:'翼の2連装砲（魔法の弾）', hcannon:'機首下の大砲（爆発弾）'}; // 練習で選ぶと、選んだ部品だけをくり返す（ボス戦の本番では、作者が hmPattern を組むまで攻撃しない）
+const HM_START = [ST_C[0], ST_C[1], ST_C[2] + 12], HM_SKY = new THREE.Color('#86b6e2');
+
+/* ステージ：空が全部開けた正方形の広場。崖はなく、外は草原。まわりは透明なバリア（近づいた時だけ光る六角形の壁が見える） */
+const hmGroup = new THREE.Group(); hmGroup.visible = false; scene.add(hmGroup); const hmBoxes = [];
+const HM_BAR_M = new THREE.ShaderMaterial({uniforms:{uP:{value:new THREE.Vector3()}, uT:{value:0}, uN:{value:HM.barNear}, uC:{value:new THREE.Color('#7fe8ff')}}, transparent:true, depthWrite:false, side:THREE.DoubleSide,
+  vertexShader:'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader:`uniform vec3 uP; uniform float uT; uniform float uN; uniform vec3 uC; varying vec3 vW;
+    void main(){ float f = 1.0 - smoothstep(uN * 0.3, uN, distance(vW, uP)); if (f < 0.003) discard;
+      vec2 q = vec2(vW.x + vW.z, vW.y) * 1.3, r = vec2(1.0, 1.732), h = r * 0.5, a = mod(q, r) - h, b = mod(q - h, r) - h, g = dot(a, a) < dot(b, b) ? a : b;
+      float hx = max(dot(abs(g), vec2(0.5, 0.866)), abs(g.x)), e = smoothstep(0.40, 0.48, hx), w = 0.5 + 0.5 * sin(uT * 2.5 - vW.y * 1.5);
+      gl_FragColor = vec4(mix(uC, vec3(1.0), e * 0.5), f * (0.10 + 0.55 * e + 0.08 * w)); }`});
+function hmBuild(){
+  if (hmBoxes.length) return; const [cx, cy, cz] = ST_C, W = HM.W, H = HM.wallH;
+  hmBoxes.push({mn:[cx - W - 1, cy - 1, cz - W - 1], mx:[cx + W + 1, cy, cz + W + 1], t:0, st:true}); // 床
+  for (const [mn, mx] of [[[cx - W - 1, cy, cz - W - 1], [cx - W, cy + H, cz + W + 1]], [[cx + W, cy, cz - W - 1], [cx + W + 1, cy + H, cz + W + 1]], [[cx - W, cy, cz - W - 1], [cx + W, cy + H, cz - W]], [[cx - W, cy, cz + W], [cx + W, cy + H, cz + W + 1]]]) hmBoxes.push({mn, mx, t:0, st:true, bar:1}); // バリア（見えない壁）
+  const L = c => new THREE.MeshLambertMaterial({color:c, flatShading:true}), add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(cx + x, y, cz + z); hmGroup.add(m); return m; };
+  add(new THREE.CircleGeometry(190, 48), L('#6f9a5c'), 0, cy - 0.02, 0).rotation.x = -Math.PI / 2; // 外の草原（床と同じ高さ）
+  add(new THREE.PlaneGeometry(2 * W, 2 * W), L('#9a968a'), 0, cy, 0).rotation.x = -Math.PI / 2; // 広場の石の床
+  const grid = new THREE.GridHelper(2 * W, 20, '#7d7a70', '#7d7a70'); grid.position.set(cx, cy + 0.01, cz); hmGroup.add(grid);
+  for (const [a, b] of [[6, 6.25], [12, 12.15]]) add(new THREE.RingGeometry(a, b, 64), new THREE.MeshBasicMaterial({color:'#c9a24a', side:THREE.DoubleSide}), 0, cy + 0.02, 0).rotation.x = -Math.PI / 2; // 床の円
+  for (const [x, z, ry] of [[-W, 0, Math.PI / 2], [W, 0, Math.PI / 2], [0, -W, 0], [0, W, 0]]) add(new THREE.PlaneGeometry(2 * W, H), HM_BAR_M, x, cy + H / 2, z).rotation.y = ry; // バリアの見た目
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2 + 0.3, d = 120 + (i * 37 % 45), h = 14 + (i * 23 % 20); add(new THREE.SphereGeometry(1, 10, 6), L(i % 2 ? '#5d8a58' : '#6e9a62'), Math.cos(a) * d, cy - 2, Math.sin(a) * d).scale.set(18 + i % 4 * 5, h, 18 + i % 3 * 6); } // 遠くの丘
+  const cm = new THREE.MeshLambertMaterial({color:'#ffffff', emissive:'#9aa8b8', flatShading:true});
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, d = 60 + (i * 29 % 70); for (let j = 0; j < 3; j++) add(new THREE.SphereGeometry(1, 8, 5), cm, Math.cos(a) * d + j * 5 - 5, 45 + (i * 13 % 20) + j % 2 * 2, Math.sin(a) * d).scale.set(7 - j % 2 * 2, 2.5, 5); } // 雲
+}
+function hmBarTick(){ if (!ST.sky) return; HM_BAR_M.uniforms.uP.value.set(P.pos[0], P.pos[1] + 1, P.pos[2]); HM_BAR_M.uniforms.uT.value = now(); }
+function hmIn(v){ const L = HM.W - HM.edge; let o = false; for (const [k, c] of [['x', ST_C[0]], ['z', ST_C[2]]]) { const d = v[k] - c; if (Math.abs(d) > L) { v[k] = c + Math.sign(d) * L; o = true; } } return o; } // バリアの内側に収める（収めたら true）
+
+/* ボス */
+function hmSetup(e){ const L = e.mdl.hull; e.extraT = (o, d, len, pad) => { let t = Infinity; for (const q of L) t = Math.min(t, stMeshT(q, o, d, len, pad)); return t; }; } // 胴・翼・砲にも弾が当たる（魔法陣には当たらない）
+function hmY(){ return ST_C[1] + HM.flyH - ST_HM_BODY_Y; } // ボスの位置（g の原点＝お腹のすぐ下）の高さ
+function hmReady(e){ e.hm = {acts:[], ph:0}; ST.bp.set(ST_C[0], hmY(), ST_C[2] - 8); e.faceV = new THREE.Vector3(0, 0, 1); e.pos.copy(ST.bp); stPlace(e);
+  for (const p of [...e.mdl.guns, ...e.mdl.cannons]) { p.aim.quaternion.identity(); p.kick.position.x = 0; } for (const c of e.mdl.cannons) { c.glow.material.opacity = 0; c.mm.color.set(ST_HM_C.fire); } }
+const hmBusy = e => !!(e && e.hm && e.hm.acts.length);
+function hmPattern(e, dt, t){ /* 攻撃パターンは作者が組む（例：if (!hmBusy(e) && Math.random() < dt * 0.5) hmGuns(e);）。今は何もしない */ }
+function hmTick(e, dt, t, k){ // 飛び回って、プレイヤーの方を向く。攻撃は部品（hmGuns・hmCannon）を呼んだ時だけ
+  const m = e.mdl, a = e.ai, h = e.hm || (e.hm = {acts:[], ph:0}), b = ST.bp, {dir, dist} = stToMe(e); stTrackMe(dt);
+  stFace(e, dir, dt * k, HM.turn);
+  const v = stKeepDist(ST_BOSS.hammo.mv, dir, dist, a.sd || 1).multiplyScalar(dt * k); b.x += v.x; b.z += v.z; if (hmIn(b)) a.sd = -(a.sd || 1); if (Math.random() < dt * 0.2) a.sd = -(a.sd || 1);
+  h.ph += dt; b.y = hmY() + Math.sin(h.ph * HM.bobF) * HM.bobA;
+  const f = e.faceV, sp = v.clone().divideScalar(Math.max(dt, 1e-4)), fw = sp.x * f.x + sp.z * f.z, sd = sp.z * f.x - sp.x * f.z; // 進む向きへ少し傾く（前へ進むと機首が下がる）
+  m.body.rotation.z += (-fw * HM.tilt * 0.3 - m.body.rotation.z) * Math.min(1, dt * 4); m.body.rotation.x += (sd * HM.tilt * 0.3 - m.body.rotation.x) * Math.min(1, dt * 4);
+  m.rotors.forEach((r, i) => { r.userData.circle.rotation.y += dt * HM.spin * (i ? -1 : 1); });
+  stPlace(e); e.g.updateMatrixWorld(true);
+  for (const x of h.acts.slice()) { x.t += dt * k; if (x.fn(e, x, dt * k)) h.acts.splice(h.acts.indexOf(x), 1); }
+  for (const p of [...m.guns, ...m.cannons]) { if (!h.acts.some(x => x.parts.includes(p))) p.aim.quaternion.rotateTowards(HM_Q0, HM.aimBack * dt); p.kick.position.x *= Math.exp(-dt * 7); } // 使っていない砲は元の向きへ・反動は戻る
+  const L = (ST.only || []).filter(q => q in HM_ATK_JP); if (L.length) { if (!hmBusy(e) && (a.cd -= dt * k) <= 0) { const q = L[(a.n = (a.n || 0) + 1) % L.length]; if (q === 'hgun') hmGuns(e); else hmCannon(e); a.cd = 1.5; } } // 練習：選んだ部品だけをくり返す
+  else hmPattern(e, dt * k, t);
+}
+const HM_Q0 = new THREE.Quaternion(), HM_X = new THREE.Vector3(1, 0, 0);
+function hmAim(p, at, dt){ // 砲 p を世界の点 at へ向ける（1秒に HM.aimSpd まで）。向ききったら true
+  const par = p.aim.parent, l = par.worldToLocal(at.clone()).sub(p.aim.position); if (l.lengthSq() < 1e-6) return true;
+  const q = new THREE.Quaternion().setFromUnitVectors(HM_X, l.normalize()); p.aim.quaternion.rotateTowards(q, HM.aimSpd * dt); return p.aim.quaternion.angleTo(q) < 0.02; }
+const HM_BULM = new THREE.MeshBasicMaterial({color:'#ff5a7a'}), HM_FLASHM = new THREE.MeshBasicMaterial({color:'#ffd0dc', transparent:true, opacity:0.9, depthWrite:false, blending:THREE.AdditiveBlending});
+function hmFlash(at, r, col){ const m = new THREE.Mesh(orbGeo, col ? new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:0.9, depthWrite:false, blending:THREE.AdditiveBlending}) : HM_FLASHM); m.position.copy(at); m.scale.setScalar(r); stFx(m, 0.09, F => { m.scale.setScalar(r * (1 + F.t * 6)); }); }
+function hmGuns(e, o){ // ① 翼の2連装砲：1回分（o で数値を上書きできる：{wind, n, gap, spd, dmg, r, kick, rec}）。始められたら動きの物を返す（すでに撃っている時は null）
+  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || e.hm.acts.some(x => x.k === 'hgun')) return null; o = {wind:HM.gnWind, n:HM.gnN, gap:HM.gnGap, spd:HM.gnSpd, dmg:HM.gnDmg, r:HM.gnR, kick:HM.gnKick, rec:HM.gnRec, ...o};
+  const x = {k:'hgun', t:0, n:0, o, parts:e.mdl.guns, fn:hmGunTick}; e.hm.acts.push(x); stSnd('wind'); return x; }
+function hmGunTick(e, x, dt){
+  const o = x.o, me = stChest(); for (const p of e.mdl.guns) hmAim(p, me, dt); // 砲ポッドを下（プレイヤーの胸）へ向ける
+  while (x.n < o.n && x.t >= o.wind + x.n * o.gap) { const i = x.n++, p = e.mdl.guns[i % 2], mz = p.muzzle[(i >> 1) % 2]; e.g.updateMatrixWorld(true); // 左右・上下の砲口から交互に（右上→左上→右下→左下）
+    const at = mz.getWorldPosition(new THREE.Vector3()), d = stChest().sub(at).normalize();
+    stShot(at, d.multiplyScalar(o.spd), {r:o.r, dmg:o.dmg, mat:HM_BULM, life:4}); p.kick.position.x = -o.kick; hmFlash(at, 0.25); stSnd('beam'); }
+  return x.t >= o.wind + (o.n - 1) * o.gap + o.rec; }
+function hmCannon(e, o){ // ② 機首下の大砲：1回分（o で上書き：{wind, lock, n, gap, spd, dmg, R, fall, kick, rec, mark}）。溜めの間は砲口が光り、撃つ何秒か前にねらいが決まる
+  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || e.hm.acts.some(x => x.k === 'hcannon')) return null; o = {wind:HM.cnWind, lock:HM.cnLock, n:HM.cnN, gap:HM.cnGap, spd:HM.cnSpd, dmg:HM.cnDmg, R:HM.cnR, fall:HM.cnFall, kick:HM.cnKick, rec:HM.cnRec, mark:HM.cnMark, ...o};
+  const x = {k:'hcannon', t:0, n:0, o, parts:e.mdl.cannons, fn:hmCannonTick, tg:new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2])}; e.hm.acts.push(x); stSnd('merge'); return x; }
+function hmMark(R){ // 落ちる所の印（床の赤い輪と、うすい円）
+  const g = new THREE.Group(), r = new THREE.Mesh(new THREE.RingGeometry(R * 0.9, R, 48), new THREE.MeshBasicMaterial({color:'#ff6a3a', transparent:true, opacity:0.8, side:THREE.DoubleSide, depthWrite:false})), c = new THREE.Mesh(new THREE.CircleGeometry(R * 0.9, 48), new THREE.MeshBasicMaterial({color:'#ff6a3a', transparent:true, opacity:0.18, side:THREE.DoubleSide, depthWrite:false}));
+  for (const q of [r, c]) { q.rotation.x = -Math.PI / 2; g.add(q); } return stFx(g, 0, F => { c.material.opacity = 0.12 + 0.12 * Math.abs(Math.sin(F.t * 9)); }); }
+function hmCannonTick(e, x, dt){
+  const o = x.o, C = e.mdl.cannons, fireAt = i => o.wind + i * o.gap, nx = fireAt(x.n);
+  if (x.n < o.n && x.t < nx - o.lock) x.tg.set(P.pos[0], ST_C[1], P.pos[2]); // 撃つ少し前までは足元を追う
+  if (x.n < o.n) { if (o.mark && !x.mk) x.mk = hmMark(o.R); if (x.mk) x.mk.m.position.set(x.tg.x, ST_C[1] + 0.03, x.tg.z); }
+  for (const p of C) hmAim(p, x.tg, dt); // 大砲を下（落とす所）へ向ける
+  C.forEach((p, i) => { const k = i < o.n && x.n <= i ? Math.max(0, Math.min(1, x.t / fireAt(i))) : (x.n > i ? Math.max(0, 1 - (x.t - fireAt(i)) * 4) : 0), fl = k * (0.75 + 0.25 * Math.sin(x.t * 30)); // 溜め：砲口がだんだん明るく光る（撃ったら消える）
+    p.glow.material.opacity = fl * 0.9; p.glow.scale.setScalar(0.4 + k * 1.1); p.mm.color.set(ST_HM_C.fire).lerp(HM_WHITE, k * 0.7); });
+  while (x.n < o.n && x.t >= fireAt(x.n)) { const i = x.n++, p = C[i % 2]; e.g.updateMatrixWorld(true); const at = p.muzzle.getWorldPosition(new THREE.Vector3());
+    hmShell(at, x.tg.clone(), o, x.mk); x.mk = null; p.kick.position.x = -o.kick; hmFlash(at, 0.6, '#ffb060'); stSnd('heavy'); }
+  if (x.t >= fireAt(o.n - 1) + o.rec) { for (const p of C) { p.glow.material.opacity = 0; p.mm.color.set(ST_HM_C.fire); } return true; } return false; }
+const HM_WHITE = new THREE.Color('#fff4c0'), HM_SHELLM = new THREE.MeshBasicMaterial({color:'#ff8a3a'}), HM_SHELLG = new THREE.MeshBasicMaterial({color:'#ffcf80', transparent:true, opacity:0.45, depthWrite:false, blending:THREE.AdditiveBlending});
+function hmShell(from, to, o, mk){ // 爆発弾：まっすぐ落とす所へ。床・壁・プレイヤーに当たると爆発
+  const g = new THREE.Group(), c = new THREE.Mesh(orbGeo, HM_SHELLM), gl = new THREE.Mesh(orbGeo, HM_SHELLG); c.scale.setScalar(o.r || HM.cnShell); gl.scale.setScalar((o.r || HM.cnShell) * 2); g.add(c, gl); g.position.copy(from);
+  const d = to.clone().sub(from); if (d.lengthSq() < 1e-6) d.set(0, -1, 0); d.normalize(); let tr = 0;
+  stFx(g, 0, (F, dt) => { if (F.done) return; const p = g.position, len = o.spd * dt, oa = [p.x, p.y, p.z], da = [d.x, d.y, d.z]; let t = stWallT(oa, da, len); if (!P.downUntil) { const [mn, mx] = stMeBox(); t = Math.min(t, segBox(oa, da, len, mn, mx, o.r || HM.cnShell)); }
+    if (t < Infinity || F.t > 6) { if (t < Infinity) p.addScaledVector(d, t); F.done = 1; F.dur = F.t; if (mk) stFxRm(mk); hmBoom(p.clone(), o); return; }
+    p.addScaledVector(d, len); gl.scale.setScalar((o.r || HM.cnShell) * (1.8 + 0.4 * Math.sin(F.t * 40))); if ((tr += dt) > 0.03) { tr = 0; hmFlash(p.clone(), 0.18, '#ffa050'); } }); }
+function hmBoom(at, o){ // 範囲爆発：真ん中で o.dmg、端で (1 − o.fall) 倍。ロールの無敵ならよけられる
+  explode(at, o.R, 0, null, false, true); stSnd('big');
+  if (P.downUntil) return; const c = new THREE.Vector3(P.pos[0], Math.max(P.pos[1], Math.min(P.pos[1] + PH, at.y)), P.pos[2]), dd = c.distanceTo(at); if (dd > o.R + PR) return;
+  const dir = new THREE.Vector3(P.pos[0] - at.x, 0, P.pos[2] - at.z); if (dir.lengthSq() < 1e-4) dir.set(1, 0, 0); stHurt(o.dmg * (1 - o.fall * Math.min(1, dd / o.R)), true, dir.normalize()); }
+function hmStop(e){ if (e && e.hm) e.hm.acts.length = 0; }
+window.hammo = {fight(){ if (!ST.on) stStart(); ST.prac = true; ST.only = null; stFight(ST_CH.findIndex(c => c.boss === 'hammo')); return 'HAMMO-1 戦（練習あつかい・ボスは自分から攻撃しない）'; },
+  guns:o => hmGuns(ST.boss, o) ? 'ok' : 'HAMMO-1 戦の中で、撃っていない時に呼んでください', cannon:o => hmCannon(ST.boss, o) ? 'ok' : 'HAMMO-1 戦の中で、撃っていない時に呼んでください',
+  stop:() => hmStop(ST.boss), get busy(){ return hmBusy(ST.boss); }, HM};
+if (window.mapDbg) window.mapDbg.hammo = window.hammo;
+
 /* ---------- 戦い ---------- */
 function stFight(ci){
   const ch = ST_CH[ci], cfg = ST_BOSS[ch.boss]; ST.ch = ci;
   for (const k in ST.bosses) { ST.bosses[k].on = false; ST.bosses[k].g.visible = false; }
-  if (!!ST.cliff !== (ch.boss === 'wyvern')) stArena(ch.boss === 'wyvern'); P.frzUntil = 0; ST.fell = 0;
+  if ((ST.sky ? 'sky' : !!ST.cliff) !== stArenaKind(ch.boss)) stArena(stArenaKind(ch.boss)); P.frzUntil = 0; ST.fell = 0;
   const e = stBossMake(ch.boss); resetEnemy(e); e.on = true; e.g.visible = true; e.g.scale.setScalar(1); e.hpK = cfg.hp / BOT_HP; e.hp = BOT_HP; e.armor = 0;
   stArmsBack(e.mdl); P.gslowUntil = 0; P.kuG = 0; // 投げたままのハンマーを手に戻す
   e.ai = {cd:2.2, act:null, ph:1, n:0, last:'', sd:1}; e.faceV = new THREE.Vector3(0, 0, 1); e.mdl.eye.color.setHex(e.mdl.eye0); e.spinA = 0; e.ai.used = new Set(); stSheathe(e.mdl, 0); stAnim(e.mdl, ST_POSE.idle, 1, Infinity); if (ch.boss === 'hourglass') hgPose(e); if (ch.boss === 'ifrit') { ifPrep(e); e.ifr = null; } /* 登場の時から宙に浮かせる（床に埋まらない） */
   ST.bp.set(...ST_BSTART); e.pos.copy(ST.bp); e.g.position.copy(e.pos);
   if (ch.boss === 'wyvern') wyReady(e);
+  if (ch.boss === 'hammo') hmReady(e);
   ST.boss = e; ST.kb = null; ST.kuReq = null; stClear(); stApplyDeck(); toSpawn(); stPlaceMe();
   P.downUntil = 0; P.undyingUsed = 0; P.phoenixUsed = 0; P.hp = S.maxHp; P.ammo = S.mag; P.charges = S.charges; P.cdT = 0; // ロールは満タンで始まる
   ST.st = 'fight'; ST.fightAt = now(); stRender(); lock(); note(cfg.n + ' が現れた！');
 }
-function stPlaceMe(){ P.pos = [...(ST.cliff ? WY_START : ST_PSTART)]; P.vel = [0, 0, 0]; P.yaw = 0; P.pitch = 0; }
+function stPlaceMe(){ P.pos = [...(ST.sky ? HM_START : ST.cliff ? WY_START : ST_PSTART)]; P.vel = [0, 0, 0]; P.yaw = 0; P.pitch = 0; }
 function stArmsBack(m){ // 武器を元に戻す：投げたままのハンマーを手に・引っこめたままの剣の刃を出す
   const h = m.hamHome; if (h && m.hammer.parent !== h.par) { h.par.attach(m.hammer); m.hammer.position.copy(h.p); } m.thrown = 0; m.hroll = 0; if (h) m.hammer.quaternion.copy(h.q); if (m.bladeL) { stSheathe(m, 0); stGtSplit(m, 1); } }
-function stEndFight(){ ST.inf = null; P.frzUntil = 0; const e = ST.boss, hw = document.getElementById('hgweak'); if (hw) hw.style.display = 'none'; if (e) { stArmsBack(e.mdl); e.on = false; e.g.visible = false; e.ai = null; } ST.boss = null; stClear(); stBarEl.style.display = 'none'; }
+function stEndFight(){ ST.inf = null; if (ST.boss) hmStop(ST.boss); P.frzUntil = 0; const e = ST.boss, hw = document.getElementById('hgweak'); if (hw) hw.style.display = 'none'; if (e) { stArmsBack(e.mdl); e.on = false; e.g.visible = false; e.ai = null; } ST.boss = null; stClear(); stBarEl.style.display = 'none'; }
 function stWin(){
   if (ST.prac) { const time = now() - ST.fightAt; stEndFight(); ST.res = {win:true, prac:true, time}; ST.st = 'result'; if (locked()) document.exitPointerLock(); stRender(); return; } // 練習：報酬なし・セーブしない
   const ch = ST_CH[ST.ch], cfg = ST_BOSS[ch.boss], first = !(SV.clears[ch.boss] > 0), time = now() - ST.fightAt;
@@ -8283,7 +8463,7 @@ function stFightTick(dt, t){
   e.free = false; e.kv = [0, 0, 0]; e.pull = null; // ボスは吹き飛ばない・引き寄せられない
   if (e.ai.ph === 1 && e.stKind === 'shade' && e.hp <= BOT_HP * ST_RAGE) { /* 怒りは影の忍だけ（2026-12-11 ユーザー指定） */ e.ai.ph = 2; e.mdl.eye.color.set('#ff3b3b'); note(ST_BOSS[e.stKind].n + ' が怒った！'); }
   const k = t < e.stunUntil ? 0 : t < e.slowUntil ? e.slowF : 1, prev = ST.bp.clone();
-  if (t > ST.fightAt + 1.2 || e.stKind === 'wyvern') (({golem:glTick, hourglass:hgTick, ifrit:ifTick, wyvern:wyTick})[e.stKind] || shTick)(e, dt, t, k); glKbTick(dt);
+  if (t > ST.fightAt + 1.2 || e.stKind === 'wyvern' || e.stKind === 'hammo') (({golem:glTick, hourglass:hgTick, ifrit:ifTick, wyvern:wyTick, hammo:hmTick})[e.stKind] || shTick)(e, dt, t, k); glKbTick(dt);
   e.vel.copy(ST.bp).sub(prev).divideScalar(Math.max(dt, 1e-4)); e.pos.copy(ST.bp); e.g.position.copy(e.pos);
   const f = e.faceV || new THREE.Vector3(1, 0, 0); e.g.rotation.y = Math.atan2(-f.z, f.x) + (e.spinA || 0);
   { const r = 0.32 * e.sz + PR, dx = P.pos[0] - e.pos.x, dz = P.pos[2] - e.pos.z, d = Math.hypot(dx, dz); // ボスの体はすり抜けられない
@@ -8347,7 +8527,7 @@ function stView(){
     btn:[['reroll', `品を入れ替える（${ST_REROLL}G）`], ['back', 'もどる', 'go']]};
   // 出撃画面
   const ci = Math.max(0, Math.min(ST_CH.length - 1, ST.sel || 0)), ch = ST_CH[ci], cfg = ST_BOSS[ch.boss], n = SV.clears[ch.boss] || 0;
-  const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = ({golem:GL_ATK_JP, hourglass:HG_ATK_JP, ifrit:IF_ATK_JP, wyvern:WY_ATK_JP})[cfg.model] || ST_ATK_JP;
+  const tabs = ST_CH.map((c, i) => `<button data-s="sel" data-i="${i}" ${stUnlocked(i) ? '' : 'style="opacity:.55" title="前の章のボスを倒すと出撃できる（練習はできる）"'} class="${i === ci ? 'go' : ''}">${c.t}${stUnlocked(i) ? '' : ' 🔒'}</button>`).join(' '), atk = ({golem:GL_ATK_JP, hourglass:HG_ATK_JP, ifrit:IF_ATK_JP, wyvern:WY_ATK_JP, hammo:HM_ATK_JP})[cfg.model] || ST_ATK_JP;
   return {h:`出撃 <small>所持 ${SV.gold}G</small>`, body:`<div class="bb" style="justify-content:flex-start;margin:0 0 6px">${tabs}</div>
     <div class="ch"><div><b style="color:${cfg.col};font-size:18px">${cfg.n}</b><div class="sx">${ch.t}・体力 ${cfg.hp}・${n ? `撃破 ${n}回・最速 ${SV.best[ch.boss]}秒・周回の報酬 ${cfg.gold[1]}G${ST_NOCARD ? '' : `＋カード${cfg.cards[1]}枚`}` : `初撃破の報酬 ${cfg.gold[0]}G${ST_NOCARD ? '' : `＋カード${cfg.cards[0]}枚`}`}${(SV.deaths || {})[ch.boss] ? `・敗北 ${SV.deaths[ch.boss]}回（最高で残り ${Math.ceil(((SV.bestLeft || {})[ch.boss] ?? 1) * 100)}%）` : ''}</div>
       <div class="sx" style="margin-top:4px">予告の色：<b style="color:${ST_TONE.roll}">赤</b> ロール・移動でかわす　<b style="color:${ST_TONE.jump}">オレンジ</b> ジャンプでかわす　<b style="color:${ST_TONE.cast}">紫</b> 詠唱していなければ当たらない</div></div></div>
@@ -8413,11 +8593,11 @@ for (const t of ['click', 'contextmenu', 'mousedown']) document.addEventListener
 /* ---------- 始める・終わる ---------- */
 function stTick(dt){ // simStep から毎フレーム
   if (!ST.on) return;
-  if (NET.on || GAME.on || TUT.on || BT.on || arena !== -1 || !boxes.includes((ST.cliff ? wyBoxes : stBoxes)[0])) { stStop(true); return; } // 部屋に入った・対戦・ほかのチュートリアル・マップを移った → 終わり
+  if (NET.on || GAME.on || TUT.on || BT.on || arena !== -1 || !boxes.includes(stArenaBoxes()[0])) { stStop(true); return; } // 部屋に入った・対戦・ほかのチュートリアル・マップを移った → 終わり
   const t = now();
   if (ST.st === 'fight') stFightTick(dt, t);
   else { if (!menuOpen) { if (locked()) document.exitPointerLock(); $('#paused').hidden = true; } if (P.downUntil) { P.downUntil = 0; P.hp = S.maxHp; stPlaceMe(); } }
-  stFxTick(dt);
+  stFxTick(dt); hmBarTick();
   if (P.pos[1] < (ST.cliff && ST.st !== 'fight' ? ST_C[1] - WY.kill : -10)) stPlaceMe(); // 念のため（戦いの外で崖から落ちた時も）
 }
 function stStart(){
@@ -8447,7 +8627,7 @@ function stStop(keepArena){
   active.clear(); order.length = 0;
   for (const id of sv.order) if (stCard(id)) { active.set(id, (active.get(id) || 0) + 1); order.push(id); }
   recalc();
-  stGroup.visible = false; wyGroup.visible = false; ST.cliff = false; if (ST.bg0) { scene.background = ST.bg0; ST.bg0 = null; }
+  stGroup.visible = false; wyGroup.visible = false; hmGroup.visible = false; ST.cliff = false; ST.sky = false; if (ST.bg0) { scene.background = ST.bg0; ST.bg0 = null; }
   target.on = sv.tOn && !NET.on; bots.forEach((b, i) => { b.on = sv.bots[i] && !NET.on; }); ally.on = sv.ally && !NET.on;
   if (!keepArena) loadArena(-1); else if (arena === -1 && !boxes.includes(trainBoxes[0])) loadArena(-1); else { trainGroup.visible = arena < 0; }
   if (menuOpen) renderMenu();
