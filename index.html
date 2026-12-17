@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 00:30 · 69958ba</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-18 00:35 · a28e3b3</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4376,6 +4376,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-18a', d:'12月18日', items:[
+    '断罪の騎士グラディオン：お供の横の薙ぎ払いが分かりやすくなった（溜め1.2秒の間に上と下の三角が玉のまわりを2回ぐるぐる回ってから撃つ。予告線は後半0.6秒）',
     '断罪の騎士グラディオン：攻撃力を全部2倍に（突進斬り60・振り下ろし70・ハイパービーム80・お供のレーザー24・エネルギー弾20・横の薙ぎ払い40）',
     '断罪の騎士グラディオン：戦いの始めからお供（召喚物）が2体いる／突進斬りの剣がもっと長く伸びる（2.6倍・届く所も伸びた）／振り下ろしの振りかぶりが早くなった（溜め0.6秒）／ハイパービームは剣を腰に下ろして右手から撃ち、撃ち始めは一気に太く伸びて画面が揺れる',
     '断罪の騎士グラディオン：ハイパービームの予告の帯は、低い・高いどちらも赤に（高さは帯の位置で見分ける）',
@@ -9920,7 +9921,7 @@ const GD = {
   saGap:[2, 4], saFirst:1.5, saApart:0.8,                                     // 1体ごとの間（秒・この間でランダム。作者指定 4〜6→2〜4）・出てきてから最初の攻撃まで（持ち場ごとに saApart×1.5 ずつ遅らせる）・ほかの召喚物と撃ち始めをずらす秒数
   lzWarn:0.6, lzLock:0.2, lzGap:0.35, lzShow:0.15, lzR:0.12, lzDmg:24,      // ① レーザー2連射：予告線の秒数・最後に向きが止まる秒数・撃ってから次の予告まで・光っている秒数・太さ（当たりの半径）・ダメージ（1発）
   obWind:0.5, obN:3, obGap:0.3, obSpd:18, obR:0.22, obStep:1, obLeadMax:6, obDmg:20, // ② エネルギー弾3連発：光る溜め・発数・間・弾速（ふつう）・当たりの半径・1発ごとに移動の向きへずらす（m）・先読みの最大（m）・ダメージ（1発）
-  swWarn:0.7, swLock:0.2, swSide:3, swH:0.5, swT:0.5, swR:0.15, swDmg:40    // ③ 横の薙ぎ払い：予告線の秒数・最後に向きが止まる秒数・プレイヤーの横の何mから・プレイヤーの所で床から何mを通るか・薙ぐ秒数・太さ・ダメージ
+  swWarn:1.2, swLine:0.6, swTurn:2, swLock:0.2, swSide:3, swH:0.5, swT:0.5, swR:0.15, swDmg:40    // ③ 横の薙ぎ払い：溜めの秒数（2026-12-18 作者指定 0.7→1.2：上下の三角が玉のまわりを swTurn 回ぐるぐる回って入れ替わってから撃つ）・細い予告線が出るのは撃つ何秒前から・最後に向きが止まる秒数・プレイヤーの横の何mから・プレイヤーの所で床から何mを通るか・薙ぐ秒数・太さ・ダメージ
 };
 const GD_ATK_JP = {gdash:'突進斬り（伸びる魔力剣）', gslam:'振り下ろし（衝撃の線）', gsum:'召喚（18秒ごとに2体）', ghb:'ハイパービーム（20秒ごと・低い／高い）', glz:'召喚物：レーザー2連射', gorb:'召喚物：エネルギー弾3連発', gsw:'召喚物：横の薙ぎ払い'};
 const GD_V = (x, y, z) => new THREE.Vector3(x, y, z), GD_Y = new THREE.Vector3(0, 1, 0);
@@ -10042,10 +10043,14 @@ function gdSumTick(e, dt){ // ふんわり追う・揺れる・撃たれる
     for (const o of L) if (o !== s) { const d = s.pos.clone().sub(o.pos), l = d.length(); if (l < GD.smSep && l > 1e-4) acc.addScaledVector(d, (GD.smSep - l) / l * GD.smSepK); } // 召喚物どうしは離れる
     if (acc.length() > GD.smAcc) acc.setLength(GD.smAcc); s.vel.addScaledVector(acc, dt); if (s.vel.length() > GD.smMaxV) s.vel.setLength(GD.smMaxV); s.pos.addScaledVector(s.vel, dt);
     s.g.position.copy(s.pos); s.g.position.y += Math.sin(T * GD.smBobF * Math.PI + s.ph) * GD.smBob; s.g.scale.setScalar(Math.min(1, s.age / GD.smGrowT) || 0.01);
-    u.top.rotation.y += GD.smSpin * dt; u.bot.rotation.y -= GD.smSpin * 0.8 * dt; u.shell.rotation.y += 0.3 * dt; u.inner.rotation.z = Math.sin(T * 0.7 + s.ph) * 0.08;
+    s.spT = (s.spT || 0) + GD.smSpin * dt; s.spB = (s.spB || 0) - GD.smSpin * 0.8 * dt; gdSumOrb(u, s); // 上下の三角（薙ぎ払いの溜めでは玉のまわりを縦にぐるぐる回る） u.shell.rotation.y += 0.3 * dt; u.inner.rotation.z = Math.sin(T * 0.7 + s.ph) * 0.08;
     s.flash = Math.max(0, s.flash - dt * 5); u.heart.scale.setScalar(1 + 0.12 * Math.sin(T * 4 + s.ph) + s.flash * 0.6 + (s.chg || 0) * 0.8); u.shell.material.emissive.setRGB(0.35 + s.flash * 0.6, s.flash * 0.3, 0.06 + s.flash * 0.3);
     const cg = s.chg || 0; u.heart.material.color.setRGB(1, 0.82 - 0.4 * cg, 0.84 - 0.5 * cg);
     gdSumShots(e, s, dt); if (ST.fx.includes(s.f)) gdSaTick(e, s, dt); else if (s.a) gdSaEnd(e, s); } h.sum = gdSumAlive(e); }
+const GD_Q = new THREE.Quaternion(), GD_Q2 = new THREE.Quaternion();
+function gdSumOrb(u, s){ // 三角の位置：s.orbA（回った角度）で玉を中心に縦の円を回る。回る面はプレイヤーの方を向く（s.orbN＝プレイヤーへの向き）。0 なら元の位置（上 0.62・下 -0.58）
+  const th = s.orbA || 0, n = s.orbN || GD_V(1, 0, 0); GD_Q.setFromAxisAngle(n, th);
+  for (const [o, r, sp] of [[u.top, 0.62, s.spT], [u.bot, -0.58, s.spB]]) { o.position.set(0, r, 0).applyQuaternion(GD_Q); o.quaternion.copy(GD_Q).multiply(GD_Q2.setFromAxisAngle(GD_Y, sp || 0)); } }
 function gdSumHitAt(s){ return GD.smHitY.map(dy => s.g.position.clone().setY(s.g.position.y + dy)); }
 function gdSumShots(e, s, dt){ // 撃たれる（リーヤと同じ：弾が当たったら体力を減らして弾を消す）
   if (s.age < 0.2) return; const C = gdSumHitAt(s);
@@ -10119,7 +10124,7 @@ function gdSaTick(e, s, dt){
   const k = L.length > 1 && L.includes(s.lastA) ? L.filter(q => q !== s.lastA)[Math.floor(Math.random() * (L.length - 1))] : L[Math.floor(Math.random() * L.length)];
   gdSaStart(e, s, k); }
 function gdSaStart(e, s, k){ if (!s || s.a) return false; s.a = {k, t:0}; s.lastA = k; e.gd.saLast = now(); return true; }
-function gdSaEnd(e, s){ const a = s.a; if (a) for (const f of a.ms || []) stFxRm(f); s.a = null; s.chg = 0; s.cd = GD.saGap[0] + Math.random() * (GD.saGap[1] - GD.saGap[0]); }
+function gdSaEnd(e, s){ const a = s.a; if (a) for (const f of a.ms || []) stFxRm(f); s.a = null; s.chg = 0; s.orbA = 0; s.cd = GD.saGap[0] + Math.random() * (GD.saGap[1] - GD.saGap[0]); }
 function gdSaMesh(a, m){ (a.ms = a.ms || []).push(stFx(m, 0, () => {})); return m; } // stFx に入れる（戦いが終わった時に stClear で片づく）
 function gdSaLaser(e, s, a, dt){ // ① レーザー2連射
   const o = s.g.position.clone(), per = GD.lzWarn + GD.lzGap, n = Math.floor(a.t / per), u = a.t - n * per;
@@ -10139,9 +10144,11 @@ function gdSaOrbs(e, s, a, dt){ // ② エネルギー弾3連発（移動先を�
 function gdSaSweep(e, s, a, dt){ // ③ レーザーの薙ぎ払い（横）：プレイヤーの横 swSide m の所へ細い予告線 → レーザーが横へ swT 秒でプレイヤーを通って反対側へ。プレイヤーの所では床から swH m（腰より下）を通る＝ジャンプで越えられる
   const o = s.g.position.clone(), W = GD.swWarn;
   if (!a.w) { a.w = gdSaMesh(a, gdBeam(0.025, '#ff9a3a', 0.6)); a.b = gdSaMesh(a, gdBeam(GD.swR, '#ff5060', 0, true)); a.c = gdSaMesh(a, gdBeam(GD.swR * 0.4, '#fff0f2', 0)); a.sd = Math.random() < 0.5 ? 1 : -1; stSnd('circle'); }
-  if (a.t < W) { const locked = a.t >= W - GD.swLock; if (!locked || !a.p0) { const me = GD_V(P.pos[0], ST_C[1] + GD.swH, P.pos[2]), hd = me.clone().sub(o).setY(0); const n = hd.lengthSq() > 1e-4 ? hd.normalize() : GD_V(1, 0, 0), sd = GD_V(-n.z, 0, n.x).multiplyScalar(a.sd * GD.swSide); a.p0 = me.clone().add(sd); a.p1 = me.clone().sub(sd); } // 横の点から反対側の点へ（左右どちらからかはランダム）
+  if (a.t < W) { const sw = Math.min(1, a.t / (W - GD.swLock)); s.orbA = GD.swTurn * Math.PI * 2 * sw * sw; { const d = GD_V(P.pos[0] - o.x, 0, P.pos[2] - o.z); if (d.lengthSq() > 1e-4) s.orbN = d.normalize(); } // 溜め：上と下の三角が玉のまわりをぐるぐる回って入れ替わる（だんだん速く・最後は元の位置で止まる）
+    if (a.t < W - GD.swLine) { a.w.visible = false; s.chg = a.t / W; return; } a.w.visible = true; // 細い予告線は溜めの後半から
+    const locked = a.t >= W - GD.swLock; if (!locked || !a.p0) { const me = GD_V(P.pos[0], ST_C[1] + GD.swH, P.pos[2]), hd = me.clone().sub(o).setY(0); const n = hd.lengthSq() > 1e-4 ? hd.normalize() : GD_V(1, 0, 0), sd = GD_V(-n.z, 0, n.x).multiplyScalar(a.sd * GD.swSide); a.p0 = me.clone().add(sd); a.p1 = me.clone().sub(sd); } // 横の点から反対側の点へ（左右どちらからかはランダム）
     a.w.set(o, gdRayEnd(o, a.p0)); a.w.material.opacity = locked ? 0.95 : 0.35 + 0.2 * Math.sin(a.t * 30); a.w.material.color.set(locked ? '#ffe0c0' : '#ff9a3a'); s.chg = a.t / W; return; }
-  a.w.visible = false; const u = Math.min(1, (a.t - W) / GD.swT), u0 = a.pu ?? 0; a.pu = u; if (!a.snd) { a.snd = 1; stSnd('beam'); stSnd('swing'); }
+  a.w.visible = false; s.orbA = 0; const u = Math.min(1, (a.t - W) / GD.swT), u0 = a.pu ?? 0; a.pu = u; if (!a.snd) { a.snd = 1; stSnd('beam'); stSnd('swing'); }
   const at = v => gdRayEnd(o, a.p0.clone().lerp(a.p1, v), 40), p = at(u); a.b.set(o, p); a.c.set(o, p); const f = u < 1 ? 1 : Math.max(0, 1 - (a.t - W - GD.swT) / 0.2); a.b.material.opacity = 0.9 * f; a.c.material.opacity = f; s.chg = 1;
   if (!a.hit && !P.downUntil && u > u0) for (let i = 1; i <= 6; i++) if (gdRayHit(o, at(u0 + (u - u0) * i / 6), GD.swR)) { a.hit = 1; stHurt(GD.swDmg, false, p.clone().sub(o).setY(0).normalize()); break; }
   if (a.t >= W + GD.swT + 0.2) gdSaEnd(e, s); }
