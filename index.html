@@ -408,7 +408,7 @@ body.staggered #stage canvas{filter:grayscale(1)}body.staggered #cross{animation
 
 <div class="ov" id="start">
   <div class="tome">
-    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:47 · a2c709f</p>
+    <h1>スペル<span>バレット</span></h1><p class="sub" style="margin:-6px 0 10px;letter-spacing:.3em;font-weight:800">SPELL BULLET</p><p class="sub" id="buildstamp" style="margin:-8px 0 10px;font-size:11px;opacity:.6">版 2026-12-17 17:55 · 98650a5</p>
     <div class="btns" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gostory">ストーリーモード</button></div>
     <div class="btns" id="touchgo" style="justify-content:center;margin:0 0 10px"><button class="btn" id="gotouch">スマホ・タブレット（タッチ操作）で開始</button></div>
     <p id="startmsg">カードを自由に付け外しして、魔弾とロールを試す場所です。</p>
@@ -4372,6 +4372,7 @@ applyCross();
 /* ---------- お知らせ（アップデート内容）：新しい版を初めて開いた時は NEW が付く ---------- */
 const NEWS = [
   {v:'2026-12-17a', d:'12月17日', items:[
+    'HAMMO-1：波動弾の輪が薄くて見えにくかったので、青のまま濃く・少し高く、上の縁が明るく光るように（遠くの輪もはっきり見える。当たる高さは今までどおり、ジャンプでよけられる）',
     '新ボス：第7章 シャドウ（影の狩人・お試し中）。腰から抜いてすぐ撃つライフル2連射、左右どちらかに構えて踏み込むナイフの切りつけ（ロールか、ナイフと逆の側へ回ってよける）、当たるとパラノイアになる闇の玉。特殊行動の闇の大玉・リーヤ召喚・背後へのテレポート切りつけも、いつでも混ぜてくる',
     'パラノイア中（目つぶし）は、すべての音が聞こえなくなるように（対戦・ストーリーとも。切れたら戻る）',
     'HAMMO-1：波動弾の輪は1つずつダメージ（左右2つに当たれば2回、4つ全部なら4回）。今までは同じ1発の左右の輪で1回しか当たらなかった。ジャンプでよけよう',
@@ -8478,7 +8479,7 @@ const HM = { // 数値はここで調整（仮の値）
   // 大砲 ②：大型弾（長い溜め → 左右の大砲から1発ずつ、プレイヤーの左右 bgOff m へ。遅い弾・ニュークリア並みの範囲。1回の攻撃で当たるのは1発分だけ）
   bgWind:1.2, bgLock:0.3, bgOff:4, bgSpd:9.3, bgShell:0.7, bgR:6.5, bgDmg:60, bgFall:0.5, bgKick:0.8, bgRec:1.2, // 溜め・撃つ何秒前にねらいが決まるか・左右のずれ（m）・弾の速さ・弾の大きさ・爆発の半径（ニュークリアと同じ6.5m）・ダメージ（真ん中）・端での減り（0.5＝端で50%＝30）・反動・戻すまで
   // 大砲 ③：波動弾（左右の大砲から2連発ずつ＝計4発。着弾すると床に低い輪が広がる。輪に触れるとダメージ。ジャンプで越えられる）
-  wvWind:1.0, wvVol:2, wvGap:1.1, wvShort:4, wvLat:[3, 7.5], wvSpd:30, wvShell:0.3, wvR:30, wvV:9, wvH:0.45, wvVisH:0.22, wvAlpha:0.42, wvDmg:25, wvRec:0.8, // 溜め・何連発か・連発の間（秒）・プレイヤーの何m手前に落とすか・左右へのずらし（m、連発ごと：1連目はプレイヤーの左右3m、2連目は7.5m。輪が重なる所・すき間ができる）・弾の速さ・弾の大きさ・輪の広がる半径（m：30m＝ほぼステージ全体。2026-12-17 作者指定）・輪の広がる速さ（m/秒）・輪の高さ（m：これより高く跳んでいればよけられる。当たり判定）・見た目の輪の高さ（m）・見た目の濃さ（2026-12-17 作者指定：波形を小さく・薄く。当たり判定は wvH のまま）・ダメージ（輪1つにつき1回。4つ全部に当たると4回）・戻すまで
+  wvWind:1.0, wvVol:2, wvGap:1.1, wvShort:4, wvLat:[3, 7.5], wvSpd:30, wvShell:0.3, wvR:30, wvV:9, wvH:0.45, wvVisH:0.3, wvAlpha:0.88, wvCol:'#1e9bff', wvRim:'#bff6ff', wvDmg:25, wvRec:0.8, // 溜め・何連発か・連発の間（秒）・プレイヤーの何m手前に落とすか・左右へのずらし（m、連発ごと：1連目はプレイヤーの左右3m、2連目は7.5m。輪が重なる所・すき間ができる）・弾の速さ・弾の大きさ・輪の広がる半径（m：30m＝ほぼステージ全体。2026-12-17 作者指定）・輪の広がる速さ（m/秒）・輪の高さ（m：これより高く跳んでいればよけられる。当たり判定）・見た目の輪の高さ（m）・見た目の濃さ・色・上の縁の明るい色（2026-12-17 作者指定：波形を小さく。そのあと「透明すぎて見えにくい」で、青のまま濃く・上の縁を明るく光らせた。当たり判定は wvH のまま）・ダメージ（輪1つにつき1回。4つ全部に当たると4回）・戻すまで
   // 攻撃の流れ（仮の値）
   patWing:['hgun', 'hcross'], patOrder:['hcarpet', 'hbig', 'hwave'], patWing0:1.2, patWingGap:0.5, patCn0:3, patGap:3.5, // 翼の攻撃の順（交互にくり返す）・大砲の攻撃の順・はじめの翼まで・翼の攻撃の間・はじめの大砲まで・大砲の攻撃が終わってから次まで
   // （古い部品）機首下の大砲の爆発弾 hmCannon：コンソールの hammo.cannon() 用
@@ -8666,13 +8667,14 @@ function hmBigTick(e, x, dt){
 const HM_WAVEG = new THREE.CylinderGeometry(1, 1, 1, 64, 1, true), HM_WAVEF = new THREE.RingGeometry(0.975, 1, 64);
 function hmWaveRing(at, o){ // 波動：床に低い輪が広がる。輪が通る時に足が o.H より低いとダメージ（ジャンプでよけられる）
   explode(at, 1.2, 0, null, false, true); stSnd('heavy');
-  const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({color:'#7fe8ff', transparent:true, opacity:o.vA || 0.42, side:THREE.DoubleSide, depthWrite:false}), band = new THREE.Mesh(HM_WAVEG, mat), flat = new THREE.Mesh(HM_WAVEF, mat);
-  const vh = o.vH || o.H; band.scale.y = vh; band.position.y = vh / 2; flat.rotation.x = -Math.PI / 2; g.add(band, flat); g.position.set(at.x, ST_C[1] + 0.02, at.z); let r = 0.2, hit = false; g.scale.set(r, 1, r);
-  return stFx(g, 0, (F, dt) => { if (F.done) return; const r0 = r; r = Math.min(o.wR, r + o.wV * dt); g.scale.set(r, 1, r); F.wr = r; F.wc = at; /* テスト用：今の半径と中心 */ mat.opacity = (o.vA || 0.42) * (1 - 0.6 * r / o.wR);
+  const g = new THREE.Group(), A0 = o.vA || 0.88, mat = new THREE.MeshBasicMaterial({color:o.col || '#1e9bff', transparent:true, opacity:A0, side:THREE.DoubleSide, depthWrite:false}), band = new THREE.Mesh(HM_WAVEG, mat), flat = new THREE.Mesh(HM_WAVEF, mat);
+  const rm = new THREE.MeshBasicMaterial({color:o.rim || '#bff6ff', transparent:true, opacity:1, side:THREE.DoubleSide, depthWrite:false}), rim = new THREE.Mesh(HM_WAVEG, rm); /* 上の縁：明るく光る細い帯（草原・灰色の床のどちらでも輪の形が分かるように） */
+  const vh = o.vH || o.H; band.scale.y = vh; band.position.y = vh / 2; rim.scale.y = 0.06; rim.position.y = vh - 0.03; flat.rotation.x = -Math.PI / 2; g.add(band, rim, flat); g.position.set(at.x, ST_C[1] + 0.02, at.z); let r = 0.2, hit = false; g.scale.set(r, 1, r);
+  return stFx(g, 0, (F, dt) => { if (F.done) return; const r0 = r; r = Math.min(o.wR, r + o.wV * dt); g.scale.set(r, 1, r); F.wr = r; F.wc = at; /* テスト用：今の半径と中心 */ mat.opacity = A0 * (1 - 0.3 * r / o.wR); rm.opacity = 1 - 0.3 * r / o.wR; /* 遠くまで広がっても薄くなりすぎない */
     if (!hit && !P.downUntil) { /* 輪ごとに1回だけ当たる（左右・連発のどの輪も、それぞれ1回ずつ） */ const d = Math.hypot(P.pos[0] - at.x, P.pos[2] - at.z), w = PR + 0.2; if (d >= r0 - w && d <= r + w && P.pos[1] - ST_C[1] < o.H) { hit = true; stHurt(o.dmg, true, new THREE.Vector3(P.pos[0] - at.x, 0, P.pos[2] - at.z).normalize()); } }
     if (r >= o.wR) { F.done = 1; F.dur = F.t + 0.01; } }); }
 function hmWave(e, o){ // 大砲 ③：波動弾1回分（o：{wind, vol, gap, short, spd, shell, wR, wV, H, dmg, rec}）。左右の大砲から同時に1発ずつ × vol 連発。プレイヤーの short m 手前に落ちて輪が広がる
-  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmCnBusy(e)) return null; o = {wind:HM.wvWind, vol:HM.wvVol, gap:HM.wvGap, short:HM.wvShort, lat:HM.wvLat, spd:HM.wvSpd, r:HM.wvShell, wR:HM.wvR, wV:HM.wvV, H:HM.wvH, vH:HM.wvVisH, vA:HM.wvAlpha, dmg:HM.wvDmg, rec:HM.wvRec, ...o};
+  e = e || ST.boss; if (!e || e.stKind !== 'hammo' || hmCnBusy(e)) return null; o = {wind:HM.wvWind, vol:HM.wvVol, gap:HM.wvGap, short:HM.wvShort, lat:HM.wvLat, spd:HM.wvSpd, r:HM.wvShell, wR:HM.wvR, wV:HM.wvV, H:HM.wvH, vH:HM.wvVisH, vA:HM.wvAlpha, col:HM.wvCol, rim:HM.wvRim, dmg:HM.wvDmg, rec:HM.wvRec, ...o};
   const x = {k:'hwave', t:0, n:0, o, parts:e.mdl.cannons, fn:hmWaveTick}; e.hm.acts.push(x); stSnd('merge'); return x; }
 function hmWaveTick(e, x, dt){
   const o = x.o, C = e.mdl.cannons, fireAt = i => o.wind + i * o.gap, c = new THREE.Vector3(P.pos[0], ST_C[1], P.pos[2]), d = c.clone().sub(ST.bp).setY(0); if (d.lengthSq() < 1e-4) d.set(1, 0, 0); d.normalize();
